@@ -42,7 +42,8 @@ use crate::regen::eval::{EffectiveFeature, EvalCtx, FResult, FeatureError, Named
 use glam::{DMat4, DQuat, DVec3, DVec4};
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
-use std::collections::BTreeSet;
+use std::cell::OnceCell;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 /// One pattern instance (the seed is never an instance).
@@ -663,8 +664,8 @@ fn run_pattern_paths(ev: &mut EvalCtx, instances: Vec<Instance>) -> FResult<()> 
                 if ev.error_shapes.is_empty()
                     && let Some(bi) = index_of_body(ev, &id)
                 {
-                    let body = ev.ctx.bodies[bi].clone();
-                    ev.error_shapes = failed_instances(&[], &body, &fs, &instances);
+                    let part = PartFaces::new(&ev.ctx.bodies[bi].shape);
+                    ev.error_shapes = failed_instances(&[], &part, &fs, &instances);
                 }
                 if e.message == NOT_ON_BODY {
                     return Err(e);
@@ -1176,7 +1177,7 @@ fn overhang_growth(body: &Shape, tool: &NamedShape) -> Option<NamedShape> {
     };
     // The part's planar faces; each one's outward normal only once a tool face lies in its plane (a centroid and a
     // projection per face of the part were most of a feature mirror's time, clamp-hms).
-    let supports: Vec<(Shape, k::Plane, std::cell::OnceCell<Option<DVec3>>)> = body.faces().into_iter().filter_map(|f| Some((f.clone(), f.face_plane().ok().flatten()?, std::cell::OnceCell::new()))).collect();
+    let supports: Vec<(Shape, k::Plane, OnceCell<Option<DVec3>>)> = body.faces().into_iter().filter_map(|f| Some((f.clone(), f.face_plane().ok().flatten()?, OnceCell::new()))).collect();
     let mut grown: Vec<Shape> = Vec::new();
     for f in tool.shape.faces() {
         let Some((tp, d)) = outward(&f) else { continue };
@@ -1229,6 +1230,79 @@ fn overhang_growth(body: &Shape, tool: &NamedShape) -> Option<NamedShape> {
         })
         .collect();
     Some(NamedShape::new(shape, names))
+}
+
+/// A part's faces as a feature pattern's checks ask them, each thing worked out once (a board of 5,000 faces was asked
+/// for all its planes again for each face of twelve copies).
+struct PartFaces {
+    shape: Shape,
+    faces: Vec<PartFace>,
+}
+
+struct PartFace {
+    face: Shape,
+    bounds: Option<k::BoundingBox>,
+    plane: OnceCell<Option<k::Plane>>,
+    middle: OnceCell<Option<(DVec3, DVec3)>>,
+    point: OnceCell<Option<(DVec3, DVec3)>>,
+    area: OnceCell<Option<f64>>,
+    edges: OnceCell<Vec<(Option<k::BoundingBox>, Shape)>>,
+}
+
+impl PartFaces {
+    fn new(shape: &Shape) -> Self {
+        let faces = shape.faces().into_iter().map(|face| PartFace { bounds: face.bounding_box(false).ok(), face, plane: OnceCell::new(), middle: OnceCell::new(), point: OnceCell::new(), area: OnceCell::new(), edges: OnceCell::new() });
+        PartFaces { faces: faces.collect(), shape: shape.clone() }
+    }
+}
+
+impl PartFace {
+    /// Its surface's plane, if it has one.
+    fn plane(&self) -> Option<&k::Plane> {
+        let plane = || match self.face.face_surface() {
+            Ok(k::Surface::Plane(pl)) => Some(pl),
+            _ => None,
+        };
+        self.plane.get_or_init(plane).as_ref()
+    }
+
+    /// Its centroid and the outward normal there.
+    fn middle(&self) -> Option<(DVec3, DVec3)> {
+        *self.middle.get_or_init(|| {
+            let c = self.face.centroid().ok()?;
+            Some((c, self.face.normal_at_point(c).ok()?.normalize_or_zero()))
+        })
+    }
+
+    /// A point on it and the outward normal there.
+    fn point(&self) -> Option<(DVec3, DVec3)> {
+        *self.point.get_or_init(|| face_normal_near(&self.face, point_on_face(&self.face)?))
+    }
+
+    fn area(&self) -> Option<f64> {
+        *self.area.get_or_init(|| self.face.area().ok())
+    }
+
+    /// Whether `p` lies on the face.
+    fn holds(&self, p: DVec3, tol: f64) -> bool {
+        in_box(self.bounds.as_ref(), p, tol) && k::make_vertex(p).and_then(|v| k::distance(&self.face, &v)).is_ok_and(|d| d.distance < tol)
+    }
+
+    /// Whether `p` lies on its outline.
+    fn holds_on_edge(&self, p: DVec3, tol: f64) -> bool {
+        let edges = self.edges.get_or_init(|| self.face.edges().into_iter().map(|e| (e.bounding_box(false).ok(), e)).collect());
+        k::make_vertex(p).is_ok_and(|v| edges.iter().any(|(b, e)| in_box(b.as_ref(), p, tol) && k::distance(e, &v).is_ok_and(|d| d.distance < tol)))
+    }
+}
+
+/// Whether `p` can be in what `bounds` holds (always, without bounds).
+fn in_box(bounds: Option<&k::BoundingBox>, p: DVec3, tol: f64) -> bool {
+    bounds.is_none_or(|b| boxes_meet(b, &k::BoundingBox { min: p, max: p }, tol))
+}
+
+/// Whether the plane through `o` along `n` comes within `tol` of a box.
+fn plane_meets(b: &k::BoundingBox, o: DVec3, n: DVec3, tol: f64) -> bool {
+    (b.center() - o).dot(n).abs() <= (b.size() * 0.5).dot(n.abs()) + tol
 }
 
 /// Whether two boxes meet (within `tol`).
@@ -1324,7 +1398,7 @@ fn pinched(body: &Body, old: &BTreeSet<&Name>) -> bool {
         [a, b] => Some((a.min(b), a.max(b))),
         _ => None,
     }).collect();
-    let mut shared: std::collections::BTreeMap<(u32, u32), Vec<usize>> = std::collections::BTreeMap::new();
+    let mut shared: BTreeMap<(u32, u32), Vec<usize>> = BTreeMap::new();
     for (v, fs) in vf.iter().enumerate() {
         for (i, &a) in fs.iter().enumerate() {
             for &b in &fs[i + 1..] {
@@ -1410,14 +1484,14 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
         }
         let targets: Vec<usize> = groups.iter().filter_map(|(id, _)| index_of_body(ev, id)).collect();
         // Each seed re-run once (a mirror of mirrors re-runs the inner ones, each its own seeds).
+        let parts: Vec<PartFaces> = targets.iter().map(|&bi| PartFaces::new(&ev.ctx.bodies[bi].shape)).collect();
         let seeds: Vec<(FeatureId, Shape)> = if groups.is_empty() { Vec::new() } else { group.iter().filter_map(|&g| seed_tool(ev, g).map(|t| (g, t))).collect() };
         let tools: Vec<Shape> = seeds.iter().map(|(_, t)| t.clone()).collect();
-        if let Some((id, fs)) = groups.first()
-            && let Some(bi) = index_of_body(ev, id)
-            && seeds.iter().any(|(g, t)| copies_fail(ev, *g, t, &targets, instances))
+        if let Some((_, fs)) = groups.first()
+            && let Some(part) = parts.first()
+            && seeds.iter().any(|(g, t)| copies_fail(ev, *g, t, (&targets, &parts), instances))
         {
-            let body = ev.ctx.bodies[bi].clone();
-            ev.error_shapes = failed_instances(&tools, &body, fs, instances);
+            ev.error_shapes = failed_instances(&tools, part, fs, instances);
             return crate::regen::eval::err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
         }
         // Whether the features only add, or only remove.
@@ -1426,8 +1500,10 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
             _ => None,
         }).collect();
         let adds = [("ADD", true), ("REMOVE", false)].into_iter().find(|(o, _)| ops.len() == 1 && ops.contains(o)).map(|x| x.1);
-        for (id, fs) in groups {
+        for ((id, fs), part) in groups.into_iter().zip(&parts) {
             found = true;
+            let now = index_of_body(ev, &id).map(|bi| &ev.ctx.bodies[bi].shape).filter(|s| !s.is_same(&part.shape)).map(PartFaces::new);
+            let part = now.as_ref().unwrap_or(part);
             // Live "psb flush wall" W1: a wall flush with the part (the
             // feature owns only its caps across the pattern direction) fails
             // from 3 instances; with 2 the copy moves the cap (Parasolid).
@@ -1436,22 +1512,19 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
             {
                 let body = ev.ctx.bodies[bi].clone();
                 if instances.len() > 1 {
-                    ev.error_shapes = failed_instances(&tools, &body, &fs, instances);
+                    ev.error_shapes = failed_instances(&tools, part, &fs, instances);
                     return crate::regen::eval::err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
                 }
                 let caps: Vec<Shape> = fs.iter().filter_map(|&i| body.shape.sub_shape(ShapeType::Face, i).ok()).collect();
                 let res = k::offset_faces(&body.shape, &caps, step).map_err(|_| fe(SWITCH_TO_PER_INSTANCE))?;
                 let offset_role = |n: &Name| Role::Offset(n.clone());
-                let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &std::collections::BTreeMap::new(), Some(&offset_role));
+                let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), Some(&offset_role));
                 ev.replace_body(bi, res.shape, names);
                 continue;
             }
-            let merged = index_of_body(ev, &id).and_then(|bi| (!tools.is_empty()).then(|| tools.iter().flat_map(|t| merged_faces(t, &ev.ctx.bodies[bi], &fs)).collect::<BTreeSet<usize>>().into_iter().collect::<Vec<usize>>()));
-            if let Some(bi) = index_of_body(ev, &id)
-                && face_pattern_fails(&ev.ctx.bodies[bi], &fs, instances, merged.as_deref())
-            {
-                let body = ev.ctx.bodies[bi].clone();
-                ev.error_shapes = failed_instances(&tools, &body, &fs, instances);
+            let merged = (!tools.is_empty()).then(|| tools.iter().flat_map(|t| merged_faces(t, part, &fs)).collect::<BTreeSet<usize>>().into_iter().collect::<Vec<usize>>());
+            if face_pattern_fails(part, &fs, instances, merged.as_deref()) {
+                ev.error_shapes = failed_instances(&tools, part, &fs, instances);
                 return crate::regen::eval::err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
             }
             pattern_faces(ev, &id, &fs, instances, false, adds)?;
@@ -1476,13 +1549,13 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
 /// seed's whole tool body moved there, plus the part's faces the seed merged
 /// into (a coplanar face of the part running on into the tool is the
 /// feature's face too in Parasolid: the user's flush side) moved likewise.
-fn failed_instances(tools: &[Shape], body: &Body, fs: &[usize], instances: &[Instance]) -> Vec<Shape> {
+fn failed_instances(tools: &[Shape], part: &PartFaces, fs: &[usize], instances: &[Instance]) -> Vec<Shape> {
     let mut ghost: Vec<Shape> = Vec::new();
     if tools.is_empty() {
-        ghost.extend(fs.iter().filter_map(|&i| body.shape.sub_shape(ShapeType::Face, i).ok()));
+        ghost.extend(fs.iter().filter_map(|&i| part.faces.get(i)).map(|f| f.face.clone()));
     }
     for tool in tools {
-        ghost.extend(merged_faces(tool, body, fs).into_iter().filter_map(|i| body.shape.sub_shape(ShapeType::Face, i).ok()));
+        ghost.extend(merged_faces(tool, part, fs).into_iter().map(|i| part.faces[i].face.clone()));
         ghost.push(tool.clone());
     }
     let seed = Shape::compound(&ghost);
@@ -1532,8 +1605,8 @@ fn touching_features(ev: &EvalCtx, feats: &[FeatureId]) -> Vec<Vec<FeatureId>> {
 /// sharing part of its outline (Parasolid merges them; the merged face is
 /// the feature's too). A tool face wholly inside a face of the part (a rib
 /// sketched on the block's bottom plane) leaves that face as it was.
-fn merged_faces(tool: &Shape, body: &Body, fs: &[usize]) -> Vec<usize> {
-    let tol = 1e-7_f64.max(body.shape.bounding_box(false).map(|b| b.diagonal() * 1e-9).unwrap_or(0.0));
+fn merged_faces(tool: &Shape, part: &PartFaces, fs: &[usize]) -> Vec<usize> {
+    let tol = 1e-7_f64.max(part.shape.bounding_box(false).map(|b| b.diagonal() * 1e-9).unwrap_or(0.0));
     let tool_planes: Vec<(DVec3, DVec3, DVec3, f64, Vec<DVec3>)> = tool
         .faces()
         .iter()
@@ -1553,29 +1626,18 @@ fn merged_faces(tool: &Shape, body: &Body, fs: &[usize]) -> Vec<usize> {
             Some((pl.origin, t.normal_at_point(c).ok()?.normalize_or_zero(), c, t.area().ok()?, outline))
         })
         .collect();
-    (0..body.faces.len())
-        .filter(|i| !fs.contains(i))
-        .filter(|&i| {
-            let Ok(face) = body.shape.sub_shape(ShapeType::Face, i) else { return false };
-            let Ok(k::Surface::Plane(pl)) = face.face_surface() else { return false };
-            // In a tool face's plane at all (its centroid and area only then: most faces aren't).
-            let pn = pl.normal.normalize_or_zero();
-            if !tool_planes.iter().any(|(o, tn, ..)| tn.dot(pn).abs() > 1.0 - 1e-9 && (*o - pl.origin).dot(pn).abs() < tol) {
-                return false;
-            }
-            let (Ok(c), Ok(area)) = (face.centroid(), face.area()) else { return false };
-            let Ok(n) = face.normal_at_point(c) else { return false };
-            let n = n.normalize_or_zero();
-            let on_edge = |p: &DVec3| k::make_vertex(*p).is_ok_and(|v| face.edges().iter().any(|e| k::distance(e, &v).is_ok_and(|d| d.distance < tol)));
-            tool_planes.iter().any(|(o, tn, tc, ta, outline)| {
-                tn.dot(n) > 1.0 - 1e-9
-                    && (*o - c).dot(n).abs() < tol
-                    && area > ta * (1.0 + 1e-6)
-                    && k::make_vertex(*tc).and_then(|v| k::distance(&face, &v)).is_ok_and(|d| d.distance < tol)
-                    && outline.iter().any(on_edge)
-            })
-        })
-        .collect()
+    let carries_on = |f: &PartFace| {
+        let Some(pl) = f.plane() else { return false };
+        // In a tool face's plane and over its middle at all (its centroid and area only then: most faces aren't).
+        let pn = pl.normal.normalize_or_zero();
+        if !tool_planes.iter().any(|(o, tn, tc, ..)| tn.dot(pn).abs() > 1.0 - 1e-9 && (*o - pl.origin).dot(pn).abs() < tol && in_box(f.bounds.as_ref(), *tc, tol)) {
+            return false;
+        }
+        let (Some((c, n)), Some(area)) = (f.middle(), f.area()) else { return false };
+        tool_planes.iter().any(|(o, tn, tc, ta, outline)| tn.dot(n) > 1.0 - 1e-9 && (*o - c).dot(n).abs() < tol && area > ta * (1.0 + 1e-6) && f.holds(*tc, tol) && outline.iter().any(|p| f.holds_on_edge(*p, tol)))
+    };
+    let fs: BTreeSet<usize> = fs.iter().copied().collect();
+    (0..part.faces.len()).filter(|i| !fs.contains(i) && carries_on(&part.faces[*i])).collect()
 }
 
 /// The solid a feature adds or removes, evaluated as New where it stands.
@@ -1671,11 +1733,11 @@ const NO_GEOMETRY_FROM_FEATURES: &str = "Selected features do not create any geo
 /// - an instance's boundary leaves the surfaces it has to attach to (a hole
 ///   on the block's corner, its edges on the side planes, patterned along
 ///   them: qa4 F12).
-fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merged: Option<&[usize]>) -> bool {
+fn face_pattern_fails(part: &PartFaces, faces: &[usize], instances: &[Instance], merged: Option<&[usize]>) -> bool {
     let sel: BTreeSet<u32> = faces.iter().map(|f| *f as u32).collect();
-    let Ok(ef) = body.shape.edge_faces() else { return false };
+    let Ok(ef) = part.shape.edge_faces() else { return false };
     let probes: Vec<DMat4> = [instances.first(), instances.last()].into_iter().flatten().map(|i| i.t.matrix()).collect();
-    let tol = 1e-7_f64.max(body.shape.bounding_box(false).map(|b| b.diagonal() * 1e-9).unwrap_or(0.0));
+    let tol = 1e-7_f64.max(part.shape.bounding_box(false).map(|b| b.diagonal() * 1e-9).unwrap_or(0.0));
     // A face the seed merged into is the feature's too, so the copies carry
     // it along: each must land in the plane of another face of the part,
     // facing the same way, to merge into it (qa5 ADV9: a gusset on the
@@ -1684,30 +1746,20 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
     // the fins' sides) or into empty space (the fins' front wall moved
     // back) it can't be placed.
     let merged = merged.filter(|m| !m.is_empty());
-    let planes: Vec<(usize, DVec3, DVec3)> = match merged {
-        Some(_) => (0..body.faces.len())
-            .filter_map(|i| {
-                let face = body.shape.sub_shape(ShapeType::Face, i).ok()?;
-                let k::Surface::Plane(_) = face.face_surface().ok()? else { return None };
-                let c = face.centroid().ok()?;
-                Some((i, c, face.normal_at_point(c).ok()?.normalize_or_zero()))
-            })
-            .collect(),
-        None => Vec::new(),
-    };
     for &m in merged.unwrap_or_default() {
-        let Some(&(_, c, n)) = planes.iter().find(|p| p.0 == m) else { continue };
+        let Some((c, n)) = part.faces.get(m).filter(|f| f.plane().is_some()).and_then(PartFace::middle) else { continue };
         let lands = |t: &DMat4| {
             let (c2, n2) = (t.transform_point3(c), t.transform_vector3(n).normalize_or_zero());
-            planes.iter().any(|&(i, o, nf)| i != m && nf.dot(n2) > 1.0 - 1e-9 && (o - c2).dot(n2).abs() < tol)
+            let on_plane = |f: &PartFace| f.bounds.as_ref().is_none_or(|b| plane_meets(b, c2, n2, tol)) && f.plane().is_some() && f.middle().is_some_and(|(o, nf)| nf.dot(n2) > 1.0 - 1e-9 && (o - c2).dot(n2).abs() < tol);
+            part.faces.iter().enumerate().any(|(i, f)| i != m && on_plane(f))
         };
         if !probes.iter().all(lands) {
             return true;
         }
     }
     let (mut convex, mut concave) = (false, false);
-    // The part's other faces with their boxes, once (for copies landing on another face).
-    let faces_with_boxes: std::cell::OnceCell<Vec<(k::BoundingBox, Shape)>> = std::cell::OnceCell::new();
+    // Each other face's own edges, once.
+    let mut rims: BTreeMap<u32, Vec<(Option<k::BoundingBox>, Shape)>> = BTreeMap::new();
     for (e, fs) in ef.iter().enumerate() {
         let [a, b] = fs[..] else { continue };
         let (s, o) = match (sel.contains(&a), sel.contains(&b)) {
@@ -1722,7 +1774,7 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
         // Without the seed's tool, merged faces show as a boss meeting the
         // part along concave edges and its continuations along convex ones.
         if merged.is_none() {
-            match edge_convexity(body, e, s as usize, o as usize) {
+            match edge_convexity(part, e, s as usize, o as usize) {
                 1 => convex = true,
                 -1 => concave = true,
                 _ => {}
@@ -1733,7 +1785,7 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
         }
         // The edge, moved by the instances, still on the other face's surface, or on another face of the part (a hole
         // in a side wall mirrored onto the opposite wall: asm-tvc-mount's Mirror 4).
-        let (Ok(edge), Ok(other)) = (body.shape.sub_shape(ShapeType::Edge, e), body.shape.sub_shape(ShapeType::Face, o as usize)) else { continue };
+        let (Ok(edge), Some(other)) = (part.shape.sub_shape(ShapeType::Edge, e), part.faces.get(o as usize)) else { continue };
         let Ok(info) = edge.edge_info() else { continue };
         let Ok(mid) = edge.point_at((info.first_param + info.last_param) * 0.5) else { continue };
         // A boss's foot (a concave edge) clear of the other face's own edges must not land just touching them, inside
@@ -1742,20 +1794,22 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
         // about the corner, 0.27 mm: circular-pattern-feature-boss-reapply-ok) or hanging over (oracle_p1 LP2) it is.
         // Inside counts the seed's own foot too, under the part: the copy overlapping its seed (the boss 10 mm right of
         // the block's middle, its copy 6 mm on at the side) lands partly where the seed stands.
-        if edge_convexity(body, e, s as usize, o as usize) == -1 {
-            let rims: Vec<Shape> = ef
-                .iter()
-                .enumerate()
-                .filter(|(i, gs)| *i != e && gs.contains(&o) && !gs.iter().any(|g| sel.contains(g)))
-                .filter_map(|(i, _)| body.shape.sub_shape(ShapeType::Edge, i).ok())
-                .collect();
-            let near = |a: &Shape| rims.iter().any(|r| k::distance(a, r).is_ok_and(|d| d.distance < tol));
+        if edge_convexity(part, e, s as usize, o as usize) == -1 {
+            let rims = rims.entry(o).or_insert_with(|| {
+                let own = ef.iter().enumerate().filter(|(_, gs)| gs.contains(&o) && !gs.iter().any(|g| sel.contains(g)));
+                own.filter_map(|(i, _)| part.shape.sub_shape(ShapeType::Edge, i).ok()).map(|r| (r.bounding_box(false).ok(), r)).collect()
+            });
+            let near = |a: &Shape| {
+                let bounds = a.bounding_box(false).ok();
+                let apart = |b: &Option<k::BoundingBox>| bounds.as_ref().zip(b.as_ref()).is_some_and(|(a, b)| !boxes_meet(a, b, tol));
+                rims.iter().any(|(b, r)| !apart(b) && k::distance(a, r).is_ok_and(|d| d.distance < tol))
+            };
             let inside = |a: &Shape| {
                 a.edge_info().is_ok_and(|i| {
                     (0..=16).all(|j| {
                         a.point_at(i.first_param + (i.last_param - i.first_param) * j as f64 / 16.0).is_ok_and(|p| {
-                            k::make_vertex(p).and_then(|v| k::distance(&other, &v)).is_ok_and(|d| d.distance < tol)
-                                || (on_surface(&other, p, tol) && body.shape.classify_point(p, tol).is_ok_and(|c| c == k::PointClass::Inside))
+                            other.holds(p, tol)
+                                || (on_surface(&other.face, p, tol) && part.shape.classify_point(p, tol).is_ok_and(|c| c == k::PointClass::Inside))
                         })
                     })
                 })
@@ -1764,26 +1818,20 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
                 return true;
             }
         }
-        let on_part = |p: DVec3| {
-            let others = faces_with_boxes.get_or_init(|| {
-                (0..body.faces.len()).filter(|i| !sel.contains(&(*i as u32))).filter_map(|i| body.shape.sub_shape(ShapeType::Face, i).ok()).filter_map(|f| Some((f.bounding_box(false).ok()?, f))).collect()
-            });
-            let near = |b: &k::BoundingBox| (b.min - DVec3::splat(tol)).cmple(p).all() && p.cmple(b.max + DVec3::splat(tol)).all();
-            others.iter().any(|(b, f)| near(b) && k::make_vertex(p).and_then(|v| k::distance(f, &v)).is_ok_and(|d| d.distance < tol))
-        };
+        let on_part = |p: DVec3| part.faces.iter().enumerate().any(|(i, f)| f.bounds.is_some() && !sel.contains(&(i as u32)) && f.holds(p, tol));
         // (A convex edge, a cut's rim, may land in empty space: there the cut removes nothing (qa
         // PATTERN-AFTER-INSERTED-CHAMFER: a hole whose rim a chamfer took, patterned into a shelled tray's cavity: live
         // cuts the floor). A boss's foot there would float.)
-        let convex_edge = std::cell::OnceCell::new();
+        let convex_edge = OnceCell::new();
         // Only a sharp edge (a rim) may land on another face: a round's tangent edge there would need the corner it
         // took (live kern M1: a corner fillet mirrored to the far corner, "Could not create all instances as entered").
-        let sharp = || edge_convexity(body, e, s as usize, o as usize) != 0;
+        let sharp = || edge_convexity(part, e, s as usize, o as usize) != 0;
         let outside = |p: DVec3| {
-            *convex_edge.get_or_init(|| edge_convexity(body, e, s as usize, o as usize) == 1) && body.shape.classify_point(p, tol).is_ok_and(|c| c == k::PointClass::Outside)
+            *convex_edge.get_or_init(|| edge_convexity(part, e, s as usize, o as usize) == 1) && part.shape.classify_point(p, tol).is_ok_and(|c| c == k::PointClass::Outside)
         };
         if probes.iter().any(|m| {
             let p = m.transform_point3(mid);
-            !on_surface(&other, p, tol) && !(sharp() && on_part(p)) && !outside(p)
+            !on_surface(&other.face, p, tol) && !(sharp() && on_part(p)) && !outside(p)
         }) {
             return true;
         }
@@ -1797,7 +1845,7 @@ fn face_pattern_fails(body: &Body, faces: &[usize], instances: &[Instance], merg
 /// all off the part (O3's one copy, M2). Some copies off the part are skipped,
 /// added (oracle_p1 CV1, CP2) or removed (O1). The seed's tool is the feature
 /// evaluated as New where it stands.
-fn copies_fail(ev: &EvalCtx, f: FeatureId, tool: &Shape, targets: &[usize], instances: &[Instance]) -> bool {
+fn copies_fail(ev: &EvalCtx, f: FeatureId, tool: &Shape, (targets, parts): (&[usize], &[PartFaces]), instances: &[Instance]) -> bool {
     let add = matches!(ev.features.iter().find(|x| x.id == f).and_then(|x| x.params.get("operationType")), Some(crate::params::ParamValue::Enum(o)) if o == "ADD");
     let mirror = verb(ev) == "mirror";
     let mut tools = vec![tool.clone()];
@@ -1825,32 +1873,35 @@ fn copies_fail(ev: &EvalCtx, f: FeatureId, tool: &Shape, targets: &[usize], inst
     // part's (psb's flush wall, live "psb (10-23) flush wall pattern": a wall
     // covering the block's end face, its sides one face with the block's,
     // patterned ×2 is OK).
-    let target_boxes: Vec<k::BoundingBox> = targets.iter().filter_map(|&bi| ev.ctx.bodies[bi].shape.bounding_box(false).ok()).collect();
+    let target_boxes: Vec<k::BoundingBox> = parts.iter().filter_map(|p| p.shape.bounding_box(false).ok()).collect();
     let copies: Vec<&k::BoundingBox> = boxes[1..].iter().flatten().collect();
-    (mirror || (add && !merged_into(ev, f, tool, targets))) && !copies.is_empty() && copies.iter().all(|b| !target_boxes.iter().any(|a| boxes_meet(a, b, 1e-7)))
+    (mirror || (add && !merged_into(ev, f, tool, (targets, parts)))) && !copies.is_empty() && copies.iter().all(|b| !target_boxes.iter().any(|a| boxes_meet(a, b, 1e-7)))
 }
 
 /// Whether a planar face of `tool` lies on a face of the target parts facing
 /// the same way and touching it (the two merged into one face; a face resting
 /// on the part faces the other way). The feature `f`'s own faces on the part
 /// (the seed itself) don't count.
-fn merged_into(ev: &EvalCtx, f: FeatureId, tool: &Shape, targets: &[usize]) -> bool {
+fn merged_into(ev: &EvalCtx, f: FeatureId, tool: &Shape, (targets, parts): (&[usize], &[PartFaces])) -> bool {
     let tol = 1e-9;
     tool.faces().iter().any(|tf| {
         let Ok(Some(tp)) = tf.face_plane() else { return false };
         let Some(c) = point_on_face(tf) else { return false };
         let Some((_, tn)) = face_normal_near(tf, c) else { return false };
-        targets.iter().any(|&bi| {
-            let body = &ev.ctx.bodies[bi];
-            body.shape.faces().iter().enumerate().filter(|(i, _)| body.faces.get(*i).is_none_or(|n| n.creator() != Some(f))).any(|(_, bf)| {
-                let Ok(Some(bp)) = bf.face_plane() else { return false };
-                if tp.normal.normalize().cross(bp.normal.normalize()).length() > 1e-9 || (tp.origin - bp.origin).dot(bp.normal.normalize()).abs() > tol {
-                    return false;
-                }
-                let Some(bc) = point_on_face(bf) else { return false };
-                let Some((_, bn)) = face_normal_near(bf, bc) else { return false };
-                tn.dot(bn) > 0.0 && k::distance(tf, bf).is_ok_and(|d| d.distance < tol)
-            })
+        let bounds = tf.bounding_box(false).ok();
+        let merges = |p: &PartFace| {
+            if bounds.as_ref().zip(p.bounds.as_ref()).is_some_and(|(a, b)| !boxes_meet(a, b, tol)) {
+                return false;
+            }
+            let Ok(Some(bp)) = p.face.face_plane() else { return false };
+            if tp.normal.normalize().cross(bp.normal.normalize()).length() > 1e-9 || (tp.origin - bp.origin).dot(bp.normal.normalize()).abs() > tol {
+                return false;
+            }
+            p.point().is_some_and(|(_, bn)| tn.dot(bn) > 0.0) && k::distance(tf, &p.face).is_ok_and(|d| d.distance < tol)
+        };
+        targets.iter().zip(parts).any(|(&bi, part)| {
+            let names = &ev.ctx.bodies[bi].faces;
+            part.faces.iter().enumerate().any(|(i, p)| names.get(i).is_none_or(|n| n.creator() != Some(f)) && merges(p))
         })
     })
 }
@@ -1882,8 +1933,9 @@ fn on_surface(face: &Shape, p: DVec3, tol: f64) -> bool {
 /// How faces `fa` and `fb` meet along edge `e`: +1 convex, -1 concave, 0
 /// tangent: the sign of (n_a × n_b) · t, t the edge's tangent as face `fa`
 /// runs it, n the outward normals.
-fn edge_convexity(body: &Body, e: usize, fa: usize, fb: usize) -> i32 {
-    let (Ok(edge), Ok(a), Ok(b)) = (body.shape.sub_shape(ShapeType::Edge, e), body.shape.sub_shape(ShapeType::Face, fa), body.shape.sub_shape(ShapeType::Face, fb)) else { return 0 };
+fn edge_convexity(part: &PartFaces, e: usize, fa: usize, fb: usize) -> i32 {
+    let (Ok(edge), Some(a), Some(b)) = (part.shape.sub_shape(ShapeType::Edge, e), part.faces.get(fa), part.faces.get(fb)) else { return 0 };
+    let (a, b) = (&a.face, &b.face);
     // The edge as face `fa` uses it (its orientation in that face: edges are handed out FORWARD since 4e9b054e, which
     // made a through hole's far rim read concave, qa PATTERN-HOLE-NOREAPPLY).
     let Ok(ea) = a.edge_orientation_in(&edge).and_then(|o| edge.oriented(o)) else { return 0 };
@@ -2732,5 +2784,30 @@ fn trace_tools(ev: &EvalCtx, target: &Shape, tools: &[Shape], add: bool) {
         let after = k::boolean(op, std::slice::from_ref(target), std::slice::from_ref(t), &k::BooleanOptions::default()).ok().and_then(|r| r.shape.volume().ok()).unwrap_or(f64::NAN);
         let c = t.centroid().unwrap_or(DVec3::NAN) * 1e3;
         trace(ev, format!("instance {i}: tool {:.6} mm³, {} faces, at ({:.3}, {:.3}, {:.3}) mm; alone it {} {:.6} mm³", t.volume().unwrap_or(f64::NAN) * 1e9, t.faces().len(), c.x, c.y, c.z, if add { "adds" } else { "removes" }, (after - before).abs() * 1e9));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_pattern_measures_only_the_faces_its_tool_can_meet() {
+        // A plate 200 x 50 x 2 mm with 2,000 teeth at its back.
+        let teeth = (0..=2000).map(|i| DVec3::new(0.2 - 1e-4 * i as f64, if i % 2 == 0 { 0.05 } else { 0.051 }, 0.0));
+        let outline: Vec<DVec3> = [DVec3::ZERO, DVec3::X * 0.2].into_iter().chain(teeth).collect();
+        let base = k::make_face_from_wire(&k::make_polyline(&outline, true).unwrap(), true).unwrap();
+        let part = PartFaces::new(&k::extrude(&base, DVec3::Z * 2e-3).unwrap().shape);
+        assert_eq!(part.faces.len(), 2005);
+        // Twelve blocks as high as the plate, flush with its front: its front, top and bottom run on into each.
+        for i in 1..=12 {
+            let a = DVec3::X * 0.01 * i as f64;
+            let tool = k::make_box_corners(a, a + DVec3::new(0.005, 0.01, 2e-3)).unwrap();
+            assert_eq!(merged_faces(&tool, &part, &[]).len(), 3, "block {i}");
+        }
+        let measured = |made: fn(&PartFace) -> bool| part.faces.iter().filter(|f| made(f)).count();
+        assert_eq!(measured(|f| f.area.get().is_some()), 3, "areas");
+        assert_eq!(measured(|f| f.middle.get().is_some()), 3, "centroids");
+        assert_eq!(measured(|f| f.edges.get().is_some()), 3, "outlines");
     }
 }

@@ -345,3 +345,57 @@ fn overhanging_wall_feature_pattern_matches_onshape() {
     let inside = |x: f64, y: f64| matches!(solids[0].shape.classify_point(glam::DVec3::new(x, y, 0.005), 1e-9), Ok(noshape_kernel::PointClass::Inside));
     assert!(inside(0.00025, -0.0005) && inside(0.00225, -0.0005) && !inside(0.00125, -0.0005));
 }
+
+/// Six pads in a row stand on a plate with 400 sides; twelve copies of the one Extrude that made them, not reapplied
+/// (the user's board: 72 pads on 5,000 faces took 22.5 s, all of it in the checks).
+#[test]
+fn a_pattern_of_pads_on_a_plate_with_many_sides() {
+    let mut s = Studio { ps: PartStudio::new(), units: UnitPrefs::default() };
+    let sides = 400;
+    let mut outline = noshape_sketch::Sketch::new();
+    let corner = |i: usize| DVec2::from_angle(std::f64::consts::TAU * i as f64 / sides as f64) * if i.is_multiple_of(2) { 0.1 } else { 0.099 };
+    let pts: Vec<_> = (0..sides).map(|i| outline.add_point(corner(i))).collect();
+    for i in 0..sides {
+        outline.add_line_between(pts[i], pts[(i + 1) % sides]).unwrap();
+    }
+    let plate = s.region(outline);
+    s.add("extrude", &[("entities", q(vec![plate])), ("depth", e("2 mm")), ("operationType", en("NEW"))]);
+    let mut pads = noshape_sketch::Sketch::new();
+    for i in 0..6 {
+        let (x, y) = (-0.03 + 0.01 * i as f64, -0.05);
+        let p = [(x, y), (x + 0.004, y), (x + 0.004, y + 0.002), (x, y + 0.002)].map(|(x, y)| pads.add_point(DVec2::new(x, y)));
+        for j in 0..4 {
+            pads.add_line_between(p[j], p[(j + 1) % 4]).unwrap();
+        }
+    }
+    let sketch = match s.region(pads) {
+        Reference::SketchRegion { sketch, .. } => sketch,
+        _ => unreachable!(),
+    };
+    let regions = s.regen().display.sketches.iter().find(|x| x.feature == sketch).unwrap().regions.iter().map(|r| Reference::SketchRegion { sketch, key: r.key.clone() }).collect();
+    let pads = s.add(
+        "extrude",
+        &[("entities", q(regions)), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true)), ("startOffset", ParamValue::Bool(true)), ("startOffsetBound", en("BLIND")), ("startOffsetDistance", e("2 mm")), ("depth", e("0.1 mm"))],
+    );
+    s.add(
+        "linearPattern",
+        &[
+            ("patternType", en("FEATURE")),
+            ("instanceFunction", q(vec![Reference::Feature(pads)])),
+            ("directionOne", q(vec![Reference::Plane(DatumPlane::Front)])),
+            ("oppositeDirection", ParamValue::Bool(true)),
+            ("distance", e("5 mm")),
+            ("instanceCount", e("12")),
+            ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true)),
+        ],
+    );
+    let r = s.regen();
+    assert!(matches!(status(&r).0, FeatureStatus::Ok), "{:?}", status(&r));
+    let solids: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).collect();
+    assert_eq!(solids.len(), 1);
+    assert_eq!(solids[0].shape.count(noshape_kernel::ShapeType::Face), sides + 2 + 5 * 72);
+    let plate = (0..sides).map(|i| corner(i).perp_dot(corner(i + 1)) / 2.0).sum::<f64>() * 2e-3;
+    let want = (plate + 72.0 * 0.004 * 0.002 * 1e-4) * 1e9;
+    let got = solids[0].shape.volume().unwrap() * 1e9;
+    assert!((got - want).abs() < 1e-4, "{got} against {want} mm³");
+}
