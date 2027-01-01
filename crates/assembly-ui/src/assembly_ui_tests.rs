@@ -745,6 +745,71 @@ fn enter_in_the_graphics_accepts_the_open_dialog(cx: &mut TestAppContext) {
     });
 }
 
+/// After an update (lead 01-01): what the earlier version kept of the saved document stands in under "Regenerating…",
+/// and the whole of it goes once this version's evaluation is in, here with one occurrence less.
+#[gpui::test]
+fn an_earlier_versions_picture_of_an_assembly_goes_whole(cx: &mut TestAppContext) {
+    const TEST: &str = "an_earlier_versions_picture_of_an_assembly_goes_whole";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    crate::display_cache::enable(None);
+    let (window, view) = pattern_assembly(cx, "after-an-update");
+    fn until(cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, mut done: impl FnMut(&mut TestAppContext) -> bool) {
+        for _ in 0..3000 {
+            if done(cx) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            draw(cx, window);
+        }
+        panic!("{what}");
+    }
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).result.occurrences.iter().map(|o| (o.instance_name.clone(), o.transform)).collect::<Vec<_>>());
+    until(cx, window, "evaluated", |cx| cx.update(|cx| view.read(cx).ui.real_result_in) && shown(cx).len() == 3);
+    let earlier = cx.update(|cx| view.read(cx).result.clone());
+    let theirs = shown(cx);
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Delete : Linear pattern 1", cx, |a| {
+        let id = a.patterns[0].id;
+        noshape_ops::assembly::delete_mate(a, id);
+    })));
+    until(cx, window, "without the pattern", |cx| shown(cx).len() == 2);
+    let ours = shown(cx);
+    until(cx, window, "kept", |cx| cx.update(|cx| view.read(cx).ui.cache_save_task.is_none()));
+
+    let reopen = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        (v.ui.real_result_in, v.ui.cache_checked, v.ui.cache_key, v.ui.cache_save_task) = (false, false, None, None);
+        super::open::keep_as_another_build(v, &earlier, cx);
+        let (asm, _) = v.effective(cx).unwrap();
+        v.load_cached_result(&asm, w, cx);
+    })).unwrap();
+    for dark in [false, true] {
+        cx.update(|_| crate::theme::set_dark(dark));
+        reopen(cx);
+        until(cx, window, "the earlier version's picture", |cx| cx.update(|cx| view.read(cx).ui.cached_view));
+        assert_eq!(shown(cx), theirs);
+        assert!(cx.update(|cx| view.read(cx).render_regenerating_row().is_some()), "Regenerating… shown");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Fastened, w, cx))).unwrap();
+        cx.update(|cx| {
+            let v = view.read(cx);
+            assert!(v.mate.is_none(), "no mate on the picture");
+            assert_eq!(v.message.as_ref().map(|(_, m)| m.as_str()), Some(crate::display_cache::WAITING));
+        });
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.ui.after_eval = None;
+            v.schedule_eval(w, cx);
+        })).unwrap();
+        until(cx, window, "this version's evaluation", |cx| {
+            let now = shown(cx);
+            assert!(now == theirs || now == ours, "one or the other, never a mix: {now:?}");
+            !cx.update(|cx| view.read(cx).ui.cached_view)
+        });
+        assert_eq!(shown(cx), ours);
+        assert!(cx.update(|cx| view.read(cx).render_regenerating_row().is_none() && view.read(cx).message.is_none()));
+    }
+}
+
 /// Lead 11-06, the display cache: an assembly's evaluation comes back from the cache with the same occurrences (meshes,
 /// placements) and instance tree; shown in its place the view is view-only (a mate asked for waits, the user told at
 /// once, "Regenerating…" at the top of the instance list), and the real evaluation replaces it and opens the mate.

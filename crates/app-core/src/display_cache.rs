@@ -1,13 +1,15 @@
 //! The display cache (lead 11-06: "how Onshape opens instantly"): a tab's last displayed model kept in the user cache
 //! directory, so opening it shows that model at once while the real regeneration runs (view-only until that lands).
 //! Keyed by the whole document's content, what the tab adds (its id, configuration, …) and the build, so an edit never
-//! shows a stale model; another build's display of the same content stands in too (a new release opens at once), as
-//! every cached display does only until the regeneration replaces it. Never in the .noshape: it made an 8 MB document
+//! shows a stale model; another build's display of the same content stands in too (a new release opens at once: a note
+//! finds it by the saved state, [`note_state`]), as every cached display does only until the regeneration replaces it. Never in the .noshape: it made an 8 MB document
 //! 82 MB (user 01-01; `noshape_store` takes out what older builds wrote there). In `paths::cache_dir()/displays`, at
 //! most [`CAP_BYTES`], the least recently used evicted.
 //! The studios keep their own snapshot types (Part Studio display, assembly occurrences, drawing sheets).
 
+use crate::display_layout::layout_of;
 use gpui_kit::*;
+use noshape_ops::session::{SavedState, Session};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::path::{Path, PathBuf};
@@ -15,8 +17,10 @@ use std::sync::{Arc, OnceLock};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-/// File header: the format of what follows (zstd-compressed bincode).
-const MAGIC: &[u8; 8] = b"NSDISP02";
+/// File header: the format of what follows (the value's layout, [`layout_of`], then zstd-compressed bincode).
+const MAGIC: &[u8; 8] = b"NSDISP03";
+/// The header of files up to 0.4.127: no layout follows.
+const MAGIC_WITHOUT_LAYOUT: &[u8; 8] = b"NSDISP02";
 /// The cache directory's size bound.
 const CAP_BYTES: u64 = 1 << 30;
 
@@ -44,22 +48,29 @@ pub fn default_dir() -> PathBuf {
     crate::paths::cache_dir().join("displays")
 }
 
-/// Where a tab's displays are kept: the cache directory, and the document whose last displays it notes.
+/// Where a tab's displays are kept: the cache directory, the document whose last displays it notes, and its saved
+/// state, by which another build's display of it is found.
 #[derive(Clone, Debug)]
 pub struct Shelf {
     pub dir: PathBuf,
     pub doc: Option<PathBuf>,
+    pub state: Option<SavedState>,
 }
 
 impl Shelf {
     /// The app's: the user cache directory and the document at `doc`.
     pub fn app(doc: &Path) -> Self {
-        Self { dir: default_dir(), doc: Some(doc.to_path_buf()) }
+        Self { dir: default_dir(), doc: Some(doc.to_path_buf()), state: None }
+    }
+
+    /// The app's, for the open document of `session`.
+    pub fn of(session: &Session) -> Self {
+        Self { state: Some(session.saved_state()), ..Self::app(&session.path) }
     }
 
     /// A directory only (tests).
     pub fn dir(dir: &Path) -> Self {
-        Self { dir: dir.to_path_buf(), doc: None }
+        Self { dir: dir.to_path_buf(), doc: None, state: None }
     }
 }
 
@@ -94,7 +105,12 @@ pub fn key(doc: &noshape_model::Document, slot: &impl Serialize, extra: &impl Se
 /// The key of a Part Studio tab's display at configuration `config` (`fine`: meshed for View in high quality); the
 /// Part Studio's own, which an assembly inserting it reads too.
 pub fn studio_key(doc: &noshape_model::Document, tab: noshape_model::document::TabId, config: &impl Serialize, fine: bool) -> Option<String> {
-    key(doc, &("part studio", tab), &(config, fine))
+    key(doc, &studio_slot(tab), &(config, fine))
+}
+
+/// A Part Studio tab's slot.
+pub fn studio_slot(tab: noshape_model::document::TabId) -> (&'static str, noshape_model::document::TabId) {
+    ("part studio", tab)
 }
 
 pub(crate) fn key_for(doc: &noshape_model::Document, slot: &impl Serialize, extra: &impl Serialize, build: &str) -> Option<String> {
@@ -104,8 +120,17 @@ pub(crate) fn key_for(doc: &noshape_model::Document, slot: &impl Serialize, extr
     let mut h = content_hash(|w| bincode::serialize_into(&mut *w, doc).ok()).or_else(|| content_hash(|w| serde_json::to_writer(&mut *w, doc).ok()))?;
     serde_json::to_writer(&mut h, slot).ok()?;
     serde_json::to_writer(&mut h, extra).ok()?;
-    let b = blake3::hash(build.as_bytes()).to_hex();
-    Some(format!("{tag}.{}.{}", h.finalize().to_hex(), &b[..16]))
+    Some(format!("{tag}.{}.{}", h.finalize().to_hex(), build_tag(build)))
+}
+
+/// A build as its keys end.
+fn build_tag(build: &str) -> String {
+    blake3::hash(build.as_bytes()).to_hex()[..16].to_string()
+}
+
+/// Whether this build made what `key` names.
+fn made_here(key: &str) -> bool {
+    key.rsplit_once('.').is_some_and(|(_, build)| build == build_tag(build_id()))
 }
 
 /// The hasher after `write` wrote the document into it (buffered: serializers write in small pieces).
@@ -259,30 +284,101 @@ fn take_early<T: 'static>(doc: &Path, tag: &str) -> Option<(String, T)> {
     Some((key, *v.downcast::<T>().ok()?))
 }
 
-/// Whether `v`, decoded from another build's `body`, encodes back to the same bytes: its type's layout unchanged
-/// (bincode isn't self-describing: a field added or retyped since reads as other values, not an error).
-fn same_layout<T: Serialize>(v: &T, body: &[u8]) -> bool {
-    let Some(raw) = body.strip_prefix(MAGIC.as_slice()).and_then(|b| zstd::decode_all(b).ok()) else { return false };
-    bincode::serialize(v).is_ok_and(|e| e == raw)
+/// A kept display's layout, if its file says, and its compressed value; None in a format this build doesn't know.
+fn parts(body: &[u8]) -> Option<(Option<&[u8]>, &[u8])> {
+    if let Some(packed) = body.strip_prefix(MAGIC_WITHOUT_LAYOUT.as_slice()) {
+        return Some((None, packed));
+    }
+    let (layout, packed) = body.strip_prefix(MAGIC.as_slice())?.split_at_checked(32)?;
+    Some((Some(layout), packed))
 }
 
-fn decode<T: DeserializeOwned>(bytes: &[u8]) -> Option<T> {
-    let body = bytes.strip_prefix(MAGIC.as_slice())?;
-    bincode::deserialize(&zstd::decode_all(body).ok()?).ok()
+fn decode<T: DeserializeOwned>(body: &[u8]) -> Option<T> {
+    bincode::deserialize(&zstd::decode_all(parts(body)?.1).ok()?).ok()
 }
 
-/// What is cached under `key`, if anything: this build's, else another's of the same content that reads as this
-/// build's type ([`same_layout`]).
+/// Another build's display, if it reads as what that build wrote: encoded again it is the same bytes, and its fields
+/// have the names they had there.
+fn decode_from_another_build<T: DeserializeOwned + Serialize>(body: &[u8]) -> Option<T> {
+    let (layout, packed) = parts(body)?;
+    let raw = zstd::decode_all(packed).ok()?;
+    let value: T = bincode::deserialize(&raw).ok()?;
+    if bincode::serialize(&value).ok()? != raw {
+        return None;
+    }
+    layout.is_none_or(|l| layout_of(&value).is_some_and(|own| own == l)).then_some(value)
+}
+
+/// What is cached under `key`, if anything, else another build's of the same content; what this build didn't make only
+/// when it reads as this build's type ([`decode_from_another_build`]).
 pub fn load<T: DeserializeOwned + Serialize>(shelf: &Shelf, key: &str) -> Option<T> {
     let own = path(&shelf.dir, key);
-    if let Some(v) = std::fs::read(&own).ok().and_then(|body| decode(&body)) {
+    if made_here(key)
+        && let Some(v) = std::fs::read(&own).ok().and_then(|body| decode(&body))
+    {
         used(shelf, key);
         return Some(v);
     }
-    same_content(&shelf.dir, key).into_iter().filter(|p| *p != own).find_map(|p| {
-        let body = std::fs::read(p).ok()?;
-        decode(&body).filter(|v| same_layout(v, &body))
-    })
+    let mut others = same_content(&shelf.dir, key);
+    others.sort_by_key(|p| *p != own);
+    others.into_iter().filter(|p| *p != own || !made_here(key)).find_map(|p| decode_from_another_build(&std::fs::read(p).ok()?))
+}
+
+/// The note of the display kept for the saved state of `shelf`'s document: named by the state's own bytes, which every
+/// build reads alike, not by a key, which changes with the document's types. `same` is what else the display depends on.
+fn note_path(shelf: &Shelf, state: &SavedState, slot: &impl Serialize, same: &impl Serialize) -> Option<PathBuf> {
+    let mut h = blake3::Hasher::new();
+    h.update(state.id()?.as_bytes());
+    serde_json::to_writer(&mut h, same).ok()?;
+    Some(shelf.dir.join(format!("{}.{}.same", slot_tag(slot)?, h.finalize().to_hex())))
+}
+
+/// Notes that `key`'s display is that of `doc` as it is saved, so the next build finds it; nothing when something in
+/// `doc` isn't saved.
+pub fn note_state(shelf: &Shelf, doc: &noshape_model::Document, slot: &impl Serialize, same: &impl Serialize, key: &str) {
+    let Some(state) = &shelf.state else { return };
+    let Some(note) = note_path(shelf, state, slot, same) else { return };
+    if std::fs::read_to_string(&note).is_ok_and(|noted| noted == key) {
+        touch(&note);
+        return;
+    }
+    if state.holds(doc)
+        && let Err(e) = write_whole(&note, key.as_bytes())
+    {
+        log::warn!("could not note the display of the saved state: {e}");
+    }
+}
+
+/// The key of the display noted for `doc`, if `doc` is exactly its saved state.
+fn noted_key(shelf: &Shelf, doc: &noshape_model::Document, slot: &impl Serialize, same: &impl Serialize) -> Option<String> {
+    let state = shelf.state.as_ref()?;
+    let noted = std::fs::read_to_string(note_path(shelf, state, slot, same)?).ok()?;
+    let is_key = noted.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.') && tag(&noted) == slot_tag(slot)?;
+    (is_key && contains(shelf, &noted) && state.holds(doc)).then_some(noted)
+}
+
+/// The key to show a display from while `key`'s is made: `key` itself once this build kept it, else the one noted for
+/// the same saved state ([`note_state`]), whichever build made it.
+pub fn kept_key(shelf: &Shelf, doc: &noshape_model::Document, slot: &impl Serialize, same: &impl Serialize, key: &str) -> String {
+    let noted = || noted_key(shelf, doc, slot, same);
+    Some(key).filter(|key| !contains(shelf, key)).and_then(|_| noted()).unwrap_or_else(|| key.to_string())
+}
+
+/// A value kept as JSON inside the file (document data's serde attributes need a self-describing format): what another
+/// build renamed or retyped in it is told by its text.
+pub struct Json<T>(pub T);
+
+impl<T: Serialize> Serialize for Json<T> {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_bytes(&serde_json::to_vec(&self.0).map_err(serde::ser::Error::custom)?)
+    }
+}
+
+impl<'de, T: DeserializeOwned> serde::Deserialize<'de> for Json<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let text = Vec::<u8>::deserialize(d)?;
+        noshape_model::deep_names::read_json(&text).map(Json).map_err(serde::de::Error::custom)
+    }
 }
 
 /// The files of `key`'s content, whichever build made them.
@@ -298,19 +394,35 @@ fn same_content(dir: &Path, key: &str) -> Vec<PathBuf> {
 
 /// `key`'s file was shown: its use time refreshed for the eviction, and decoded early when its document next opens.
 fn used(shelf: &Shelf, key: &str) {
-    if let Ok(f) = std::fs::File::options().write(true).open(path(&shelf.dir, key)) {
-        let _ = f.set_modified(std::time::SystemTime::now());
-    }
+    touch(&path(&shelf.dir, key));
     note_last(shelf, key);
 }
 
-/// `load` of `key(doc, slot, extra)`, the slot's last display decoded as the document opened (`decode_early`) or
-/// meanwhile on a thread of its own, used only if it is that key's. Returns the key too.
-pub fn load_for<T: DeserializeOwned + Serialize + Send + 'static>(shelf: &Shelf, doc: &noshape_model::Document, slot: &impl Serialize, extra: &impl Serialize) -> Option<(String, T)> {
-    load_keyed(shelf, slot, || key(doc, slot, extra))
+fn touch(file: &Path) {
+    if let Ok(f) = std::fs::File::options().write(true).open(file) {
+        let _ = f.set_modified(std::time::SystemTime::now());
+    }
 }
 
-fn load_keyed<T: DeserializeOwned + Serialize + Send + 'static>(shelf: &Shelf, slot: &impl Serialize, key: impl FnOnce() -> Option<String>) -> Option<(String, T)> {
+/// `load` of `key(doc, slot, extra)`, the slot's last display decoded as the document opened (`decode_early`) or
+/// meanwhile on a thread of its own, used only if it is that key's; else what `same` finds ([`kept_key`]). Returns the
+/// key too.
+pub fn load_for<T: DeserializeOwned + Serialize + Send + 'static>(
+    shelf: &Shelf,
+    doc: &noshape_model::Document,
+    slot: &impl Serialize,
+    extra: &impl Serialize,
+    same: Option<&impl Serialize>,
+) -> Option<(String, T)> {
+    load_keyed(shelf, slot, || key(doc, slot, extra), |key| same.map(|same| kept_key(shelf, doc, slot, same, key)))
+}
+
+fn load_keyed<T: DeserializeOwned + Serialize + Send + 'static>(
+    shelf: &Shelf,
+    slot: &impl Serialize,
+    key: impl FnOnce() -> Option<String>,
+    kept: impl FnOnce(&str) -> Option<String>,
+) -> Option<(String, T)> {
     let early = shelf.doc.as_deref().zip(slot_tag(slot)).and_then(|(d, tag)| match take_early::<T>(d, &tag) {
         Some((stored, v)) => Some((stored, Decoding::Done(v))),
         None => {
@@ -329,7 +441,7 @@ fn load_keyed<T: DeserializeOwned + Serialize + Send + 'static>(shelf: &Shelf, s
         used(shelf, &key);
         return Some((key, v));
     }
-    let value = load(shelf, &key)?;
+    let value = load(shelf, kept(&key).as_deref().unwrap_or(&key))?;
     Some((key, value))
 }
 
@@ -352,6 +464,7 @@ impl<T> Decoding<T> {
 pub fn store<T: Serialize>(shelf: &Shelf, key: &str, value: &T) -> std::io::Result<()> {
     let raw = bincode::serialize(value).map_err(std::io::Error::other)?;
     let mut bytes = MAGIC.to_vec();
+    bytes.extend(layout_of(value).unwrap_or_default());
     bytes.extend(zstd::encode_all(raw.as_slice(), 1)?);
     if let Some(doc) = &shelf.doc {
         prefetched().lock().remove(doc);
@@ -448,7 +561,7 @@ fn evict(dir: &Path, cap: u64) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Shelf, build_id_of, evict, key_for, load, path, store, variant};
+    use super::{Shelf, build_id, build_id_of, evict, kept_key, key_for, load, note_state, path, store, variant};
 
     use noshape_ui::{SPINNER_TURN, spinner_arcs};
 
@@ -494,7 +607,7 @@ mod tests {
         store(&shelf, "k1", &(vec![1u32, 2, 3], "x".to_string())).unwrap();
         assert_eq!(load::<(Vec<u32>, String)>(&shelf, "k1"), Some((vec![1, 2, 3], "x".to_string())));
         assert_eq!(load::<(Vec<u32>, String)>(&shelf, "k2"), None);
-        std::fs::write(path(&d, "k1"), b"NSDISP02garbage").unwrap();
+        std::fs::write(path(&d, "k1"), b"NSDISP03garbage").unwrap();
         assert_eq!(load::<(Vec<u32>, String)>(&shelf, "k1"), None);
         let _ = std::fs::remove_dir_all(&d);
     }
@@ -528,7 +641,7 @@ mod tests {
         let file = d.join("doc.noshape");
         drop(noshape_store::Document::create(&file, &[("document/meta", b"{}".as_slice())]).unwrap());
         let before = std::fs::read(&file).unwrap();
-        let shelf = Shelf { dir: d.join("cache"), doc: Some(file.clone()) };
+        let shelf = Shelf { dir: d.join("cache"), doc: Some(file.clone()), state: None };
         let mut doc = noshape_model::Document::new();
         let slot = ("part studio", doc.tabs[0].id);
         let build = build_id_of("0.5.0", true, Some("c8d74e607a47"), "1:2", "p1");
@@ -553,7 +666,7 @@ mod tests {
         let other = key_for(&doc, &slot, &"config", &build_id_of("0.5.1", true, Some("c8d74e607a47"), "1:2", "p1")).unwrap();
         assert_ne!(other, k);
         assert_eq!(load::<Vec<u32>>(&shelf, &other), Some(vec![7; 3]));
-        assert_eq!(super::load_keyed::<Vec<u32>>(&shelf, &slot, || Some(other.clone())), Some((other.clone(), vec![7; 3])));
+        assert_eq!(super::load_keyed::<Vec<u32>>(&shelf, &slot, || Some(other.clone()), |_| None), Some((other.clone(), vec![7; 3])));
         assert_eq!(load::<u64>(&shelf, &other), None, "another layout");
         assert!(!super::contains(&shelf, &other) && super::contains(&shelf, &k), "kept again for this build");
         let _ = std::fs::remove_dir_all(&d);
@@ -576,14 +689,14 @@ mod tests {
         let d = std::env::temp_dir().join(format!("noshape-display-cache-early-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let file = d.join("doc.noshape");
-        let shelf = Shelf { dir: d.join("cache"), doc: Some(file.clone()) };
+        let shelf = Shelf { dir: d.join("cache"), doc: Some(file.clone()), state: None };
         let doc = noshape_model::Document::new();
         let slot = ("part studio", doc.tabs[0].id);
         let tag = super::slot_tag(&slot).unwrap();
-        let [k, config2] = ["config", "config 2"].map(|c| key_for(&doc, &slot, &c, "b").unwrap());
+        let [k, config2] = ["config", "config 2"].map(|c| key_for(&doc, &slot, &c, build_id()).unwrap());
         let open = || super::prefetch_tags(&shelf, vec![(tag.clone(), super::decode_boxed::<Vec<u32>>)]);
         let decoded = || super::prefetched().lock().get(&file).cloned().and_then(|p| p.early[0].1.wait().lock().as_ref().map(|(key, _)| key.clone()));
-        let lookup = |key: &str| super::load_keyed::<Vec<u32>>(&shelf, &slot, || Some(key.to_string())).map(|(_, v)| v);
+        let lookup = |key: &str| super::load_keyed::<Vec<u32>>(&shelf, &slot, || Some(key.to_string()), |_| None).map(|(_, v)| v);
         open();
         assert_eq!(decoded(), None, "nothing kept yet");
         store(&shelf, &k, &vec![7u32; 3]).unwrap();
@@ -610,5 +723,117 @@ mod tests {
         open();
         assert_eq!(lookup(&k), None);
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// A saved document with a Part Studio, as the app has it open.
+    fn saved(dir: &std::path::Path) -> noshape_ops::Ctx {
+        let _ = std::fs::remove_dir_all(dir);
+        std::fs::create_dir_all(dir).unwrap();
+        let mut ctx = noshape_ops::Ctx::new();
+        call(&mut ctx, "document_create", serde_json::json!({ "path": dir.join("a.noshape") }));
+        ctx
+    }
+
+    fn call(ctx: &mut noshape_ops::Ctx, tool: &str, args: serde_json::Value) {
+        noshape_ops::registry::run(ctx, noshape_ops::registry::by_tool_name(tool).unwrap(), &args).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json()));
+    }
+
+    /// What another build kept of the saved state: its key has another content too (a document type changed).
+    fn kept_by_another_build(shelf: &Shelf, doc: &noshape_model::Document, slot: &impl serde::Serialize, same: &impl serde::Serialize, value: &impl serde::Serialize) -> String {
+        let mut as_theirs = doc.clone();
+        as_theirs.tabs[0].name.push_str(" in their words");
+        let key = key_for(&as_theirs, slot, same, "another build").unwrap();
+        store(shelf, &key, value).unwrap();
+        note_state(shelf, doc, slot, same, &key);
+        key
+    }
+
+    /// After an update: the picture another build kept is found by the saved state, for exactly that tab, configuration
+    /// and fineness, and for no edit.
+    #[test]
+    fn another_builds_picture_is_found_by_the_saved_state_alone() {
+        let d = std::env::temp_dir().join(format!("noshape-display-cache-state-{}", std::process::id()));
+        let mut ctx = saved(&d);
+        let shelf = |ctx: &mut noshape_ops::Ctx| Shelf { state: Some(ctx.doc(None).unwrap().session.saved_state()), ..Shelf::dir(&d.join("cache")) };
+        let (at, doc) = (shelf(&mut ctx), ctx.doc(None).unwrap().doc().clone());
+        let slot = super::studio_slot(doc.tabs[0].id);
+        let (same, own) = (("config", false), super::studio_key(&doc, doc.tabs[0].id, &"config", false).unwrap());
+        let theirs = kept_by_another_build(&at, &doc, &slot, &same, &vec![7u32; 3]);
+        assert!(!super::shows(&theirs, &own), "told by its content it isn't this document's");
+
+        assert_eq!(kept_key(&at, &doc, &slot, &same, &own), theirs);
+        assert_eq!(load::<Vec<u32>>(&at, &theirs), Some(vec![7; 3]));
+        let missed = |what: &str, found: String| assert_eq!(found, own, "{what}");
+        missed("another configuration", kept_key(&at, &doc, &slot, &("config 2", false), &own));
+        missed("finer", kept_key(&at, &doc, &slot, &("config", true), &own));
+        missed("another tab", kept_key(&at, &doc, &super::studio_slot(noshape_model::document::TabId::new_random()), &same, &own));
+        missed("no saved state", kept_key(&Shelf { state: None, ..at.clone() }, &doc, &slot, &same, &own));
+        let mut edited = doc.clone();
+        edited.tabs[0].name = "Not saved yet".into();
+        missed("an edit that isn't saved", kept_key(&at, &edited, &slot, &same, &own));
+
+        call(&mut ctx, "tab_rename", serde_json::json!({ "tab": doc.tabs[0].name, "name": "Renamed" }));
+        let (later, renamed) = (shelf(&mut ctx), ctx.doc(None).unwrap().doc().clone());
+        missed("a later state", kept_key(&later, &renamed, &slot, &same, &own));
+        missed("the document of another state", kept_key(&at, &renamed, &slot, &same, &own));
+        note_state(&at, &renamed, &slot, &("config 3", false), &theirs);
+        missed("a state that isn't the document's is never noted", kept_key(&at, &doc, &slot, &("config 3", false), &own));
+
+        // This build's own, once kept; and a note whose picture is gone finds nothing.
+        store(&at, &own, &vec![8u32; 3]).unwrap();
+        assert_eq!(kept_key(&at, &doc, &slot, &same, &own), own);
+        std::fs::remove_file(path(&at.dir, &own)).unwrap();
+        std::fs::remove_file(path(&at.dir, &theirs)).unwrap();
+        assert_eq!(kept_key(&at, &doc, &slot, &same, &own), own);
+        drop(ctx);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Another build's picture is read only as what that build wrote: a field it named, typed or placed otherwise, a
+    /// format this build doesn't know and a damaged file are all no picture, never an error or other values.
+    #[test]
+    fn another_builds_picture_is_never_misread() {
+        use serde::{Deserialize, Serialize};
+        #[derive(Serialize, Deserialize, Debug, PartialEq)]
+        struct Theirs {
+            width: u32,
+            height: u32,
+        }
+        #[derive(Serialize, Deserialize, Debug, PartialEq)]
+        struct Swapped {
+            height: u32,
+            width: u32,
+        }
+        #[derive(Serialize, Deserialize, Debug, PartialEq)]
+        struct Retyped {
+            width: f32,
+            height: u32,
+        }
+        let d = std::env::temp_dir().join(format!("noshape-display-cache-layout-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (shelf, key) = (Shelf::dir(&d), key_for(&noshape_model::Document::new(), &"tab", &(), "another build").unwrap());
+        let theirs = Theirs { width: 2, height: 3 };
+        store(&shelf, &key, &theirs).unwrap();
+        assert_eq!(load::<Theirs>(&shelf, &key).as_ref(), Some(&theirs));
+        assert_eq!(load::<Swapped>(&shelf, &key), None);
+        assert_eq!(load::<Retyped>(&shelf, &key), None);
+
+        let whole = std::fs::read(path(&d, &key)).unwrap();
+        let written = |bytes: &[u8]| std::fs::write(path(&d, &key), bytes).unwrap();
+        written(&[b"NSDISP99", &whole[8..]].concat());
+        assert_eq!(load::<Theirs>(&shelf, &key), None, "a later format");
+        for cut in [0, 7, 8, 30, 40, whole.len() - 1] {
+            written(&whole[..cut]);
+            assert_eq!(load::<Theirs>(&shelf, &key), None, "cut at {cut}");
+        }
+        // 0.4.127 and older wrote no layout.
+        written(&[b"NSDISP02", &whole[40..]].concat());
+        assert_eq!(load::<Theirs>(&shelf, &key).as_ref(), Some(&theirs));
+
+        // JSON inside: its names are its own.
+        store(&shelf, &key, &super::Json(&theirs)).unwrap();
+        assert_eq!(load::<super::Json<Theirs>>(&shelf, &key).map(|j| j.0).as_ref(), Some(&theirs));
+        assert!(load::<super::Json<Swapped>>(&shelf, &key).is_none());
+        std::fs::remove_dir_all(&d).unwrap();
     }
 }

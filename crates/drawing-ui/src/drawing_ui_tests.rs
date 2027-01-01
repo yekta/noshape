@@ -212,6 +212,60 @@ fn in_the_new_look_export_drawing_has_switches(cx: &mut TestAppContext) {
     }
 }
 
+/// After an update (lead 01-01): the sheet the earlier version kept of the saved document stands in under
+/// "Regenerating…", and the whole of it goes once this version's is complete, here with a line more.
+#[gpui::test]
+fn an_earlier_versions_sheet_goes_whole(cx: &mut TestAppContext) {
+    const TEST: &str = "an_earlier_versions_sheet_goes_whole";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    crate::display_cache::enable(None);
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "after-an-update");
+    let until = |cx: &mut TestAppContext, what: &str, done: &dyn Fn(&mut TestAppContext) -> bool| {
+        for _ in 0..3000 {
+            if done(cx) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            draw(cx, window);
+        }
+        panic!("{what}");
+    };
+    until(cx, "built", &|cx| cx.update(|cx| editor.read(cx).real_sheet_in()));
+    let real = cx.update(|cx| editor.read(cx).built.clone()).expect("the sheet built");
+    let lines = |b: &noshape_model::drawing::build::BuiltSheet| b.geometry.lines.iter().map(|l| (l.points.clone(), l.pick)).collect::<Vec<_>>();
+    let mut theirs = (*real).clone();
+    theirs.geometry.lines.pop().expect("a line");
+    for dark in [false, true] {
+        cx.update(|_| crate::theme::set_dark(dark));
+        cx.update(|cx| editor.update(cx, |e, cx| e.reopen_over(&theirs, cx)));
+        for _ in 0..3000 {
+            cx.run_until_parked();
+            if cx.update(|cx| editor.read(cx).cached_view()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        cx.update(|cx| editor.update(cx, |e, cx| {
+            assert!(e.cached_view() && e.render_regenerating().is_some(), "the earlier sheet, Regenerating… shown");
+            assert_eq!(lines(e.built.as_ref().unwrap()), lines(&theirs));
+            e.set_tool(noshape_scene::drawing_tools::Tool::Centermark, cx);
+            assert!(matches!(e.tool, noshape_scene::drawing_tools::Tool::Select), "no tool on the earlier sheet");
+            assert_eq!(e.toast.as_ref().map(|t| t.to_string()).as_deref(), Some(crate::display_cache::WAITING));
+            e.computing = false;
+            e.refresh(cx);
+            assert_eq!(lines(e.built.as_ref().unwrap()), lines(&real), "this version's sheet");
+            assert!(!e.cached_view() && e.toast.is_none());
+        }));
+        draw(cx, window);
+        assert_eq!(cx.update(|cx| lines(editor.read(cx).built.as_ref().unwrap())), lines(&real));
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(noshape_scene::drawing_tools::Tool::Select, cx)));
+    }
+}
+
 /// Lead 11-06, the display cache: a drawing's sheet comes back from the cache as it was built; while it stands in
 /// (the sources regenerating) the sheet shows it, a tool asked for waits with the message at once, and the complete
 /// real sheet replaces it and starts the tool.

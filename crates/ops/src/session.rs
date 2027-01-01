@@ -7,7 +7,7 @@ use crate::studio::{Visibility, VisibilityTargets};
 use anyhow::{Context as _, Result};
 use noshape_model::document::{Document, DocumentSettings, META_BLOB, Tab, TabContent, TabId};
 use noshape_model::partstudio::PartStudio;
-use noshape_store::{BranchId, Document as Store, MicroversionId, UndoStack, VersionId};
+use noshape_store::{BlobHash, BranchId, Document as Store, MicroversionId, UndoStack, VersionId};
 use std::path::{Path, PathBuf};
 
 /// What edits on a historical (read-only) view report.
@@ -190,6 +190,70 @@ struct Held {
     description: Option<String>,
 }
 
+/// A session's document as its file held it when last read or saved: whether a document is exactly that, asked off the
+/// UI thread ([`Session::saved_state`]).
+#[derive(Clone, Debug)]
+pub struct SavedState {
+    file: PathBuf,
+    at: MicroversionId,
+}
+
+impl SavedState {
+    fn store(&self) -> Option<Store> {
+        Store::open_read_only(&self.file).ok()
+    }
+
+    /// The state's name: the same for the same saved bytes, whichever build asks and whichever file holds them.
+    pub fn id(&self) -> Option<String> {
+        let mut h = blake3::Hasher::new();
+        for (name, hash) in self.store()?.manifest(self.at).ok()?.iter().filter(|(name, _)| is_part(name)) {
+            h.update(name.as_bytes()).update(&[0]).update(&hash.0);
+        }
+        Some(h.finalize().to_hex().to_string())
+    }
+
+    /// Whether `doc` is this state and nothing else: no edit waits to be saved and no version's own properties are on
+    /// it. A part an older build wrote in its own words counts as what it reads as.
+    pub fn holds(&self, doc: &Document) -> bool {
+        self.holds_all(doc).unwrap_or(false)
+    }
+
+    fn holds_all(&self, doc: &Document) -> Option<bool> {
+        let store = self.store()?;
+        let saved = store.manifest(self.at).ok()?;
+        if saved.keys().filter(|name| name.starts_with("tab/")).count() != doc.tabs.len() {
+            return Some(false);
+        }
+        let settings = (META_BLOB.to_string(), None);
+        for (name, tab) in std::iter::once(settings).chain(doc.tabs.iter().map(|t| (Document::blob_name(t.id), Some(t.id)))) {
+            let written = |d: &Document| match tab {
+                Some(id) => d.tab_blob(id),
+                None => Some(d.settings_blob()),
+            };
+            let now = BlobHash::of(&written(doc)?);
+            let Some(&hash) = saved.get(&name) else {
+                if tab.is_none() && now == BlobHash::of(&written(&Document::from_blobs(&Default::default()).ok()?)?) {
+                    continue;
+                }
+                return Some(false);
+            };
+            if now == hash {
+                continue;
+            }
+            let part = std::collections::BTreeMap::from([(name.clone(), store.read(self.at, &name).ok()??)]);
+            if now != BlobHash::of(&written(&Document::from_blobs(&part).ok()?)?) {
+                return Some(false);
+            }
+        }
+        Some(true)
+    }
+}
+
+/// Whether a store name holds part of the document itself (its settings or a tab).
+fn is_part(name: &str) -> bool {
+    name == META_BLOB || name.starts_with("tab/")
+}
+
 /// Store names and their new content (None deletes the name).
 type Changes = Vec<(String, Option<Vec<u8>>)>;
 
@@ -206,7 +270,7 @@ pub enum Undo {
 
 /// Fails when one of a document's parts to be saved couldn't be read back: said at the edit, not at the next opening.
 fn ensure_readable<'a>(mut parts: impl Iterator<Item = (&'a str, &'a [u8])>) -> Result<()> {
-    let readable = parts.all(|(name, data)| !(name == META_BLOB || name.starts_with("tab/")) || noshape_model::deep_names::is_readable(data));
+    let readable = parts.all(|(name, data)| !is_part(name) || noshape_model::deep_names::is_readable(data));
     anyhow::ensure!(readable, "the document couldn't be opened again with this change, so it stays as it was last saved");
     Ok(())
 }
@@ -317,6 +381,11 @@ impl Session {
 
     pub fn name(&self) -> String {
         self.store.meta().map(|m| m.name).unwrap_or_else(|_| "Untitled".into())
+    }
+
+    /// The state of the file `doc` was last read from or saved as.
+    pub fn saved_state(&self) -> SavedState {
+        SavedState { file: self.store.path().to_path_buf(), at: self.seen }
     }
 
     pub fn head(&self) -> Result<MicroversionId> {
@@ -1075,6 +1144,57 @@ fn redo_with_late(name: &str, base: Option<&[u8]>, ours: Option<&[u8]>, theirs: 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A document is its saved state until something in it isn't saved; the same content has the same name in every
+    /// file, and another build's way of writing it changes nothing.
+    #[test]
+    fn a_document_is_its_saved_state_until_an_edit() {
+        let dir = std::env::temp_dir().join(format!("noshape-session-saved-state-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut s = Session::create(dir.join("a.noshape"), Document::new()).unwrap();
+        let first = s.saved_state();
+        assert!(first.holds(&s.doc));
+        let tab = s.doc.tabs[0].id;
+        let name = s.doc.tabs[0].name.clone();
+        // An edit not saved yet, then saved, then undone.
+        let units = s.doc.settings.units;
+        let TabContent::PartStudio(ps) = &mut s.doc.tabs[0].content else { unreachable!() };
+        let extrude = ps.new_feature("extrude", &units).unwrap();
+        ps.features.push(extrude);
+        assert!(!s.saved_state().holds(&s.doc), "a tab's edit waits");
+        s.commit(&[tab], false, "Add feature").unwrap();
+        assert!(s.saved_state().holds(&s.doc) && !first.holds(&s.doc));
+        assert_ne!(s.saved_state().id(), first.id());
+        assert!(s.undo().unwrap());
+        assert_eq!(s.saved_state().id(), first.id(), "back at the same content");
+        let description = std::mem::replace(&mut s.doc.settings.description, "D".into());
+        assert!(!s.saved_state().holds(&s.doc), "the settings' edit waits");
+        s.doc.settings.description = description;
+        let extra = s.doc.add_tab("Part Studio 2", TabContent::PartStudio(PartStudio::new()));
+        assert!(!s.saved_state().holds(&s.doc), "a tab more");
+        s.doc.tabs.retain(|t| t.id != extra);
+        s.doc.settings.tab_order.retain(|t| *t != extra);
+        let only = s.doc.tabs.pop().unwrap();
+        assert!(!s.saved_state().holds(&s.doc), "a tab less");
+        s.doc.tabs.push(only);
+        assert!(s.saved_state().holds(&s.doc));
+        // The same parts as another build wrote them: a field this one doesn't know, spaces.
+        let settings = serde_json::to_vec_pretty(&s.doc.settings).unwrap();
+        let tabs = s.doc.tabs.iter().map(|t| {
+            let mut value = serde_json::to_value(t).unwrap();
+            value["a_field_of_another_build"] = serde_json::json!(1);
+            (Document::blob_name(t.id), serde_json::to_vec_pretty(&value).unwrap())
+        });
+        let parts: Vec<_> = std::iter::once((META_BLOB.to_string(), settings)).chain(tabs).collect();
+        let other = dir.join("b.noshape");
+        drop(Store::create(&other, &parts).unwrap());
+        let b = Session::open_with_markers(&other, None).unwrap();
+        assert_eq!(b.doc.tab(tab).unwrap().name, name);
+        assert!(b.saved_state().holds(&b.doc) && b.saved_state().holds(&s.doc), "the same content, written otherwise");
+        assert_ne!(b.saved_state().id(), first.id(), "named by its bytes");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// Live (parts-multi-properties): a part's metadata saved without an undo step stays through Undo and Redo of the
     /// feature edits before it (PROPERTIES-OUTSIDE-TAB-UNDO: they came back empty); its name follows the history.

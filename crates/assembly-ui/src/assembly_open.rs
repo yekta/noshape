@@ -13,7 +13,7 @@ use noshape_model::assembly::solver::Frame;
 use noshape_model::assembly::{Assembly, InstanceId, MateId, Placement};
 use noshape_model::configuration::ConfigValues;
 use noshape_model::display::{BodyKind, MeshBuffers};
-use noshape_model::document::TabId;
+use noshape_model::document::{TabContent, TabId};
 use noshape_model::reference::{BodyId, Reference};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -264,6 +264,12 @@ fn key(doc: &noshape_model::Document, tab: TabId, asm: &Assembly, explode: Optio
     cache::key(doc, &slot(tab), &(asm, explode))
 }
 
+/// Whether `asm`, as evaluated, is the document's own in configuration `config`: no dialog previews anything in it.
+fn is_the_documents(doc: &noshape_model::Document, tab: TabId, asm: &Assembly, config: &ConfigValues) -> bool {
+    let Some(TabContent::Assembly(own)) = doc.tab(tab).map(|t| &t.content) else { return false };
+    if own.has_configured() { own.configured(config) == *asm } else { **own == *asm }
+}
+
 impl AssemblyView {
     /// On the first evaluation: the cached one, if there is one, shown until the real one lands.
     pub(super) fn load_cached_result(&mut self, asm: &Assembly, window: &mut Window, cx: &mut Context<Self>) {
@@ -271,9 +277,10 @@ impl AssemblyView {
             return;
         }
         let (doc, tab, asm, explode) = (self.doc.read(cx).session.doc.clone(), self.tab, asm.clone(), self.explode);
-        let shelf = cache::Shelf::app(&self.doc.read(cx).session.path);
+        let (shelf, config) = (cache::Shelf::of(&self.doc.read(cx).session), self.ui.config_values.clone());
         let load = cx.background_spawn(async move {
-            let (key, snap): (String, Snapshot) = cache::load_for(&shelf, &doc, &slot(tab), &(&asm, explode))?;
+            let same = is_the_documents(&doc, tab, &asm, &config).then_some((&config, explode));
+            let (key, snap): (String, Snapshot) = cache::load_for(&shelf, &doc, &slot(tab), &(&asm, explode), same.as_ref())?;
             noshape_render::perf::milestone("open: display decoded");
             Some((key, snap.result()?))
         });
@@ -342,7 +349,7 @@ impl AssemblyView {
     }
 
     fn schedule_cache_save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let seq = self.eval_seq;
+        let (seq, tab) = (self.eval_seq, self.tab);
         // The opened assembly's first evaluation at once (it may be closed soon); edits in a row once they pause.
         let wait = if self.ui.cache_key.is_none() { Duration::ZERO } else { SAVE_AFTER };
         self.ui.cache_save_task = Some(cx.spawn_in(window, async move |this, cx| {
@@ -352,16 +359,19 @@ impl AssemblyView {
                     return None;
                 }
                 let (asm, _) = this.effective(cx)?;
-                Some((this.doc.read(cx).session.doc.clone(), cache::Shelf::app(&this.doc.read(cx).session.path), this.tab, asm, this.explode, this.result.clone()))
+                let session = &this.doc.read(cx).session;
+                Some((session.doc.clone(), cache::Shelf::of(session), asm, this.ui.config_values.clone(), this.explode, this.result.clone()))
             });
-            let Ok(Some((doc, shelf, tab, asm, explode, result))) = job else { return };
+            let Ok(Some((doc, shelf, asm, config, explode, result))) = job else { return };
             let saved = cx
                 .background_spawn(async move {
                     let key = key(&doc, tab, &asm, explode)?;
-                    if cache::contains(&shelf, &key) {
-                        return Some(key);
+                    if !cache::contains(&shelf, &key) {
+                        cache::store(&shelf, &key, &Snapshot::of(&result)).ok()?;
                     }
-                    cache::store(&shelf, &key, &Snapshot::of(&result)).ok()?;
+                    if is_the_documents(&doc, tab, &asm, &config) {
+                        cache::note_state(&shelf, &doc, &slot(tab), &(&config, explode), &key);
+                    }
                     Some(key)
                 })
                 .await;
@@ -420,6 +430,18 @@ pub(super) fn cache_round_trip(r: &AssemblyResult, dir: &std::path::Path) -> Opt
     let shelf = cache::Shelf::dir(dir);
     cache::store(&shelf, "k", &Snapshot::of(r)).ok()?;
     cache::load::<Snapshot>(&shelf, "k")?.result()
+}
+
+/// Tests: `r` is what another build kept of `view`'s assembly as it is now, and all the cache holds.
+#[cfg(test)]
+pub(super) fn keep_as_another_build(view: &AssemblyView, r: &AssemblyResult, cx: &gpui_kit::App) {
+    let session = &view.doc.read(cx).session;
+    let (doc, shelf, slot) = (&session.doc, cache::Shelf::of(session), slot(view.tab));
+    let _ = std::fs::remove_dir_all(cache::default_dir());
+    let own = cache::key(doc, &slot, &()).unwrap();
+    let key = format!("{}.{}.{}", own.split('.').next().unwrap(), "0".repeat(64), "0".repeat(16));
+    cache::store(&shelf, &key, &Snapshot::of(r)).unwrap();
+    cache::note_state(&shelf, doc, &slot, &(&view.ui.config_values, view.explode), &key);
 }
 
 #[cfg(test)]

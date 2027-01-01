@@ -66,7 +66,7 @@ pub fn run_module_in_the_other_look(module: &str, caller: &str) {
     let module = format!("{}::", module.split_once("::").map_or(module, |m| m.1));
     let theme = if noshape_theme::NEW_BY_DEFAULT { "classic" } else { "light" };
     let mut run = std::process::Command::new(std::env::current_exe().unwrap());
-    run.args([&module, "--skip", &format!("{module}{caller}")]).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR");
+    run.args([&module, "--skip", &format!("{module}{caller}")]).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR").env_remove("NOSHAPE_CACHE_DIR");
     let run = run.env(OTHER_LOOK, "1").env(THEME, theme).output().unwrap();
     let said = String::from_utf8_lossy(&run.stdout);
     let failures = said.split_once("\nfailures:").map_or(&*said, |s| s.1);
@@ -123,7 +123,7 @@ fn run_again(module: &str, test: &str, set: impl FnOnce(&mut std::process::Comma
     let name = format!("{}::{test}", module.split_once("::").map_or(module, |m| m.1));
     let mut run = std::process::Command::new(std::env::current_exe().unwrap());
     // (Its folders never inside this process's, where the Documents page of a test beside this one lists them.)
-    run.args([&name, "--exact", "--nocapture"]).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR");
+    run.args([&name, "--exact", "--nocapture"]).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR").env_remove("NOSHAPE_CACHE_DIR");
     let run = set(&mut run).output().unwrap();
     let said = String::from_utf8_lossy(&run.stdout).into_owned();
     assert!(run.status.success() && said.contains("1 passed"), "{name}: {said}{}", String::from_utf8_lossy(&run.stderr));
@@ -150,7 +150,7 @@ extern "C" fn own_config_dir() {
     // (The documents page lists the documents folder: this binary's own, never the user's ~/Documents/noshape.)
     // A run's own directory (rb.sh, the tiers) holds one per binary: a binary's settings (release-ui's managed
     // workflows) never reach the next one.
-    for (var, kind) in [("NOSHAPE_CONFIG_DIR", "config"), ("NOSHAPE_DOCUMENTS_DIR", "documents")] {
+    for (var, kind) in [("NOSHAPE_CONFIG_DIR", "config"), ("NOSHAPE_DOCUMENTS_DIR", "documents"), ("NOSHAPE_CACHE_DIR", "cache")] {
         let Some(base) = std::env::var_os(var) else {
             let dir = root.join(kind);
             let _ = std::fs::create_dir_all(&dir);
@@ -412,7 +412,7 @@ pub fn is_not_the_users(dir: &std::path::Path) -> bool {
 
 #[cfg(test)]
 mod tests {
-    const FOLDERS: [&str; 2] = ["NOSHAPE_CONFIG_DIR", "NOSHAPE_DOCUMENTS_DIR"];
+    const FOLDERS: [&str; 3] = ["NOSHAPE_CONFIG_DIR", "NOSHAPE_DOCUMENTS_DIR", "NOSHAPE_CACHE_DIR"];
 
     fn show(dark: bool) {
         noshape_theme::set_current(noshape_theme::shipped(if dark { "dark" } else { "light" }).unwrap());
@@ -445,12 +445,12 @@ mod tests {
     fn a_themes_process_keeps_its_folders_out_of_the_others() {
         let own = FOLDERS.map(|var| std::env::var(var).unwrap());
         let Some(said) = super::run_in_each_theme(module_path!(), "a_themes_process_keeps_its_folders_out_of_the_others", show) else {
-            println!("folders {} {}", own[0], own[1]);
+            println!("folders {}", own.join(" "));
             return;
         };
         for said in said {
             let line = said.lines().find_map(|l| l.split_once("folders ")).expect("its folders").1;
-            assert_eq!(line.split(' ').count(), 2, "{line}");
+            assert_eq!(line.split(' ').count(), FOLDERS.len(), "{line}");
             for theirs in line.split(' ') {
                 assert!(own.iter().all(|own| !std::path::Path::new(theirs).starts_with(own)), "{theirs} in {own:?}");
             }

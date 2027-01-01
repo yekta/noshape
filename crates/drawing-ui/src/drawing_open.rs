@@ -41,17 +41,21 @@ pub(crate) struct CachedOpen {
     veiled: bool,
 }
 
+fn slot(tab: TabId, sheet: usize) -> (&'static str, TabId, usize) {
+    ("drawing", tab, sheet)
+}
+
 fn key(doc: &noshape_model::Document, tab: TabId, sheet: usize) -> Option<String> {
-    cache::key(doc, &("drawing", tab, sheet), &())
+    cache::key(doc, &slot(tab, sheet), &())
 }
 
 /// A sheet's build in the cache: as JSON (its sheet data's serde attributes need a self-describing format).
 pub(crate) fn store_sheet(shelf: &cache::Shelf, key: &str, built: &BuiltSheet) -> std::io::Result<()> {
-    cache::store(shelf, key, &serde_json::to_vec(built).map_err(std::io::Error::other)?)
+    cache::store(shelf, key, &cache::Json(built))
 }
 
 pub(crate) fn load_sheet(shelf: &cache::Shelf, key: &str) -> Option<BuiltSheet> {
-    noshape_model::deep_names::read_json(&cache::load::<Vec<u8>>(shelf, key)?).ok()
+    cache::load::<cache::Json<BuiltSheet>>(shelf, key).map(|sheet| sheet.0)
 }
 
 impl DrawingEditor {
@@ -66,10 +70,10 @@ impl DrawingEditor {
             return;
         }
         let (doc, tab, sheet) = (self.doc.read(cx).session.doc.clone(), self.tab, self.sheet);
-        let shelf = cache::Shelf::app(&self.doc.read(cx).session.path);
+        let shelf = cache::Shelf::of(&self.doc.read(cx).session);
         let load = cx.background_spawn(async move {
             let key = key(&doc, tab, sheet)?;
-            let built = load_sheet(&shelf, &key)?;
+            let built = load_sheet(&shelf, &cache::kept_key(&shelf, &doc, &slot(tab, sheet), &(), &key))?;
             Some((key, built))
         });
         self.cached_open.task = Some(cx.spawn(async move |this, cx| {
@@ -131,6 +135,22 @@ impl DrawingEditor {
         self.cached_open.shown = Some((sheet, Arc::new(built)));
     }
 
+    /// Tests: the drawing is opened again, its views still being computed (`computing`), and all the cache holds is
+    /// what another build kept of this sheet as it is now.
+    #[cfg(test)]
+    pub(crate) fn reopen_over(&mut self, theirs: &BuiltSheet, cx: &mut Context<Self>) {
+        let session = &self.doc.read(cx).session;
+        let (doc, shelf, slot) = (session.doc.clone(), cache::Shelf::of(session), slot(self.tab, self.sheet));
+        let _ = std::fs::remove_dir_all(cache::default_dir());
+        let own = cache::key(&doc, &slot, &()).unwrap();
+        let key = format!("{}.{}.{}", own.split('.').next().unwrap(), "0".repeat(64), "0".repeat(16));
+        store_sheet(&shelf, &key, theirs).unwrap();
+        cache::note_state(&shelf, &doc, &slot, &(), &key);
+        (self.cached_open.real_in, self.cached_open.checked, self.cached_open.save_task) = (false, false, None);
+        self.computing = true;
+        self.refresh(cx);
+    }
+
     /// Tests: a complete real sheet was shown.
     #[cfg(test)]
     pub(crate) fn real_sheet_in(&self) -> bool {
@@ -156,16 +176,16 @@ impl DrawingEditor {
     fn schedule_sheet_save(&mut self, si: usize, built: BuiltSheet, cx: &mut Context<Self>) {
         let wait = if self.cached_open.key.is_none() { Duration::ZERO } else { SAVE_AFTER };
         let (doc, tab) = (self.doc.read(cx).session.doc.clone(), self.tab);
-        let shelf = cache::Shelf::app(&self.doc.read(cx).session.path);
+        let shelf = cache::Shelf::of(&self.doc.read(cx).session);
         self.cached_open.save_task = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(wait).await;
             let saved = cx
                 .background_spawn(async move {
                     let key = key(&doc, tab, si)?;
-                    if cache::contains(&shelf, &key) {
-                        return Some(key);
+                    if !cache::contains(&shelf, &key) {
+                        store_sheet(&shelf, &key, &built).ok()?;
                     }
-                    store_sheet(&shelf, &key, &built).ok()?;
+                    cache::note_state(&shelf, &doc, &slot(tab, si), &(), &key);
                     Some(key)
                 })
                 .await;

@@ -13,6 +13,16 @@ pub(super) fn key(doc: &noshape_model::Document, tab: noshape_model::document::T
     cache::studio_key(doc, tab, config, fine)
 }
 
+/// The key its display is shown from until `key`'s is made ([`cache::kept_key`]).
+pub(super) fn kept_key(shelf: &Shelf, doc: &noshape_model::Document, tab: noshape_model::document::TabId, config: &impl serde::Serialize, fine: bool, key: &str) -> String {
+    cache::kept_key(shelf, doc, &cache::studio_slot(tab), &(config, fine), key)
+}
+
+/// Notes `key`'s display as the saved state's ([`cache::note_state`]).
+pub(super) fn note_state(shelf: &Shelf, doc: &noshape_model::Document, tab: noshape_model::document::TabId, config: &impl serde::Serialize, fine: bool, key: &str) {
+    cache::note_state(shelf, doc, &cache::studio_slot(tab), &(config, fine), key);
+}
+
 /// The display cached under `key`, if any.
 pub(super) fn load(shelf: &Shelf, key: &str) -> Option<StudioDisplay> {
     let mut d: StudioDisplay = cache::load(shelf, key)?;

@@ -733,6 +733,7 @@ pub struct StudioDisplay {
     /// Bodies that are rigidly moved copies of one shape (pattern instances
     /// sharing a TShape, `Shape::partner_hash`): the renderer uploads the
     /// shared mesh once and draws each copy placed by its transform.
+    #[serde(with = "in_order")]
     pub shared_meshes: std::collections::HashMap<BodyId, SharedMesh>,
     /// (a face's name, a feature that merged another face into it): its history besides its creator (live
     /// rv565-set-block s21: Extrude 2's face merged into Extrude 1's front face lights both).
@@ -746,6 +747,23 @@ pub struct StudioDisplay {
     /// drafted face of Extrude 1 lights Draft 1 too).
     #[serde(default)]
     pub reshaped_faces: Vec<(crate::reference::TopoName, FeatureId)>,
+}
+
+/// The shared meshes written by their bodies' order, so the same display is always the same bytes.
+mod in_order {
+    use super::{BodyId, SharedMesh};
+    use serde::{Deserialize as _, Deserializer, Serializer};
+    use std::collections::HashMap;
+
+    pub fn serialize<S: Serializer>(map: &HashMap<BodyId, SharedMesh>, s: S) -> Result<S::Ok, S::Error> {
+        let mut pairs: Vec<_> = map.iter().collect();
+        pairs.sort_unstable_by_key(|(id, _)| *id);
+        s.collect_seq(pairs)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<HashMap<BodyId, SharedMesh>, D::Error> {
+        Ok(Vec::<(BodyId, SharedMesh)>::deserialize(d)?.into_iter().collect())
+    }
 }
 
 /// A body's mesh as a placed copy of one its pattern partners share.
@@ -931,6 +949,29 @@ fn lineage(n: &TopoName) -> Vec<&TopoName> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The same display is the same bytes, whatever order its map of shared meshes happens to hold them in: what an
+    /// update kept is taken only if it reads back as it was written.
+    #[test]
+    fn a_display_with_shared_meshes_is_always_written_alike() {
+        let feature = crate::reference::FeatureId(7);
+        let display = || StudioDisplay {
+            shared_meshes: (0..60)
+                .map(|index| {
+                    let transform = [f64::from(index); 12];
+                    (BodyId { feature, index }, SharedMesh { mesh: Arc::default(), coarser: Vec::new(), transform, world: Arc::default() })
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let written = serde_json::to_string(&display()).unwrap();
+        for _ in 0..5 {
+            assert_eq!(serde_json::to_string(&display()).unwrap(), written);
+        }
+        let read: StudioDisplay = serde_json::from_str(&written).unwrap();
+        assert_eq!(read.shared_meshes.len(), 60);
+        assert!(read.shared_meshes.iter().all(|(id, shared)| shared.transform[0] == f64::from(id.index)));
+    }
 
     /// A 10 × 10 plate's top as 100 × 100 squares (20 000 triangles) and its x = 0 side as one quad, the shared
     /// edge in 100 segments: clustered on 20 cells along the diagonal, the top keeps its area and normal in far fewer

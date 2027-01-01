@@ -11942,6 +11942,111 @@ fn a_cached_display_stands_in_until_the_identical_real_one_lands(cx: &mut TestAp
     assert_eq!(meshes(&after), meshes(&real), "the regenerated display is the cached one");
 }
 
+/// After an update (lead 01-01): the picture the earlier version kept of the saved document stands in, view-only under
+/// "Regenerating…" as on any reopening, and the whole of it goes once this version's result is in, also where a feature
+/// comes out otherwise or now fails.
+#[gpui::test]
+fn an_earlier_versions_picture_goes_whole_when_a_feature_comes_out_otherwise(cx: &mut TestAppContext) {
+    const TEST: &str = "an_earlier_versions_picture_goes_whole_when_a_feature_comes_out_otherwise";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    crate::display_cache::enable(None);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "fillet", "name": "Fillet 1", "params": { "entities": ["edge through [0, 25, 10]"], "radius": "2 mm" } }
+    ] });
+    for (radius, fails) in [("5 mm", false), ("500 mm", true)] {
+        for dark in [false, true] {
+            cx.update(|_| crate::theme::set_dark(dark));
+            let (window, view) = part_studio_from(cx, "after-an-update", Some(start.clone()));
+            let done = |cx: &mut TestAppContext| wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).ui.real_display_in && view.read(cx).ui.cache_save_task.is_none());
+            done(cx);
+            let earlier = cx.update(|cx| view.read(cx).display.clone());
+            // The document this version comes out otherwise for.
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                let tab = v.tab;
+                v.doc.update(cx, |d, cx| d.edit_studio(tab, "Edit Fillet 1", cx, |ps| ps.features[2].params.set("radius", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(radius)))));
+                v.schedule_regen(w, cx);
+            }))
+            .unwrap();
+            wait_until(cx, window, |cx| view.read(cx).display.regen_ms != earlier.regen_ms);
+            done(cx);
+            let ours = cx.update(|cx| view.read(cx).display.clone());
+            let solid = |d: &noshape_model::display::StudioDisplay| d.bodies.iter().map(|b| (b.mesh.positions.clone(), b.mesh.indices.clone(), b.face_refs.clone())).collect::<Vec<_>>();
+            let failed = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.features.iter().any(|f| f.status == noshape_model::display::FeatureStatus::Error));
+            assert_ne!(solid(&earlier), solid(&ours), "{radius}: the feature comes out otherwise");
+            assert_eq!(failed(cx), fails, "{radius}");
+
+            // Only the earlier version's picture of this very state is in the cache.
+            let _ = std::fs::remove_dir_all(crate::display_cache::default_dir());
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                let (doc, tab, config, fine) = (v.doc.read(cx).session.doc.clone(), v.tab, v.config_values.clone(), v.ui.high_quality_seen);
+                let shelf = super::super::display_cache::Shelf::of(&v.doc.read(cx).session);
+                let own = super::super::display_cache::key(&doc, tab, &config, fine).unwrap();
+                let slot = own.split('.').next().unwrap();
+                let theirs = format!("{slot}.{}.{}", "0".repeat(64), "0".repeat(16));
+                super::super::display_cache::store(&shelf, &theirs, &earlier).unwrap();
+                super::super::display_cache::note_state(&shelf, &doc, tab, &config, fine, &theirs);
+                (v.ui.real_display_in, v.ui.cache_checked, v.ui.cache_key) = (false, false, None);
+                v.load_cached_display(w, cx);
+            }))
+            .unwrap();
+            wait_until(cx, window, |cx| view.read(cx).ui.cached_view && view.read(cx).ui.cache_task.is_none());
+            draw(cx, window);
+            cx.update(|cx| {
+                let v = view.read(cx);
+                assert_eq!(solid(&v.display), solid(&earlier), "{radius}: the earlier picture");
+                assert!(v.render_regenerating_row().is_some(), "{radius}: it says it is regenerating");
+                let (said, ground) = (noshape_ui::role::text_secondary(), noshape_ui::role::surface_panel());
+                let light = |c: gpui_kit::Rgba| 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+                assert!((light(said) - light(ground)).abs() > 0.3, "{radius}, dark {dark}: seen on the panel: {said:?} on {ground:?}");
+            });
+            // Turned and zoomed freely; a dialog waits for the model.
+            let camera = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).viewport.read(cx).camera);
+            let before = camera(cx);
+            cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, _| {
+                let size = vp.size();
+                vp.camera.orbit(DVec2::new(60., -50.), size.y);
+            })));
+            draw(cx, window);
+            assert_ne!(format!("{before:?}"), format!("{:?}", camera(cx)), "{radius}: it turns");
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+            draw(cx, window);
+            cx.update(|cx| {
+                let v = view.read(cx);
+                assert!(v.edit.is_none(), "{radius}: no dialog on the picture");
+                assert_eq!(v.message.as_ref().map(|(_, m)| m.as_str()), Some(crate::display_cache::WAITING));
+            });
+            cx.update(|cx| view.update(cx, |v, _| v.ui.after_regen = None));
+
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.schedule_regen(w, cx))).unwrap();
+            wait_until(cx, window, |cx| {
+                let v = view.read(cx);
+                assert!([&earlier, &ours].iter().any(|d| solid(d) == solid(&v.display)), "{radius}: one result or the other, never a mix");
+                !v.ui.cached_view
+            });
+            done(cx);
+            cx.update(|cx| {
+                let v = view.read(cx);
+                assert_eq!(solid(&v.display), solid(&ours), "{radius}: this version's result");
+                assert!(v.render_regenerating_row().is_none() && v.message.is_none());
+            });
+            assert_eq!(failed(cx), fails, "{radius}: the feature's own state");
+
+            // Kept as this version's from now on.
+            wait_until(cx, window, |cx| view.read(cx).ui.cache_key.as_ref().is_some_and(|key| crate::display_cache::contains(&super::super::display_cache::Shelf::of(&view.read(cx).doc.read(cx).session), key)));
+            cx.update(|cx| {
+                let v = view.read(cx);
+                let shelf = super::super::display_cache::Shelf::of(&v.doc.read(cx).session);
+                let kept = super::super::display_cache::load(&shelf, v.ui.cache_key.as_ref().unwrap()).expect("kept");
+                assert_eq!(solid(&kept), solid(&ours), "{radius}");
+            });
+        }
+    }
+}
+
 /// Lead 11-07, the display cache frame by frame (T1: no GPU, the scenes the frames are drawn from): from the first
 /// scene that draws the cached display, every scene the viewport is given draws the model's own frame (scene, camera,
 /// full detail), through the real regeneration's arrival and after it: no blank frame, no flash.

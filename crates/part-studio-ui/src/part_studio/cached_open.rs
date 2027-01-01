@@ -29,7 +29,7 @@ impl PartStudioView {
 
     /// Where its displays are kept.
     fn cache_shelf(&self, cx: &App) -> display_cache::Shelf {
-        display_cache::Shelf::app(&self.doc.read(cx).session.path)
+        display_cache::Shelf::of(&self.doc.read(cx).session)
     }
 
     /// On the studio's first regeneration: its cached display, if there is one, shown until the real one lands.
@@ -42,17 +42,18 @@ impl PartStudioView {
         // The coarse display first (a fraction of the refined one's triangles: drawn at once), then the refined one.
         let first = cx.background_spawn(async move {
             let key = display_cache::key(&doc, tab, &config, fine)?;
-            let coarse = display_cache::load(&shelf, &coarse_key(&key));
-            Some((key, coarse, shelf))
+            let kept = display_cache::kept_key(&shelf, &doc, tab, &config, fine, &key);
+            let coarse = display_cache::load(&shelf, &coarse_key(&kept));
+            Some((key, kept, coarse, shelf))
         });
         self.ui.cache_task = Some(cx.spawn_in(window, async move |this, cx| {
-            let Some((key, coarse, shelf)) = first.await else { return };
+            let Some((key, kept, coarse, shelf)) = first.await else { return };
             let had_coarse = coarse.is_some();
             if let Some(display) = coarse {
                 let key = key.clone();
                 let _ = this.update_in(cx, |this: &mut Self, window, cx| this.show_cached_display(key, display, window, cx));
             }
-            let full = cx.background_spawn(async move { display_cache::load(&shelf, &key).map(|d| (key, d)) }).await;
+            let full = cx.background_spawn(async move { display_cache::load(&shelf, &kept).map(|d| (key, d)) }).await;
             let _ = this.update_in(cx, |this: &mut Self, window, cx| {
                 this.ui.cache_task = None;
                 // Over the coarse cached one, or alone when there was none; never over the real model.
@@ -127,13 +128,13 @@ impl PartStudioView {
             let saved = cx
                 .background_spawn(async move {
                     let key = display_cache::key(&doc, tab, &config, fine)?;
-                    if known.as_ref() == Some(&key) && crate::display_cache::contains(&shelf, &key) {
-                        return Some(key);
+                    if known.as_ref() != Some(&key) || !crate::display_cache::contains(&shelf, &key) {
+                        if let Some(coarse) = &coarse {
+                            display_cache::store(&shelf, &coarse_key(&key), coarse).ok()?;
+                        }
+                        display_cache::store(&shelf, &key, &display).ok()?;
                     }
-                    if let Some(coarse) = &coarse {
-                        display_cache::store(&shelf, &coarse_key(&key), coarse).ok()?;
-                    }
-                    display_cache::store(&shelf, &key, &display).ok()?;
+                    display_cache::note_state(&shelf, &doc, tab, &config, fine, &key);
                     Some(key)
                 })
                 .await;
