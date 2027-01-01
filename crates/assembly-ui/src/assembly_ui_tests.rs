@@ -5467,6 +5467,43 @@ fn a_mate_row_spans_the_list(cx: &mut TestAppContext) {
     assert!((f32::from(row.right()) - list_w).abs() <= 1., "the mate row spans the list ({row:?}, list {list_w})");
 }
 
+/// An instance's and a mate's row are filled under the pointer and while selected, each in its own colour.
+#[gpui::test]
+fn assembly_rows_fill_when_hovered_and_when_selected(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "assembly_rows_fill_when_hovered_and_when_selected", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "asm-row-states", |ctx| {
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
+        call(ctx, "assembly_mate", json!({ "type": "slider", "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b } }));
+    });
+    let (window, _) = open_assembly(cx, &path);
+    draw(cx, window);
+    let row = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).expect(id);
+    let fill = |cx: &mut TestAppContext, id: &'static str| {
+        let row = row(cx, id);
+        let shapes = gpui_kit::VisualTestContext::from_window(window, cx).filled_shapes();
+        shapes.into_iter().filter(|(b, _)| b.contains(&row.center()) && b.size.height <= row.size.height + px(2.) && b.size.width >= row.size.width * 0.8).last().map(|s| s.1)
+    };
+    let point_at = |cx: &mut TestAppContext, id: &'static str| {
+        let at = row(cx, id).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let (hover, on) = (gpui_kit::Background::from(noshape_ui::role::row_hover()), gpui_kit::Background::from(noshape_ui::role::state_selected()));
+    for (a, b) in [("inst-row Part 1 <1>", "inst-row Part 2 <1>"), ("mate-row Slider 1", "inst-row Part 2 <1>")] {
+        assert_ne!(fill(cx, a), Some(hover), "{a} at rest");
+        point_at(cx, a);
+        assert_eq!(fill(cx, a), Some(hover), "{a} under the pointer");
+        let at = row(cx, a).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, gpui_kit::Modifiers::default());
+        draw(cx, window);
+        point_at(cx, b);
+        assert_eq!([fill(cx, a), fill(cx, b)], [Some(on), Some(hover)], "{a} selected, {b} under the pointer");
+    }
+}
+
 /// Live (1727 fills of its assembly shots): instance and mate rows are 26 px apart and filled 24 px high; a selected
 /// mate's row has the 1 px line at its bottom, a selected instance's doesn't.
 #[gpui::test]
