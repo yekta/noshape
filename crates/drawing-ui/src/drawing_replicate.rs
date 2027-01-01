@@ -230,7 +230,6 @@ impl DrawingEditor {
             .border_1()
             .border_color(noshape_ui::role::drawing_picks_line())
             .bg(noshape_ui::role::surface_next())
-            .map(noshape_ui::input_box)
             .map(|e| {
                 if profile {
                     e.py(noshape_ui::spaced(3.)).child(div().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::text_heading()).child("Edit closed profile")).child(
