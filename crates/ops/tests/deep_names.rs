@@ -64,7 +64,8 @@ fn a_document_opens_however_many_features_cut_a_face_it_names() {
     let path = dir.join("plate.noshape");
     plate_with_bosses(&path);
 
-    let ctx = &mut Ctx::new();
+    let mut app = Ctx::new();
+    let ctx = &mut app;
     let made = features(ctx, &path);
     assert_eq!((made.len(), made.last().unwrap().contains("On the plate")), (BOSSES + 4, true), "{made:?}");
 
@@ -114,5 +115,8 @@ fn a_document_opens_however_many_features_cut_a_face_it_names() {
     call(ctx, "tab_create", json!({ "doc": path, "kind": "partstudio" }));
     call(ctx, "tab_move_to_document", json!({ "doc": path, "tabs": ["Part Studio 1"], "name": "Moved" }));
     assert_eq!(features(&mut Ctx::new(), &dir.join("Moved.noshape")), merged);
+
+    // Closed, no file is held open (on Windows one couldn't be deleted).
+    drop(app);
     std::fs::remove_dir_all(&dir).unwrap();
 }
