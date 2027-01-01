@@ -779,9 +779,10 @@ impl PartStudioView {
         Some(
             v_flex()
                 .id("hs-panel")
+                .debug_selector(|| "hs-panel".into())
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .w(noshape_ui::length::popup())
+                .w(noshape_ui::length::popup().max(px(noshape_ui::card_width(0.))))
                 .h(noshape_ui::text_line(379.) + px(noshape_ui::drawing_bar_more(28.)))
                 .bg(noshape_ui::form_fill())
                 .map(noshape_ui::form_edge)
