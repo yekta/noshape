@@ -17,6 +17,7 @@ use noshape_model::regen::{RegenOptions, Regenerator};
 use noshape_model::sketch_feature::SketchData;
 use noshape_render::renderer::{RenderParams, Renderer};
 use noshape_scene::builder::{self, DisplayMode, GpuCache, SceneOptions};
+use noshape_scene::view_look;
 use noshape_units::{ExprValue, UnitPrefs};
 
 /// The live plate: a 300 × 200 rectangle on Top, extruded 3 mm.
@@ -520,10 +521,11 @@ fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
 /// Ø20 × 20 cylinder in the isometric view, its bottom rim hovered).
 #[test]
 fn a_hovered_rim_shows_its_hidden_back_half() {
-    if !in_classic::in_classic(module_path!(), "a_hovered_rim_shows_its_hidden_back_half") {
+    if !in_classic::in_both_looks(module_path!(), "a_hovered_rim_shows_its_hidden_back_half") {
         return;
     }
-    const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
+    let [red, green, blue, _] = noshape_theme::current().view3d.highlight.hover.rgb8();
+    let hover_color = if view_look::new_look() { [red, green, blue] } else { [0xFF, 0xC6, 0x85] };
     let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let units = UnitPrefs::default();
     let mut ps = PartStudio::new();
@@ -558,7 +560,7 @@ fn a_hovered_rim_shows_its_hidden_back_half() {
         let (x, y) = (back.x.round() as i32, back.y.round() as i32);
         (-2..=2).flat_map(|dy| (-2..=2).map(move |dx| (x + dx, y + dy))).any(|(x, y)| {
             let o = ((y as u32 * w + x as u32) * 4) as usize;
-            close([f.bgra[o + 2], f.bgra[o + 1], f.bgra[o]], HOVER, 24)
+            close([f.bgra[o + 2], f.bgra[o + 1], f.bgra[o]], hover_color, 24)
         })
     };
     assert!(!lit_behind(None), "at rest: the back half hidden");
