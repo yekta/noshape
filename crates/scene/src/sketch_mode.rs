@@ -8409,12 +8409,17 @@ impl SketchEditor {
                 self.drag_snap = if self.shift_held || self.drag_with.is_some() { None } else { self.point_drop_target(&data.sketch, id) };
                 // A point the drag snaps onto wakes: the drag then aligns with it (live feel retaken 11-18). The others in
                 // reach there too, passed a pixel beside them (live2 hm1230-sk-threepts, -threeptsr, -threeptsm).
-                if let Some((t, _, Drop::Merge)) = self.drag_snap
-                    && is_point(&data.sketch, t)
-                {
-                    for (other, ..) in self.points_to_land_on(&data.sketch, id) {
-                        self.wake(other);
+                let onto = self.drag_snap.and_then(|(t, _, drop)| (matches!(drop, Drop::Merge) && is_point(&data.sketch, t)).then_some(t));
+                // Its own slot's other end wakes as well, though nothing merges with it (live2 hm1228-sk-slotpin s88).
+                if !self.shift_held && self.drag_with.is_none() {
+                    let slot = data.sketch.own_slots(id);
+                    for (other, ..) in self.points_in_reach(&data.sketch, id, &Self::slot_but_other_end(&data.sketch, id)) {
+                        if onto.is_some() || slot.contains(&other) {
+                            self.wake(other);
+                        }
                     }
+                }
+                if let Some(t) = onto {
                     self.wake(t);
                 }
             }
@@ -8817,18 +8822,32 @@ impl SketchEditor {
         sk.users_of_point(id).iter().filter_map(|u| sk.entity(*u)).flat_map(|e| e.point_refs()).collect()
     }
 
+    /// The slot the point `id` is on without the points of its other end: passing over them wakes them (live2 hm1228-sk-slotpin
+    /// s88, dropped plumb with the other cap's corner).
+    fn slot_but_other_end(sk: &Sketch, id: EntityId) -> std::collections::BTreeSet<EntityId> {
+        let mut slot = sk.own_slots(id);
+        if let Some(end) = sk.slot_end_at(id) {
+            slot.retain(|e| sk.slot_end_at(*e).is_none_or(|other| other == end));
+        }
+        slot
+    }
+
     /// `p` is plumb or level with the point `id` by a constraint.
     fn plumb_or_level(sk: &Sketch, id: EntityId, p: EntityId) -> bool {
         sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } | ConstraintKind::Horizontal { a, b: Some(b) } if (a == id && b == p) || (a == p && b == id)))
     }
 
     /// The points the dragged point `id` could land on where it is, each with how far off it is.
+    /// None of its own slot's (live hm1228-sk-slotone2 s107 to s140: the slot's end dragged takes nothing).
     fn points_to_land_on(&self, sk: &Sketch, id: EntityId) -> Vec<(EntityId, DVec2, f64)> {
+        self.points_in_reach(sk, id, &sk.own_slots(id))
+    }
+
+    fn points_in_reach(&self, sk: &Sketch, id: EntityId, left_out: &std::collections::BTreeSet<EntityId>) -> Vec<(EntityId, DVec2, f64)> {
         let Some(pos) = sk.point(id) else { return Vec::new() };
         let reach = self.world_per_px * INFERENCE_PX * noshape_sketch::inference::POINT_REACH;
         // Points of curves using the dragged point would collapse those curves.
-        // Nor anything of its own slot's (live hm1228-sk-slotone2 s107 to s140: the slot's end dragged takes nothing).
-        let siblings: Vec<EntityId> = Self::siblings_of(sk, id).into_iter().chain(sk.own_slots(id)).collect();
+        let siblings: Vec<EntityId> = Self::siblings_of(sk, id).into_iter().chain(left_out.iter().copied()).collect();
         // (A point the drag moves comes along, nothing lands on it: live2 ev1213-sketch-drag-line-end-1p5-off-other-line-end,
         // -onto-other-line-middle, hm1219-hooksnap s588, 5 of 5.)
         let metric = self.screen_metric();
@@ -8861,7 +8880,7 @@ impl SketchEditor {
         let in_point = |v: DVec2, headless: f64| self.in_drop_reach(v, headless);
         let users: Vec<EntityId> = sk.users_of_point(id);
         let siblings = Self::siblings_of(sk, id);
-        let slot = sk.own_slots(id);
+        let (slot, near_slot) = (sk.own_slots(id), Self::slot_but_other_end(sk, id));
         let plumb = |p: EntityId| Self::plumb_or_level(sk, id, p);
         let best_pt = self.points_to_land_on(sk, id).into_iter().min_by(|a, b| a.2.total_cmp(&b.2));
         if let Some((e, q, _)) = best_pt {
@@ -8948,7 +8967,8 @@ impl SketchEditor {
                 // splhandle-plumb; live sp154r-handle-drag s38).
                 let handle_tip = sk.entities().any(|e| matches!(e.geometry, noshape_sketch::Geometry::FitSpline { handles: Some((h0, h1)), .. } if h0 == id || h1 == id));
                 let right = if handle_tip { self.world_per_px * metric.as_ref().map_or(1.0, |m| (m.0 * DVec2::X).x.signum()) } else { 0.0 };
-                let woken = self.woken.iter().copied().filter(|w| *w != id && !siblings.contains(w) && !slot.contains(w)).filter_map(|w| Some((w, sk.point(w)?)));
+                let on_other_end = self.points_in_reach(sk, id, &near_slot).iter().any(|(p, ..)| slot.contains(p));
+                let woken = self.woken.iter().copied().filter(|w| *w != id && !siblings.contains(w) && !near_slot.contains(w) && !(on_other_end && slot.contains(w))).filter_map(|w| Some((w, sk.point(w)?)));
                 // The sketch origin always, as when drawing (live spline-image-1125: a Bezier control point dragged
                 // level with it takes HORIZONTAL, a spline's handle swung plumb above it VERTICAL).
                 // (Not for a point dropped on the Origin where its sibling sits; a line's end level with its start
@@ -26133,6 +26153,108 @@ mod tests {
             }
         }
         wrong
+    }
+
+    /// hm1228-sk-slotpin's slot over two joined arcs: its free end (0) or a corner there (1 to 4) dragged from its place by
+    /// (-26, -30) mm to `to`, where only `moves` of the 30 arrive. The sketch after the drop, the point dragged and what it took.
+    fn two_arc_slot_drag(pulled: usize, to: DVec2, moves: &[usize]) -> (noshape_sketch::Sketch, EntityId, Vec<ConstraintKind>) {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 0.2766e-3;
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        let upper = d.sketch.add_arc(mm(0.0, 0.0), mm(30.0, 0.0), mm(-30.0, 0.0));
+        let lower = d.sketch.add_arc(mm(-2.2936, 0.0), mm(3.3044, -31.8047), mm(30.0, 0.0));
+        let (centre, (joint, far)) = (d.sketch.entity(upper).unwrap().center().unwrap(), d.sketch.endpoints(upper).unwrap());
+        let (end, other) = d.sketch.endpoints(lower).unwrap();
+        for kind in [
+            ConstraintKind::Fix { entity: centre },
+            ConstraintKind::Horizontal { a: centre, b: Some(joint) },
+            ConstraintKind::Horizontal { a: centre, b: Some(far) },
+            ConstraintKind::Coincident { a: other, b: joint },
+            ConstraintKind::Tangent { a: upper, b: lower },
+            ConstraintKind::Radius { curve: upper, value: 0.03 },
+        ] {
+            d.sketch.add_constraint(kind).unwrap();
+        }
+        d.sketch.slot_chains(&[upper, lower], 1.6e-3).unwrap();
+        assert!(d.sketch.solve().is_solved());
+        let at = d.sketch.point(end).unwrap();
+        let corners = d.sketch.entities().filter(|e| e.kind() == EntityKind::Point && d.sketch.point(e.id).is_some_and(|q| (1e-6..1e-3).contains(&q.distance(at))));
+        let points: Vec<EntityId> = std::iter::once(end).chain(corners.map(|e| e.id)).collect();
+        assert_eq!(points.len(), 5);
+        let before: Vec<_> = d.sketch.constraints().map(|c| c.id).collect();
+        let (held, by) = (points[pulled], mm(-26.0, -30.0));
+        let from = d.sketch.point(held).unwrap();
+        ed.pointer_move(&mut d, from, false, false);
+        ed.hover = Some(held);
+        ed.tool_down(&mut d, from, Some(held), false, false);
+        for k in moves {
+            let on = if *k <= 14 { from.lerp(by, *k as f64 / 14.0) } else { by.lerp(to, (*k - 14) as f64 / 16.0) };
+            ed.tool_drag(&mut d, on);
+        }
+        ed.tool_up(&mut d, to);
+        let added = d.sketch.constraints().filter(|c| !before.contains(&c.id)).map(|c| c.kind.clone()).collect();
+        (d.sketch, held, added)
+    }
+
+    /// (Live2 hm1228-sk-slotpin s88, two takes: dropped 2.2 mm left of plumb with the other cap's inner corner.)
+    #[test]
+    fn a_slots_end_is_plumb_with_a_corner_of_its_other_end() {
+        let every: Vec<usize> = (1..=30).collect();
+        let (mut sk, end, added) = two_arc_slot_drag(0, v(-31.3916e-3, 15.0074e-3), &every);
+        let [ConstraintKind::Vertical { a, b: Some(b) }] = added[..] else { panic!("one VERTICAL: {added:?}") };
+        let corner = sk.point(if a == end { b } else { a }).unwrap() * 1e3;
+        assert!(corner.distance(v(-29.2, 0.0)) < 1e-3, "live -29.2, 0: {corner}");
+        assert!(sk.solve().is_solved());
+        let at = sk.point(end).unwrap() * 1e3;
+        assert!(at.distance(v(-29.2, 15.0074)) < 0.05, "live -29.2, 15.0074: {at}");
+    }
+
+    /// (Live2 hm1230-sk-slotgrab, -slotgrabsep: within 3.3 px of a slot's end the end is picked, not the corner nearer by.)
+    #[test]
+    fn both_of_a_slots_ends_are_picked_before_their_corners() {
+        let (ed, mut d) = editor(Tool::Select);
+        let line = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        let next = d.sketch.add_line(v(0.04, 0.0), v(0.04, 0.03));
+        let (start, joint) = d.sketch.endpoints(line).unwrap();
+        let (from, end) = d.sketch.endpoints(next).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Coincident { a: from, b: joint }).unwrap();
+        d.sketch.slot_chains(&[line, next], 10.0 * ed.world_per_px).unwrap();
+        for (at, out) in [(start, v(0.0, 1.0)), (end, v(1.0, 0.0))] {
+            let place = d.sketch.point(at).unwrap();
+            let near = |px: f64| place + out * px * ed.world_per_px;
+            let corner = d.sketch.entities().find(|e| d.sketch.point(e.id).is_some_and(|q| q.distance(near(5.0)) < 1e-9)).expect("the corner").id;
+            let picked = |px: f64| d.sketch.point(ed.slot_end_or_corner(&d.sketch, corner, near(px), None)).unwrap();
+            assert!(picked(3.0).distance(place) < 1e-9 && picked(3.6).distance(near(5.0)) < 1e-9, "{at:?}: {} {}", picked(3.0), picked(3.6));
+        }
+    }
+
+    /// Dropped about plumb and about level with the slot's other end, however few of the moves arrive: at most one tie, to that
+    /// end, never to its own, and the sketch solves.
+    #[test]
+    fn a_slots_end_by_its_other_end_takes_one_tie_at_most() {
+        let few = (1..30).step_by(4).map(|a| vec![a, 30]);
+        let moves: Vec<Vec<usize>> = [1, 2, 3, 5, 8, 13].into_iter().map(|every| (1..=30).filter(|k| k % every == 0 || *k == 30).collect()).chain(few).collect();
+        let off = [-9.0, -4.0, 0.0, 4.0, 9.0].map(|px| px * 0.2766e-3);
+        let drops: Vec<DVec2> = off.iter().flat_map(|o| [v(-30.0e-3 + o, 15.0e-3), v(-45.0e-3, *o), v(-20.0e-3, *o)]).collect();
+        let (mut wrong, mut tied) = (Vec::new(), [0, 0]);
+        for pulled in 0..5 {
+            for to in &drops {
+                for moves in &moves {
+                    let (mut sk, held, added) = two_arc_slot_drag(pulled, *to, moves);
+                    let solved = sk.solve().is_solved();
+                    let at = sk.point(held).unwrap();
+                    let own = added.iter().flat_map(|k| k.entities()).any(|e| e != held && sk.point(e).is_some_and(|q| q.distance(at) < 2e-3));
+                    tied[usize::from(added.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. })))] += usize::from(!added.is_empty());
+                    if !solved || own || added.len() > 1 {
+                        wrong.push(format!("point {pulled} to {:?}, moves {moves:?}: solved {solved}, own {own}, added {added:?}", *to * 1e3));
+                    }
+                }
+            }
+        }
+        println!("plumb, level: {tied:?}");
+        assert!(wrong.is_empty(), "{} of {}:\n{}", wrong.len(), 5 * drops.len() * moves.len(), wrong.join("\n"));
     }
 
     /// (Live2 hm1230-sk-slotgrabdrag, six of six: the end dragged takes nothing.)

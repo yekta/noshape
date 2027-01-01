@@ -724,11 +724,13 @@ impl Sketch {
     pub fn slot_end_at(&self, p: EntityId) -> Option<EntityId> {
         let at = self.point(p)?;
         let here = |q: EntityId| self.point(q).is_some_and(|q| q.distance(at) < JOINT);
+        let capped = |end: EntityId, cap: EntityId| {
+            let (a, b) = self.endpoints(cap).filter(|_| self.kind(end) == Some(EntityKind::Point))?;
+            [end, a, b].into_iter().any(here).then_some(end)
+        };
         self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
-            ConstraintKind::Offset { curve, master, .. } if self.kind(master) == Some(EntityKind::Point) => {
-                let (a, b) = self.endpoints(curve)?;
-                [master, a, b].into_iter().any(here).then_some(master)
-            }
+            // (Every offset of a slot is from its first cap.)
+            ConstraintKind::Offset { reference, curve, master_ref, master, .. } => capped(master, curve).or_else(|| capped(master_ref, reference)),
             _ => None,
         })
     }
