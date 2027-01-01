@@ -2191,7 +2191,6 @@ impl Render for HistoryPanel {
                                                         .child(
                                                             div()
                                                                 .id("hist-filter-caret")
-                                                                .debug_selector(|| "hist-filter-caret".into())
                                                                 .map(|d| crate::ui_script::mark(d, || "button:Search history filter".into()))
                                                                 .w(noshape_ui::length::slot_md())
                                                                 .h_full()
@@ -2200,6 +2199,7 @@ impl Render for HistoryPanel {
                                                                 .justify_center()
                                                                 .cursor_pointer()
                                                                 .map(|d| noshape_ui::field_end(d, 0., os::glyph(os::GLYPH_CARET, 10., noshape_ui::role::text_primary())))
+                                                                .debug_selector(|| "hist-filter-caret".into())
                                                                 .on_click(toggle_filter),
                                                         )
                                                         .when(self.filter.read(cx).is_open(), |d| d.child(deferred(crate::ui::popup_under_right(29., -1.).child(self.filter.clone())).with_priority(2))),
