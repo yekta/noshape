@@ -1188,6 +1188,12 @@ fn section_views_plane_list_is_a_menu(cx: &mut TestAppContext) {
         assert_eq!((row.left() - list.left(), list.right() - row.right(), row.size.height), (line, line, px(t.menu.row)), "{row:?} in {list:?}");
     }
     assert_eq!((rows[0].top() - list.top(), list.bottom() - rows[2].bottom()), (above, above), "{rows:?} in {list:?}");
+    // The list hangs over the card's lower side: the card's line must not run across it.
+    assert!(list.top() < card.bottom() && card.bottom() < list.bottom(), "{list:?} over {card:?}");
+    let (scale, painted) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_in_order())).unwrap();
+    let last = |b: Bounds<Pixels>| painted.iter().rposition(|i| matches!(i, gpui_kit::PaintedItem::Quad(q) if q.bounds == b.scale(scale)));
+    let (card_line, list_line) = (last(card).expect("the card's line"), last(list).expect("the list's line"));
+    assert!(card_line < list_line, "the card's line is painted {card_line}th, the list's {list_line}th");
 }
 
 /// The ⋯ of the empty Inspection panel is the small round-cornered button of the other panels, also while it is open.
