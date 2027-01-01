@@ -1,9 +1,9 @@
-# design: current state (1 Jan 2027, 02:13 UTC)
+# design: current state (1 Jan 2027, 02:15 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 1 Jan 02:13
+## 0. Now (before anything below), 1 Jan 02:15
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
@@ -15,7 +15,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | agent/design-pins: Part Studio's tests and hover matrix in both looks, 13 commits | design-switch | a5469054dd, queued 1 Jan 02:13 | in the land queue (vibe2). Mac run green: matrix 290 passed in both looks, clippy clean, each of the five faults red in both looks | one/land-pins.log | when landed: user lines for its New cures, rebase longlists and newtoo, assembly commit |
 | agent/design-longlists: taller lists, then 14 commits: the scene's sketch tests, pale part outlines, the hidden failing mate, the open sheet's row, running tool, dark hovered tab, greyed shapes, hidden edges, lit dialog buttons + guard, the theme's state check, drawing, variable, part and start tests | design-rnext (now on the next branch) | caf0a13a35 | design-oth: clippy, scene, theme, ui and the feel tests with their faults, up to "OTH-DONE" | one/oth-mac.log | ymini2, waits its turn. Green: look at the dialog buttons and hidden edges at 200 % (light, dark), then land without asking, without the uncommitted files |
 | agent/design-selected = design-longlists + one commit: stronger selected rows, tabs, tiles and cells | design-rnext | b8ffce1b76 | the second half of design-oth, up to "SEL-DONE"; it writes docs/THEMES.md (copy it back, amend) | one/oth-mac.log | never compiled yet. Pictures: part of ticket 3634013 on spark, after the settings pictures (~/tmp/design/selpics/selpics.out). **Don't queue for landing before the lead's answer** |
-| the assembly tests' commit, still uncommitted in design-rnext (crates/assembly-ui, 3 files), and agent/design-newtoo 23c48c0f43 (longlists + the app's and the scene's tests). Before the run: switch the worktree to agent/design-newtoo, the faults don't fit design-selected | design-rnext | - | `asb.tmp.sh`, its clippy now with the app | one/asb-mac.log | lands after design-pins |
+| the assembly tests' commit, still uncommitted in design-rnext (crates/assembly-ui, 3 files), and agent/design-newtoo 23c48c0f43 (longlists + the app's and the scene's tests) | design-rnext, now on agent/design-newtoo | - | compiled by design-oth's clippy (its files went in before it reached our crates); then unit design-chain, one ticket per crate, each after the one before: asa (scene, 5 faults), asc (app's list button), asb (assembly and start, 18 + 3 faults) | one/newtoo-chain.log, one/{asa,asc,asb}-mac.log | assembly lands after design-pins; don't switch design-rnext while the chain runs |
 | agent/design-prefswitch: the settings pages' tick boxes are switches in New | design-callout | 3a821d5552 | design-prefsw: clippy and the tests of ui, preferences and release on ymini (waits for its slot); pictures (pid 3634013, ~/tmp/design/swpics) | one/prefsw-mac.log | each picture at 200 %, then one light and one dark to the lead; land only after the answer |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | 873c747f9c | - | - | never before the lead's word |
 | base43, Part Studio with New on | ~/agents/design-rows/src-44 | 707c2b6338 | the 269 failures again, three ways | base43.out, one/base43/get.sh | spark, waits |
@@ -71,7 +71,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   feature list taller sets it off: the window, the parts list below it closed or dragged down. All are cured by the one change.
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
 
-## 0b. What still blocks New as the default (against main, 1 Jan 00:32)
+## 0b. What still blocks New as the default (against main, 1 Jan 02:15)
 **Left: 6, 11, and the switch itself.** Nine of twelve are closed. Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 
 | # | What | State | What closes it |
@@ -81,13 +81,13 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | 3 | ~~qa's two lines: Mass properties' Face tab, a hidden part's tooltip~~ | closed: cf6a2863 on main | |
 | 4 | ~~The old colour table~~ (NEW-DEFAULT-OLD-COLOURS) | closed: ec85344eb4 on main | |
 | 5 | ~~Looks typed into the code~~ (NEW-DEFAULT-STYLE-GUARD-EMPTY) | closed: ec85344eb4, the style guard's list is empty | |
-| 6 | **Every UI test with New as the default** (NEW-DEFAULT-UI-TESTS) | the crates before Part Studio: 1228 pass, its 3 failures mended on main. Part Studio: 1381 pass, 269 fail: all sorted and mended on design-pins, queued | in this order: (a) design-pins landed; (b) design-oth green, land longlists and newtoo, ymini2; (c) design-asb, land the assembly tests, ymini2; (d) one full run with New on, both parts, spark |
+| 6 | **Every UI test with New as the default** (NEW-DEFAULT-UI-TESTS) | the crates before Part Studio: 1228 pass, its 3 failures mended on main. Part Studio: 1381 pass, 269 fail: all sorted and mended on design-pins, queued | **the run: all UI tests with New on, both parts, on spark, no failure without a reason. By design.** Before it three landings of design's: design-pins (queued), agent/design-newtoo with longlists (after design-oth), the assembly tests (after design-chain) |
 | 7 | ~~New no slower than Classic~~ | closed: measured (NEW-DEFAULT-SPEED) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | closed: pictures read | |
 | 9 | ~~Compare's result, print and the file previews~~ | closed: dce96f44c1; five changed scenes read in light and dark with green c1c0d2260b | |
 | 10 | ~~The hole callout and a drawing's two panels side by side~~ | closed (psui) | |
-| 11 | **qa's whole-app check in New, parts B to I** (NEW-DEFAULT-WHOLE-APP-CHECK) | stays with qa, after the player's fix; part F queued after its 0.4.126 work | qa's line per part, no fault that only New has |
-| 12 | **The switch** (NEW-DEFAULT-SWITCH) | ready: one constant, agent/design-switch-new, made again on any base by one/swnew.py | 6 and 11 closed, then the lead's word |
+| 11 | **qa's whole-app check in New, parts A to I** (NEW-DEFAULT-WHOLE-APP-CHECK) | A: 674 of 2,293 recordings played, no open New fault of design's; F is queued after 0.4.126; the others wait for the player's fix, because without it a take can miss a line in New only | **the commit: agent/skasm-rest, by skasm** (the take player, SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK). **Then the run: parts A to I, by qa**; a fault only New has goes to design, psui (picks, panels) or skasm (sketch) the same hour |
+| 12 | **The switch** (NEW-DEFAULT-SWITCH) | ready: one constant, never compiled on today's main; the release note is drafted (lead-scratch/notes/new-default.draft.md) | 6 and 11 closed, then the lead's word. **The commit: agent/design-switch-new, made on the newest main by one/swnew.py, by design** (type check and the Theming tests before it lands) |
 
 **Line 6, which tests stay in Classic only** (counted by one/lookcount.py on design-longlists with the assembly files; "follows" = runs in the look that is the default, so in Classic today and in New
 after the switch; the last full run with New on had those green for every crate before Part Studio, 1228):
