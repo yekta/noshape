@@ -14257,12 +14257,16 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Never touched: the one that is ready to install, `feed.json`, `reopen.json` and the logs.
   psui 12-31: fixed (`crates/update/src/leftovers.rs`): 3 s after the start, in the background, and after each download. Only real files and folders under the updater's exact names, never a link; a
   lock (`in-use.lock`) keeps what another copy of the app has waiting, and nothing goes while a helper runs. An update that was removed all the same isn't installed: the card says so.
+  Seen fixed (qa 01-01, the published 0.4.126, GitHub run 53095997466): after the in-app update from 0.4.125 the older downloads put in the folder were gone on Windows, Linux and macOS; the user's own
+  files beside them were still there and the document opened again. `updates_folder.py` is to fail on a download left behind from 0.4.126 on (queued 01-01).
 - [x] (psui 12-31, 7152a7fb) P2 **UPDATE-WAITING-DOWNLOADED-AGAIN (psui)** (psui 12-31, read in the code while fixing the ticket above, not measured; side: ours, old) An update that waits for its restart is downloaded
   again at every start of the app until it is installed (about 160 MB each time on a Mac): `prepare` always downloads, also when the file is there with the right checksum. And a second copy of
   the app unpacks the same version anew into the same `staged-*` folder, under the first copy that may be about to install it. Wanted: a file with the signed checksum is used as it is, and an
   unpacked update another copy has waiting is not unpacked again.
   psui 12-31: fixed. `prepare` uses an archive that has the signed checksum; copies of the app take turns (`prepare.lock`), and what another copy has waiting is used when it was unpacked to the
   end (a mark beside the folder, `staged-<v>.done`). Otherwise it is unpacked anew, since only the archive's checksum is signed.
+  Seen fixed on Linux (qa 01-01, main 673c1110 against the real 0.4.126 feed): over two restarts the waiting archive stayed the same file and was ready again each time. Windows and macOS: unit tests only,
+  until a release after 0.4.126 is out.
 - [x] (design 12-30, b452920e) P2 **ASM-CONFIG-VARIABLE-NOT-TYPED (psui)** (design 12-30, seen in pictures and in the code; side: ours, live to be checked first) An assembly with a configuration
   variable (Configure Assembly ▾ > Configuration variable, "Height", 40 mm): the Configurations box above the instance list shows "Height 40 mm" as plain text, so another
   value can't be typed there; the Part Studio's box has a field for the same input. `assembly_config.rs`, `ConfigInputKind::Variable` / `Text` in the box's rows. Main has it
