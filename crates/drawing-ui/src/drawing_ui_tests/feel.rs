@@ -6434,6 +6434,49 @@ fn the_sheets_panels_rows_fill_as_lives(cx: &mut TestAppContext) {
     assert_eq!((at(cx, format!("sheets-selected:{sheet}")), at(cx, format!("sheets-tinted:{sheet}"))), (Some((2., 256., 26.)), None));
 }
 
+/// The Sheets panel: the open sheet's row is tinted, a hovered row, a selected one and a selected view's reference each
+/// have their own fill, and no other row has one.
+#[gpui::test]
+fn a_sheets_row_says_open_hovered_or_selected(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_sheets_row_says_open_hovered_or_selected", crate::theme::set_dark) {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "sheets-row-states");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    draw(cx, window);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().real_views().find(|v| editor.read(cx).current_sheet().parent_of(v.id).is_none()).expect("a view").id);
+    let rows = ["sheets-hover:dr-sheet-tab-0".to_string(), "sheets-hover:dr-sheet-ref-0-0".to_string(), format!("sheets-hover:dr-view-0-{}", view.0)];
+    let places = rows.map(|row| VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(row.into_boxed_str())).expect("the row"));
+    // The fills of the sheet, its reference and the view: the topmost one under each row's middle.
+    let fills = |cx: &mut TestAppContext| {
+        let shapes = VisualTestContext::from_window(window, cx).filled_shapes();
+        places.map(|row| shapes.iter().rfind(|(b, _)| b.contains(&row.center()) && b.size.height <= row.size.height + px(2.) && b.size.width >= row.size.width * 0.8).map(|s| s.1))
+    };
+    let of = |color: gpui_kit::Rgba| Some(gpui_kit::Background::from(color));
+    let tint = of(noshape_ui::role::drawing_sheet_tinted());
+    let (hover, on, on_hover) = if noshape_ui::floating() {
+        (of(noshape_ui::role::row_hover()), of(noshape_ui::role::state_selected()), of(noshape_ui::role::state_selected()))
+    } else {
+        (of(noshape_ui::role::drawing_sheet_hover()), of(noshape_ui::role::drawing_sheet_selected()), of(noshape_ui::role::drawing_sheet_selected_hover()))
+    };
+    let to = |cx: &mut TestAppContext, at: Point<gpui_kit::Pixels>| {
+        VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+        draw(cx, window);
+    };
+    let away = places[2].bottom_right() + Point::new(px(200.), px(0.));
+    to(cx, away);
+    assert_eq!(fills(cx), [tint, None, None], "at rest: the open sheet");
+    to(cx, places[2].center());
+    assert_eq!(fills(cx), [tint, None, hover], "the view under the pointer");
+    press(cx, window, &format!("sheets-hover:dr-view-0-{}", view.0));
+    to(cx, places[2].center());
+    assert_eq!(fills(cx)[1..], [tint, on_hover], "the view selected, its reference tinted");
+    to(cx, away);
+    assert_eq!(fills(cx)[1..], [tint, on], "the pointer elsewhere");
+}
+
 /// Live drw-sheet-ref-change-config s2-s5: the right press on a reference row fills it as selected, its menu open and
 /// after it; Escape drops it. A left click fills it as well, without the Reference manager, and a view clicked on the
 /// sheet is selected beside it (live2 hm1222-closedref).

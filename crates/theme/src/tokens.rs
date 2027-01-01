@@ -2893,7 +2893,7 @@ tokens! {
         sheet_selected_hover: Color,
         /// Any other row under the pointer.
         sheet_hover: Color,
-        /// The rows of the sheet that is open.
+        /// The row of the sheet that is open, the reference of the view that is selected.
         sheet_tinted: Color,
         /// Under each of these rows.
         sheet_line: Color,
