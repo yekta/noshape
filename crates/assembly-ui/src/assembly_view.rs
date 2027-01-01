@@ -32,7 +32,7 @@ use gpui_kit::component::{Icon, IconName, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::assembly::analysis;
-use noshape_model::assembly::eval::{AssemblyEvaluator, AssemblyResult, InferencePoint, InstanceNode, NodeKind, SolveOptions, frame_to_placement, inference_candidates, placement_to_frame};
+use noshape_model::assembly::eval::{AssemblyEvaluator, AssemblyResult, InferencePoint, InstanceNode, NodeKind, PartOccurrence, SolveOptions, frame_to_placement, inference_candidates, placement_to_frame};
 use noshape_model::assembly::solver::Frame;
 use noshape_model::assembly::{
     AsmMateConnector, Assembly, ExplodeStep, ExplodedView, Instance, InstanceId, InstancePattern, InstanceSource, Mate, MateConnectorRef, MateId, MateType, NamedPosition, PatternKind, Placement, StudioContents,
@@ -5038,9 +5038,22 @@ impl AssemblyView {
 
     /// Where the pointer's ray first meets the shown occurrences whose path passes `keep` (world).
     fn ray_hit(&self, position: DVec2, keep: impl Fn(&[InstanceId]) -> bool, cx: &App) -> Option<DVec3> {
+        self.ray_meets(position, |occ| keep(&occ.path) && !occ.hidden, cx)
+    }
+
+    /// The hidden instances whose parts the pointer's ray meets.
+    fn hidden_under_pointer(&self, cx: &App) -> Vec<InstanceId> {
+        if !self.viewport.read(cx).pointer_inside() {
+            return Vec::new();
+        }
+        let hidden = self.assembly(cx).map_or_else(Vec::new, |a| a.instances.iter().filter(|i| i.hidden).map(|i| i.id).collect());
+        hidden.into_iter().filter(|id| self.ray_meets(self.pointer, |occ| occ.top() == *id, cx).is_some()).collect()
+    }
+
+    fn ray_meets(&self, position: DVec2, keep: impl Fn(&PartOccurrence) -> bool, cx: &App) -> Option<DVec3> {
         let (o, d) = self.viewport.read(cx).ray(position);
         let mut best: Option<f64> = None;
-        for occ in self.result.occurrences.iter().filter(|occ| keep(&occ.path) && !occ.hidden) {
+        for occ in self.result.occurrences.iter().filter(|occ| keep(occ)) {
             let inv = occ.transform.inverse();
             let (lo, ld) = (inv.transform_point3(o), inv.transform_vector3(d));
             let m = &occ.mesh;

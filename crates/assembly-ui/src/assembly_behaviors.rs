@@ -820,7 +820,8 @@ impl AssemblyView {
 
     // ------------------------------------------------------------ visibility
 
-    /// y: hide the hovered / selected instances (or the selected mate).
+    /// Y: hide the selected instances, whatever is under the pointer, else the one under it (live hm0101-asm-ysel); or the
+    /// selected mate.
     pub(super) fn hide_hovered_or_selected(&mut self, cx: &mut Context<Self>) {
         if self.hover.is_none()
             && self.ui.list_hover.is_none()
@@ -830,7 +831,7 @@ impl AssemblyView {
             self.edit("Hide", cx, |a| a.set_mates_hidden(&[m], true));
             return;
         }
-        let ids = self.hovered_or_selected();
+        let ids = if self.selected.is_empty() { self.hovered_top().into_iter().collect() } else { self.selected.clone() };
         if ids.is_empty() {
             self.message = Some((false, "Select or hover over an instance to hide it.".into()));
             cx.notify();
@@ -839,8 +840,21 @@ impl AssemblyView {
         self.set_hidden(ids, true, cx);
     }
 
-    /// Shift+Y: show hidden instances.
+    /// Shift+Y: show the selected instances, else the one whose row is under the pointer, else the hidden ones standing
+    /// under it in the view; never all of them (live hm0101-asm-ysel).
     pub(super) fn show_hidden(&mut self, cx: &mut Context<Self>) {
+        let ids = match self.ui.list_hover {
+            _ if !self.selected.is_empty() => self.selected.clone(),
+            Some(row) => vec![row],
+            None => self.hidden_under_pointer(cx),
+        };
+        if self.assembly(cx).is_some_and(|a| a.instances.iter().any(|i| i.hidden && ids.contains(&i.id))) {
+            self.set_hidden(ids, false, cx);
+        }
+    }
+
+    /// The menus' "Show all instances".
+    pub(super) fn show_all_instances(&mut self, cx: &mut Context<Self>) {
         let any = self.assembly(cx).is_some_and(|a| a.instances.iter().any(|i| i.hidden));
         if any {
             self.edit("Show all", cx, |a| a.set_all_hidden(false));
@@ -1559,7 +1573,7 @@ impl AssemblyView {
         let tg = targets.clone();
         m.push(icon_item(if hidden { "Show" } else { "Hide" }, "eye-off", move |t, _, cx| t.set_hidden(tg.clone(), !hidden, cx)));
         if hidden {
-            m.push(item("Show all instances", |t, _, cx| t.show_hidden(cx)));
+            m.push(item("Show all instances", |t, _, cx| t.show_all_instances(cx)));
         } else {
             let tg = targets.clone();
             m.push(item(crate::i18n::template("Hide other __label__", &[("label", "instances")]), move |t, _, cx| t.hide_other_instances(tg.clone(), cx)));
@@ -3451,10 +3465,10 @@ impl AssemblyView {
                     }));
                     m.push(MenuEntry::Sep);
                 }
-                m.push(item("Show all", |t, _, cx| t.show_hidden(cx)));
+                m.push(item("Show all", |t, _, cx| t.show_all_instances(cx)));
                 // Live (asm-empty-menu-show-all): Show all instances while one is hidden.
                 if self.assembly(cx).is_some_and(|a| a.instances.iter().any(|i| i.hidden)) {
-                    m.push(item("Show all instances", |t, _, cx| t.show_hidden(cx)));
+                    m.push(item("Show all instances", |t, _, cx| t.show_all_instances(cx)));
                 }
                 // Live (behaviours "skb (10-24) assembly section" (4)): Show all |
                 // Edit section view… (section icon) | Turn off section view | —.

@@ -1440,6 +1440,14 @@ fn y_in_a_new_extrude_hides_the_part_under_the_pointer_but_not_from_its_row(cx: 
     keys(cx, window, &["y"]);
     assert_eq!(hidden(cx), (false, (false, false)), "Y over the row");
 
+    // (A default plane's and the Origin's row the same: live hm0101-yrows.)
+    for r in [Reference::Plane(DatumPlane::Right), Reference::Origin] {
+        cx.update(|cx| view.update(cx, |v, cx| v.hover_from_row(&r, true, cx)));
+        keys(cx, window, &["y"]);
+        assert_eq!((hidden(cx), defaults_hidden(cx, &view)), ((false, (false, false)), vec![]), "Y over the row of {r:?}");
+        cx.update(|cx| view.update(cx, |v, cx| v.hover_from_row(&r, false, cx)));
+    }
+
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(gpui_kit::px(1.0), gpui_kit::px(1.0)), None, Modifiers::default());
     cx.update(|cx| view.update(cx, |v, _| v.hover = Some(Reference::Body(part))));
     keys(cx, window, &["y"]);
@@ -1450,6 +1458,63 @@ fn y_in_a_new_extrude_hides_the_part_under_the_pointer_but_not_from_its_row(cx: 
     assert_eq!(hidden(cx), (true, (true, false)), "Redo");
     cancel(cx, window, &view);
     assert_eq!((hidden(cx).0, steps(cx)), (false, before), "cancelled");
+}
+
+/// Live hm0101-yrows: with a sketch open Y over a default plane's or the Origin's row hides it, a step of the sketch that
+/// its ✗ takes back.
+#[gpui::test]
+fn y_over_a_default_planes_row_hides_it_in_an_open_sketch(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "sketch-y-rows");
+    cancel(cx, window, &view);
+    let rows = [Reference::Plane(DatumPlane::Right), Reference::Origin];
+    edit(cx, window, &view, "Sketch 1");
+    for (n, r) in rows.iter().enumerate() {
+        cx.update(|cx| view.update(cx, |v, cx| v.hover_from_row(r, true, cx)));
+        keys(cx, window, &["y"]);
+        settle(cx, window, &view);
+        assert_eq!(defaults_hidden(cx, &view), rows[..=n], "Y over the row of {r:?}");
+        assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (true, false), "a step of the sketch");
+        cx.update(|cx| view.update(cx, |v, cx| v.hover_from_row(r, false, cx)));
+    }
+    draft_undo(cx, window, &view, false);
+    assert_eq!(defaults_hidden(cx, &view), rows[..1], "one Undo");
+    cancel(cx, window, &view);
+    settle(cx, window, &view);
+    assert_eq!(defaults_hidden(cx, &view), [], "cancelled");
+}
+
+/// Live hm0101-yrows: with its region taken out of a reopened Extrude, Y hides the sketch whose region is under the
+/// pointer; ✗ brings everything back.
+#[gpui::test]
+fn y_in_an_extrude_emptied_of_its_region_hides_the_sketch_under_the_pointer(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "extrude-emptied-y");
+    let refs = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.read(cx).active_refs());
+    let region = refs.iter().find(|r| matches!(r, Reference::SketchRegion { .. })).expect("the sketch's region").clone();
+    let Reference::SketchRegion { sketch, .. } = region else { unreachable!() };
+    let hidden = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.feature == sketch).expect("the sketch").hidden)
+    };
+    cx.update(|cx| {
+        let dialog = view.read(cx).edit.as_ref().unwrap().dialog.clone();
+        dialog.update(cx, |d, cx| {
+            let field = d.active_field().expect("its field").to_string();
+            d.remove_picks(&field, &(0..refs.len()).collect::<Vec<_>>());
+            cx.notify();
+        });
+    });
+    assert!(cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.read(cx).active_refs().is_empty()), "the field is empty");
+    assert!(!hidden(cx), "shown by the dialog");
+    cx.update(|cx| view.update(cx, |v, _| v.hover = Some(region)));
+    keys(cx, window, &["y"]);
+    assert!(hidden(cx), "Y over the region");
+    cancel(cx, window, &view);
+    wait_until(cx, window, |cx| !view.read(cx).display.bodies.is_empty());
+    assert_eq!(cx.update(|cx| view.read(cx).display.bodies.iter().filter(|b| !b.hidden).count()), 1, "cancelled: the part is back");
+}
+
+fn defaults_hidden(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Vec<Reference> {
+    cx.update(|cx| view.read(cx).studio(cx).unwrap().hidden_defaults.clone())
 }
 
 /// Live hm0101-ysel: with a part selected Y and Shift+Y go by the selection, whatever is under the pointer; each is one

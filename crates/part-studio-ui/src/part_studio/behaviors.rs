@@ -3396,7 +3396,7 @@ impl PartStudioView {
 
     /// Y: hide what is selected, whatever is under the pointer (live hm0101-ysel), else what is under it. With a feature
     /// open, what its active field holds first (live hm0101-ex2y: an Extrude's sketch); a row under the pointer then
-    /// doesn't count (live hm0101-sk1menu, hm0101-ex2yb).
+    /// doesn't count (live hm0101-sk1menu, hm0101-ex2yb), but for a default plane's or the Origin's in a sketch (hm0101-yrows).
     pub(super) fn hide_hovered_or_selected(&mut self, cx: &mut Context<Self>) {
         let chosen = match (&self.edit, &self.sketch) {
             (Some(e), None) => e.dialog.read(cx).active_refs(),
@@ -3407,7 +3407,8 @@ impl PartStudioView {
             return;
         }
         let selected: Vec<Reference> = self.selection.iter().cloned().chain(self.selected_features.iter().map(|f| Reference::Feature(*f))).collect();
-        let row_beside_a_dialog = self.edit.is_some() && self.hover.is_some() && self.hover == self.ui.row_hover;
+        let default_row = matches!(self.hover, Some(Reference::Plane(_) | Reference::Origin));
+        let row_beside_a_dialog = self.edit.is_some() && self.hover.is_some() && self.hover == self.ui.row_hover && !(self.sketch.is_some() && default_row);
         let pointed = self.hover.clone().filter(|h| !row_beside_a_dialog && !self.selection.contains(h));
         let targets = match pointed {
             Some(h) if self.edit.is_some() || selected.is_empty() => vec![h],

@@ -4455,6 +4455,75 @@ fn combined_hover_through_faded_and_hidden_instances(cx: &mut TestAppContext) {
     assert_eq!(at(cx, c), None, "Part 2 hidden: nothing where it was over nothing");
 }
 
+/// Live hm0101-asm-ysel: Y and Shift+Y take the selected instance, whatever is under the pointer; with nothing selected
+/// the one whose row, or whose place in the view, is under it. Shift+Y never shows the others. One step each, nothing
+/// selected after it.
+#[gpui::test]
+fn y_and_shift_y_take_the_selected_instance_else_the_pointed_one(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = stacked_blocks(cx, "y-selected");
+    let (one, two) = (instance(cx, &view, "Part 1 <1>"), instance(cx, &view, "Part 2 <1>"));
+    let (on_two, empty) = (screen(cx, &view, [70., 10., 20.]), screen(cx, &view, [70., -25., 0.]));
+    let hidden = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            assert!(v.selected.is_empty(), "nothing is selected after a key");
+            [one, two].map(|i| v.assembly(cx).unwrap().instance(i).unwrap().hidden)
+        })
+    };
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let set = |cx: &mut TestAppContext, hide: [bool; 2]| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.set_hidden(vec![one, two], false, cx);
+            v.set_hidden([one, two].into_iter().zip(hide).filter_map(|(i, h)| h.then_some(i)).collect(), true, cx);
+        }));
+        settle(cx, window, &view);
+    };
+    let row_of_two = |cx: &mut TestAppContext| {
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("inst-row Part 2 <1>").expect("its row").center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+        settle(cx, window, &view);
+        assert_eq!(cx.update(|cx| view.read(cx).ui.list_hover), Some(two));
+    };
+    let to = |cx: &mut TestAppContext, at: DVec2| {
+        move_to(cx, window, &view, at);
+        assert_eq!(cx.update(|cx| view.read(cx).ui.list_hover), None);
+    };
+    let press = |cx: &mut TestAppContext, chosen: Option<InstanceId>, key: &str| {
+        cx.update(|cx| view.update(cx, |v, _| v.selected = chosen.into_iter().collect()));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(key);
+        settle(cx, window, &view);
+    };
+    cx.update_window(window, |_, w, cx| {
+        let focus = view.read(cx).focus.clone();
+        w.focus(&focus, cx);
+    })
+    .unwrap();
+
+    type Point<'a> = &'a dyn Fn(&mut TestAppContext);
+    let places: [(&str, Point); 3] = [("its row", &row_of_two), ("the view", &|cx| to(cx, on_two)), ("empty space", &|cx| to(cx, empty))];
+    for (place, point) in places {
+        set(cx, [false, false]);
+        point(cx);
+        let before = steps(cx);
+        press(cx, Some(one), "y");
+        assert_eq!((hidden(cx), steps(cx)), ([true, false], before + 1), "Y, Part 1 selected, pointer over {place}");
+        set(cx, [true, true]);
+        point(cx);
+        let before = steps(cx);
+        press(cx, Some(one), "shift-y");
+        assert_eq!((hidden(cx), steps(cx)), ([false, true], before + 1), "Shift+Y, Part 1 selected, pointer over {place}");
+        set(cx, [true, true]);
+        point(cx);
+        press(cx, None, "shift-y");
+        assert_eq!(hidden(cx), [true, place == "empty space"], "Shift+Y, nothing selected, pointer over {place}");
+        set(cx, [false, false]);
+        point(cx);
+        press(cx, None, "y");
+        assert_eq!(hidden(cx), [false, place != "empty space"], "Y, nothing selected, pointer over {place}");
+    }
+}
+
 /// Live asm-hover-combined-1126 (6): a hidden instance's hovered list row outlines it at its place in the hover colour
 /// (#f0d090), its faces not drawn and not picked.
 #[gpui::test]
