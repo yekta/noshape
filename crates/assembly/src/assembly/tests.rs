@@ -5179,7 +5179,7 @@ fn derived_studios_wait_for_their_sources_once() {
 fn studios_read_from_the_store_build_none_of_their_sources() {
     let dir = std::env::temp_dir().join(format!("noshape-asm-sources-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let store: std::sync::Arc<dyn crate::regen::ResultStore> = std::sync::Arc::new(crate::regen::persist::DirStore { dir: dir.clone(), build: "test".into(), cap: 1 << 30 });
+    let store: std::sync::Arc<dyn crate::regen::ResultStore> = std::sync::Arc::new(crate::regen::persist::DirStore::new(dir.clone(), "test", 1 << 30));
     let mut f = doc_with(vec![block_studio(), plate_with_hole()]);
     let mut tabs = Vec::new();
     for source in f.studios.clone() {
@@ -8315,7 +8315,7 @@ fn a_derived_mirror_holds_its_assemblys_instances_mirrored_in_xy() {
 fn part_studio_regenerations_are_kept_across_sessions() {
     let dir = std::env::temp_dir().join(format!("noshape-asm-results-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let store: std::sync::Arc<dyn crate::regen::ResultStore> = std::sync::Arc::new(crate::regen::persist::DirStore { dir: dir.clone(), build: "test".into(), cap: 1 << 30 });
+    let store: std::sync::Arc<dyn crate::regen::ResultStore> = std::sync::Arc::new(crate::regen::persist::DirStore::new(dir.clone(), "test", 1 << 30));
     let f = doc_with(vec![block_studio()]);
     let open = || {
         let mut ev = AssemblyEvaluator::new();

@@ -18,7 +18,7 @@ pub fn store() -> Option<Arc<dyn ResultStore>> {
     }
     let s = STORE.get_or_init(|| {
         let build = blake3::hash(super::display_cache::build_id().as_bytes()).to_hex()[..16].to_string();
-        Arc::new(DirStore { dir: crate::paths::cache_dir().join("results"), build, cap: CAP_BYTES })
+        Arc::new(DirStore::new(crate::paths::cache_dir().join("results"), build, CAP_BYTES))
     });
     Some(s.clone())
 }

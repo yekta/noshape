@@ -89,15 +89,36 @@ pub struct DirStore {
     /// What tells this build's results from another's (its version and executable).
     pub build: String,
     pub cap: u64,
+    /// The directory's bytes as last counted with what was written since, and the writes since.
+    held: parking_lot::Mutex<Option<(u64, u32)>>,
+}
+
+/// Writes between two counts of the directory (another process may write there too).
+const COUNTED_EVERY: u32 = 256;
+
+/// Marks a file as used now: whether it is there.
+fn used_now(path: &std::path::Path) -> bool {
+    match std::fs::File::options().write(true).open(path) {
+        Ok(f) => {
+            let _ = f.set_modified(std::time::SystemTime::now());
+            true
+        }
+        Err(_) => path.exists(),
+    }
 }
 
 impl DirStore {
+    pub fn new(dir: impl Into<std::path::PathBuf>, build: impl Into<String>, cap: u64) -> Self {
+        Self { dir: dir.into(), build: build.into(), cap, held: Default::default() }
+    }
+
     fn path(&self, key: super::RegenKey) -> std::path::PathBuf {
         self.dir.join(format!("{key:032x}-{}.result", self.build))
     }
 
-    /// Removes files until the directory holds at most `cap` bytes, least recently used first.
-    fn evict(&self) {
+    /// Removes the least recently used files where the directory holds more than `cap` bytes, down to a little below it
+    /// (so the next write doesn't remove again): the bytes left.
+    fn evict(&self) -> u64 {
         let mut files: Vec<(std::time::SystemTime, u64, std::path::PathBuf)> = std::fs::read_dir(&self.dir)
             .into_iter()
             .flatten()
@@ -108,15 +129,36 @@ impl DirStore {
             })
             .collect();
         let mut total: u64 = files.iter().map(|f| f.1).sum();
+        if total <= self.cap {
+            return total;
+        }
         files.sort();
         for (_, len, p) in files {
-            if total <= self.cap {
+            if total <= self.cap - self.cap / 16 {
                 break;
             }
             if std::fs::remove_file(&p).is_ok() {
                 total -= len;
             }
         }
+        total
+    }
+
+    /// Writes a file beside its place and renames it in, then keeps the directory within `cap`.
+    fn write(&self, name: String, path: std::path::PathBuf, bytes: &[u8]) {
+        if std::fs::create_dir_all(&self.dir).is_err() {
+            return;
+        }
+        let tmp = self.dir.join(format!("{name}.tmp{}", std::process::id()));
+        if std::fs::write(&tmp, bytes).is_err() || std::fs::rename(&tmp, path).is_err() {
+            let _ = std::fs::remove_file(&tmp);
+            return;
+        }
+        let mut held = self.held.lock();
+        *held = match *held {
+            Some((total, writes)) if writes < COUNTED_EVERY && total + bytes.len() as u64 <= self.cap => Some((total + bytes.len() as u64, writes + 1)),
+            _ => Some((self.evict(), 0)),
+        };
     }
 }
 
@@ -131,9 +173,7 @@ impl super::ResultStore for DirStore {
     fn get(&self, key: super::RegenKey) -> Option<Vec<u8>> {
         let p = self.path(key);
         let bytes = std::fs::read(&p).ok()?;
-        if let Ok(f) = std::fs::File::options().write(true).open(&p) {
-            let _ = f.set_modified(std::time::SystemTime::now());
-        }
+        used_now(&p);
         Some(bytes)
     }
 
@@ -142,41 +182,24 @@ impl super::ResultStore for DirStore {
     }
 
     fn put(&self, key: super::RegenKey, bytes: Vec<u8>) {
-        if std::fs::create_dir_all(&self.dir).is_err() {
-            return;
-        }
-        let tmp = self.dir.join(format!("{key:032x}.tmp{}", std::process::id()));
-        if std::fs::write(&tmp, &bytes).is_ok() && std::fs::rename(&tmp, self.path(key)).is_ok() {
-            self.evict();
-        } else {
-            let _ = std::fs::remove_file(&tmp);
-        }
+        self.write(format!("{key:032x}"), self.path(key), &bytes);
     }
 
     fn get_blob(&self, hash: &[u8; 16]) -> Option<Vec<u8>> {
         let p = self.blob_path(hash);
         let bytes = std::fs::read(&p).ok()?;
-        if let Ok(f) = std::fs::File::options().write(true).open(&p) {
-            let _ = f.set_modified(std::time::SystemTime::now());
-        }
+        used_now(&p);
         Some(bytes)
     }
 
     fn put_blob(&self, hash: &[u8; 16], bytes: Vec<u8>) {
-        if std::fs::create_dir_all(&self.dir).is_err() {
-            return;
-        }
         let hex: String = hash.iter().map(|b| format!("{b:02x}")).collect();
-        let tmp = self.dir.join(format!("{hex}.tmp{}", std::process::id()));
-        if std::fs::write(&tmp, &bytes).is_ok() && std::fs::rename(&tmp, self.blob_path(hash)).is_ok() {
-            self.evict();
-        } else {
-            let _ = std::fs::remove_file(&tmp);
-        }
+        self.write(hex, self.blob_path(hash), &bytes);
     }
 
+    /// (An entry about to be written needs it: it goes no earlier than that entry.)
     fn has_blob(&self, hash: &[u8; 16]) -> bool {
-        self.blob_path(hash).exists()
+        used_now(&self.blob_path(hash))
     }
 }
 

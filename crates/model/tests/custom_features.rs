@@ -6177,7 +6177,7 @@ fn attributes_and_variables_are_kept_with_the_results() {
     ps.features[1].params.set("word", ParamValue::Text("one".into()));
     let dir = std::env::temp_dir().join(format!("noshape-kept-attributes-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let store: std::sync::Arc<dyn noshape_model::regen::ResultStore> = std::sync::Arc::new(persist::DirStore { dir: dir.clone(), build: "a".into(), cap: 1 << 30 });
+    let store: std::sync::Arc<dyn noshape_model::regen::ResultStore> = std::sync::Arc::new(persist::DirStore::new(dir.clone(), "a", 1 << 30));
     let opts = RegenOptions { custom_features: Some(scripts), store: Some(store.clone()), ..Default::default() };
     let open = |ps: &PartStudio| Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, &opts);
     let first = open(&ps);

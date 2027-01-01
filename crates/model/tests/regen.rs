@@ -389,16 +389,62 @@ fn a_directory_store_keeps_results_per_build_within_its_cap() {
     use noshape_model::regen::persist::DirStore;
     let d = std::env::temp_dir().join(format!("noshape-dir-store-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    let s = DirStore { dir: d.clone(), build: "a".into(), cap: 1 << 20 };
+    let s = DirStore::new(d.clone(), "a", 1 << 20);
     assert!(s.get(7).is_none());
     s.put(7, vec![1, 2, 3]);
     assert_eq!(s.get(7), Some(vec![1, 2, 3]));
-    assert!(DirStore { dir: d.clone(), build: "b".into(), cap: 1 << 20 }.get(7).is_none());
-    let small = DirStore { dir: d.clone(), build: "a".into(), cap: 5 };
+    assert!(DirStore::new(d.clone(), "b", 1 << 20).get(7).is_none());
+    let small = DirStore::new(d.clone(), "a", 5);
     std::thread::sleep(std::time::Duration::from_millis(20));
     small.put(8, vec![4, 5, 6]);
     assert!(small.get(7).is_none(), "the older entry went");
     assert_eq!(small.get(8), Some(vec![4, 5, 6]));
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// A full store lets go of what nothing needs: a body that an entry written now refers to counts as used now, however
+/// long ago it was stored (without that, a board's oldest bodies went first and none of its entries could be read).
+#[test]
+fn a_full_store_keeps_the_old_bodies_new_entries_need() {
+    use noshape_model::regen::ResultStore;
+    use noshape_model::regen::persist::DirStore;
+    let d = std::env::temp_dir().join(format!("noshape-store-bodies-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let s = DirStore::new(d.clone(), "a", 2500);
+    let (needed, unneeded) = ([1; 16], [2; 16]);
+    s.put_blob(&needed, vec![1; 1000]);
+    s.put_blob(&unneeded, vec![2; 1000]);
+    for (file, minutes) in [("01", 60), ("02", 30)] {
+        let file = std::fs::File::options().write(true).open(d.join(format!("{}-a.brep", file.repeat(16)))).unwrap();
+        file.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(minutes * 60)).unwrap();
+    }
+    assert!(s.has_blob(&needed), "the entry about to be written asks for it");
+    s.put(7, vec![3; 1000]);
+    assert!(s.get_blob(&needed).is_some(), "the body the new entry needs stays");
+    assert!(s.get_blob(&unneeded).is_none(), "the one nothing asked for went");
+    assert!(s.get(7).is_some());
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// The store stays within its bound through many small writes, its own and another process's.
+#[test]
+fn a_store_stays_within_its_cap_over_many_writes() {
+    use noshape_model::regen::ResultStore;
+    use noshape_model::regen::persist::DirStore;
+    let d = std::env::temp_dir().join(format!("noshape-store-many-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let size = || std::fs::read_dir(&d).unwrap().map(|e| e.unwrap().metadata().unwrap().len()).sum::<u64>();
+    let (s, other) = (DirStore::new(d.clone(), "a", 20_000), DirStore::new(d.clone(), "b", 20_000));
+    for i in 0..600 {
+        s.put(i, vec![0; 100]);
+        assert!(size() <= 20_000, "write {i}");
+    }
+    assert!(size() > 15_000, "no more goes than has to");
+    other.put(0, vec![0; 15_000]);
+    for i in 600..900 {
+        s.put(i, vec![0; 100]);
+    }
+    assert!(size() <= 20_000, "what another process wrote is counted too");
     let _ = std::fs::remove_dir_all(&d);
 }
 

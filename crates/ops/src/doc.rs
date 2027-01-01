@@ -29,7 +29,7 @@ fn result_store() -> Option<std::sync::Arc<dyn noshape_model::regen::ResultStore
         let dir = std::env::var_os("NOSHAPE_RESULT_STORE")?;
         let exe = std::env::current_exe().ok().and_then(|p| std::fs::metadata(p).ok()).map(|m| format!("{}:{:?}", m.len(), m.modified().ok())).unwrap_or_default();
         let build = blake3::hash(format!("{}|{exe}|{}", crate::VERSION, crate::OCCT_PATCHES).as_bytes()).to_hex()[..16].to_string();
-        Some(std::sync::Arc::new(noshape_model::regen::persist::DirStore { dir: dir.into(), build, cap: 2 << 30 }))
+        Some(std::sync::Arc::new(noshape_model::regen::persist::DirStore::new(dir, build, 2 << 30)))
     });
     s.clone().map(|s| s as std::sync::Arc<dyn noshape_model::regen::ResultStore>)
 }
