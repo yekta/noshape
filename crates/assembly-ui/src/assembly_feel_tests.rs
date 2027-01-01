@@ -4585,6 +4585,16 @@ fn y_and_shift_y_take_the_selected_instance_else_the_pointed_one(cx: &mut TestAp
         press(cx, None, "y");
         assert_eq!(hidden(cx), [false, place != "empty space"], "Y, nothing selected, pointer over {place}");
     }
+
+    // Hidden already: nothing happens (live hm0101-asm-yorder); with one still shown that one goes.
+    set(cx, [true, false]);
+    let before = steps(cx);
+    press(cx, Some(one), "y");
+    assert_eq!((cx.update(|cx| view.read(cx).selected.clone()), steps(cx)), (vec![one], before), "Y, the hidden Part 1 selected");
+    cx.update(|cx| view.update(cx, |v, _| v.selected = vec![one, two]));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("y");
+    settle(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), ([true, true], before + 1), "Y, a hidden and a shown part selected");
 }
 
 /// Live asm-hover-combined-1126 (6): a hidden instance's hovered list row outlines it at its place in the hover colour

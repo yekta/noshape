@@ -847,7 +847,10 @@ impl AssemblyView {
             cx.notify();
             return;
         }
-        self.set_hidden(ids, true, cx);
+        // Hidden already: they stay selected (live hm0101-asm-yorder).
+        if self.assembly(cx).is_some_and(|a| a.instances.iter().any(|i| !i.hidden && ids.contains(&i.id))) {
+            self.set_hidden(ids, true, cx);
+        }
     }
 
     /// Shift+Y: show the selected instances, else the one whose row is under the pointer, else the hidden ones standing
