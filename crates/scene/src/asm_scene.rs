@@ -996,6 +996,9 @@ pub const MATE_GLYPH_UNIT_PX: f64 = 18.0;
 /// to ~20 px from the centre).
 const MATE_GLYPH_PICK_PX: f64 = 15.0;
 
+/// The pick id of a [`MateGlyphs`] item the pointer goes through.
+pub const NOT_PICKED: u32 = 0;
+
 /// Onshape's mate glyphs at screen size (live2 mate-glyphs 11-17): each (connector frame, pick id, highlighted, state,
 /// mate type). A ~26 px icon per mate type lying in the connector's plane, light blue rgb(152,204,234) with a dark
 /// outline and white parts: Fastened a white block in a U socket, Revolute and Cylindrical a ¾-turn arc arrow round a
@@ -1154,6 +1157,9 @@ impl MateGlyphs {
                     pen.ring(0.6);
                     pen.dot();
                 }
+            }
+            if *id == NOT_PICKED {
+                continue;
             }
             // A disc round it in its plane, both sides (the connector's Z may face away from the viewer).
             let r = MATE_GLYPH_PICK_PX / MATE_GLYPH_UNIT_PX;

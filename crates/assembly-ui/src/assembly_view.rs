@@ -1901,23 +1901,24 @@ impl AssemblyView {
         }
         self.overlay_connectors = overlay_connectors;
         // Mate indicators (pickable): displayed mates, plus the hovered /
-        // selected one; not while a dialog field takes picks.
+        // selected one; while a mate's fields take picks only the displayed ones (live hm0101-asm-hideothers2), under the
+        // pointer as if not there.
         let mut overlay_mates = Vec::new();
         // A full mate dialog still takes picks (its last field keeps the
         // focus, live R5) but shows its mate's indicator (live 2220).
         let mate_full = self.mate.as_ref().is_some_and(|s| s.dialog.read(cx).connectors_complete());
-        if (!picking || mate_full) && let Some(asm) = self.assembly(cx) {
+        if (!picking || self.mate.is_some()) && let Some(asm) = self.assembly(cx) {
             let shown_mode: Vec<MateId> = match (self.show_mates_mode, self.hover.as_ref().map(|t| t.path[0]).or_else(|| self.selected.first().copied())) {
                 (true, Some(top)) => asm.mates.iter().filter(|m| m.uses_instance(top)).map(|m| m.id).collect(),
                 _ => Vec::new(),
             };
             // Live (assembly/2220): a new mate's indicator shows at its
             // connectors while its dialog is open (it is only in the preview).
-            let new_mate = self.mate.as_ref().filter(|s| s.editing.is_none()).map(|s| s.dialog.read(cx).id);
+            let new_mate = self.new_mate(cx).map(|d| d.id);
             for ms in &self.result.mates {
                 let pending = new_mate == Some(ms.id) && asm.mate(ms.id).is_none();
                 let visible = match asm.mate(ms.id) {
-                    Some(m) => (!picking && ((self.show_mates && !m.hidden && !ms.inactive) || self.selected_mate == Some(m.id) || self.lit_mate() == Some(m.id) || shown_mode.contains(&m.id))) || shown_mate == Some(m.id),
+                    Some(m) => (self.show_mates && !m.hidden && !ms.inactive) || (!picking && (self.selected_mate == Some(m.id) || self.lit_mate() == Some(m.id) || shown_mode.contains(&m.id))) || ((!picking || mate_full) && shown_mate == Some(m.id)),
                     None if pending => true,
                     None => continue,
                 };
@@ -1958,6 +1959,14 @@ impl AssemblyView {
                     }
                     overlay_mates.push(ms.id);
                 }
+            }
+            // A new mate that is shown has its glyph, in error, at its first pick already (live hm0101-asm-matesmenu).
+            let lone = self.new_mate(cx).filter(|d| self.show_mates && !d.hidden && !overlay_mates.contains(&d.id));
+            if let Some(d) = lone
+                && let Some(f) = d.slots().iter().flatten().next().and_then(|c| self.result.connector_world(c, &self.units(cx)))
+            {
+                h.mate_glyphs.push((f, assembly_scene::MateGlyphLit::No, assembly_scene::MateGlyphState::Error, d.mate_type));
+                overlay_mates.push(d.id);
             }
         }
         self.ui.overlay_mates = overlay_mates;
@@ -2184,7 +2193,9 @@ impl AssemblyView {
             crate::scene_builder::ConnectorGlyphs::picked(items) as std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>
         });
         let mate_glyphs: Option<std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>> = (!h.mate_glyphs.is_empty()).then(|| {
-            let items = h.mate_glyphs.iter().enumerate().map(|(i, (f, hl, st, ty))| (*f, assembly_scene::overlay_id(built, OverlayPick::Mate(i)), *hl, *st, *ty)).collect();
+            let takes_pointer = |i: usize| !picking || (mate_full && self.mate.as_ref().is_some_and(|s| s.dialog.read(cx).id == self.ui.overlay_mates[i]));
+            let glyph_pick = |i| if takes_pointer(i) { assembly_scene::overlay_id(built, OverlayPick::Mate(i)) } else { assembly_scene::NOT_PICKED };
+            let items = h.mate_glyphs.iter().enumerate().map(|(i, (f, hl, st, ty))| (*f, glyph_pick(i), *hl, *st, *ty)).collect();
             std::sync::Arc::new(assembly_scene::MateGlyphs { items }) as std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>
         });
         // Live (mates.json after_second_pick): a mate's axes 50 px long at any zoom; the triads' relative sizes kept.
@@ -2397,7 +2408,16 @@ impl AssemblyView {
             cx.emit(DocEvent::TabChanged(tab));
             Some(change)
         });
-        let Some((before, after)) = change else { return };
+        let Some((before, after)) = change else {
+            // Show mates and Hide mates are a step also when nothing changes (live hm0101-asm-matesmenu).
+            if let Some(s) = self.mate.as_ref().filter(|_| step) {
+                s.dialog.update(cx, |d, cx| {
+                    d.note_change();
+                    cx.notify();
+                });
+            }
+            return;
+        };
         if let Some(dialog) = self.mate.as_ref().map(|m| m.dialog.clone()) {
             dialog.update(cx, |d, cx| {
                 d.note_visibility(before, after);
@@ -3035,7 +3055,7 @@ impl AssemblyView {
         let id = MateId(asm.next_id());
         let name = asm.next_feature_name(t.name());
         let dummy = MateConnectorRef::origin();
-        let mate = Mate::new(id, name, t, dummy.clone(), dummy);
+        let mate = Mate { hidden: true, ..Mate::new(id, name, t, dummy.clone(), dummy) };
         self.open_mate_dialog(mate, None, window, cx);
     }
 
@@ -3340,7 +3360,9 @@ impl AssemblyView {
         self.edit(&desc, cx, |a| {
             // (Its own row may have been hidden or shown meanwhile.)
             let hidden = editing.and_then(|id| a.mate(id)).map_or(m.hidden, |now| now.hidden);
+            let shown = (editing.is_none() && !hidden).then_some(m.id);
             noshape_ops::assembly::commit_mate(a, Mate { hidden, ..m }, editing, &values);
+            a.set_mates_hidden(shown.as_slice(), false);
             for (g, p) in carry.into_iter().flatten() {
                 if let Some(i) = a.instance_mut(g) {
                     i.placement = p;
@@ -6002,6 +6024,7 @@ impl AssemblyView {
         let selected = self.selected_mate == Some(id) || (self.selected_mate.is_some() && self.ui.more_mates.contains(&id)) || open || self.mate.as_ref().is_some_and(|m| m.editing == Some(id));
         let accent = noshape_ui::role::accent_fill();
         let dim = hidden == Some(true);
+        let being_made = self.new_mate(cx).is_some_and(|d| d.id == id);
         let color = feature_row_color(inactive, ok, dim);
         let expanded = self.ui.expanded_mates.contains(&id);
         // Live assembly/752: search results as a list have no chevron column.
@@ -6063,7 +6086,7 @@ impl AssemblyView {
                 let n = name.clone();
                 d.child(div().id(SharedString::from(format!("mlim-{}", id.0))).child(crate::assets::icon(&icon_path("mate-limits"), 12., cx)).tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(format!("{n} has limits")).build(w, cx)))
             })
-            .when_some(hidden, |d, hidden| {
+            .when_some(hidden.filter(|_| !being_made), |d, hidden| {
                 // Eye icon (shown on hover, or always while hidden) toggles the mate indicator.
                 d.child(
                     div()
@@ -6758,7 +6781,7 @@ impl AssemblyView {
             let tooltip = picked.as_ref().map(|m| self.mate_tooltip_with(m, fault.clone()));
             let flyout = picked.as_ref().map(|m| self.mate_flyout_with(m, fault));
             // Live errors-1123 mates: red with its "!" while its title is (bad limits while creating).
-            let row = self.feature_row(FeatureRow { id, open: true, icon: mate_icon(mate_type), name, ok: complete && !red, inactive: false, suppressed: false, message, has_limits: false, hidden: None, tooltip, flyout, implicit: vec![] }, cx);
+            let row = self.feature_row(FeatureRow { id, open: true, icon: mate_icon(mate_type), name, ok: complete && !red, inactive: false, suppressed: false, message, has_limits: false, hidden: self.new_mate(cx).map(|d| d.hidden), tooltip, flyout, implicit: vec![] }, cx);
             // (Hoverable as the list's other mates: live mistake-asm-spline-mate-same-part s7 hovers it in error.)
             mate_rows.push(crate::ui_script::wrap_row(row, move || target));
             mate_ids.push(id);

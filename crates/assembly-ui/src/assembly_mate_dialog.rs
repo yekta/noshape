@@ -133,8 +133,8 @@ pub struct MateDialog {
     pub tangent_propagation: bool,
     /// Axis of the rotation offset (0 = X, 1 = Y, 2 = Z).
     pub rotation_axis: u8,
-    /// Mate indicator hidden (kept when editing).
-    hidden: bool,
+    /// Mate indicator hidden (a new mate's is until it is shown).
+    pub hidden: bool,
     /// Dynamic suppression expression (kept when editing).
     unsuppressed_if: Option<String>,
     /// The edited mate as saved.
@@ -205,6 +205,7 @@ struct PickState {
     placed: Option<HashMap<InstanceId, Placement>>,
     /// What was hidden before and after, when the step hides or shows something beside the dialog.
     shown: Option<(Visibility, Visibility)>,
+    hidden: bool,
 }
 
 /// A mate's error with both connectors on one instance (live).
@@ -456,6 +457,7 @@ impl MateDialog {
             values: self.offset_applied.iter().cloned().chain(limits).collect(),
             placed: None,
             shown: None,
+            hidden: self.hidden,
         }
     }
 
@@ -465,7 +467,7 @@ impl MateDialog {
     }
 
     /// Before a change of the open dialog: an Undo step.
-    fn note_change(&mut self) {
+    pub fn note_change(&mut self) {
         let before = self.pick_state();
         self.picks_undo.push(before);
         self.picks_redo.clear();
@@ -519,6 +521,7 @@ impl MateDialog {
         self.active = state.active;
         [self.tangent_propagation, self.use_offset, self.use_limits] = state.checks;
         (self.flip_primary, self.reorient) = state.flip;
+        self.hidden = state.hidden;
         let (offsets, limits) = state.values.split_at(4);
         for (q, t) in self.offsets.clone().iter().zip(offsets) {
             if q.read(cx).text() != t {

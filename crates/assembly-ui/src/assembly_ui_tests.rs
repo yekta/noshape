@@ -5289,6 +5289,97 @@ fn an_instances_menu_is_shorter_beside_a_new_mate_with_a_pick(cx: &mut TestAppCo
     }
 }
 
+/// "Show mates" and "Hide mates" of an instance picked for a new mate act on that mate too, which is hidden until then:
+/// each is a step of the dialog, also when it changes nothing. Shown, the mates have their glyphs while the dialog waits
+/// for a pick, the new one's at its only connector. ✗ drops it all, ✓ keeps it (live hm0101-asm-matesmenu t1).
+#[gpui::test]
+fn show_mates_and_hide_mates_act_on_the_mate_being_made(cx: &mut TestAppContext) {
+    use noshape_model::assembly::{Mate, MateId};
+    let (window, view) = pattern_assembly(cx, "mates-beside-new");
+    let on = |cx: &mut TestAppContext, f: &mut dyn FnMut(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>)| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| f(v, w, cx))).unwrap();
+        cx.run_until_parked();
+    };
+    let stored = MateId(901);
+    on(cx, &mut |v, _, cx| {
+        let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
+        v.edit("Insert : mate", cx, |asm| asm.mates.push(Mate { hidden: true, ..Mate::new(stored, "Fastened 1".into(), MateType::Fastened, a, b) }));
+    });
+    super::feel_tests::wait_until(cx, window, &view, |v, _| v.result.mates.iter().any(|m| m.id == stored));
+    // (The stored mate hidden, the new one hidden; the toolbar's Undo and Redo; how many connectors are picked.)
+    let now = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.new_mate(cx).expect("the dialog of a new mate");
+            let hidden = v.assembly(cx).unwrap().mate(stored).unwrap().hidden;
+            ([hidden, d.hidden], v.history_state(cx), d.slots().iter().flatten().count())
+        })
+    };
+    let glyphs = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.overlay_mates.clone());
+    let choose = |cx: &mut TestAppContext, label: &str| {
+        on(cx, &mut |v, w, cx| {
+            let menu = v.instance_menu(instance(v, "Part 2 <1>", cx), false, cx);
+            let act = menu.iter().find_map(|e| match e {
+                super::behaviors::MenuEntry::Item { label: l, act, .. } if l == label => Some(act.clone()),
+                _ => None,
+            });
+            act.unwrap_or_else(|| panic!("no {label} in {:?}", labels(&menu)))(v, w, cx)
+        })
+    };
+    let pick = |cx: &mut TestAppContext, part: &str, top: bool| {
+        on(cx, &mut |v, w, cx| {
+            let c = face_connector(v, part, top, cx);
+            v.deliver_connector(c, w, cx);
+        })
+    };
+    let undo = |cx: &mut TestAppContext, redo: bool| on(cx, &mut |v, w, cx| assert!(v.mate_undo(redo, w, cx)));
+    let steps = cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+
+    on(cx, &mut |v, w, cx| v.start_mate(MateType::Fastened, w, cx));
+    pick(cx, "Part 2 <1>", false);
+    let new = cx.update(|cx| view.read(cx).new_mate(cx).unwrap().id);
+    assert_eq!(now(cx), ([true, true], (true, false), 1), "a new mate is hidden");
+    assert_eq!(glyphs(cx), [], "and has no glyph with one connector");
+
+    choose(cx, "Show mates");
+    assert_eq!(now(cx), ([false, false], (true, false), 1), "both shown");
+    assert_eq!(glyphs(cx), [stored, new], "both drawn while the dialog waits for a pick");
+    choose(cx, "Hide mates");
+    assert_eq!((now(cx).0, glyphs(cx)), ([true, true], vec![]), "both hidden");
+    undo(cx, false);
+    assert_eq!(now(cx), ([false, false], (true, true), 1), "the first Undo shows them again");
+    undo(cx, true);
+    choose(cx, "Hide mates");
+    undo(cx, false);
+    assert_eq!(now(cx), ([true, true], (true, true), 1), "a Hide that changed nothing was a step");
+    undo(cx, false);
+    assert_eq!(now(cx).0, [false, false], "then the Hide before it");
+    undo(cx, false);
+    assert_eq!(now(cx), ([true, true], (true, true), 1), "then Show; the pick stays");
+
+    choose(cx, "Show mates");
+    on(cx, &mut |v, w, cx| v.close_mate(w, cx));
+    let after = cx.update(|cx| {
+        let v = view.read(cx);
+        (v.assembly(cx).unwrap().mates.iter().map(|m| m.hidden).collect::<Vec<_>>(), v.doc.read(cx).session.undo_len())
+    });
+    assert_eq!(after, (vec![true], steps), "✗: as before the dialog");
+
+    for (shown, expect) in [(true, vec![false, false]), (false, vec![true, true])] {
+        on(cx, &mut |v, w, cx| v.start_mate(MateType::Fastened, w, cx));
+        pick(cx, "Part 2 <1>", false);
+        pick(cx, "Part 1 <1>", true);
+        if shown {
+            choose(cx, "Show mates");
+        }
+        on(cx, &mut |v, w, cx| v.accept_mate(w, cx));
+        let hidden = cx.update(|cx| view.read(cx).assembly(cx).unwrap().mates.iter().map(|m| m.hidden).collect::<Vec<_>>());
+        assert_eq!(hidden, expect, "✓ with the mates shown: {shown}");
+        cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+        cx.run_until_parked();
+    }
+}
+
 /// The shortened menus keep their Hide rows in every language ("Andere „Instanzen“ ausblenden").
 #[gpui::test]
 fn a_shortened_instance_menu_keeps_its_hide_rows_in_german(cx: &mut TestAppContext) {

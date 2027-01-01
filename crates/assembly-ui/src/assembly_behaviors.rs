@@ -879,8 +879,16 @@ impl AssemblyView {
         });
     }
 
+    /// The dialog of a mate being made.
+    pub(super) fn new_mate<'a>(&self, cx: &'a App) -> Option<&'a crate::assembly_mate_dialog::MateDialog> {
+        self.mate.as_ref().filter(|s| s.editing.is_none()).map(|s| s.dialog.read(cx))
+    }
+
     pub(super) fn set_mates_hidden(&mut self, ids: Vec<MateId>, hidden: bool, cx: &mut Context<Self>) {
         self.change_visibility(if hidden { "Hide" } else { "Show" }, true, cx, |a| a.set_mates_hidden(&ids, hidden));
+        if let Some(d) = self.mate.as_ref().map(|s| s.dialog.clone()).filter(|d| ids.contains(&d.read(cx).id)) {
+            d.update(cx, |d, _| d.hidden = hidden);
+        }
         if !hidden && !self.show_mates {
             // Showing a mate indicator turns mate display on.
             self.show_mates = true;
@@ -1455,11 +1463,7 @@ impl AssemblyView {
             return only(m, &EDITING);
         }
         // Beside Insert or a new mate with nothing picked (live hm0101-asm-mateemenu; a pick: hm0101-asm-matepicked).
-        let picks: Vec<InstanceId> = match &self.mate {
-            Some(s) if s.editing.is_none() => s.dialog.read(cx).slots().into_iter().flatten().map(|c| c.instance).collect(),
-            _ => Vec::new(),
-        };
-        let new_mate = picks.is_empty() && self.mate.as_ref().is_some_and(|s| s.editing.is_none());
+        let new_mate = self.new_mate(cx).is_some_and(|d| d.slots().iter().all(Option::is_none));
         if !graphics && (new_mate || self.insert_open) {
             const BESIDE_A_DIALOG: [&str; 23] = [
                 "Properties…",
@@ -1506,14 +1510,6 @@ impl AssemblyView {
                 "Add mate connector to instance origin…",
             ];
             let mut out = only(m, &BESIDE_A_PICKED_MATE);
-            // A new mate counts as a mate of the instances picked for it.
-            let of_the_new = self.targets(Some(top)).iter().any(|i| picks.contains(i));
-            if of_the_new && !out.iter().any(|e| matches!(e, MenuEntry::Item { label, .. } if label == "Show mates")) {
-                let after = out.iter().position(|e| matches!(e, MenuEntry::Item { label, .. } if label == "Use best available tessellation" || label == "Use automatic tessellation setting"));
-                let at = after.map_or(out.len(), |i| i + 1);
-                out.insert(at, item("Hide mates", |t, _, cx| t.set_mates_hidden(Vec::new(), true, cx)));
-                out.insert(at, item("Show mates", |t, _, cx| t.set_mates_hidden(Vec::new(), false, cx)));
-            }
             // Its two Hide rows take the mate connectors along (live hm0101-asm-hideothers).
             let row = |key: &str, of: &str| crate::i18n::template(key, &[("label", of)]);
             for (key, desc, keep) in [
@@ -1661,7 +1657,9 @@ impl AssemblyView {
         }
         // (A Group holds its instances as a mate does: live asm-group-hide-instances s14.)
         let grouped = asm.groups.iter().filter(|g| g.instances.iter().any(|i| targets.contains(i))).map(|g| g.id);
-        let mates: Vec<MateId> = asm.mates.iter().filter(|mt| mt.instances().iter().any(|i| targets.contains(i))).map(|mt| mt.id).chain(grouped).collect();
+        // A new mate counts as a mate of the instances picked for it (live hm0101-asm-matesmenu).
+        let made = self.new_mate(cx).filter(|d| d.slots().iter().flatten().any(|c| targets.contains(&c.instance))).map(|d| d.id);
+        let mates: Vec<MateId> = asm.mates.iter().filter(|mt| mt.instances().iter().any(|i| targets.contains(i))).map(|mt| mt.id).chain(grouped).chain(made).collect();
         if !mates.is_empty() {
             if multi {
                 m.push(MenuEntry::Sep);
