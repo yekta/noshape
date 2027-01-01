@@ -2199,13 +2199,12 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
     let features = ev.features;
     let mut ok = 0usize;
     let mut failures: Vec<String> = Vec::new();
-    // (The copies of all instances share their colours: live hm0101-rowreapply.)
+    // (The copies of all features in all instances share their colours: live hm0101-rowreapply.)
     let (first_colour, mut free_colour) = (ev.ctx.next_color, ev.ctx.next_color);
     for inst in instances {
         if ev.cancelled() {
             return err("Cancelled");
         }
-        ev.ctx.next_color = first_colour;
         let m = inst.t.matrix();
         let total = match &ev.xform {
             Some(outer) => m * *outer,
@@ -2214,6 +2213,7 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
         let mut done: Vec<FeatureId> = Vec::new();
         let total_before = tracing().then(|| solid_volumes(ev).iter().map(|(.., v)| v).sum::<f64>());
         for seed in &seeds {
+            ev.ctx.next_color = first_colour;
             let tmp = FeatureId(mix(&[ev.feature.0, seed.id.0, inst.code as u64]) | (1 << 62));
             let expanded = crate::regen::eval::expand_query_variables(&seed.params, &ev.ctx);
             let params = expanded.as_ref().unwrap_or(&seed.params);
@@ -2249,6 +2249,7 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
                     }
                     let rn = Renamer { tmp, seed: seed.id, pattern: ev.feature, code: inst.code };
                     merge_instance(ev, sub.ctx, &rn);
+                    free_colour = free_colour.max(ev.ctx.next_color);
                     done.push(seed.id);
                 }
                 Err(e) => failures.push(e.message),
@@ -2258,7 +2259,6 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
             let a: f64 = solid_volumes(ev).iter().map(|(.., v)| v).sum();
             trace(ev, format!("instance {}: re-applied, parts {:+.6} mm³", inst.code, (a - b) * 1e9));
         }
-        free_colour = free_colour.max(ev.ctx.next_color);
     }
     ev.ctx.next_color = free_colour;
     // patternUtils.fs: instances that fail are skipped silently; only when

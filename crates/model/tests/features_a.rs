@@ -6691,6 +6691,19 @@ fn copies_of_a_reapplied_feature_take_the_next_colour_together() {
     assert_eq!(studio(&[("linearPattern", "20 mm", false)]), [1, 1, 1, 2, 3]);
 }
 
+/// Two features in one re-applied pattern: their copies share one colour (live's studios of 01-01).
+#[test]
+fn copies_of_two_reapplied_features_share_a_colour() {
+    let mut t = T::new();
+    let seeds = [extrude_in_row(&mut t, 0), extrude_in_row(&mut t, 1)];
+    let pattern = pattern_of(&mut t, "linearPattern", seeds[0], "20 mm", true);
+    t.set(pattern, "instanceFunction", q(seeds.map(Reference::Feature).to_vec()));
+    t.set(pattern, "instanceCount", e("2"));
+    extrude_in_row(&mut t, 2);
+    extrude_in_row(&mut t, 3);
+    assert_eq!(part_colours(&mut t), [1, 2, 3, 3, 4, 5]);
+}
+
 /// Two regions in one new Extrude take two colours, and the features after it go on from there (live's studios of 01-01).
 #[test]
 fn two_regions_of_one_extrude_take_two_colours() {
