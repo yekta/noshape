@@ -3880,6 +3880,52 @@ fn a_hole_a_line_joins_to_the_outline_is_no_region_of_the_outer_ones() {
     assert!((mass["volume"].as_f64().unwrap() - volume).abs() < 1e-6 * volume, "{mass}");
 }
 
+/// An extrude live stores as its whole sketch takes the regions a new size gives the sketch: an upright line that
+/// stops short of a plate's far side cuts it in two once the plate is less high.
+#[test]
+fn a_whole_sketch_keeps_every_region_a_new_size_makes() {
+    let line = |id: &str, (x0, y0): (f64, f64), (x1, y1): (f64, f64)| {
+        let l = ((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)).sqrt();
+        json!({ "btType": "BTMSketchCurveSegment-155", "entityId": id, "isConstruction": false, "startPointId": format!("{id}.start"), "endPointId": format!("{id}.end"), "startParam": 0.0, "endParam": l,
+            "geometry": { "btType": "BTCurveGeometryLine-117", "pntX": x0, "pntY": y0, "dirX": (x1 - x0) / l, "dirY": (y1 - y0) / l } })
+    };
+    for (inner, region) in [
+        (true, json!({ "btType": "BTMIndividualSketchRegionQuery-140", "featureId": "FS", "queryString": "query = qSketchRegion(id + \"FS\", true);" })),
+        (true, json!({ "btType": "BTMIndividualSketchRegionQuery-140", "featureId": "FS", "filterInnerLoops": true })),
+        (false, json!({ "btType": "BTMIndividualSketchRegionQuery-140", "featureId": "FS", "queryString": "query = qSketchRegion(id + \"FS\", false);" })),
+    ] {
+        let mut entities = vec![line("r0", (0.0, 0.0), (0.06, 0.0)), line("r1", (0.06, 0.0), (0.06, 0.04)), line("r2", (0.06, 0.04), (0.0, 0.04)), line("r3", (0.0, 0.04), (0.0, 0.0)), line("cut", (0.02, -0.01), (0.02, 0.03))];
+        if inner {
+            entities.push(json!({ "btType": "BTMSketchCurve-4", "entityId": "hole", "isConstruction": false, "geometry": { "btType": "BTCurveGeometryCircle-115", "radius": 0.004, "xCenter": 0.045, "yCenter": 0.01, "xDir": 1.0, "yDir": 0.0, "clockwise": false } }));
+        }
+        let features = json!({ "features": [
+            { "btType": "BTMSketch-151", "featureType": "newSketch", "featureId": "FS", "name": "Sketch 1",
+              "parameters": [{ "btType": "BTMParameterQueryList-148", "parameterId": "sketchPlane", "queries": [{ "btType": "BTMIndividualQuery-138", "queryString": "query=dummyQuery(id+\"Top.planeOp\",EntityType.FACE);" }] }],
+              "entities": entities, "constraints": [] },
+            { "btType": "BTMFeature-134", "featureType": "extrude", "featureId": "FE", "name": "Extrude 1", "parameters": [
+                { "btType": "BTMParameterQueryList-148", "parameterId": "entities", "queries": [region] },
+                { "btType": "BTMParameterQuantity-147", "parameterId": "depth", "expression": "10 mm" }] }
+        ] });
+        let mut ctx = Ctx::new();
+        let mut t = Translator::open(&mut ctx, &scratch("whole-sketch.noshape"), &features, HashMap::new()).unwrap();
+        let steps: Vec<_> = (0..t.len()).map(|k| t.step(k)).collect();
+        assert!(steps.iter().all(|s| s.status.as_deref() == Some("Ok") && s.problems.is_empty()), "{:?}", steps.iter().map(|s| (&s.status, &s.problems)).collect::<Vec<_>>());
+        let sketch = steps[0].ours.clone().unwrap();
+        let hole = if inner { std::f64::consts::PI * 16.0 } else { 0.0 };
+        let volume = |t: &mut Translator| t.call("query_mass_properties", json!({})).unwrap()["volume"].as_f64().unwrap();
+        let (drawn, want) = (volume(&mut t), (60.0 * 40.0 - hole) * 10.0);
+        assert!((drawn - want).abs() < 1e-6 * want, "{drawn} for {want}");
+
+        let g = t.call("sketch_get", json!({ "sketch": sketch })).unwrap();
+        let cut = g["entities"].as_array().unwrap().iter().find(|e| e["type"] == "line" && e["start"] == json!([20.0, -10.0])).unwrap()["id"].clone();
+        t.call("sketch_delete", json!({ "sketch": sketch, "entities": [cut] })).unwrap();
+        t.call("sketch_draw", json!({ "sketch": sketch, "tool": "line", "points": [[20.0, -10.0], [20.0, 50.0]] })).unwrap();
+        let (cut_in_two, regions) = (volume(&mut t), t.call("sketch_get", json!({ "sketch": sketch })).unwrap()["regions"].as_array().unwrap().iter().filter(|r| r["inner"] != true).count());
+        assert_eq!(regions, 2);
+        assert!((cut_in_two - want).abs() < 1e-6 * want, "{region}: {cut_in_two} for {want}");
+    }
+}
+
 /// An ellipse (Onshape's BTCurveGeometryEllipse) extruded: π·a·b·h.
 #[test]
 fn an_ellipse_is_rebuilt() {

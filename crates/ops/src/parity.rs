@@ -1552,6 +1552,36 @@ impl<'a> Translator<'a> {
         }
     }
 
+    /// Profiles live stores as a sketch's region query are the sketch, whichever regions a changed size gives it
+    /// (bearing-block-takumi's Extrude 1), when ours are all of its regions now.
+    fn keep_whole_sketches(&mut self, ty: &str, f: &Value, params: &mut Map<String, Value>) {
+        let id = match ty {
+            "extrude" | "revolve" => "entities",
+            "sweep" => "profiles",
+            _ => return,
+        };
+        let queries: Vec<&Value> = f["parameters"].as_array().into_iter().flatten().filter(|p| p["parameterId"] == id).flat_map(|p| p["queries"].as_array().into_iter().flatten()).collect();
+        for q in queries {
+            let asked = match q["queryString"].as_str().filter(|t| !t.is_empty()) {
+                Some(text) => sketch_region_query(text).map(|(sketch, _)| sketch),
+                None if q["btType"].as_str().is_some_and(|t| t.starts_with("BTMIndividualSketchRegionQuery")) => q["featureId"].as_str(),
+                None => None,
+            };
+            let Some(ours) = asked.and_then(|sketch| self.feature_ids.get(sketch)).cloned() else { continue };
+            let Some(g) = self.sketch_geometry(&ours) else { continue };
+            let Some(Value::Array(picked)) = params.get_mut(id) else { return };
+            let all: Vec<&Value> = g["regions"].as_array().into_iter().flatten().filter(|r| r["imprinted"] != true && r["inner"] != true).map(|r| &r["id"]).collect();
+            let prefix = format!("region:{ours}:");
+            let of_sketch = |v: &Value| v.as_str().is_some_and(|v| v.starts_with(&prefix));
+            if all.is_empty() || !all.iter().all(|r| picked.contains(r)) || !picked.iter().filter(|v| of_sketch(v)).all(|v| all.contains(&v)) {
+                continue;
+            }
+            let at = picked.iter().position(of_sketch).unwrap_or(0);
+            picked.retain(|v| !of_sketch(v));
+            picked.insert(at, json!(format!("sketch:{ours}")));
+        }
+    }
+
     /// Feature `f` added after features 0 … k−1: its id, status and message.
     fn feature(&mut self, k: usize, f: &Value, problems: &mut Vec<String>) -> Result<(String, String, Option<String>), String> {
         let (ty, mut params) = match f["featureType"].as_str() {
@@ -1564,6 +1594,7 @@ impl<'a> Translator<'a> {
             self.place_sub_features(v);
         }
         let ty = ty.as_str();
+        self.keep_whole_sketches(ty, f, &mut params);
         let mut args = json!({ "type": ty, "params": params });
         // "#featureName": Onshape's placeholder for the default name.
         if let Some(n) = f["name"].as_str().filter(|n| !n.starts_with('#')) {
@@ -3394,14 +3425,7 @@ impl<'a> Translator<'a> {
         // sketch's own curves decide: a piece of a ring that the face's edge
         // split off is no inner loop (live motor-mount-jack's Extrude 3), a
         // piece of an inner region is.
-        // (Written `id + "F…"`, `id+"F…"` or `makeId("F…")`.)
-        fn region_of(t: &str) -> Option<(&str, &str)> {
-            t.split("qSketchRegion(").skip(1).find_map(|r| {
-                let r = r.trim_start();
-                r.strip_prefix("makeId(\"").or_else(|| r.strip_prefix("id")?.trim_start().strip_prefix('+')?.trim_start().strip_prefix('"'))?.split_once('"')
-            })
-        }
-        if let Some((sk, rest)) = region_of(text) {
+        if let Some((sk, rest)) = sketch_region_query(text) {
             let ours = self.feature_ids.get(sk).cloned().ok_or_else(|| format!("sketch {sk} was not built"))?;
             let g = self.call("sketch_get", json!({ "sketch": ours }))?;
             // (Not the face's imprinted pieces: sketch faces, not regions.)
@@ -7964,6 +7988,14 @@ fn names_the_origin(text: &str) -> bool {
     let mut strings = Vec::new();
     packed_strings(op, &mut strings);
     strings == ["Origin.pointOp"]
+}
+
+/// The sketch of a `qSketchRegion(id + "F…", …)` (or `id+"F…"`, `makeId("F…")`) and the text after its name.
+fn sketch_region_query(text: &str) -> Option<(&str, &str)> {
+    text.split("qSketchRegion(").skip(1).find_map(|r| {
+        let r = r.trim_start();
+        r.strip_prefix("makeId(\"").or_else(|| r.strip_prefix("id")?.trim_start().strip_prefix('+')?.trim_start().strip_prefix('"'))?.split_once('"')
+    })
 }
 
 fn packed_strings_of(text: &str) -> Vec<String> {

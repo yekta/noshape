@@ -799,6 +799,8 @@ pub fn sweep(ev: &mut EvalCtx) -> FResult<()> {
     if refs.is_empty() {
         return crate::regen::eval::err_at(&[if thin { "wallShape" } else { "profiles" }], "Select faces or sketch regions to sweep.");
     }
+    let whole = ev.sketches_as_regions(refs);
+    let refs = if thin { refs } else { whole.as_slice() };
     let path_open = !path.is_closed().unwrap_or(false);
     // Live "psb (10-24 c)": a wall that can't be made fails with Onshape's
     // trim text when Trim ends applies, else its thicken text.
