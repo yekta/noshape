@@ -1450,6 +1450,45 @@ impl Sketch {
         Ok(res)
     }
 
+    /// The curves of `ids` by the slot they make, each slot's in the order picked, the slot picked first first.
+    pub fn slot_paths(&self, ids: &[EntityId]) -> Vec<Vec<EntityId>> {
+        let place = |id: EntityId| ids.iter().position(|p| *p == id);
+        let mut paths: Vec<Vec<EntityId>> = self.chains(ids).into_iter().map(|(items, _)| items.into_iter().map(|i| i.0).collect()).collect();
+        for path in &mut paths {
+            path.sort_by_key(|id| place(*id));
+        }
+        paths.sort_by_key(|path| path.first().and_then(|id| place(*id)));
+        paths
+    }
+
+    /// Every curve of the slots made in one go OFFSET from the first one's cap with the width (live2 hm0101-sk-slotapart: one
+    /// Ø20, 3 within the first slot, 4 to the second). Returns the caps left to take a width.
+    fn one_cap_for_all(&mut self, caps: Vec<EntityId>) -> Vec<EntityId> {
+        let from = |sk: &Self, cap: EntityId| -> Vec<(ConstraintId, ConstraintKind)> {
+            sk.constraints().filter(|c| matches!(c.kind, ConstraintKind::Offset { reference, .. } if reference == cap)).map(|c| (c.id, c.kind.clone())).collect()
+        };
+        // (A closed path's has no end.)
+        let end_of = |sk: &Self, own: &[(ConstraintId, ConstraintKind)]| {
+            own.iter().find_map(|(_, k)| if let ConstraintKind::Offset { master_ref, .. } = k { Some(*master_ref) } else { None }).filter(|e| sk.kind(*e) == Some(EntityKind::Point))
+        };
+        let Some((lead, lead_end)) = caps.iter().find_map(|c| Some((*c, end_of(self, &from(self, *c))?))) else { return caps };
+        let mut left = Vec::new();
+        for cap in caps {
+            let own = from(self, cap);
+            let Some(end) = end_of(self, &own).filter(|_| cap != lead) else {
+                left.push(cap);
+                continue;
+            };
+            let _ = self.add_constraint(ConstraintKind::Offset { reference: lead, curve: cap, master_ref: lead_end, master: end, side: 1.0, by_param: false });
+            for (id, kind) in own {
+                let ConstraintKind::Offset { curve, master, side, by_param, .. } = kind else { continue };
+                let _ = self.remove_constraint(id);
+                let _ = self.add_constraint(ConstraintKind::Offset { reference: lead, curve, master_ref: lead_end, master, side, by_param });
+            }
+        }
+        left
+    }
+
     /// Slots around connected chains of centerline curves (Onshape Slot on a
     /// chain selection): both sides are offsets of the chain by half the
     /// width, joined at open ends by semicircular caps centered on the chain
@@ -1462,7 +1501,9 @@ impl Sketch {
         let h = width * 0.5;
         let mut curves = Vec::new();
         let mut caps = Vec::new();
-        for (items, closed) in self.chains(ids) {
+        let mut chains = self.chains(ids);
+        chains.sort_by_key(|(items, _)| ids.iter().position(|id| items.iter().any(|i| i.0 == *id)));
+        for (items, closed) in chains {
             if items.len() == 1 && !closed {
                 let s = self.slot_around(items[0].0, width)?;
                 // Live: only the end cap is dimensioned (the offsets tie the rest).
@@ -1546,7 +1587,7 @@ impl Sketch {
             // line, like the single-curve slot (sketch/307–308).
             curves.extend(made);
         }
-        Ok((curves, caps))
+        Ok((curves, self.one_cap_for_all(caps)))
     }
 
     /// A closed path's two outlines on one width (live2 hm1228-sk-slotclosed): the DISTANCE from the first picked curve's

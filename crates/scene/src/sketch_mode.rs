@@ -1414,6 +1414,8 @@ pub struct SketchEditor {
     /// Slot preview (live Onshape: light blue until the next click, Enter or
     /// leaving the tool commits it): the previewed data and the new curves.
     pending_slot: Option<(SketchData, Vec<EntityId>)>,
+    /// The pending slot leaves out curves picked that can't have one.
+    slot_leaves_out: bool,
     pub chamfer_distance: f64,
     pub chamfer_distance_b: f64,
     pub slot_width: f64,
@@ -2187,6 +2189,8 @@ pub const NO_COPY: &str = "Offset failed. No corresponding offset for reference 
 pub const NOT_AT_DISTANCE: &str = "Offset could not be created at this distance.";
 /// Slot on a curve too tight for its width (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
+/// Slot on curves of which only some can have one (live2 hm0101-sk-slotapart: a circle of r 8 and a line).
+pub const SOME_SLOTS_REFUSED: &str = "Some slots could not be created for the selected curves.";
 pub const CIRCLE_REFUSED: &str = "The circle could not be created with selected points.";
 pub const ELLIPSE_REFUSED: &str = "The ellipse could not be created with selected points.";
 pub const DIM_NOT_NEGATIVE: &str = "This dimension can't be negative";
@@ -2574,6 +2578,7 @@ impl SketchEditor {
             chamfer_session: None,
             invalid_corner: None,
             pending_slot: None,
+            slot_leaves_out: false,
             chamfer_distance: 0.005,
             chamfer_distance_b: 0.005,
             slot_width: 0.005,
@@ -2799,7 +2804,7 @@ impl SketchEditor {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
             // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's, chamfer's or 3 point circle's too,
             // and an Intersection's miss (pi160-int-parallel).
-            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, FILLET_REFUSED, FILLET_INVALID, CHAMFER_REFUSED, CIRCLE_REFUSED, ELLIPSE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
+            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, SOME_SLOTS_REFUSED, FILLET_REFUSED, FILLET_INVALID, CHAMFER_REFUSED, CIRCLE_REFUSED, ELLIPSE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
         };
     }
 
@@ -6777,7 +6782,12 @@ impl SketchEditor {
             Some(Curve2::Circle { radius, .. }) => radius <= self.slot_width * 0.5,
             _ => data.sketch.kind(*c) == Some(EntityKind::Ellipse),
         };
-        if curves.iter().any(no_room) {
+        // Of several slots at once those that can't be made are left out.
+        let paths = data.sketch.slot_paths(&curves);
+        let makes = |path: &Vec<EntityId>| !path.iter().any(no_room) && (paths.len() == 1 || data.sketch.clone().slot_chains(path, self.slot_width).is_ok_and(|made| !made.0.is_empty()));
+        let round: Vec<EntityId> = paths.iter().filter(|p| makes(p)).flatten().copied().collect();
+        self.slot_leaves_out = round.len() < curves.len();
+        if round.is_empty() {
             self.pending_slot = Some((data.clone(), Vec::new()));
             self.selection = curves;
             return if committed { EditOutcome::changed() } else { EditOutcome::redraw() };
@@ -6786,7 +6796,7 @@ impl SketchEditor {
         let message = self.message.clone();
         // Live (ui-parity sketch-slot-on-line): the picked curves stay selected until the slot commits; a slot that
         // can't be made is refused by the next click (live2 hm1219-sktools2-slot s131, s143: an arc too tight for it).
-        self.pending_slot = Some(match self.make_slots_in(&mut preview, &curves) {
+        self.pending_slot = Some(match self.make_slots_in(&mut preview, &round) {
             Some(created) => (preview, created),
             None => {
                 self.message = message;
@@ -6822,7 +6832,9 @@ impl SketchEditor {
         *data = preview;
         self.finish_create(data, &created);
         // (A refusal's message goes with the next slot made: live2 hm1219-sktools2-slot s162.)
-        if self.message.as_deref() == Some(SLOT_REFUSED) {
+        if std::mem::take(&mut self.slot_leaves_out) {
+            self.message = Some(SOME_SLOTS_REFUSED.into());
+        } else if self.message.as_deref().is_some_and(|m| [SLOT_REFUSED, SOME_SLOTS_REFUSED].contains(&m)) {
             self.message = None;
         }
         EditOutcome::changed()
@@ -6840,7 +6852,7 @@ impl SketchEditor {
             return None;
         }
         // Each slot its own width: the end cap (the one centred on the first curve's end, live REST "DIAMETER
-        // endCap") carries the diameter dimension, the other caps made at once are equal to it (live2
+        // endCap") carries the diameter dimension, of the slots made with it only one of a spline still needs an EQUAL (live2
         // hm1219-sktools2-slot s162: a second slot of the session gets its own Ø20, no EQUAL).
         let end_point = data.sketch.endpoints(curves[0]).map(|(_, e)| e);
         let lead = caps.iter().position(|c| end_point.is_some() && data.sketch.entity(*c).and_then(|e| e.center()) == end_point).unwrap_or(0);
@@ -21500,6 +21512,48 @@ mod tests {
         assert_eq!(kinds, [21, 12, 10], "COINCIDENT, OFFSET, TANGENT");
         assert!(widths.len() == 1 && (widths[0] - 0.02).abs() < 1e-9 && n(|k| matches!(k, ConstraintKind::Diameter { .. })) == 1, "one Ø20: {widths:?}");
         assert!(d.sketch.solve().is_solved());
+    }
+
+    /// Live2 hm0101-sk-slotapart: two lines 40 mm apart picked together are two slots on one Ø20, the second's four curves
+    /// OFFSET from the first's cap too; a circle of r 8 picked before a line is left out, with a message.
+    #[test]
+    fn separate_curves_picked_together_are_slots_of_one_width() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let n = |d: &SketchData, f: fn(&ConstraintKind) -> bool| d.sketch.constraints().filter(|c| f(&c.kind)).count();
+        let made = |d: &SketchData| {
+            [n(d, |k| matches!(k, ConstraintKind::Diameter { .. })), n(d, |k| matches!(k, ConstraintKind::Offset { .. })), n(d, |k| matches!(k, ConstraintKind::Equal { .. } | ConstraintKind::OffsetPair { .. }))]
+        };
+        let (mut ed, mut d) = editor(Tool::Slot);
+        ed.slot_width = 0.02;
+        d.sketch.add_line(mm(0.0, 0.0), mm(40.0, 0.0));
+        d.sketch.add_line(mm(0.0, 40.0), mm(40.0, 40.0));
+        for p in [mm(28.0, 0.0), mm(28.0, 40.0), mm(150.0, 150.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        assert_eq!((count(&d, EntityKind::Arc), count(&d, EntityKind::Line), made(&d), ed.message.clone()), (4, 6, [1, 7, 0], None));
+        let first = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
+        d.sketch.add_constraint(ConstraintKind::Length { curve: first, value: 0.04 }).unwrap();
+        let id = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+        ed.apply_dimension(&mut d, id, "12", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+        for e in d.sketch.entities() {
+            if let Some(Curve2::Arc { center, radius, .. }) = d.sketch.curve(e.id) {
+                let on_a_line = [0.0, 40.0].iter().any(|y| (center - mm(center.x * 1e3, *y)).length() < 1e-6);
+                assert!((radius - 6e-3).abs() < 1e-7 && on_a_line, "both narrowed where they were: {center} r {radius}");
+            }
+        }
+        let own = d.sketch.own_slots(d.sketch.endpoints(first).unwrap().0);
+        assert_eq!(own.iter().filter(|e| d.sketch.kind(**e) != Some(EntityKind::Point)).count(), 5, "its line, two sides and two caps, none of the other slot's");
+
+        let (mut ed, mut d) = editor(Tool::Slot);
+        ed.slot_width = 0.02;
+        let c = d.sketch.add_point(mm(-60.0, 0.0));
+        d.sketch.add_entity(noshape_sketch::Geometry::Circle { center: c, radius: 8e-3 }, false, false).unwrap();
+        d.sketch.add_line(mm(0.0, 0.0), mm(40.0, 0.0));
+        for p in [mm(-60.0, 8.0), mm(28.0, 0.0), mm(150.0, 150.0)] {
+            click(&mut ed, &mut d, p);
+        }
+        assert_eq!((count(&d, EntityKind::Circle), count(&d, EntityKind::Arc), made(&d)), (1, 2, [1, 3, 0]));
+        assert_eq!(ed.message.as_deref(), Some(SOME_SLOTS_REFUSED));
     }
 
     /// SKETCH-SLOT-CAP-FOLDS-IN (the user's document of 2026-12-28): Slot over two tangent arcs, the upper one of exactly
