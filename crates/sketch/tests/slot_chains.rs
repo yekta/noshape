@@ -1633,6 +1633,92 @@ fn a_free_open_path_moves_with_the_slots_width_as_live() {
     }
 }
 
+/// Live2's open paths beside a sized line, slotted at 20 mm and given a narrower width: the side that reaches furthest left
+/// (then lowest) stays. A line's takes the path with it (hm1231-sk-slotup-novert, -right, -arcfirst, -norad; hm1230-sk-slotties
+/// free, and plumb: its start is above the Origin and stays); an arc's, or the path itself, leaves it (-slotup-mirout), as a
+/// line does that is level with the Origin (-slotlevel) or has an end that is (-slotties mirror).
+#[test]
+fn a_slots_furthest_left_side_stays_at_a_new_width() {
+    let arc = |c: (f64, f64), a: (f64, f64), b: (f64, f64), clockwise: bool| {
+        let (a, b) = if clockwise { (b, a) } else { (a, b) };
+        Piece::Arc { centre: v(c.0, c.1), a: v(a.0, a.1), b: v(b.0, b.1), clockwise }
+    };
+    let line = |a: (f64, f64), b: (f64, f64)| Piece::Line(v(a.0, a.1), v(b.0, b.1));
+    let level_line = line((-72.6792, 50.1673), (-32.6792, 50.1673));
+    let up_arc = arc((-32.6792, 70.1673), (-32.6792, 50.1673), (-12.6792, 70.1673), false);
+    // What is tied to the Origin: a piece's start, its end, above it or level with it.
+    enum Tie {
+        None,
+        Above(usize, bool),
+        Level(usize, bool),
+    }
+    // The path, which pieces are sized, which line is level or upright, the tie; the narrower width and the path's points there.
+    type Case = (&'static str, Vec<Piece>, Vec<usize>, Option<(usize, bool)>, Tie, f64, Vec<(f64, f64)>);
+    let cases: Vec<Case> = vec![
+        ("line, arc", vec![level_line, up_arc], vec![0, 1], Some((0, true)), Tie::None, 6.0, vec![(-72.6792, 43.1673), (-32.6792, 43.1673), (-32.6792, 43.1673), (-12.6792, 63.1673)]),
+        ("arc, line", vec![up_arc, level_line], vec![0, 1], Some((1, true)), Tie::None, 6.0, vec![(-32.6792, 43.1673), (-12.6792, 63.1673), (-72.6792, 43.1673), (-32.6792, 43.1673)]),
+        ("an arc without a size", vec![line((-59.8621, 50.3448), (-19.8621, 50.3448)), arc((-19.8621, 70.2069), (-19.8621, 50.3448), (0.0, 70.2069), false)], vec![0], Some((0, true)), Tie::Above(1, true), 6.0,
+            vec![(-59.8621, 43.3448), (-19.8621, 43.3448), (-19.8621, 43.3448), (0.0, 63.2069)]),
+        ("line, arc, line", vec![line((110.1461, 5.0943), (110.1461, 27.1235)), arc((95.001, 27.1235), (110.1461, 27.1235), (95.001, 42.2686), false), line((95.001, 42.2686), (75.1747, 42.2686))], vec![], None, Tie::None, 1.2,
+            vec![(110.1461, -4.3057), (110.1461, 17.7235), (110.1461, 17.7235), (95.001, 32.8686), (95.001, 32.8686), (75.1747, 32.8686)]),
+        ("its start above the Origin", vec![line((0.0, 10.0508), (0.0, 32.08)), arc((-15.1476, 32.08), (0.0, 32.08), (-14.8697, 47.2251), false), line((-14.8697, 47.2251), (-34.9646, 47.5939))], vec![], Some((0, false)), Tie::Above(0, false), 1.2,
+            vec![(0.0, 10.0508), (0.0, 22.6785), (0.0, 22.6785), (-14.8697, 37.8235), (-14.8697, 37.8235), (-35.1371, 38.1955)]),
+        ("the arc left of the line", vec![line((20.2914, 50.1673), (60.2914, 50.1673)), arc((20.2914, 70.1673), (20.2914, 50.1673), (0.2914, 70.1673), true)], vec![0, 1], Some((0, true)), Tie::None, 6.0,
+            vec![(20.2914, 50.1673), (60.2914, 50.1673), (20.2914, 50.1673), (0.2914, 70.1673)]),
+        ("level with the Origin", vec![line((-74.8993, 0.0), (-54.7977, 0.0)), arc((-54.7977, 14.8703), (-54.7977, 0.0), (-39.9279, 15.0074), false)], vec![], Some((0, true)), Tie::Level(0, false), 1.2,
+            vec![(-74.8993, 0.0), (-54.7977, 0.0), (-54.7977, 0.0), (-39.9279, 15.0074)]),
+        ("its start level with the Origin", vec![line((-109.8707, 0.0), (-109.8707, 22.1669)), arc((-94.9985, 22.1669), (-109.8707, 22.1669), (-94.7256, 37.0366), true), line((-94.7256, 37.0366), (-74.906, 36.6729))], vec![], Some((0, false)), Tie::Level(0, false), 1.2,
+            vec![(-109.8707, 0.0), (-109.8707, 22.1669), (-109.8707, 22.1669), (-94.7256, 37.0366), (-94.7256, 37.0366), (-74.906, 36.6729)]),
+    ];
+    for (what, pieces, sized, level, tie, narrow, want) in cases {
+        let own = pieces.len();
+        let mut all = pieces.clone();
+        all.push(line((-100.0, 190.0), (-60.0, 190.0)));
+        let (mut sk, ids) = draw(&all, true);
+        sk.add_constraint(ConstraintKind::Length { curve: ids[own], value: 40.0 * MM }).unwrap();
+        match level {
+            Some((i, true)) => drop(sk.add_constraint(ConstraintKind::Horizontal { a: ids[i], b: None }).unwrap()),
+            Some((i, false)) => drop(sk.add_constraint(ConstraintKind::Vertical { a: ids[i], b: None }).unwrap()),
+            None => {}
+        }
+        for i in sized {
+            let kind = match pieces[i] {
+                Piece::Line(a, b) => ConstraintKind::Length { curve: ids[i], value: a.distance(b) * MM },
+                Piece::Arc { centre, a, .. } => ConstraintKind::Radius { curve: ids[i], value: a.distance(centre) * MM },
+            };
+            sk.add_constraint(kind).unwrap();
+        }
+        let origin = sk.use_external_point(DVec2::ZERO);
+        let end = |sk: &Sketch, i: usize, last: bool| sk.endpoints(ids[i]).map(|(a, b)| if last { b } else { a }).unwrap();
+        match tie {
+            Tie::Above(i, last) => drop(sk.add_constraint(ConstraintKind::Vertical { a: end(&sk, i, last), b: Some(origin) }).unwrap()),
+            Tie::Level(i, last) => drop(sk.add_constraint(ConstraintKind::Horizontal { a: end(&sk, i, last), b: Some(origin) }).unwrap()),
+            Tie::None => {}
+        }
+        assert!(sk.solve().is_solved(), "{what}");
+        let ids = &ids[..own];
+        let (_, caps) = sk.slot_chains(ids, 20.0 * MM).unwrap();
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+        let drawn: Vec<(f64, f64)> = pieces.iter().flat_map(|p| match *p {
+            Piece::Arc { a, b, clockwise: true, .. } => [(b.x, b.y), (a.x, a.y)],
+            Piece::Line(a, b) | Piece::Arc { a, b, .. } => [(a.x, a.y), (b.x, b.y)],
+        }).collect();
+        for (w, want) in [(narrow, &want), (20.0, &drawn)] {
+            sk.set_dimension_value(width, w * MM).unwrap();
+            sk.scale_for_edit(width);
+            assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{what} at {w}");
+            let at: Vec<DVec2> = ids.iter().zip(&pieces).flat_map(|(id, piece)| {
+                let (a, b) = sk.endpoints(*id).unwrap();
+                let (a, b) = (sk.point(a).unwrap() / MM, sk.point(b).unwrap() / MM);
+                if matches!(piece, Piece::Arc { clockwise: true, .. }) { [b, a] } else { [a, b] }
+            }).collect();
+            for (at, to) in at.iter().zip(want) {
+                assert!(at.distance(v(to.0, to.1)) < 2e-3, "{what} at {w} mm: an end at {at:.4}, live's at {to:?}; all {at:.3?}");
+            }
+        }
+    }
+}
+
 /// Live2 hm1228-sk-slotorder and -slotbreak2 (a radius typed on an arc joined to one of 30: the typed arc's centre stays,
 /// the other moves along whole), -slotbreak3 (a length typed on an upright standing free on an arc: the arc stays; a radius
 /// typed on an arc beside a vertical line: the line stays).

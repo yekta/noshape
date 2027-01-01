@@ -21276,9 +21276,9 @@ mod tests {
         assert!((area - expect).abs() < 1e-8, "{area} vs {expect}");
     }
 
-    /// SKETCH-SLOT-FREE-PATH-MOVES (live2 hm1228-sk-slotfree: a lone arc; line, arc, line): with another dimension in the
+    /// SKETCH-SLOT-FREE-PATH-MOVES (live2 hm1228-sk-slotfree: a lone arc): with another dimension in the
     /// sketch, a slotted path with an arc and no size of its own stays where it is at every width typed, then with the width
-    /// set from a variable; its sides stand half of it away.
+    /// set from a variable; its sides stand half of it away. (A line's side furthest left: `a_slots_furthest_left_side_stays_at_a_new_width`.)
     #[test]
     fn a_slotted_free_path_stays_at_every_width() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
@@ -21289,13 +21289,11 @@ mod tests {
         };
         let line = |a: DVec2, b: DVec2| -> Piece { (None, a, b) };
         let o = DVec2::ZERO;
-        let (up, level) = (line(mm(15.0, -20.0), mm(15.0, 0.0)), line(mm(0.0, 15.0), mm(-20.0, 15.0)));
-        let quarter = arc(o, 15.0, 0.0, 90.0);
         let paths: Vec<(&str, Vec<Piece>)> = vec![
             ("live's arc", vec![arc(mm(-69.8414, 29.9777), 15.0448, 0.67, 90.39)]),
             ("half a circle", vec![arc(o, 15.0, 0.0, 180.0)]),
             ("three quarters", vec![arc(o, 15.0, 0.0, 270.0)]),
-            ("line, arc, line", vec![up, quarter, level]),
+            ("an arc left of its line", vec![arc(o, 15.0, 90.0, 180.0), line(mm(0.0, 15.0), mm(20.0, 15.0))]),
         ];
         for (name, path) in paths {
             for (turned, tangent) in [(false, true), (true, true), (false, false), (true, false)] {

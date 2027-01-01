@@ -621,6 +621,9 @@ impl Sketch {
                 pieces.push(*piece);
             }
         }
+        if let Some(moved) = self.path_beside_kept_side(&slot, &pieces, now, half) {
+            return Some(moved);
+        }
         let (keeper, about) = self.arc_that_gives(&pieces)?;
         let Curve2::Arc { radius, .. } = self.curve(keeper)? else { return None };
         if radius <= now || radius + grow <= 0.0 {
@@ -673,6 +676,50 @@ impl Sketch {
         }
         self.carry_slot(&slot, &mut moved)?;
         Some(moved)
+    }
+
+    /// The path moved whole to half the new width from the side that stays: a line's that reaches further left (then lower)
+    /// than the path and the other sides, where nothing outside holds that line (live2 hm1231-sk-slotup-novert, -right,
+    /// -norad, hm1230-sk-slotties free and plumb; -slotties mirror, -slotlevel: held, the path stays). None: another stays, a
+    /// corner is rounded, or the path's ties don't let it go.
+    fn path_beside_kept_side(&self, slot: &ArcSlot, pieces: &[EntityId], now: f64, half: f64) -> Option<Sketch> {
+        if slot.is_cut() || slot.round.len() != 2 {
+            return None;
+        }
+        let before = |a: DVec2, b: DVec2| if (a.x - b.x).abs() > JOINT { a.x.total_cmp(&b.x) } else { a.y.total_cmp(&b.y) };
+        let reach = |id: EntityId, line: Option<EntityId>| Some((self.entity_bbox(id)?.min, id, line));
+        let sides = slot.sides.iter().filter_map(|(side, piece)| reach(*side, Some(*piece)));
+        let (_, side, line) = pieces.iter().filter_map(|p| reach(*p, None)).chain(sides).min_by(|a, b| before(a.0, b.0))?;
+        let line = line.filter(|l| self.kind(*l) == Some(EntityKind::Line))?;
+        let own: HashSet<EntityId> = slot.curves().chain(pieces.iter().copied()).flat_map(|c| self.with_points(c)).collect();
+        if self.is_held_by_others(&self.with_points(line).into_iter().collect(), &own) {
+            return None;
+        }
+
+        let (Curve2::Line { a, .. }, Curve2::Line { a: beside, .. }) = (self.curve(line)?, self.curve(side)?) else { return None };
+        let across = ends(self, line)?[0].1.perp();
+        let by = across * (beside - a).dot(across).signum() * (now - half);
+        let all: Vec<(EntityId, EntityId, DVec2)> = pieces.iter().filter_map(|p| Some((*p, self.endpoints(*p)?))).flat_map(|(p, (a, b))| [(p, a), (p, b)]).filter_map(|(p, e)| Some((p, e, self.point(e)?))).collect();
+        let free = all.iter().filter(|e| all.iter().filter(|f| f.2.distance(e.2) < JOINT).count() == 1);
+        // An end that something outside holds stays where its line can take the change, and the path runs along that line.
+        let held = free.clone().find_map(|(piece, end, _)| {
+            let run = (*piece != line && self.kind(*piece) == Some(EntityKind::Line) && !self.has_size(*piece)).then(|| ends(self, *piece))??[0].1;
+            (run.dot(across).abs() > 0.5 && self.is_held_by_others(&HashSet::from([*end]), &own)).then_some((*end, run))
+        });
+        let mut moved = self.clone();
+        let onward = held.map_or(by, |(_, run)| run * by.dot(across) / run.dot(across));
+        for p in pieces.iter().flat_map(|p| self.with_points(*p)).collect::<BTreeSet<_>>() {
+            if let Some(Geometry::Point { pos }) = moved.entity_mut_silent(p).map(|e| &mut e.geometry) {
+                *pos += match held {
+                    Some((end, _)) if end == p => DVec2::ZERO,
+                    _ if free.clone().any(|e| e.0 == line && e.1 == p) => by,
+                    _ => onward,
+                };
+            }
+        }
+        self.carry_slot(slot, &mut moved)?;
+        let was = self.unheld_constraints(JOINT);
+        moved.unheld_constraints(JOINT).is_subset(&was).then_some(moved)
     }
 
     /// The unsized arc of an open path that gives way to a new slot width, and the place that stays: the arc with its

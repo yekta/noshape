@@ -887,7 +887,10 @@ impl Sketch {
                 })
             };
             let (left_side, right_side) = (on_left == Some(true), on_left == Some(false));
-            let ladder: &[(u8, u8)] = if corner {
+            let loose_end = hv(u) && chained.is_none() && self.loose_end_stays(u, &before, cons);
+            let ladder: &[(u8, u8)] = if loose_end {
+                &[(1, 1), (0, 1), (1, 3), (0, 3), (1, 2), (1, 0), (0, 2), (0, 0)]
+            } else if corner {
                 &[(1, 3), (3, 1), (0, 3), (1, 2), (1, 1), (1, 0), (2, 1), (2, 0), (0, 2), (0, 1), (0, 0)]
             } else if end_carried && resized {
                 &[(1, 1), (0, 1), (1, 2), (1, 0), (0, 2), (0, 0)]
@@ -1271,6 +1274,22 @@ impl Sketch {
         let mut class = self.coincident_class(p);
         class.push(p);
         self.constraints().any(|c| matches!(c.kind, ConstraintKind::Fix { entity } if class.contains(&entity)))
+    }
+
+    /// Whether the line `u`, its joined end moved along it (from `before`), keeps its other end: nothing else is there and
+    /// the line has no size (live2 hm1231-sk-slotloop14, hm1231-sk-slotloopfix2).
+    fn loose_end_stays(&self, u: EntityId, before: &HashMap<EntityId, DVec2>, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+        let Some((a, b)) = self.endpoints(u) else { return false };
+        let (joint, free) = match (self.coincident_class(a).is_empty(), self.coincident_class(b).is_empty()) {
+            (false, true) => (a, b),
+            (true, false) => (b, a),
+            _ => return false,
+        };
+        let (Some(from), Some(to), Some(end)) = (before.get(&joint), self.point(joint), before.get(&free)) else { return false };
+        let (moved, line) = (to - *from, *end - *from);
+        let along = moved.length() > 1e-9 && moved.perp_dot(line).abs() <= 1e-9 * line.length() && moved.dot(line) < line.length_squared();
+        let sized = |k: &ConstraintKind| matches!(k, ConstraintKind::Length { .. } | ConstraintKind::Distance { .. } | ConstraintKind::Equal { .. });
+        along && !self.constraints().any(|c| c.kind.entities().contains(&free)) && !cons.iter().any(|(c, us)| us.contains(&u) && self.constraint(*c).is_some_and(|k| sized(&k.kind)))
     }
 
     /// How far a placed unit's shared point is from `u`'s (the move
