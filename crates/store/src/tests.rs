@@ -65,7 +65,7 @@ fn create_commit_read() {
     let info = doc.microversion(root).unwrap();
     assert!(info.parents.is_empty());
     assert_eq!(info.branch, main);
-    assert_eq!(info.description, "Create document");
+    assert_eq!(info.description, "Created document");
     assert_eq!(info.author, local_user_name());
 
     let c: Changes = &[set("tab/a", b"a-v2"), set("tab/c", b"c-v1")];

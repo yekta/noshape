@@ -145,9 +145,9 @@ pub fn copy_version(doc: Entity<DocModel>, mv: noshape_store::MicroversionId, wi
 /// Document name ("<name> - Copy", selected), "Copy document to" with the
 /// folder browser, [Create document] [Cancel].
 fn copy_dialog(doc: Entity<DocModel>, mv: Option<noshape_store::MicroversionId>, window: &mut Window, cx: &mut App) {
-    let (path, name) = {
+    let (path, name, branch) = {
         let d = doc.read(cx);
-        (d.session.path.clone(), d.name())
+        (d.session.path.clone(), d.name(), d.session.branch)
     };
     let start = path.parent().map(|p| p.to_path_buf()).unwrap_or_else(crate::files::documents_dir);
     let location = Rc::new(crate::start_window::Location::new(start).with_new_folder());
@@ -164,7 +164,7 @@ fn copy_dialog(doc: Entity<DocModel>, mv: Option<noshape_store::MicroversionId>,
                     .child(os::field_label("Copy document to"))
                     .child(location.render(cx)),
             )
-            .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", location.ok_label("Create document")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", location.ok_label("Copy here")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 // "Open": into the folder selected in the box (or the new one named), the dialog stays.
                 if loc.open_picked(cx) {
@@ -179,7 +179,7 @@ fn copy_dialog(doc: Entity<DocModel>, mv: Option<noshape_store::MicroversionId>,
                 let _ = doc.update(cx, |d, _| d.session.store.checkpoint());
                 let r = match mv {
                     Some(mv) => crate::start_library::copy_version_named(&path, mv, &dir, &new_name),
-                    None => crate::start_library::copy_document_named(&path, &dir, &new_name),
+                    None => crate::start_library::copy_document_named(&path, Some(branch), &dir, &new_name),
                 };
                 match r {
                     Ok(dest) => {

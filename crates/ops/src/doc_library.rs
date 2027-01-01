@@ -246,47 +246,35 @@ pub fn rename_document(path: &Path, new_name: &str) -> anyhow::Result<PathBuf> {
     Ok(dest)
 }
 
-/// Copy a document next to the original as "<name> copy".
-pub fn duplicate_document(path: &Path, name: &str) -> anyhow::Result<PathBuf> {
-    let dir = path.parent().context("document has no folder")?;
-    let copy_name = format!("{name} copy");
-    let dest = unique_path(dir, &sanitize_name(&copy_name));
-    // A closed document is opened writable so closing it leaves no side files.
-    let src = if wal_path(path).exists() { noshape_store::Document::open_read_only(path)? } else { noshape_store::Document::open(path)? };
-    src.backup_to(&dest)?;
-    drop(src);
-    let display = dest.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or(copy_name);
-    let mut copy = noshape_store::Document::open(&dest)?;
-    copy.set_name(&display)?;
-    Ok(dest)
-}
-
-/// Copy a document under `name` into `dir` (☰ › Copy workspace…).
-pub fn copy_document_named(path: &Path, dir: &Path, name: &str) -> anyhow::Result<PathBuf> {
-    let clean = sanitize_name(name);
-    if clean.is_empty() {
-        bail!("Enter a name");
-    }
-    let dest = unique_path(dir, &clean);
+/// Copies a document's workspace under `name` into `dir` (☰ › Copy workspace…): `branch`'s, or the main one's.
+pub fn copy_document_named(path: &Path, branch: Option<noshape_store::BranchId>, dir: &Path, name: &str) -> anyhow::Result<PathBuf> {
     let src = noshape_store::Document::open_read_only(path)?;
-    src.backup_to(&dest)?;
-    drop(src);
-    let mut copy = noshape_store::Document::open(&dest)?;
-    copy.set_name(name.trim())?;
-    Ok(dest)
+    let mv = src.head(branch.map_or_else(|| src.default_branch(), Ok)?)?;
+    copy_state(&src, mv, dir, name)
 }
 
-/// A new document under `name` in `dir` holding the document as it was at
-/// `mv` (☰ › Copy version… on a version: the copy starts its own history at
-/// that state).
+/// A new document under `name` in `dir` holding the document as it was at `mv` (☰ › Copy version… on a version).
 pub fn copy_version_named(path: &Path, mv: noshape_store::MicroversionId, dir: &Path, name: &str) -> anyhow::Result<PathBuf> {
+    copy_state(&noshape_store::Document::open_read_only(path)?, mv, dir, name)
+}
+
+/// What a copy takes along besides its tabs: the document's own properties, nothing of its history.
+const COPIED_META: [&str; 7] = ["description", "default_units", "thumbnail", "notes", LIBRARY_LABEL_KEY, "doc_not_revision_managed", "tab_"];
+
+/// The copy's history starts here: none of the original's entries, versions or workspaces (live hm0101-copy-history).
+fn copy_state(src: &noshape_store::Document, mv: noshape_store::MicroversionId, dir: &Path, name: &str) -> anyhow::Result<PathBuf> {
     let clean = sanitize_name(name);
     if clean.is_empty() {
         bail!("Enter a name");
     }
     let dest = unique_path(dir, &clean);
-    let blobs: Vec<(String, Vec<u8>)> = noshape_store::Document::open_read_only(path)?.read_all(mv)?.into_iter().collect();
+    let blobs: Vec<(String, Vec<u8>)> = src.read_all(mv)?.into_iter().collect();
     let mut copy = noshape_store::Document::create(&dest, &blobs)?;
+    for prefix in COPIED_META {
+        for (key, value) in src.meta_with_prefix(prefix)? {
+            copy.set_meta(&key, Some(&value))?;
+        }
+    }
     copy.set_name(name.trim())?;
     Ok(dest)
 }

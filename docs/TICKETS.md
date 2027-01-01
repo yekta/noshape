@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui, 01-02: Copy workspace
+
+- [x] (lands with this fix) P2 **COPY-WORKSPACE-FRESH-HISTORY (psui)** (side: ours; the user, 01-01, lead: as live) Copy workspace copied every earlier entry, version and workspace along, so a copy was as large as the original. Live's copy (hm0101-copy-history)
+  shows one entry, the version Start and the workspace Main. Ours too now: the workspace you are in (the main one of a closed document), its tabs and the document's own properties (description, notes, units, labels, tab properties); no releases.
+  The dialog's button reads Copy here. Test: a_copied_workspace_starts_its_own_history (ops).
+
 ## psui 01-01: a document that grows, and its reopening (user)
 
 - [x] (lands with this fix) P0 **DEEP-NAME-DOCUMENT-DOESNT-OPEN (psui)** (side: ours; found by psui 01-01 while timing reopenings; every release since v0.1.0, seen in the published 0.4.126) A document that refers to a face off which many features have each cut a piece (hollow bosses; plain holes and pins don't count) was saved without a word and never

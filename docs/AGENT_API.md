@@ -906,7 +906,7 @@ Examples:
 
 Copy a document's workspace to a new document (the row menu's Copy workspace…) (edits the document (one undoable history entry)).
 
-A new document named `name` (default "<name> - Copy") in `to` (default the same folder) with the workspace's state.
+A new document named `name` (default "<name> - Copy") in `to` (default the same folder) with the workspace's state (of an open document, the workspace it is in). The copy's history starts there: no earlier entries, versions or workspaces.
 
 Examples:
 

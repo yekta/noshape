@@ -671,7 +671,7 @@ impl Document {
                 parents: &[],
                 manifest: &m,
                 author: &author,
-                description: "Create document",
+                description: "Created document",
             },
         )?;
         let name = path

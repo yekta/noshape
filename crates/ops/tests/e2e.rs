@@ -17074,9 +17074,49 @@ fn a_whole_part_studio_brings_in_what_its_edit_says() {
     assert_eq!(e.param.as_deref(), Some("instance"), "{e:?}");
 }
 
+/// Live hm0101-copy-history: the history of a copied workspace starts at the copy, whatever the original holds; the open
+/// workspace's state and the document's own properties come along, its releases don't.
+#[test]
+fn a_copied_workspace_starts_its_own_history() {
+    let mut ctx = Ctx::new();
+    let path = scratch("copied_workspace.noshape");
+    block_with_hole(&mut ctx, "copied_workspace.noshape");
+    let doc = path.to_str().unwrap();
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    call(&mut ctx, "history_create_branch", json!({ "name": "B1", "version": "V1" }));
+    call(&mut ctx, "part_rename", json!({ "part": "Part 1", "name": "Plate of B1" }));
+    for (key, value) in [("description", "Wall bracket"), ("notes", "Ask Ann"), ("tab_part_number:1", "P-7"), ("releases", "[]"), ("version_props:x", "{}"), ("search_parts:x", "[]")] {
+        ctx.doc(None).unwrap().session.store.set_meta(key, Some(value.as_bytes())).unwrap();
+    }
+
+    let copied = |ctx: &mut Ctx, name: &str| call(ctx, "documents_copy", json!({ "path": doc, "name": name }))["copy"].as_str().unwrap().to_string();
+    let part = |ctx: &mut Ctx| call(ctx, "query_parts", json!({}))["parts"][0]["name"].as_str().unwrap().to_string();
+    let copy = copied(&mut ctx, "copied_workspace B1");
+    call(&mut ctx, "document_open", json!({ "path": copy }));
+    let h = call(&mut ctx, "history_list", json!({}));
+    assert_eq!((h["history"].as_array().unwrap().len(), &h["versions"], h["branches"].as_array().unwrap().len()), (1, &json!([]), 1), "{h}");
+    assert_eq!((&h["history"][0]["description"], &h["branches"][0]["name"]), (&json!("Created document"), &json!("Main")), "{h}");
+    assert_eq!(part(&mut ctx), "Plate of B1");
+    let store = &ctx.doc(None).unwrap().session.store;
+    let meta = |key: &str| store.get_meta(key).unwrap().map(|b| String::from_utf8(b).unwrap());
+    assert_eq!(["description", "notes", "tab_part_number:1", "name"].map(&meta), ["Wall bracket", "Ask Ann", "P-7", "copied_workspace B1"].map(|v| Some(v.to_string())));
+    assert_eq!(["releases", "version_props:x", "search_parts:x"].map(&meta), [None, None, None]);
+    drop(ctx);
+
+    // A document that isn't open: its main workspace.
+    let mut closed = Ctx::new();
+    let main = copied(&mut closed, "copied_workspace Main");
+    call(&mut closed, "document_open", json!({ "path": main }));
+    assert_eq!(part(&mut closed), "Part 1");
+    drop(closed);
+    for file in [copy, main] {
+        std::fs::remove_file(file).unwrap();
+    }
+}
+
 /// User 01-01: each rename of a part added the whole Part Studio to the document again (ten of them 13 MB). Two hundred
 /// add less than 1 KB each, and every entry still reads: in the history, as a version and a workspace, in an export, in
-/// a copy of the workspace or of one entry, after Undo and Restore, and when the document is opened again.
+/// a copy of one entry, after Undo and Restore, and when the document is opened again.
 #[test]
 fn a_long_history_adds_what_each_edit_changed_and_reads_everywhere() {
     const RENAMES: usize = 200;
@@ -17128,10 +17168,14 @@ fn a_long_history_adds_what_each_edit_changed_and_reads_everywhere() {
     assert!(std::fs::read_to_string(&step).unwrap().contains("'Plate 150'"), "the export of an earlier entry");
     call(&mut ctx, "history_view", json!({ "to": "workspace" }));
 
-    // Copies: the whole workspace with its history, and one entry.
+    // A copy of the workspace, and of one entry.
     let copy = call(&mut ctx, "documents_copy", json!({ "path": path.to_str().unwrap(), "name": "long_history copy" }));
     let copy = std::path::PathBuf::from(copy["copy"].as_str().unwrap());
-    reads_as_before(&copy);
+    let head = |file: &std::path::Path| {
+        let store = noshape_store::Document::open_read_only(file).unwrap();
+        store.read_all(store.head(store.default_branch().unwrap()).unwrap()).unwrap()
+    };
+    assert!(head(&copy) == entries[RENAMES - 1].1, "the copied workspace's state");
     let one = noshape_ops::doc_library::copy_version_named(&path, entries[42].0, path.parent().unwrap(), "long_history entry").unwrap();
     call(&mut ctx, "document_open", json!({ "path": one.to_str().unwrap() }));
     assert_eq!(part_name(&mut ctx), "Plate 42");

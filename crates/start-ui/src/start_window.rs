@@ -1559,7 +1559,7 @@ impl StartView {
         let chosen = location.chosen.clone();
         let view = cx.entity();
         let source = d.path.clone();
-        let prompt = NamePrompt { title: "Copy the active workspace to a new document", ok_label: "Create document", label: "Document name", default: format!("{} - Copy", d.name), hint: None, location: Some(("Copy document to", location)), labels: None };
+        let prompt = NamePrompt { title: "Copy the active workspace to a new document", ok_label: "Copy here", label: "Document name", default: format!("{} - Copy", d.name), hint: None, location: Some(("Copy document to", location)), labels: None };
         prompt_name(prompt, window, cx, move |name, window, cx| {
             let clean = lib::sanitize_name(&name);
             if clean.is_empty() {
@@ -1567,7 +1567,7 @@ impl StartView {
                 return false;
             }
             let dir = chosen.borrow().clone();
-            match lib::copy_document_named(&source, &dir, &clean) {
+            match lib::copy_document_named(&source, None, &dir, &clean) {
                 Ok(dest) => {
                     view.update(cx, |this, cx| {
                         this.selected = Some(dest.clone());

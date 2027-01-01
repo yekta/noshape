@@ -65,7 +65,7 @@ pub fn ops() -> Vec<Op> {
             group: "documents",
             verb: "copy",
             summary: "Copy a document's workspace to a new document (the row menu's Copy workspace…)",
-            description: "A new document named `name` (default \"<name> - Copy\") in `to` (default the same folder) with the workspace's state.",
+            description: "A new document named `name` (default \"<name> - Copy\") in `to` (default the same folder) with the workspace's state (of an open document, the workspace it is in). The copy's history starts there: no earlier entries, versions or workspaces.",
             fields: vec![path(), opt("name", s(), "The copy's name."), opt("to", s(), "The folder for the copy.")],
             mutates: true,
             destructive: false,
@@ -464,10 +464,11 @@ fn copy(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         Some(n) => n.to_string(),
         None => format!("{} - Copy", doc_json(&p, &lib::Labels::default())["name"].as_str().unwrap_or_default()),
     };
-    if let Some(od) = ctx.get_mut(&p) {
+    let branch = ctx.get_mut(&p).map(|od| {
         let _ = od.session.store.checkpoint();
-    }
-    let dest = lib::copy_document_named(&p, &to, &name).map_err(|e| failed(e, "path"))?;
+        od.session.branch
+    });
+    let dest = lib::copy_document_named(&p, branch, &to, &name).map_err(|e| failed(e, "path"))?;
     Ok(json!({ "copy": dest.display().to_string(), "name": name }).into())
 }
 
