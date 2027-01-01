@@ -1,6 +1,6 @@
 # core: state
 
-(03:01 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(04:39 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -11,7 +11,7 @@
 1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it at 15:21: Linux build, release build, Test 2 and 3 green; Linux Test 1, macOS and Windows still running, nothing failed. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
 
 ## For 0.4.127
-2. **core-second** (its gate on b40ca628d4 was stopped on 12-31: 16 more 3 mm picks go from working to refused; a new sha follows) b40ca628d4 (14 commits on 2e61f20312) plus the test 9c20b09943 (branch core-dip): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, and the four draft-pool Shells the first gate found refused. bool gates b40ca628d4: don't change it.
+2. **core-second b7f27b501d** (19 commits on main 78a73135af, the dip test included; the old stack is branch core-second-pre): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, and the four draft-pool Shells the first gate found refused. The same cures on the old base: model 954, model-core 181, kernel 805 tests pass on the Mac, 127 chosen ones on x86. The new sha's own build, tests and replays are queued: core-sec19 and core-pk-sec19-3 (ymini), core-pk-sec19-1 (ymini2). Don't change its sources before core-sec19 has synced. bool's gate starts only after the lead has the replays, the three cured volumes and the changed bodies by name.
    - cli-suppress-segv "Chamfer 4" now builds (accepted by name). Its Part 5 is 52217.9657 mm³ after Chamfer 3, main 52217.9533, by hand 52217.9529: 0.013 mm³ whose cause is inferred, not proven.
    - Open: motor-mount-jack face (0,0,-3) at 1 mm (refused once; a second refusal is a red for me), and every pick at 3 and 1 mm against main (runs core-pk-sec9-*, core-pk-secbase-*).
    - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. These 32 are allowed by name.**
@@ -25,12 +25,12 @@
      Counterparts that aren't lost: c2-housing-draft's other three corners (12.36,13.2115), (12.36,-13.2115), (-12.36,-13.2115) build before and after, with a wrong body in both; cf-transform-pattern's copy (5.548,-40.8414,27.5) fails in 0.4.124 too.
      The rulings are extended to 0.4.127 (3372a5a3fc). In 0.4.128 the socket picks must refuse within 0.3 s of 0.4.124's time.
    - **16 more, found by the whole 3 mm replay. Three are cured, thirteen may refuse (FILLET-WRONG-BODY-MAY-REFUSE, 71254433f1).**
-     - Cured, with tests, not committed yet: clamp-guillem edges (0|-55,-13,40) with propagation (38.3645 mm³, by hand 38.3596, main 38.6283) and c2-rib-wrap edge (2.8393,-15.1623,45.5934) with propagation (main's 2.6264 mm³ again).
+     - Cured, with tests, in b7f27b501d: clamp-guillem edges (0|-55,-13,40) with propagation (38.3645 mm³, by hand 38.3596, main 38.6283) and c2-rib-wrap edge (2.8393,-15.1623,45.5934) with propagation (main's 2.6264 mm³ again).
      - May refuse: cli-delete-crash edges (16.25,25.9825,±1.9393), (23.7853,25.9603,±1.9393) alone; c2-config-parts-linear-rail faces (-50|-30|-10,0,3), off and on; c2-rib-wrap face (-11.8831,-11.6993,35.0128), off and on; c2-config-parts-sprockets edge (-2.3275,19.5243,0) alone.
+     - **Also may refuse (f04cde01dc), x86 only:** cf-parameter-pattern faces (20.8816|25.8816,15,6) and (23.3816,12.5|17.5,6), 3 mm, off and on: main cuts a groove into the plate beside the boss. The ruling's condition is met: v0.4.123 and v0.4.125 (x86) refuse all four, off and on, 16 of 16 picks. Live is asked with a made-up shape (hm0101-lowboss): if it builds, a P1 for core; if it refuses, a note in the ruling.
      - **v0.4.123 checked:** all thirteen give the same wrong or unchanged body there as on main (+16.7497, -1.0900, -1.6630, 0.0000 mm³), and the four edges at 1 mm the same hanging bar (+1.5800 mm³). None was ever right.
      - Live refuses the rail's hole and the rib's post at 3 mm too (local shapes rebuilt from numbers), noted in the ruling. At 0.5 mm the letter's foot corners differ: FILLET-FOOT-CORNER-ON-A-SHAFT (P2).
-   - Two faults of the cures themselves, found by their tests on the Mac; the corrections are written but not built yet: a foot on a cylinder's seam with propagation on (0.4292, right 0.3898 mm³), and a wrapped letter's foot cut on its curved wall at one end only (now both ends alike, or both square).
-   - Runs of the new code: core-lost9 (vibe2, spot checks), core-sec17 (ymini, all tests), core-pk-sec17-3 (ymini) and core-pk-sec17-1 (ymini2), every pick against main.
+   - Two faults of the cures themselves, found by their tests, are corrected and green: a foot on a cylinder's seam with propagation on (now 0.3898 mm³, by hand the same), and a wrapped letter's foot cut on its curved wall at one end only (2.6247 mm³, 13 faces).
    - **86 picks change their body at 3 mm** (52 groups, off/body.py): being judged one by one against the rounds' own balls (off/judge.log).
    - **Before the new sha's gate:** every pick at 1 and 3 mm, propagation off and on, against main (lead 12-31 23:30).
    - **Newly building, 3 mm:** cf-transform-pattern (35.8476,-26.7266,12.3495); draft-pool-hang-2133 (20,19.9466,10.5572) and, with propagation, (31.8388,33.444,13.5554); c2-extension-spring edges (-0.728,0.5,3) and (10.8019,0.5,1.8298) with propagation, with slivers (FILLET-SPRING-END-SLIVERS).
@@ -46,10 +46,13 @@
      | ymini: core-cuts, -cutsb, -cutsc | SPEED-ASM-OPEN: tests on the new base, opening times in turns, features and parts of the saved documents |
      | ymini: core-sharp4 | FILLET-PICKED-EDGE-LEFT-SHARP; on top of it FILLET-ROUND-WALL-ON-ITS-TANGENT-PLANE (`.lugb.patch`, off/lugb), checked against live, with tests for mirrored and repeated lugs |
      | ymini: core-pk-sharp-3, -1 | the picks with the sharp-edge guard |
-     | ymini2: core-lug4 | FILLET-TOP-BETWEEN-DRAFTED-WALLS (P1). lug3: all 996 other model tests pass, its own failed; cause found (the round wall's seam counted as an edge), corrected. core-second doesn't wait for it |
+     | ymini2: core-lug5 | FILLET-TOP-BETWEEN-DRAFTED-WALLS (P1). lug4: 996 model tests pass, two fail; both corrected, not built yet. core-second doesn't wait for it |
      | ymini2: core-pk-boss-3, -1 | FILLET-FOOT-ONE-SIDE (P1: a round boss as wide as its plate, Ok with up to 50,210 mm³ cut away) and variable rounds along closed outlines, five commits on core-foot9. All its tests are green (model 954, model-core 191, kernel 806, clippy 0); these are its picks |
      | ymini2: core-low5 | FILLET-LOW-POCKET-WALL, FILLET-SOCKET-EDGE-ENDS, FILLET-POCKET-WALL-FLAT-STRIPS, FILLET-WALL-OF-A-DRAFTED-POCKET, FILLET-SOCKET-WALL-WIDE-COUNTERSINK (live is right by hand: 133.7917 and 133.848 mm³). FILLET-LOW-RIB-WALL is green and committed alone: 2ae718defe, lands after core-second once its picks are clean |
-     | not queued yet | FILLET-ROUND-WITH-A-STRETCH-MISSING on core-mend: at a helical groove's bottom OCCT leaves out a 0.15 mm edge and ends everything at one loose corner. The edge is put back (new corner_edges.cpp), and a sprocket tooth's round keeps the arcs OCCT collapsed to a point; 06a5967242, three commits, run queued on ymini2. Live gives the groove +0.417 / +1.499 / +3.036 mm³ at 0.5 / 1 / 1.5 mm, ours with the cure +0.445 / +1.674: the difference is to be explained first. Needs bool's gate |
+     | ymini2: core-mend | FILLET-ROUND-WITH-A-STRETCH-MISSING on core-mend: at a helical groove's bottom OCCT leaves out a 0.15 mm edge and ends everything at one loose corner. The edge is put back (new corner_edges.cpp), and a sprocket tooth's round keeps the arcs OCCT collapsed to a point; 06a5967242, three commits, run queued on ymini2. Live gives the groove +0.417 / +1.499 / +3.036 mm³ at 0.5 / 1 / 1.5 mm, ours with the cure +0.445 / +1.674: the difference is to be explained first. Needs bool's gate |
+     | ymini: core-cap | FILLET-END-CAP-HUGE-VOLUME (P1), branch core-cap in worktree core-boss |
+     | vibe2: core-slitx; ymini2: core-slit, core-slitd | INFENTO-EXTRUDE-51-SLIT-ARC (P1, lead 01-01), branch core-slit on main, in worktree core-cuts: an arc several holes lie on is cut out of the outline as a line already was, and regions that differ only by slivers unite. The sketch crate's tests pass (473). slitx: the three crates' tests, and the new tests against main's code; slitd: every saved document against main |
+     | not queued yet | FILLET-UNDER-PLATE-ONE-ROUNDED-CORNER (off/platecorner) and FILLET-CONE-WALL-ROUND (off/conewall), both P1: written with tests, to go on top of core-second as two commits once core-sec19 has synced |
      | ymini, ymini2: core-pk-sec9-3, -1; core-pk-secbase-3, -1 | the picks with core-second and with main, the baselines |
 
 ## The rest of the fillet stack, each on the one before
@@ -76,6 +79,7 @@ Plan: one replay of all picks and saved documents on the tip instead of one per 
 - Two rounds over a square end wall: live refuses above the wall's width, ours builds them where the body is right.
 
 ## Waiting for live2
+- hm0101-lowboss (a low boss's side, 3 mm) and hm0101-shaftfoot (FILLET-FOOT-CORNER-ON-A-SHAFT).
 - Which pieces an Extrude keeps when a straight-sided copy splits (EXTRUDE-SPLIT-COPY-ONE-LOOP). For splines it's settled: ours stays as it is.
 
 ## After 0.4.124
