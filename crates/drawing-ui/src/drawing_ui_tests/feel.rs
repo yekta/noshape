@@ -1847,6 +1847,23 @@ fn the_hatch_pattern_list_opens_under_its_field_and_scrolls_past_341_px(cx: &mut
     }
 }
 
+/// A list open in one window doesn't keep the same field of another window from opening its own; a second click closes it.
+#[gpui::test]
+fn a_list_open_in_another_window_doesnt_keep_a_fields_list_from_opening(cx: &mut TestAppContext) {
+    let windows = ["feel-two-lists-1", "feel-two-lists-2"].map(|name| {
+        let (window, editor) = drawing(cx, name);
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_hatch_dialog(None, w, cx))).unwrap();
+        draw(cx, window);
+        window
+    });
+    for window in windows {
+        for open in [true, false, true] {
+            press(cx, window, "hd-pattern-field");
+            assert_eq!(cx.update_window(window, |_, w, cx| crate::os_menu::open_in(w, cx)).unwrap(), open);
+        }
+    }
+}
+
 /// Live2 toolbar-help-1118: a toolbar tool's help shows about 3.1 s after the pointer rests on it, 400 px wide at the
 /// editor's left edge just under the toolbar, and goes when the pointer leaves; Undo has none.
 #[gpui::test]
