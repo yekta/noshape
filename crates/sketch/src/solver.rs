@@ -3231,6 +3231,10 @@ impl Sketch {
             return SolveReport { drag_solved: true, ..report };
         }
         let handles = &self.chamfers_by_corner(handles);
+        if let Some((kept, report)) = self.rim_carrying_arc(handles) {
+            *self = kept;
+            return report;
+        }
         let rim = self.rim_along_lines(handles);
         if let Some(held) = self.slide_on_joined_line(handles).or_else(|| rim.as_ref().map(RimPull::all)) {
             let mut slid = self.clone();
