@@ -65,7 +65,7 @@ fn dialog_with(cx: &mut TestAppContext, name: &str, mode: Mode, release_name: &s
         let items = tab_items(doc.read(cx), tab);
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let mut view = None;
-        let (w, _) = gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
+        let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
             let v = cx.new(|cx| ReleaseDialog::new(doc, mode, items, release_name.to_string(), String::new(), window, cx));
             view = Some(v.clone());
             cx.new(|_| Root(v))
@@ -447,14 +447,14 @@ fn in_the_new_look_a_numbering_list_opens_over_the_page(cx: &mut TestAppContext)
     };
     let under = at(cx, "numbering-propagation");
     press(cx, "numbering-gen");
-    let list = cx.update(|cx| crate::os_ui::open_dropdown_bounds("numbering-gen", cx)).expect("the list is open");
+    let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list is open");
     assert_eq!(list.left(), at(cx, "numbering-gen").left());
     assert_eq!(at(cx, "numbering-propagation"), under, "what follows stays");
     press(cx, "numbering-gen");
-    assert!(!cx.update(|cx| crate::os_ui::dropdown_open("numbering-gen", cx)), "a second click closes it");
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a second click closes it");
     press(cx, "numbering-gen");
     press(cx, "menu:Sequential part number generation");
-    assert!(!cx.update(|cx| crate::os_ui::dropdown_open("numbering-gen", cx)), "a pick closes it");
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a pick closes it");
     let field = at(cx, "numbering-gen");
     let shown = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
     let shown: Vec<String> = shown
