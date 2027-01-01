@@ -221,11 +221,10 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                             .child(
                                 h_flex()
                                     .id("sec-pop-select")
-                                    .h(noshape_ui::item_height(26.))
-                                    .px(noshape_ui::spaced(6.))
-                                    .border_b_1()
-                                    .border_color(inks.line)
-                                    .cursor_pointer()
+                                    .map(|d| match floating {
+                                        true => noshape_ui::select_box(d, false),
+                                        false => d.h(noshape_ui::item_height(26.)).px(noshape_ui::spaced(6.)).border_b_1().border_color(inks.line).cursor_pointer(),
+                                    })
                                     .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(inks.ink).child("Select a plane"))
                                     .child(crate::ui::glyph("ui-caret-down", 12., noshape_ui::role::text_primary()))
                                     .on_click(act(Action::PopupList)),
@@ -235,8 +234,8 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                             }),
                     )
                     .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover())).map(noshape_ui::pane_button).child(crate::assets::icon("flip-direction", 20., cx)))
-                    .child(button("sec-pop-ok", "Commit current plane", Action::PopupCommit).bg(inks.accept).child(crate::assets::icon("dialog-ok", 20., cx)))
-                    .child(button("sec-pop-cancel", "Cancel", Action::PopupCancel).border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover())).map(noshape_ui::pane_button).child(crate::assets::icon("dialog-cancel", 20., cx))),
+                    .child(button("sec-pop-ok", "Commit current plane", Action::PopupCommit).bg(inks.accept).map(|d| noshape_ui::page_accept_box(d, false)).child(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 20., cx))))
+                    .child(button("sec-pop-cancel", "Cancel", Action::PopupCancel).when(!floating, |d| d.border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover()))).map(noshape_ui::page_cancel_box).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 20., cx)))),
             )
     });
     v_flex()
