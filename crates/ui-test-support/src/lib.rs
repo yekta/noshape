@@ -222,6 +222,17 @@ pub fn assert_empty_words_stand_inside(cx: &mut gpui::VisualTestContext, panel: 
     lines.len()
 }
 
+/// The name of the box `field` stands over it, `gap` px away: a box with its name inside has none there.
+pub fn assert_named_above(cx: &mut gpui::VisualTestContext, field: &'static str, gap: f32) {
+    use gpui::px;
+    let area = cx.debug_bounds(field).unwrap_or_else(|| panic!("no {field}"));
+    let over = |b: &gpui::Bounds<gpui::Pixels>| b.size.height > px(1.) && b.bottom() <= area.top() + px(0.5) && b.left() < area.right() && b.right() > area.left();
+    let names = cx.named_areas().into_iter().filter(|(name, b)| name.starts_with("form-label-") && over(b)).map(|(_, b)| b);
+    let name = names.max_by(|a, b| a.bottom().partial_cmp(&b.bottom()).unwrap()).unwrap_or_else(|| panic!("no name over {field}, {area:?}"));
+    let room = f32::from(area.top() - name.bottom());
+    assert!((room - gap).abs() < 0.1, "{field}'s name ends {room} px over it, not {gap}");
+}
+
 /// A side panel of the new look and the table in it that is wider than it, by their debug selectors.
 pub struct WideTable {
     pub panel: &'static str,
