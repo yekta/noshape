@@ -1416,7 +1416,8 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         scene.hover_outline = true;
     } else if let Some(e @ (p, r)) = &h.hover_outline {
         // A solid 2 device px line, not the band of an edge hovered itself (live2 asm-dialogs-1119 hz: outlined once).
-        if !h.picked_parts.is_empty() {
+        let on_selected_part = || built.picks.ids_for(p, r).any(|id| scene.states.get(id as usize).is_some_and(|s| s & body == body));
+        if !h.picked_parts.is_empty() || whole_image && on_selected_part() {
             line_faces(e, &mut scene);
         }
         for id in built.picks.boundary_ids(p, r) {
