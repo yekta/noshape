@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-01 06:13)
+# QA handoff (agent qa; current state only, updated 2027-01-01 07:08)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-01 06:13 UTC)
+## START HERE (2027-01-01 07:08 UTC)
 
 - **0.4.126: GO given 02:27 for eaacedfc81; tagged v0.4.126, release run 53076865795.** Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
   measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
@@ -19,7 +19,10 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   - **For look (ao.wgsl, 0.4.125 -> 0.4.126):** a 60 x 40 x 15 mm plate with an 18 mm hole, isometric, 800 x 600, CLI on the Mac: 6943 of 480000 pixels differ, by at most 2 of 255,
     every one brighter in 0.4.126. Pictures: /root/qa-scratch/compat/relopen126/old.png and new.png.
   - The release check fails on a download left behind since ebb9046601.
-- **For 0.4.127's checks (lead 01-01):** the waiting download over two restarts with the RELEASE program 0.4.126 on macOS and Windows (Linux too: `bin/updwait.sh`).
+- **For 0.4.127's checks (lead 01-01):** the waiting download over two restarts with the RELEASE program 0.4.126: `gh workflow run qa-os.yml -f update_from=0.4.126 -f restarts=2`
+  (Linux, macOS, Windows; check_restart.py closes and starts the app while the update waits; a second download is a fail). Tried 07:06 from 0.4.125
+  (run 53104590137): all three systems download 0.4.126 again after a restart, as they must: the cure f7476dd020 came with 0.4.126. So 0.4.126 has to pass. On Windows
+  the app is ended by force (it runs as another account). The change is on agent/qa-updwait (worktree noshape-wt/qa-upd), in the land queue.
 - **The 44 dialogs in New (dab6101274; newlook/dsg/a125-new.txt): 33 match live, the other 11 gone through 01-01.**
   - Tickets: doc-tab-manager-search (TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK, P3 design), cl100-picked-frames (PLAYER-CUT-LIST-TOOL-TAKES-THE-STRIP-BUTTON-NEW-LOOK, P3 psui:
     46 takes that start from frame-l say nothing about New until the player is fixed).
@@ -33,7 +36,12 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   delete through it.** qa-dbllane now takes green 673c1110 as main (its first 11 pairs were on 21f3f770). Kept: a5/eaacedfc (0.4.126), a5/eeacf2ae (0.4.125), cand126.
 - **On spark, nothing of it holds the release:** New look 47 (1386062), the other 122 drag recordings
   (1177581, list recut/drag-eaacedfc.txt). `dropturns-1.sh` there plays two versions in turns with the load written down.
-- **SKETCH-DROP-LEVEL-MISSED-ON-ARM (P2 skasm, new):** a drop plumb or level with the Origin misses its Vertical on ARM, 12 of 78 in 0.4.125 and 0.4.126.
+- **SKETCH-DROP-LEVEL-MISSED-ON-ARM (P2 skasm):** 30 plays in turns on spark: 13 of 90 drops missed, the same in 0.4.125 and 0.4.126, always a Vertical, always the same five drops
+  (`cand126/dropturns.py`). Left: the same plays with the new player once skasm-rest is on main.
+- **New look on 673c1110, four differences looked into, none is New's fault, no tickets:** rigid-more s32 and nplock2 s59 are the same in Classic; bomrows4 s31: live's click lay outside
+  its window; bracket-variables: Classic matches all 292 steps, in New the free line lands one pixel off, so the list sorted by value swaps until s127.
+- **userflow6 s549-s561:** the player's fault, PLAYER-PART-STUDIO-STATE-HOLDS-THE-ASSEMBLY (P3 psui); hm1227-bom-mass s95 has the same pattern, not a miss of the app.
+- **0.4.120's split and trimmed offset copies:** all 25 right in the published 0.4.126 (bin/offtrim.py, compat/offtrim126.txt); seen fixed in TICKETS.
 - **The lead's order of 01-01 04:5x, in this order:**
   1. The test player's Cut list button in New: branch agent/qa-cutlist (worktree noshape-wt/qa-cutlist, crates/app/src/ui_script.rs, one unit test), on skasm's
      agent/skasm-rest. `/root/qa-scratch/cutlist/t.sh` runs the test without and with the fix, then clippy. skasm sends its new sha before it lands: rebase on that,
@@ -41,16 +49,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   2. Ready, each tried on one group or recording: `bin/foldrun.sh <sha8 of rel/cli-*>` once agent/skasm-freepart is on main (0.4.125: 14 of 30 groups folded);
      `bin/afterplayer.sh <sha8> 46x perp` once skasm-rest is on main (sk552 and hs442, three times each, New and Classic; f0818dd1 shows sk552's and
      cl100-qty's fault in New only, as known). skasm ticks both tickets from my results.
-  3. Slot-end drags for SKETCH-SLOT-END-TIED-TO-OWN-CORNER: first part 0 faults in 20 drags on 673c1110, 30 on 0.4.125 and 30 on f0818dd1; the second part waits on
-     vibe2 (ticket 431771; compat/slotgreen-bbbf6409.log). Without a fault on f0818dd1 the count proves nothing: then skasm gets the recordings where
-     it was first seen (hm1228-qa-slotv s134, s146).
+  3. Slot-end drags for SKETCH-SLOT-END-TIED-TO-OWN-CORNER: after two parts 0 faults in 60 on main 673c1110, 0 in 70 on 0.4.125, 2 in 70 on f0818dd1 (the last with the fault);
+     the third part runs on vibe2 since 07:00 (compat/slotgreen-bbbf6409.log, ends SLOTGREEN-END), then the counts go to skasm.
   4. Done: the "same miss in both" list is sorted, 11 new tickets for skasm and a note at SKETCH-POINT-PLUMB-WITH-CORNER (aab0ec8416).
 - **After skasm-pair is on main:** count over the 261 double-clicks and 8 plays at (-32, 48).
 - **design's part F:** New look whole-app check on the first green that holds dce96f44c1, light and dark; only what is wrong in New alone.
-- **The other 19 crash runs of 0.4.126:** wait for a slot on vibe2 (1626717, label hm1, ~/keep/qa/crash59/run126g.sh, log hm1.log, ends RUN126-END), 82 to 94 of load, with
-  0.4.124 twice as control. They count only if the control crashes (lead). See: `bin/crashsee.sh hm1 21`.
-- **Three drags "worse" on spark (lineorder-f t2, lineorder-g t2, ptvert3 t1):** played in turns with 0.4.125, 5 each (3419545, dropturns-2.log; `cand126/dropsee.py`).
-  Both miss: numbers into SKETCH-DROP-LEVEL-MISSED-ON-ARM. Only 0.4.126 misses: to the lead at once.
+- **The other 19 crash runs of 0.4.126:** vibe2 ticket 2910277, label hn1 (~/keep/qa/crash59/run126h.sh, hn1.log, ends RUN126-END), started by the lead's ~/lead/crash-turn.sh after
+  v3.sh and psui's run: leave that script, ~/land/hold and the ticket number alone. It stops itself under 3 GB; then queue only the missing runs, with a 0.4.124 control.
+  They count only if the controls crash. Tell the lead the start and end times. See: `bin/crashsee.sh hn1 21`.
 - **The 22:54 alert "roundf eaacedfc: spark build FAILED" was false.** It was the spark release build of eaacedfc81 itself: built at 22:48:01 (program sha256
   3c2d4adb679a); my follower copied only the last 25 lines of the build log and looked for the BUILT line there. Every spark result for eaacedfc in the
   0.4.126 verdict comes from that program; no line of the verdict rests on the alert.
@@ -154,8 +160,8 @@ A fault goes to its owner the same hour with the recording's name; after a fix i
   polling. Times from `date -u`.
 - Triggers on a commit: match its subject, never a SHA (land.sh rebases, SHAs change). Old-commit builds need OCCT from that
   commit's own patches.
-- Messages: ids only from /root/lead-scratch/roster.md; mcp__motile__agent_status first; skip agents compacting or > 200k
-  context (reports to the lead always go). Reports to the lead short. Never ask the user; decisions go to the lead.
+- Messages: ids only from /root/lead-scratch/roster.md; mcp__motile__agent_status first; skip agents that are compacting
+  (reports to the lead always go). Reports to the lead short. Never ask the user; decisions go to the lead.
 - Speed: release builds only; a gap is >= 100 ms AND >= 2x on a user action; P0 regression >= 20 % and >= 100 ms on a
   qatime A/B (>= 5 runs, one host). The compat loop's timings are advisory.
 - Private documents (hat8, hat15, hat15b, dock, AppleWatchDock) only as mode-700 copies on vibe2/local: never in live Onshape,
