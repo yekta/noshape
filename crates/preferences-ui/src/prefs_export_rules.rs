@@ -44,15 +44,17 @@ impl Render for ExportRulesPrefsView {
         let view = cx.entity();
         let body: AnyElement = if rules.is_empty() {
             // Live (prefs/1919): the note 43 px under the rule, the button 107.
-            div().pl(px(if noshape_ui::floating() { 0. } else { 6. })).pt(noshape_ui::room(16.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
+            div().pl(px(if noshape_ui::floating() { noshape_ui::t().form.text_inset } else { 6. })).pt(noshape_ui::room(16.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
         } else {
             // Live 1877: Scope | Format | Convention | [Edit] [Remove], creation order.
-            let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(10.)).truncate().child(t);
+            let new = noshape_ui::floating();
+            let side = noshape_ui::room(if new { 8. } else { 10. });
+            let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(side).truncate().child(t);
             let small = |id: SharedString, label: SharedString| match noshape_ui::floating() {
                 true => noshape_ui::page_row_button(div().id(id)).child(label),
                 false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::accent_fill()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_on_accent()).cursor_pointer().child(label),
             };
-            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_label).child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
+            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_label).child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(side).child(tr("Convention"))));
             for (i, r) in rules.iter().enumerate() {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
@@ -63,12 +65,12 @@ impl Render for ExportRulesPrefsView {
                         .map(noshape_ui::page_line)
                         .child(cell(180., tr(r.element.label())))
                         .child(cell(220., tr(&r.format)))
-                        .child(div().flex_1().min_w_0().px(noshape_ui::room(10.)).truncate().child(r.template.clone()))
+                        .child(div().flex_1().min_w_0().px(side).truncate().child(r.template.clone()))
                         .child(
                             h_flex()
                                 .joined()
                                 .gap(noshape_ui::room(4.))
-                                .pr(noshape_ui::room(10.))
+                                .when(!new, |d| d.pr(noshape_ui::room(10.)))
                                 .child(small(SharedString::from(format!("er-edit-{i}")), tr("Edit")).map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Edit {}", i + 1))))).on_click(move |_, window, cx| open_dialog(v1.clone(), Some(i), window, cx)))
                                 .child(small(SharedString::from(format!("er-remove-{i}")), tr("Remove")).map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Remove {}", i + 1))))).on_click(move |_, _, cx| {
                                     // Live: removed at once, no confirmation.
