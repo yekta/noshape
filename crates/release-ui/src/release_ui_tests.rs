@@ -447,7 +447,7 @@ fn in_the_new_look_a_numbering_list_opens_over_the_page(cx: &mut TestAppContext)
     };
     let under = at(cx, "numbering-propagation");
     press(cx, "numbering-gen");
-    let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list is open");
+    let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list is open").dilate(px(noshape_ui::t().size.border));
     assert_eq!(list.left(), at(cx, "numbering-gen").left());
     assert_eq!(at(cx, "numbering-propagation"), under, "what follows stays");
     press(cx, "numbering-gen");

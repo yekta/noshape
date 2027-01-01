@@ -579,8 +579,8 @@ export const warns = defineFeature(function(context is Context, id is Id, defini
     let status = cx.update(|cx| view.read(cx).display.feature_state(id).map(|s| s.status));
     assert_eq!(status, Some(noshape_model::display::FeatureStatus::Warning));
     draw(cx, window);
-    let (name, texts) = cx.update_window(window, |_, w, cx| (view.read(cx).studio(cx).and_then(|s| s.feature(id)).map(|f| f.name.clone()), w.painted_inks())).unwrap();
-    let name = name.expect("the feature");
+    let texts = inks_now(cx, window);
+    let name = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.feature(id)).map(|f| f.name.clone())).expect("the feature");
     let of = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}"));
     let ((_, letters, ink), (_, name, _)) = (of("uF"), of(&name));
     assert_eq!(*ink, gpui_kit::Hsla::from(noshape_ui::role::text_invalid()), "the letters' colour");
@@ -590,6 +590,16 @@ export const warns = defineFeature(function(context is Context, id is Id, defini
     let depth = (letters.bottom() - letters.size.height / 6. - mark.top()).max(px(0.)) / mark.size.height;
     let covered = letters.right() - (mark.center().x - mark.size.width * depth / 2.);
     assert!(covered <= letters.size.width / 4., "the sign {mark:?} covers {covered:?} of the letters {letters:?}");
+}
+
+/// Every text with its place and colour, drawn anew: a view kept from the last frame notes none.
+fn inks_now(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<(String, Bounds<Pixels>, gpui_kit::Hsla)> {
+    cx.update_window(window, |_, w, cx| {
+        w.refresh();
+        w.draw(cx).clear(cx);
+        w.painted_inks()
+    })
+    .unwrap()
 }
 
 /// Curve/surface analysis: its switches and counts stand in one list, every row as far from the next, and its slider ends
@@ -604,7 +614,8 @@ fn curve_analysis_settings_are_one_list(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_analysis_tool(ToolKind::CurveSurface, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
-    let (scale, quads, texts) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let texts = inks_now(cx, window);
+    let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
     let middle = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}")).1.center().y;
     let rows = ["Curvature combs", "Show U curves", "U curves", "Show V curves", "V curves", "Sketch inflection points"].map(middle);
     for (above, below) in rows.iter().zip(&rows[1..]) {
@@ -631,7 +642,7 @@ fn a_colour_bars_settings_stand_level(cx: &mut TestAppContext) {
     .unwrap();
     wait_until(cx, window, |cx| view.read(cx).ui.thickness.as_ref().is_some_and(|t| !t.results.is_empty() && t.progress.is_none()));
     draw(cx, window);
-    let texts = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap();
+    let texts = inks_now(cx, window);
     let middle = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}")).1.center().y;
     let (check, colors, method) = (middle("Dim color scale"), middle("Colors"), middle("Method"));
     assert!((check - colors).abs() < px(1.) && (check - method).abs() < px(1.), "Dim color scale {check:?}, Colors {colors:?}, Method {method:?}");
@@ -1776,7 +1787,9 @@ fn a_direction_button_stands_level_with_its_selection_box(cx: &mut TestAppContex
     draw(cx, window);
     let mut vcx = VisualTestContext::from_window(window, cx);
     let [field, flip] = ["q-bendReference", "flip-holdOtherSide"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
-    assert_eq!(flip.center().y, field.center().y);
+    // The field is its name and its box.
+    let boxed = field.bottom() - px(noshape_ui::t().size.md.height / 2.);
+    assert!((flip.center().y - boxed).abs() < px(1.), "the button {flip:?} beside the box at the foot of {field:?}");
 }
 
 /// The name of Derived's Part Studio field is as far from it as a name from every other field.

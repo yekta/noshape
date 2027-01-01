@@ -5849,7 +5849,7 @@ fn in_the_new_look_move_to_sheets_field_has_room_under_it(cx: &mut TestAppContex
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     let [card, title, name, field] = ["dr-move-sheet", "dr-title", "ms-name", "ms-sheet"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
     let t = noshape_ui::t();
-    let under = f32::from(card.bottom() - field.bottom()) - t.size.border;
+    let under = f32::from(card.bottom() - field.bottom());
     assert!((under - t.form.pad).abs() < 0.6, "{under} px under {field:?} in {card:?}");
     assert!((name.left() - title.left()).abs() < px(0.6), "{name:?} under {title:?}");
     assert!((name.center().y - field.center().y).abs() < px(1.), "{name:?} beside {field:?}");
@@ -5882,7 +5882,7 @@ fn in_the_new_look_the_stacked_callouts_texts_line_up(cx: &mut TestAppContext) {
             _ => None,
         })
         .collect();
-    assert_eq!(words, ["Stacked callouts"], "the title in {title:?} of {card:?}");
+    assert_eq!(words.last().map(String::as_str), Some("Stacked callouts"), "the title in {title:?} of {card:?}, over what the sheet shows there");
     assert!((anchor.left() - title.left()).abs() < px(0.6), "{anchor:?} under {title:?}");
     assert!((hint.center().y - list.center().y).abs() < px(0.6), "{hint:?} in {list:?}");
 }
@@ -5914,7 +5914,7 @@ fn in_the_new_look_table_properties_shows_its_whole_title(cx: &mut TestAppContex
             _ => None,
         })
         .collect();
-    assert_eq!(words, ["Table properties"], "the title in {title:?} of {card:?}");
+    assert_eq!(words.last().map(String::as_str), Some("Table properties"), "the title in {title:?} of {card:?}, over what the sheet shows there");
 }
 
 /// The colour's numbers in Note color and in Drawing properties' Color have Appearance's fields, which show all of

@@ -16569,11 +16569,11 @@ fn a_cut_list_header_sticks_to_the_panel_top(cx: &mut TestAppContext) {
     assert_eq!((on_row, on_head), (true, false), "(a row lights its members, the header over a row none)");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui::ScrollWheelEvent {
         position: gpui::point(panel.left() + px(40.), px(scrolled + 17.)),
-        delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.), px(-40.))),
+        delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.), px(40.))),
         ..Default::default()
     });
     let wheeled = cx.update(|cx| f32::from(view.read(cx).ui.ct.panel_scroll.offset().y));
-    assert!(wheeled < offset - 20., "a wheel over the header scrolls the panel: {offset} -> {wheeled}");
+    assert!(wheeled > offset + 20., "a wheel over the header scrolls the panel: {offset} -> {wheeled}");
     scroll(cx, 0.);
     let back = head(cx).expect("the header scrolled back");
     let near = |a: f32, b: f32| (a - b).abs() < 1.5;
