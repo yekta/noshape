@@ -212,57 +212,59 @@ impl FeatureDialog {
             tip = Some(e.clone());
         }
         let path_s = path.to_string();
+        let field = h_flex()
+            .id(SharedString::from(format!("ref-{path}")))
+            .debug_selector({
+                let path = path.to_string();
+                move || format!("ref-{path}")
+            })
+            // Scripts click it by its label (live der46-derived-edit-source s9: {"field": "Part Studio"}).
+            .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
+            .h(noshape_ui::md(27.))
+            .p(noshape_ui::spaced(2.))
+            .gap(noshape_ui::between(4.))
+            .rounded(px(noshape_ui::t().radius.small))
+            .border_1()
+            .border_color(if error.is_some() { noshape_ui::role::form_error() } else { if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() } })
+            .map(noshape_ui::choice_box)
+            .when(error.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
+            .cursor_pointer()
+            .when_some(tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
+            .child(div().when(empty, |d| d.opacity(noshape_ui::muted(0.6))).child(crate::assets::icon(icon, noshape_ui::field_sign(20.), cx)))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .text_size(noshape_ui::text_step(14.))
+                    .line_height(noshape_ui::text_line(21.))
+                    .text_color(if error.is_some() { noshape_ui::role::danger_text() } else { noshape_ui::role::text_primary() })
+                    .when(empty, |d| d.opacity(noshape_ui::muted(0.6)))
+                    .when(open, |d| d.font_weight(noshape_ui::medium()))
+                    // Live's runner clicks the empty field by its text (der46-derived-edit-source s10:
+                    // {"button": "Select Part Studio…"}).
+                    .when(empty, |d| crate::ui_script::mark(d, move || format!("button:{placeholder}")))
+                    .child(chosen.unwrap_or_else(|| placeholder.to_string())),
+            )
+            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                // The field is a plain box: the press takes the keyboard out of the dialog (live
+                // der46-derived-edit-source s10: nothing focused).
+                this.keyboard_left = true;
+                if this.ref_picker.as_ref().is_some_and(|r| r.path == path_s) {
+                    this.ref_picker = None;
+                } else {
+                    this.open_reference_picker(path_s.clone(), kind, window, cx);
+                }
+                cx.notify();
+            }));
+        if noshape_ui::floating() {
+            return noshape_ui::form_field(Some(label.into_any_element()), None, field, Vec::new()).into_any_element();
+        }
         v_flex()
             .mx(noshape_ui::inset(1.))
             .mt(noshape_ui::spaced(5.))
-            .child(div().h(noshape_ui::xs(22.)).px(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(7.) }).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).text_color(noshape_ui::role::text_secondary()).child(label))
-            .child(
-                h_flex()
-                    .id(SharedString::from(format!("ref-{path}")))
-                    .debug_selector({
-                        let path = path.to_string();
-                        move || format!("ref-{path}")
-                    })
-                    // Scripts click it by its label (live der46-derived-edit-source s9: {"field": "Part Studio"}).
-                    .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
-                    .h(noshape_ui::md(27.))
-                    .p(noshape_ui::spaced(2.))
-                    .gap(noshape_ui::between(4.))
-                    .rounded(px(noshape_ui::t().radius.small))
-                    .border_1()
-                    .border_color(if error.is_some() { noshape_ui::role::form_error() } else { if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() } })
-                    .map(noshape_ui::choice_box)
-                    .when(error.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
-                    .cursor_pointer()
-                    .when_some(tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
-                    .child(div().when(empty, |d| d.opacity(noshape_ui::muted(0.6))).child(crate::assets::icon(icon, noshape_ui::field_sign(20.), cx)))
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .text_size(noshape_ui::text_step(14.))
-                            .line_height(noshape_ui::text_line(21.))
-                            .text_color(if error.is_some() { noshape_ui::role::danger_text() } else { noshape_ui::role::text_primary() })
-                            .when(empty, |d| d.opacity(noshape_ui::muted(0.6)))
-                            .when(open, |d| d.font_weight(noshape_ui::medium()))
-                            // Live's runner clicks the empty field by its text (der46-derived-edit-source s10:
-                            // {"button": "Select Part Studio…"}).
-                            .when(empty, |d| crate::ui_script::mark(d, move || format!("button:{placeholder}")))
-                            .child(chosen.unwrap_or_else(|| placeholder.to_string())),
-                    )
-                    .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
-                        // The field is a plain box: the press takes the keyboard out of the dialog (live
-                        // der46-derived-edit-source s10: nothing focused).
-                        this.keyboard_left = true;
-                        if this.ref_picker.as_ref().is_some_and(|r| r.path == path_s) {
-                            this.ref_picker = None;
-                        } else {
-                            this.open_reference_picker(path_s.clone(), kind, window, cx);
-                        }
-                        cx.notify();
-                    })),
-            )
+            .child(div().h(noshape_ui::xs(22.)).px(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).text_color(noshape_ui::role::text_secondary()).child(label))
+            .child(field)
             .into_any_element()
     }
 
