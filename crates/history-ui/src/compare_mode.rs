@@ -707,7 +707,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .px(noshape_ui::side_text(10.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
-                    .map(noshape_ui::line_under)
+                    .map(noshape_ui::side_line_under)
                     .child(side(s.base_label.clone(), noshape_ui::role::accent_fill(), units_label(&s.base)))
                     .child(side(s.target_label.clone(), noshape_ui::role::danger_fill(), units_label(&s.target))),
             )
@@ -730,7 +730,7 @@ fn only_differences(doc: &Entity<DocModel>, only: bool) -> AnyElement {
             .debug_selector(|| "compare-only-diffs".into())
             .map(|d| crate::ui_script::mark(d, || "checkbox:Only show differences".into()))
             .on_click(turn);
-        return div().flex_none().px(px(noshape_ui::row_side(0.))).py(px(noshape_ui::t().space.xs)).map(noshape_ui::line_over).map(noshape_ui::line_under).child(row).into_any_element();
+        return div().flex_none().px(noshape_ui::side_edge(0.)).py(px(noshape_ui::t().space.xs)).map(noshape_ui::side_line_over).map(noshape_ui::side_line_under).child(row).into_any_element();
     }
     h_flex()
         .id("compare-only-diffs")
@@ -836,7 +836,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
             .pb(noshape_ui::room(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
-            .map(noshape_ui::line_under)
+            .map(noshape_ui::side_line_under)
             .child(div().when(new, |d| d.pl(noshape_ui::side_text(0.))).pt(noshape_ui::room(6.)).pb(noshape_ui::room(2.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Configurations"))
             .child(h_flex().items_start().map(|d| if new { d.joined() } else { d.gap(noshape_ui::room(7.)) }).child(column(a, &s.base_config, true)).child(column(b, &s.target_config, false)))
             .into_any_element(),
@@ -845,7 +845,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
 
 /// Half of the panel in the new look: its fields start where the features' rows light up, their names where the rows' texts do.
 fn compare_side(base: bool) -> Div {
-    let (out, inner) = (px(noshape_ui::row_side(0.)), noshape_ui::text_inset());
+    let (out, inner) = (px(noshape_ui::t().shell.list_side), noshape_ui::text_inset());
     let (left, right) = if base { (out, inner) } else { (inner, out) };
     v_flex().flex_1().min_w_0().pl(left).pr(right)
 }
