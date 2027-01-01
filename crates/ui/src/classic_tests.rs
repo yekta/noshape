@@ -152,6 +152,21 @@ fn a_button_with_a_fill_of_its_own_answers_the_pointer(cx: &mut TestAppContext) 
     assert_eq!(classic(|| outlined(own()).into_any_element()), classic(|| own().outline().into_any_element()));
 }
 
+/// The view and its tools don't show through Measure, in any theme.
+#[gpui::test]
+fn nothing_shows_through_measure(cx: &mut TestAppContext) {
+    fn panel() -> AnyElement {
+        div().relative().w(px(360.)).h(px(150.)).child(measure_low(div().id("panel").h(px(100.)), Default::default(), Default::default())).into_any_element()
+    }
+    let solid = |cx: &mut VisualTestContext, dark| {
+        let ground = role::surface_panel();
+        assert_eq!(ground.a, 1., "dark: {dark}");
+        assert!(fills(cx, false).contains(&ground.into()), "dark: {dark}");
+    };
+    in_new(cx, panel, solid);
+    in_classic(cx, panel, solid);
+}
+
 /// Of a split tool only the half that can be used lights up; with both off nothing does. In Classic all of them light up.
 #[gpui::test]
 fn only_the_half_that_can_be_used_lights_up(cx: &mut TestAppContext) {

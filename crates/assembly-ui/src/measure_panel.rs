@@ -263,7 +263,6 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .child(crate::ui::panel_probe("asm-measure"))
         .child(noshape_ui::cover())
         .w(noshape_ui::measure_width())
-        .bg(noshape_ui::role::form_fill())
         .map(noshape_ui::form_edge)
         .text_color(noshape_ui::role::text_primary())
         .child(

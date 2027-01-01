@@ -20,7 +20,9 @@ pub fn measure_taken() -> Pixels {
 
 /// A Measure panel at the bottom right of the graphics area, over the bar there. In the new look it never ends over the
 /// `strip` at the area's right: it covers all of it or stands clear of it. `moved` is how far its title was dragged.
+/// Nothing shows through it (live, part-studio/190), unlike a feature's dialog.
 pub fn measure_low(panel: Stateful<Div>, strip: StripPlace, moved: Point<Pixels>) -> AnyElement {
+    let panel = panel.bg(crate::role::surface_panel());
     let room = div().absolute().top_0().right(px(m().right)).bottom(px(m().bottom)).w(measure_width());
     if !floating() {
         return room.flex().flex_col().justify_end().child(panel.max_h_full()).into_any_element();
