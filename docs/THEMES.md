@@ -1960,7 +1960,7 @@ Faces, edges and outlines under the pointer or picked.
 |---|---|---|---|
 | `view3d.edge.shaded` | A part's edges in the shaded modes. | `#3a3c40` | `#2a2b2e` |
 | `view3d.edge.unshaded` | In the hidden-line and wireframe modes. | `grey.900` | `grey.200` |
-| `view3d.edge.hidden` | The edges behind a part, shaded and unshaded. | `#d9d9d9` |  |
+| `view3d.edge.hidden` | The edges behind a part, shaded and unshaded. | `#7d8189` | `#72767e` |
 | `view3d.edge.hidden-unshaded` | The same in the hidden-line modes. | `#cdcdd2` | `#46474c` |
 | `view3d.edge.boundary` | "Highlight boundary edges": a surface's open edges. | `red.600` | `red.400` |
 | `view3d.edge.removed` | Around a part that a feature removes. | `#ffc04c` |  |
