@@ -353,6 +353,24 @@ pub fn assert_field_toggles_its_list(cx: &mut gpui::VisualTestContext, field: &'
         cx.simulate_click(at, gpui::Modifiers::default());
         draw(cx);
         assert_eq!(cx.debug_bounds(list).is_some(), open, "{list} drawn after click {click} on {field}");
+        if open {
+            assert_keeps_the_pointer(cx, list);
+        }
+    }
+}
+
+/// The open `popup` lets neither the pointer nor the wheel through to what lies under it.
+pub fn assert_keeps_the_pointer(cx: &mut gpui::VisualTestContext, popup: &'static str) {
+    let at = cx.debug_bounds(popup).unwrap_or_else(|| panic!("{popup} not drawn"));
+    let (seen, reached) = cx.update(|window, _| {
+        let seen = at.intersect(&gpui::Bounds { origin: gpui::Point::default(), size: window.viewport_size() });
+        let spots = [0.1, 0.5, 0.9].into_iter().flat_map(|x| [0.1, 0.5, 0.9].map(|y| gpui::point(seen.left() + seen.size.width * x, seen.top() + seen.size.height * y)));
+        (seen, spots.map(|spot| (spot, window.reached_at(spot))).collect::<Vec<_>>())
+    });
+    let own = at.dilate(gpui::px(0.5));
+    for (spot, reached) in reached {
+        let lowest = reached.last().unwrap_or_else(|| panic!("{popup} {seen:?}: nothing at {spot:?}"));
+        assert!(own.contains(&lowest.origin) && own.contains(&lowest.bottom_right()), "{popup} {at:?}: the pointer at {spot:?} reaches {lowest:?} under it");
     }
 }
 
@@ -375,6 +393,7 @@ pub fn assert_lies_over(cx: &mut gpui::VisualTestContext, list: &'static str, li
         .unwrap_or_else(|| panic!("{line} not drawn"));
     assert!(at.intersects(&place), "{list} {at:?} is not over {line} {place:?}");
     assert!(under < ground, "{line} is painted {under}th, {list} {ground}th");
+    assert_keeps_the_pointer(cx, list);
 }
 
 /// Every spot across the left edge of `panel`, from 3 px outside its line to 4 px inside, takes the splitter: the edge
