@@ -1301,6 +1301,58 @@ pub(crate) fn solve_held(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarge
     ok
 }
 
+/// The weighted solve with one point, `end`, where it is: the rest of what stays gives as little as it can.
+fn solve_from_end(sk: &mut Sketch, opts: &SolveOptions, end: EntityId, drag: &[DragTarget]) -> bool {
+    let mut sys = System::build(sk, &opts.unheld.iter().copied().collect(), &opts.spare, drag);
+    let all = SolveOptions { light: sk.entities().map(|e| e.id).collect(), still: vec![end], ..SolveOptions::default() };
+    for i in sys.still_reps(sk, &all) {
+        sys.p.fixed[i] = true;
+    }
+    sys.weigh_still(sk, opts);
+    let out = sys.solve(&SolveOptions { analyze: false, ..opts.clone() });
+    let ok = out.all_converged && out.comp_conflicts.is_empty() && out.const_conflicts.is_empty();
+    if ok {
+        sys.write_back(sk);
+    }
+    ok
+}
+
+/// `solve_from_end` for new widths taken in steps, each with the path held where it still can be: in one go a far narrower
+/// slot's cap may not find the other side. The sketch is left as it was where a step doesn't solve.
+fn solve_from_end_in_steps(sk: &mut Sketch, opts: &SolveOptions, end: EntityId, drag: &[DragTarget]) -> bool {
+    let width = |c: &crate::Constraint| Some((c.id, sk.measure(c.id)?.abs(), c.kind.value()?));
+    let new: Vec<(ConstraintId, f64, f64)> = sk.constraints().filter(|c| opts.widths.contains(&c.id)).filter_map(width).collect();
+    in_steps(sk, &new, |sk| solve_held(sk, opts, drag) || solve_from_end(sk, opts, end, drag))
+}
+
+/// Takes dimensions from what they measure to their new values in steps, shorter ones where `solve` fails at one. The sketch is
+/// left as it was where the shortest fails too, or where nothing is new.
+fn in_steps(sk: &mut Sketch, dimensions: &[(ConstraintId, f64, f64)], solve: impl Fn(&mut Sketch) -> bool) -> bool {
+    const SHORTEST: f64 = 1.0 / 64.0;
+    let new: Vec<&(ConstraintId, f64, f64)> = dimensions.iter().filter(|(_, from, to)| (from - to).abs() > 1e-9).collect();
+    if new.is_empty() {
+        return false;
+    }
+    let (mut at, mut step, mut stepped) = (0.0, 0.25, sk.clone());
+    while at < 1.0 {
+        let next: f64 = f64::min(at + step, 1.0);
+        for (id, from, to) in &new {
+            if let Some(c) = stepped.constraint_mut_silent(*id) {
+                c.kind.set_value(if next == 1.0 { *to } else { from + (to - from) * next });
+            }
+        }
+        if solve(&mut stepped) {
+            at = next;
+        } else if step > SHORTEST {
+            step /= 2.0;
+        } else {
+            return false;
+        }
+    }
+    *sk = stepped;
+    true
+}
+
 /// `solve_held` for an offset's new distance: no line may shrink to nothing for it (a chamfered copy's lines on the old corner).
 fn solve_offset_held(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget]) -> bool {
     let long = |sk: &Sketch, id: EntityId| matches!(sk.curve(id), Some(crate::Curve2::Line { a, b }) if a.distance(b) > 1e-9);
@@ -1316,31 +1368,9 @@ fn solve_offset_held(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget]) 
 /// An offset's new distance taken in steps from what it measures now, shorter ones where one doesn't solve: in one go a rounded
 /// corner between a line and an arc may not converge. The sketch is left as it was where that doesn't solve either.
 fn solve_offset_in_steps(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget]) -> bool {
-    const SHORTEST: f64 = 1.0 / 64.0;
     let of_source = |c: &&crate::Constraint| c.driving && matches!(c.kind, ConstraintKind::Distance { a, b, .. } if opts.sources.contains(&a) || opts.sources.contains(&b));
-    let new: Vec<(ConstraintId, f64, f64)> =
-        sk.constraints().filter(of_source).filter_map(|c| Some((c.id, sk.measure(c.id)?.abs(), c.kind.value()?))).filter(|(_, from, to)| (from - to).abs() > 1e-9).collect();
-    if new.is_empty() {
-        return false;
-    }
-    let (mut at, mut step, mut stepped) = (0.0, 0.25, sk.clone());
-    while at < 1.0 {
-        let next: f64 = f64::min(at + step, 1.0);
-        for (id, from, to) in &new {
-            if let Some(c) = stepped.constraint_mut_silent(*id) {
-                c.kind.set_value(if next == 1.0 { *to } else { from + (to - from) * next });
-            }
-        }
-        if solve_offset_held(&mut stepped, opts, drag) {
-            at = next;
-        } else if step > SHORTEST {
-            step /= 2.0;
-        } else {
-            return false;
-        }
-    }
-    *sk = stepped;
-    true
+    let new: Vec<(ConstraintId, f64, f64)> = sk.constraints().filter(of_source).filter_map(|c| Some((c.id, sk.measure(c.id)?.abs(), c.kind.value()?))).collect();
+    in_steps(sk, &new, |sk| solve_offset_held(sk, opts, drag))
 }
 
 /// New widths with the path where it is and no distance from the slot held, then those distances by `slide`: the two at once
@@ -1383,6 +1413,7 @@ pub(crate) fn run_ext(sk: &mut Sketch, opts: &SolveOptions, drag: &[DragTarget],
             }
         } else if !held
             && !opts.widths.is_empty()
+            && !sk.capped_end_of_cut_slot(&opts.widths).is_some_and(|end| solve_from_end(sk, opts, end, drag) || solve_from_end_in_steps(sk, opts, end, drag))
             && let Some(still) = sk.free_ends_slide(&opts.still)
         {
             let light = opts.light.iter().chain(opts.still.iter().filter(|e| !still.contains(e))).copied().collect();

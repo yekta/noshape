@@ -51,6 +51,11 @@ fn draw(pieces: &[Piece], tangent: bool) -> (Sketch, Vec<EntityId>) {
     (sk, ids)
 }
 
+/// `p`, read off to a thousandth, on the circle round `centre` through `other`: an arc's end that closes up with the next's.
+fn on_round(centre: DVec2, p: DVec2, other: DVec2) -> DVec2 {
+    centre + (p - centre).normalize() * centre.distance(other)
+}
+
 /// The centerline's length and its two open ends, each with the direction out of the chain there.
 fn path(sk: &Sketch, ids: &[EntityId]) -> (f64, Vec<(DVec2, DVec2)>) {
     let mut ends: Vec<(DVec2, DVec2)> = Vec::new();
@@ -202,7 +207,7 @@ fn a_slot_whose_ends_overlap_is_only_its_outside() {
     for (upper, lower, joint, cut, tip) in cases {
         for pick in [[0, 1], [1, 0]] {
             let what = format!("round {joint}, picked {pick:?}");
-            let arcs = [Piece::Arc { centre: upper.0, a: joint, b: upper.1, clockwise: false }, Piece::Arc { centre: lower.0, a: lower.1, b: joint, clockwise: true }];
+            let arcs = [Piece::Arc { centre: upper.0, a: joint, b: upper.1, clockwise: false }, Piece::Arc { centre: lower.0, a: lower.1, b: joint, clockwise: false }];
             let (mut sk, ids) = draw(&arcs, true);
             assert!(sk.solve().is_solved(), "{what}");
             let before = sk.constraints().count();
@@ -235,6 +240,40 @@ fn a_slot_whose_ends_overlap_is_only_its_outside() {
                 assert_eq!(sk.regions().len(), 1, "{what} at {w}: one closed outline");
             }
         }
+    }
+}
+
+/// The same slots in a sketch with another size, 20 to 1.2 mm wide: the cap no longer reaches the other side, so the free
+/// path moves, as little as it can with its capped end where it is (live2 hm1228-sk-slotbreak2 t2 s92, -slotfree s182; within
+/// 1.1 mm of live's, which goes a little further).
+#[test]
+fn a_free_path_moves_from_its_capped_end_for_an_overlapping_slots_width() {
+    let far = |a: DVec2, b: DVec2| (a / MM).distance(b);
+    // The two arcs; live's centres, joint and the first one's open end after the narrowing.
+    let cases = [
+        ((v(-39.928, -4.819), v(-69.943, -4.819)), (v(-42.351, -4.819), v(-71.32, 9.775)), v(-9.913, -4.819), [v(-41.679, -4.163), v(-42.304, -4.151), v(-10.126, -4.751), v(-73.238, -4.163)]),
+        ((v(48.189, 24.095), v(33.319, 24.095)), (v(45.116, 24.095), v(29.189, 32.355)), v(63.059, 24.095), [v(45.824, 25.02), v(45.208, 25.045), v(62.802, 24.315), v(28.832, 25.02)]),
+    ];
+    for (upper, lower, joint, live) in cases {
+        let arcs = [Piece::Arc { centre: upper.0, a: joint, b: upper.1, clockwise: false }, Piece::Arc { centre: lower.0, a: on_round(lower.0, lower.1, joint), b: joint, clockwise: false }];
+        let (mut sk, ids) = draw(&arcs, true);
+        let line = sk.add_line(v(-34.87, 88.254) * MM, v(5.13, 88.254) * MM);
+        sk.add_constraint(ConstraintKind::Length { curve: line, value: 40.0 * MM }).unwrap();
+        assert!(sk.solve().is_solved());
+        let (curves, caps) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
+        assert_eq!((curves.len(), caps.len()), (3, 1), "round {joint}: the outer sides and one cap");
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+        assert!(sk.solve().is_solved());
+        sk.set_dimension_value(width, 1.2 * MM).unwrap();
+        sk.scale_for_edit(width);
+        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved());
+        let end = |id: EntityId, first: bool| {
+            let (a, b) = sk.endpoints(id).unwrap();
+            sk.point(if first { a } else { b }).unwrap()
+        };
+        let ours = [centre_of(&sk, ids[0]), centre_of(&sk, ids[1]), end(ids[0], true), end(ids[0], false)];
+        let off: Vec<f64> = ours.iter().zip(live).map(|(p, q)| far(*p, q)).collect();
+        assert!(far(end(ids[1], true), lower.1) < 2e-3 && off.iter().all(|d| *d < 1.1), "round {joint}: {off:?}");
     }
 }
 
