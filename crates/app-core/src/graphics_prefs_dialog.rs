@@ -352,7 +352,7 @@ impl GraphicsPrefsDialog {
                 .map(noshape_ui::page_popover)
                 .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(c.label))
                 .child(div().flex().flex_wrap().gap(noshape_ui::between(4.)).children(swatches))
-                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
+                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(noshape_ui::after_name(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
                 .into_any_element(),
         )
     }
