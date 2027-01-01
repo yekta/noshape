@@ -5206,3 +5206,58 @@ fn a_failed_bom_export_says_so(cx: &mut TestAppContext) {
     let said = cx.update(|cx| view.read(cx).message.clone()).expect("a message");
     assert!(said.0 && said.1.starts_with("bom.csv could not be exported: "), "{said:?}");
 }
+
+/// Live asm-insert-place-twice-ok: with the Insert dialog open, the first click on the empty view drops the part of the
+/// picked row; a second click at the same place drops nothing more, and ✓ keeps that one copy as one step to undo.
+#[gpui::test]
+fn a_second_click_after_insert_drops_nothing_more(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "insert-two-clicks", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    let instances = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.len());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+    wait_until(cx, window, &view, |v, _| v.catalog.studios.iter().any(|s| s.name == "Part Studio 1" && s.parts.len() == 2));
+    let copy = cx.update(|cx| view.update(cx, |v, cx| {
+        let s = v.catalog.studios.iter().find(|s| s.name == "Part Studio 1").unwrap().clone();
+        v.insert_and_place(s.tab, Some(s.parts[1].clone()), cx);
+        *v.ui.insert_inserted.last().unwrap()
+    }));
+    wait_until(cx, window, &view, |v, _| v.result.instance_bounds(copy).is_some());
+    let at = DVec2::new(150.0, 100.0);
+    move_to(cx, window, &view, at);
+    wait_until(cx, window, &view, |v, _| v.result.solved.placement(copy).is_some_and(|p| DVec3::from(p.translation).length() > 1e-3));
+    let click = at_window(cx, &view, at);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(click, Modifiers::default());
+    wait_until(cx, window, &view, |v, _| v.placing.is_none());
+    settle(cx, window, &view);
+    let placed = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instance(copy).unwrap().placement);
+    assert_eq!(instances(cx), 3, "the first click drops one copy");
+
+    // (On the copy under the pointer: a tool's press, as any part's.)
+    let clicked = std::rc::Rc::new(std::cell::Cell::new(false));
+    let _heard = cx.update(|cx| {
+        use crate::viewport::ViewportEvent::{Click, ToolUp};
+        let (clicked, viewport) = (clicked.clone(), view.read(cx).viewport.clone());
+        cx.subscribe(&viewport, move |_, ev, _| clicked.set(clicked.get() || matches!(ev, Click { .. } | ToolUp { .. })))
+    });
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(click, Modifiers::default());
+    wait_until(cx, window, &view, |_, _| clicked.get());
+    assert!(clicked.get(), "the second click reached the view");
+    settle(cx, window, &view);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(v.insert_open && v.placing.is_none(), "the dialog stays open, nothing on the pointer");
+        assert_eq!(v.assembly(cx).unwrap().instance(copy).unwrap().placement, placed, "the copy stays where it was dropped");
+    });
+    assert_eq!(instances(cx), 3, "the second click drops nothing");
+
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+    settle(cx, window, &view);
+    assert_eq!(instances(cx), 3, "kept by ✓");
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+    settle(cx, window, &view);
+    assert_eq!(instances(cx), 2, "one Undo takes the copy back");
+}
