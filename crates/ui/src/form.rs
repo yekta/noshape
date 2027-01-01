@@ -1393,6 +1393,11 @@ pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyEleme
         .map(|d| crate::answering_with(d, PICKS, picking == Picking::Active))
 }
 
+/// `field` under its `name`, which Classic has inside the box.
+pub fn named_above(name: &'static str, field: Div) -> Div {
+    if floating() { form_field(Some(name.into_any_element()), None, field, Vec::new()) } else { field }
+}
+
 /// Beside a pick's name, so that it starts where the text of every other field does.
 fn pick_side() -> f32 {
     let t = t();

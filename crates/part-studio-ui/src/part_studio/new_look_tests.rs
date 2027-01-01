@@ -1613,6 +1613,36 @@ fn a_reference_fields_name_stands_over_it(cx: &mut TestAppContext) {
     noshape_ui_test_support::assert_named_above(&mut VisualTestContext::from_window(window, cx), "ref-partStudio", noshape_ui::label_gap());
 }
 
+/// "Select items to insert" is as wide as every other dialog and names its box over it.
+#[gpui::test]
+fn select_items_to_insert_names_its_box(cx: &mut TestAppContext) {
+    if !in_theme("select_items_to_insert_names_its_box") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-insert-go");
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            let context = noshape_app_core::assembly_context::AssemblyContext {
+                assembly: v.tab,
+                assembly_name: "Assembly 1".into(),
+                part: None,
+                occurrences: Vec::new(),
+                insert_at: Some(Default::default()),
+                camera: None,
+                context: None,
+                other: None,
+            };
+            v.set_assembly_context(Some(context), cx);
+            v.open_insert_go(cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    assert_eq!(vcx.debug_bounds("insert-go").expect("the dialog").size.width, px(noshape_ui::t().form.width));
+    noshape_ui_test_support::assert_named_above(&mut vcx, "picks", noshape_ui::label_gap());
+}
+
 /// Its list of criteria is a box like the Selection field under it; the help stands under the cross.
 #[gpui::test]
 fn create_selection_has_a_box_for_its_list(cx: &mut TestAppContext) {
