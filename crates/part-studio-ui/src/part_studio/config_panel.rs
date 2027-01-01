@@ -2599,7 +2599,25 @@ impl PartStudioView {
                 .text_color(noshape_ui::role::info_text())
                 .map(noshape_ui::note_box)
                 .child(crate::assets::icon("configuration-exclude-properties", 20., cx))
-                .child(div().flex_1().child("Some configuration inputs are marked as not affecting configured properties. ").child(div().font_weight(noshape_ui::bold()).underline().child("Learn more")))
+                .child(
+                    div()
+                        .flex_1()
+                        .child("Some configuration inputs are marked as not affecting configured properties. ")
+                        .child(
+                            h_flex().child(
+                                div()
+                                    .id("cfg-excluded-learn")
+                                    .debug_selector(|| "cfg-excluded-learn".into())
+                                    .map(|d| crate::ui_script::mark(d, || "button:Learn more".into()))
+                                    .cursor_pointer()
+                                    .font_weight(noshape_ui::bold())
+                                    .underline()
+                                    .map(noshape_ui::underlined_words)
+                                    .child("Learn more")
+                                    .on_click(|_, _, cx| noshape_app_core::help::open("Configurations", cx)),
+                            ),
+                        ),
+                )
         });
         let Some(table) = table else {
             // Live 600: the empty state.

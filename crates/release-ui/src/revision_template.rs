@@ -204,11 +204,11 @@ impl Render for TemplateEditor {
         // Save stays off until something changed, with a column and a valid name.
         let can_save = name_ok && !html && !self.columns.is_empty() && current != self.initial;
         let status: AnyElement = if html {
-            div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Field cannot contain HTML.").into_any_element()
+            noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Field cannot contain HTML.").into_any_element()
         } else if !name_ok {
-            div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Valid template name is required.").into_any_element()
+            noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Valid template name is required.").into_any_element()
         } else {
-            div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(format!("{} characters remaining", NAME_MAX.saturating_sub(name.trim().chars().count()))).into_any_element()
+            noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(format!("{} characters remaining", NAME_MAX.saturating_sub(name.trim().chars().count()))).into_any_element()
         };
         // Add column: the properties not used yet.
         let unused: Vec<&'static str> = COLUMN_CHOICES.iter().copied().filter(|c| !self.columns.iter().any(|x| x == c)).collect();
