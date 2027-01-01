@@ -3667,3 +3667,93 @@ Every script on the Mac needs a time limit: v0.4.116 never ends one move (cf-tra
 - The first green with 0a30895930: drop flow 3's rule from uflow-watch.sh. qa-uflow-watch again when vibe2 is calm.
 - Assemblies missing in assemblies.log (vibe2 ~/qa-par/models), then the exchange suite, export score, qa-parity1222, SCORE rows.
 - The roll (`bin/uip-run.sh <run dir> roll <list> roll`): the takes not run in suites/1208-0625-4c486a54/uip.log, then the oldest.
+
+## State before 0.4.127 (2027-01-01 09:15 UTC)
+
+- **0.4.126: GO given 02:27 for eaacedfc81; tagged v0.4.126, release run 53076865795.** Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
+  measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
+- **0.4.126 is published (05:39:58) and its install and update checks are done.** In-app update from 0.4.125 (run 53095997466) and 0.4.124 (53096118093) on Windows,
+  Linux and macOS, old downloads gone, the user's files kept; a waiting download survives two restarts on Linux (main 673c1110 against the real feed). Mac install
+  (compat/rel-0.4.126-mac.log): Gatekeeper, fresh, over 0.4.124 and 0.4.125 good. Its NO-GO was false: the part's picture had to be the same to the byte.
+  - `bin/relopen.py` now compares the body itself and allows 3 of 255 colour steps (lead), with the count of pixels printed; a body 0.01 mm taller and one face in another
+    colour were both caught on the Mac.
+  - **For look (ao.wgsl, 0.4.125 -> 0.4.126):** a 60 x 40 x 15 mm plate with an 18 mm hole, isometric, 800 x 600, CLI on the Mac: 6943 of 480000 pixels differ, by at most 2 of 255,
+    every one brighter in 0.4.126. Pictures: /root/qa-scratch/compat/relopen126/old.png and new.png.
+  - The release check fails on a download left behind since ebb9046601.
+- **For 0.4.127's checks (lead 01-01):** the waiting download over two restarts with the RELEASE program 0.4.126: `gh workflow run qa-os.yml -f update_from=0.4.126 -f restarts=2`
+  (Linux, macOS, Windows; check_restart.py closes and starts the app while the update waits; a second download is a fail). Tried 07:06 from 0.4.125
+  (run 53104590137): all three systems download 0.4.126 again after a restart, as they must: the cure f7476dd020 came with 0.4.126. So 0.4.126 has to pass. On Windows
+  the app is ended by force (it runs as another account). On main since 08:26 (9d55a982).
+- **The 44 dialogs in New (dab6101274; newlook/dsg/a125-new.txt): 33 match live, the other 11 gone through 01-01.**
+  - Tickets: doc-tab-manager-search (TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK, P3 design), cl100-picked-frames (PLAYER-CUT-LIST-TOOL-TAKES-THE-STRIP-BUTTON-NEW-LOOK, P3 psui:
+    46 takes that start from frame-l say nothing about New until the player is fixed).
+  - Match live when compared by hand (live's file wasn't in the folder used): tg110-reedit-standard, tg216-frame-ok, ver-search-history.
+  - Same in Classic: sketch-insert-dxf-select-row (ticket closed by psui 12-26), asm-standard-content-edit-instance (our first standard part is another than
+    live's: known, TICKETS "Standard content, first item inserted"; the one difference of New alone is a click of the recording at an empty place 20 px beside).
+  - The recording points at fixed window pixels, where New's panel or menu has another row: drw-gtol-type-list, drw-weld-panel-lists, drw-sheet-properties-custom-zones,
+    asm-section-view-edit (only the row lit under the resting pointer). Classic matches in all four. Not seen in New: custom-zones' tooltip and its
+    Include border; needs a take that names them.
+- **Cleared 01-01:** vibe2 ~/agents/qa-cand; here the builds 21f3f770, 805e3e19, 9b986492, dab61012. **vibe2 ~/agents/qa-keep is a LINK to ~/keep/qa: never
+  delete through it.** qa-dbllane now takes green 673c1110 as main (its first 11 pairs were on 21f3f770). Kept: a5/eaacedfc (0.4.126), a5/eeacf2ae (0.4.125), cand126.
+- **On spark, nothing of it holds the release:** the rest of the 122 drag recordings (unit qa-dragfollow,
+  list recut/drag-eaacedfc.txt), New part A (unit qa-whole2). `dropturns-1.sh` there plays two versions in turns with the load written down.
+- **SKETCH-DROP-LEVEL-MISSED-ON-ARM (P2 skasm):** 30 plays in turns on spark: 13 of 90 drops missed, the same in 0.4.125 and 0.4.126, always a Vertical, always the same five drops
+  (`cand126/dropturns.py`). Left: the same plays with the new player once skasm-rest is on main.
+- **New look on 673c1110, four differences looked into, none is New's fault, no tickets:** rigid-more s32 and nplock2 s59 are the same in Classic; bomrows4 s31: live's click lay outside
+  its window; bracket-variables: Classic matches all 292 steps, in New the free line lands one pixel off, so the list sorted by value swaps until s127.
+- **userflow6 s549-s561:** the player's fault, PLAYER-PART-STUDIO-STATE-HOLDS-THE-ASSEMBLY (P3 psui); hm1227-bom-mass s95 has the same pattern, not a miss of the app.
+- **0.4.120's split and trimmed offset copies:** all 25 right in the published 0.4.126 (bin/offtrim.py, compat/offtrim126.txt); seen fixed in TICKETS.
+- **The lead's order of 01-01 04:5x, in this order:**
+  1. The test player's Cut list button in New: branch agent/qa-cutlist (worktree noshape-wt/qa-cutlist, crates/app/src/ui_script.rs, one unit test), on skasm's
+     agent/skasm-rest. `/root/qa-scratch/cutlist/t.sh` runs the test without and with the fix, then clippy. skasm sends its new sha before it lands: rebase on that,
+     land after it (e7f4f2606b, tests and clippy green 06:07). Then some Classic takes as well (tools are matched to buttons earlier than before), `bin/afterplayer.sh <sha8> 46x cut` (the 46 recordings in New, about an hour), and tick the ticket.
+  2. Fold groups: done on b4f47ced59's code (before its last rebase, same patch): 0 of 30 folded, twice (0.4.125: 14 of 30); in the ticket, closed.
+     Left: `bin/afterplayer.sh <sha8> 46x perp` once skasm-rest is on main (sk552 and hs442, three times each, New and Classic; f0818dd1 shows sk552's and
+     cl100-qty's fault in New only, as known). skasm ticks that ticket from my results.
+  3. Slot-end drags: done. 0 faults in 70 on main 673c1110, 0 in 90 on 0.4.125, 5 in 90 on f0818dd1 (the last with the fault); ticked by skasm (4b15eb6a42).
+  4. Done: the "same miss in both" list is sorted, 11 new tickets for skasm and a note at SKETCH-POINT-PLUMB-WITH-CORNER (aab0ec8416).
+- **After skasm-pair is on main:** count over the 261 double-clicks and 8 plays at (-32, 48).
+- **design's part F:** New look whole-app check on the first green that holds dce96f44c1, light and dark; only what is wrong in New alone.
+- **The crash runs of 0.4.126 are done (vibe2, 07:48:52 to 08:48:27, ~/keep/qa/crash59/hn1.log):** 10 of 10 runs clean (644 to 835 s), one cut at 542 s by the 3 GB stop and not
+  counted; 0.4.124 beside it crashed 2 of 2 (751 and 848 s). Load 98 on average, over 100 in 89 of 247 readings. The other 9 are not needed: 0.4.124 crashed in 14 of 19 runs at a load
+  of 60 or more, 3 of 5 at 80 or more, 8 of 8 in this same setup. Should it ever run again (the lead): two lanes, 10 GB free before each run, room for the land checks' own load,
+  and tell the lead when the ticket is next.
+- **skasm's recordings (Classic, this machine, one at a time by one.sh):**
+  - Sketch, on main 5190c57c: `same/skrest-a`, `same/skrest-b` (bin/takes.sh, each ends TAKES-END), then hm1230-sk-ofsorder t1. So far ofsd3all t1 and userflow4 t1 match; slotgrab t1,
+    slotgrabsep t1 and dimsigntyped t1 lose live's path at a value that stays shut on a double-click (not measured from there; again once skasm-pair is on main).
+  - Tangent for standing pins (6db1f1e5d7), on green 0d53f01f: `bin/tan.sh` (28 recordings, same/tan/new; 0.4.125 in same/tan/0125 only for what differs; ends TAN-END). Send skasm the names of
+    any that differ from live or are worse than 0.4.125, except half round pins and the end faces of a Revolve or a Sweep. hm1228-asm-tangent-half has no live recording: not measured.
+- **New look 47 on f0818dd1 (cand126/look-f0818dd1.txt):** 46 of 47 played, nothing wrong in New alone. Six are the same in both looks and run on main and 0.4.125 (bin/both6.sh, same/both6-*),
+  with hm1224-rare-level t1, which spark didn't play.
+- **Thin pads in a pattern (lead's check):** 6 of 8 as live; PATTERN-HANGING-BOSS-COPIES-FILL-DOWN (P1 core).
+- **The other 46 New-look differences on main 673c1110 (light): done, nothing wrong in New alone** (newseven/, told design, whose line 11 stays open until the whole-app check is done light
+  and dark). `bin/newalone.py newseven/673c1110` lists what differs in New and not in Classic. Don't file, design has them fixed on branches: NEW-LOOK-SECTION-POPUP,
+  -SEE-THROUGH-PART-EDGES, -SMALL-DIALOG-FAULTS, -REVISION-TEMPLATE-SWITCH-ROW, -ASM-HOVERED-FACE-OUTLINE-COVERED, TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK.
+- **The 22:54 alert "roundf eaacedfc: spark build FAILED" was false.** It was the spark release build of eaacedfc81 itself: built at 22:48:01 (program sha256
+  3c2d4adb679a); my follower copied only the last 25 lines of the build log and looked for the BUILT line there. Every spark result for eaacedfc in the
+  0.4.126 verdict comes from that program; no line of the verdict rests on the alert.
+- **Standing checks that proved nothing (gone through 12-31 and 01-01).** Each repair was seen catching a planted fault; tests in /root/qa-scratch/blind/t-*.sh.
+  - Stopped: qa-tabwatch (last real number 12-07; tabret.py by hand per release), qa-index-daily (last row 12-08, no full suite since),
+    qa-cut-0450/-1650 (could only say NO VERDICT: the script behind expects vibex9 and qa-bisect; verdicts are given by hand), qa-chainwatch (followed two
+    ticket chains that had ended).
+  - Repaired 12-31: round126 (ends with roundcheck126.py: short, empty or absent = ROUND NOT COMPLETE; early exits send an alert), bigalert (wakes for
+    NOT MEASURED, NOT COMPLETE, NO-GO, verdicts), cut-auto (refuses a named commit), dblcmp.py ("COMPARED n of 70").
+  - Repaired 01-01: roundf3 (asks spark for the BUILT line in the whole log and for the program; no answer = NOT MEASURED), dragfollow (20 silent answers, or
+    its limit before the end = an alert), macinst and updfrom (waited for ever, silently, for a release that isn't published; now an alert after 3 h),
+    play126u (a recording that isn't there ended like a played one; now it stops with NOT MEASURED).
+  - Tested 01-01, already right: the end lines of whole2 (missing or double results), updfolder (one system missing or not updated), macinst (checksum,
+    Gatekeeper, opening, commit, saved document).
+- **Loop region:** live's 3906.4 mm2 is the outline of both round ends joined; ours left the overlap as a region of its own. That is
+  SKETCH-SLOT-ENDS-OVERLAP, cured on main by b3a310b35c; to be seen there with the loop, U and saved-slot checks (slotgap/play.sh, chk.py).
+- **70 takes whose double-click the player skipped** (dblskip/takes; it plays them since 9e568b7aba): unit `qa-dbllane` replays them on 0.4.124 and main
+  in turns (stopped at 11 of 70 pairs); `python3 bin/dblcmp.py` compares both with live. An app before 9e568b7aba and one after don't compare on them otherwise.
+- **After this:** the rest of New as default (table below; first the seven recordings design fixed, then the other 29); restart
+  qa-hold124b when the load here is under 14; main's times once smooth surfaces are off (look, after a7a2feaf44).
+- **Alerts:** bin/bigalert.sh in the background, one only, started again after each firing.
+- **Classic after resizing:** declined by the user, not measured, by no other route.
+- **One check at a time on this machine:** `bash bin/one.sh <command>`; no output means not measured. vibe2: private documents only inside my slot
+  ticket, one at a time. spark: no private documents, release work first (the lead's ~/lead/order1231.txt).
+- **The lead wants messages only for** a decision, a blocker, a finding that touches the release, or a finished table; progress goes here.
+- **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72;
+  hm1229-asm-ballreorientc is played as qa-ballreorientc.
+- One take: `bash bin/lane.sh <unit> <display> <out> <take>`; every difference: `python3 bin/fullcmp.py <ours dir> [0.4.124's dir]`.
