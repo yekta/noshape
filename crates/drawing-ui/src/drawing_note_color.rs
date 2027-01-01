@@ -149,18 +149,19 @@ impl DrawingEditor {
     }
 
     /// The panel, positioned under the Note panel's colour button.
-    pub fn render_note_color(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub fn render_note_color(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         if self.note_color_now().is_none() {
             self.note_color = None;
             return None;
         }
         let d = self.note_color.as_ref()?;
         let (color, mixer, mix, changed) = (d.color, d.mixer, d.mix, d.color != d.orig);
+        let side = px(noshape_ui::swatch_room(f32::from(noshape_ui::length::glyph_lg()), 2));
         let swatch = |id: SharedString, c: [u8; 3], cx: &mut Context<Self>| {
             let dark = (c[0] as u32 + c[1] as u32 + c[2] as u32) < 384;
             div()
                 .id(id)
-                .size(noshape_ui::length::glyph_lg())
+                .size(side)
                 .flex()
                 .items_center()
                 .justify_center()
@@ -212,7 +213,7 @@ impl DrawingEditor {
         };
         let mut body = v_flex().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.));
         if mixer {
-            body = body.child(crate::color_mixer::mixer(&mix, noshape_ui::MIXER, |v: &mut Self| v.note_color.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_note_color(c, window, cx), cx));
+            body = body.child(crate::color_mixer::mixer(&mix, if noshape_ui::floating() { (186., 56.) } else { noshape_ui::MIXER }, |v: &mut Self| v.note_color.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_note_color(c, window, cx), cx));
         } else {
             body = body.child(div().mb(noshape_ui::spaced(8.)).child(group(&STANDARD, "std", cx)));
             for (r, row) in GRID.iter().enumerate() {
@@ -220,22 +221,25 @@ impl DrawingEditor {
             }
         }
         let d = self.note_color.as_ref()?;
-        let field = |label: &'static str, input: &Entity<InputState>, w: f32| {
+        let field = |label: &'static str, input: &Entity<InputState>, w: f32, new: f32| {
+            if noshape_ui::floating() {
+                return crate::drawing_color::colour_number(label, input, new, window, cx);
+            }
             h_flex()
                 .gap(noshape_ui::between(2.))
                 .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_mark()).child(label))
-                .child(div().w(px(w)).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::drawing_field_ink()))))
+                .child(div().w(px(w)).border_b_1().border_color(noshape_ui::role::border_divider()).child(Input::new(input).appearance(false).xsmall().px(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::drawing_field_ink()))))
         };
         body = body
             .child(div().mt(noshape_ui::spaced(6.)).h(noshape_ui::xs(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(noshape_ui::role::border_field()).map(|d| noshape_ui::page_swatch(d, join(color))))
-            .child(h_flex().mt(noshape_ui::spaced(4.)).gap(noshape_ui::between(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
+            .child(h_flex().mt(noshape_ui::spaced(4.)).gap(noshape_ui::between(8.)).when(noshape_ui::floating(), |d| d.justify_between()).child(field("#", &d.hex, 56., noshape_ui::appearance_code_width(0.))).children(["R", "G", "B"].into_iter().zip(&d.rgb).map(|(sign, input)| field(sign, input, 28., noshape_ui::appearance_channel_width(0.)))));
         // Custom colors: ⊞ adds the current colour.
-        let mut custom_row = h_flex().joined().gap(noshape_ui::between(2.)).mt(noshape_ui::spaced(4.));
+        let mut custom_row = h_flex().joined().when(noshape_ui::floating(), |d| d.flex_wrap()).gap(noshape_ui::between(2.)).mt(noshape_ui::spaced(4.));
         for (i, (c, kept)) in self.own_colors().into_iter().enumerate() {
             let own = swatch(SharedString::from(format!("nc-custom-{i}")), c, cx).debug_selector(move || format!("nc-custom-{i}"));
             custom_row = custom_row.child(own_color_menu(own, kept, color, cx));
         }
-        custom_row = custom_row.child(div().id("nc-add").debug_selector(|| "nc-add".into()).size(noshape_ui::length::glyph_lg()).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(|d| noshape_ui::pane_push(d, true)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
+        custom_row = custom_row.child(div().id("nc-add").debug_selector(|| "nc-add".into()).size(side).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(|d| noshape_ui::pane_push(d, true)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
             crate::custom_colors::add(color);
             cx.notify();
         })));
@@ -244,6 +248,7 @@ impl DrawingEditor {
         Some(
             v_flex()
                 .id("dr-note-color")
+                .debug_selector(|| "dr-note-color".into())
                 .absolute()
                 // Over the colour button (B I U S: 4 × 32 px in; live drw-note-swatch-twice s14: 46 px under the
                 // Note panel's top, so a second click on the button lands in it).
@@ -270,7 +275,7 @@ impl DrawingEditor {
                     }
                 }))
                 .bg(noshape_ui::role::form_fill())
-                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 224. } else { 220. }, 6.))
+                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 266. } else { 220. }, 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
