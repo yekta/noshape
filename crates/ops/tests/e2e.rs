@@ -17073,3 +17073,90 @@ fn a_whole_part_studio_brings_in_what_its_edit_says() {
     let e = try_call(&mut ctx, "assembly_edit_part_studio", json!({ "instance": one, "surfaces": true })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("instance"), "{e:?}");
 }
+
+/// User 01-01: each rename of a part added the whole Part Studio to the document again (ten of them 13 MB). Two hundred
+/// add less than 1 KB each, and every entry still reads: in the history, as a version and a workspace, in an export, in
+/// a copy of the workspace or of one entry, after Undo and Restore, and when the document is opened again.
+#[test]
+fn a_long_history_adds_what_each_edit_changed_and_reads_everywhere() {
+    const RENAMES: usize = 200;
+    let mut ctx = Ctx::new();
+    let path = scratch("long_history.noshape");
+    block_with_hole(&mut ctx, "long_history.noshape");
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
+    for i in 0..40 {
+        let (x, y) = (f64::from(i * i) * 1.37, f64::from(i * 7919 % 101) * 2.13);
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[x, y], [x + 0.731 + y / 300.0, y]] }));
+    }
+    let stored = || noshape_store::Document::open_read_only(&path).unwrap().stats().unwrap().stored_bytes as usize;
+    let waits_for_less_than = |bytes: usize| {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while stored() >= bytes {
+            assert!(std::time::Instant::now() < deadline, "{} bytes stored, expected less than {bytes}", stored());
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    };
+    let before = stored();
+    let mut part = "Part 1".to_string();
+    let mut entries = Vec::new();
+    for i in 0..RENAMES {
+        let name = format!("Plate {i}");
+        call(&mut ctx, "part_rename", json!({ "part": part, "name": name }));
+        part = name;
+        let s = &ctx.doc(None).unwrap().session;
+        let mv = s.head().unwrap();
+        entries.push((mv, s.store.read_all(mv).unwrap()));
+    }
+    waits_for_less_than(before + RENAMES * 1024);
+    let reads_as_before = |file: &std::path::Path| {
+        let store = noshape_store::Document::open_read_only(file).unwrap();
+        for (i, (mv, state)) in entries.iter().enumerate() {
+            assert!(store.read_all(*mv).unwrap() == *state, "entry {i} of {}", file.display());
+        }
+    };
+    reads_as_before(&path);
+    let id = |i: usize| entries[i].0.to_string();
+    let part_name = |ctx: &mut Ctx| call(ctx, "query_parts", json!({}))["parts"][0]["name"].as_str().unwrap().to_string();
+
+    // In the history, and exported from there.
+    for i in [0, 3, 77, 150] {
+        call(&mut ctx, "history_view", json!({ "to": id(i) }));
+        assert_eq!(part_name(&mut ctx), format!("Plate {i}"));
+    }
+    let step = scratch("long_history.step");
+    call(&mut ctx, "export_parts", json!({ "format": "STEP", "file": step.to_str().unwrap() }));
+    assert!(std::fs::read_to_string(&step).unwrap().contains("'Plate 150'"), "the export of an earlier entry");
+    call(&mut ctx, "history_view", json!({ "to": "workspace" }));
+
+    // Copies: the whole workspace with its history, and one entry.
+    let copy = call(&mut ctx, "documents_copy", json!({ "path": path.to_str().unwrap(), "name": "long_history copy" }));
+    let copy = std::path::PathBuf::from(copy["copy"].as_str().unwrap());
+    reads_as_before(&copy);
+    let one = noshape_ops::doc_library::copy_version_named(&path, entries[42].0, path.parent().unwrap(), "long_history entry").unwrap();
+    call(&mut ctx, "document_open", json!({ "path": one.to_str().unwrap() }));
+    assert_eq!(part_name(&mut ctx), "Plate 42");
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+
+    // A version and a workspace from an early entry, Undo, Restore.
+    call(&mut ctx, "history_create_version", json!({ "name": "V1", "at": id(5) }));
+    for _ in 0..10 {
+        call(&mut ctx, "history_undo", json!({}));
+    }
+    assert_eq!(part_name(&mut ctx), format!("Plate {}", RENAMES - 11));
+    call(&mut ctx, "history_restore", json!({ "to": id(20) }));
+    assert_eq!(part_name(&mut ctx), "Plate 20");
+    call(&mut ctx, "history_create_branch", json!({ "name": "B1", "version": "V1" }));
+    assert_eq!(part_name(&mut ctx), "Plate 5");
+    call(&mut ctx, "part_rename", json!({ "part": "Plate 5", "name": "Plate of B1" }));
+    drop(ctx);
+
+    let mut again = Ctx::new();
+    call(&mut again, "document_open", json!({ "path": path.to_str().unwrap() }));
+    assert_eq!(part_name(&mut again), "Plate 20");
+    call(&mut again, "history_switch_branch", json!({ "branch": "B1" }));
+    assert_eq!(part_name(&mut again), "Plate of B1");
+    reads_as_before(&path);
+    for file in [copy, one] {
+        let _ = std::fs::remove_file(file);
+    }
+}

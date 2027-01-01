@@ -9,6 +9,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, Row, TransactionBehavio
 use serde::{Deserialize, Serialize};
 
 use crate::manifest::{self, Manifest, NameChange};
+use crate::older;
 use crate::schema;
 use crate::tidy::Tidying;
 use crate::{BlobHash, BranchId, MicroversionId, Result, StoreError, VersionId, Volume};
@@ -313,23 +314,23 @@ impl IdleCheckpoint {
             .name("noshape-checkpoint".into())
             .spawn(move || {
                 let poll = std::time::Duration::from_millis(250);
+                // Older states are left to store as differences.
+                let mut more = false;
                 // The log as last seen (size, modified) and since when it has looked so.
                 let mut seen: Option<((u64, std::time::SystemTime), std::time::Instant)> = None;
                 while let Err(std::sync::mpsc::RecvTimeoutError::Timeout) = rx.recv_timeout(poll) {
                     let now = std::fs::metadata(&wal).ok().map(|m| (m.len(), m.modified().unwrap_or(std::time::UNIX_EPOCH))).filter(|(len, _)| *len > 0);
                     let Some(now) = now else {
                         seen = None;
+                        if more {
+                            more = tidied(&tidy, &path);
+                        }
                         continue;
                     };
                     match seen {
                         Some((s, since)) if s == now => {
                             if since.elapsed() >= IDLE_CHECKPOINT {
-                                if let Err(e) = tidy.run(&path) {
-                                    log::debug!("{}: not tidied: {e}", path.display());
-                                }
-                                if let Err(e) = checkpoint_truncate(&path) {
-                                    log::debug!("{}: idle checkpoint: {e}", path.display());
-                                }
+                                more = tidied(&tidy, &path);
                                 // Busy (a reader on an older snapshot): another idle period first.
                                 seen = None;
                             }
@@ -341,6 +342,18 @@ impl IdleCheckpoint {
             .ok()?;
         Some(Self { tidying, stop: Some(stop), thread: Some(thread) })
     }
+}
+
+/// Tidies the open document and empties its log; true when there is more to do.
+fn tidied(tidy: &Tidying, path: &Path) -> bool {
+    let more = tidy.run(path).unwrap_or_else(|e| {
+        log::debug!("{}: not tidied: {e}", path.display());
+        false
+    });
+    if let Err(e) = checkpoint_truncate(path) {
+        log::debug!("{}: idle checkpoint: {e}", path.display());
+    }
+    more
 }
 
 impl Drop for Document {
@@ -386,6 +399,7 @@ impl Drop for IdleCheckpoint {
     fn drop(&mut self) {
         // Its connection is closed before the document's own, so the document's close removes the log.
         drop(self.stop.take());
+        self.tidying.close();
         if let Some(t) = self.thread.take() {
             while !t.is_finished() {
                 self.tidying.stop();
@@ -486,7 +500,7 @@ fn ancestors_cte(name: &str, param: u32) -> String {
 // Blob primitives (work on any connection or transaction)
 // ---------------------------------------------------------------------------
 
-fn put_blob(conn: &Connection, data: &[u8]) -> Result<BlobHash> {
+pub(crate) fn put_blob(conn: &Connection, data: &[u8]) -> Result<BlobHash> {
     let hash = BlobHash::of(data);
     let exists = conn
         .prepare_cached("SELECT 1 FROM blobs WHERE hash = ?1")?
@@ -512,19 +526,35 @@ fn put_blob(conn: &Connection, data: &[u8]) -> Result<BlobHash> {
         };
         conn.prepare_cached("INSERT INTO blobs (hash, size, codec, data) VALUES (?1, ?2, ?3, ?4)")?
             .execute(params![hash, data.len() as i64, codec, payload])?;
+        older::forget(conn, hash)?;
     }
     Ok(hash)
 }
 
 fn get_blob(conn: &Connection, hash: BlobHash) -> Result<Option<Vec<u8>>> {
+    if let Some(data) = whole_blob(conn, hash)? {
+        return Ok(Some(data));
+    }
+    match older::read(conn, hash)? {
+        Some(data) => Ok(Some(data)),
+        // Another process stored it whole between the two.
+        None => whole_blob(conn, hash),
+    }
+}
+
+/// A blob stored as it is, not as its difference from another ([`crate::older`]).
+pub(crate) fn whole_blob(conn: &Connection, hash: BlobHash) -> Result<Option<Vec<u8>>> {
     let mut stmt = conn.prepare_cached("SELECT size, codec, data FROM blobs WHERE hash = ?1")?;
     let mut rows = stmt.query([hash])?;
     let Some(row) = rows.next()? else {
         return Ok(None);
     };
-    let size: i64 = row.get(0)?;
-    let codec: i64 = row.get(1)?;
     let data = row.get_ref(2)?.as_blob().map_err(rusqlite::Error::from)?;
+    decoded(hash, row.get(0)?, row.get(1)?, data).map(Some)
+}
+
+/// A blob's content from its stored row.
+pub(crate) fn decoded(hash: BlobHash, size: i64, codec: i64, data: &[u8]) -> Result<Vec<u8>> {
     let out = match codec {
         CODEC_RAW => data.to_vec(),
         CODEC_ZSTD => zstd::bulk::decompress(data, size as usize)
@@ -538,7 +568,7 @@ fn get_blob(conn: &Connection, hash: BlobHash) -> Result<Option<Vec<u8>>> {
     if out.len() as i64 != size {
         return Err(StoreError::Corrupt(format!("blob {hash}: size mismatch")));
     }
-    Ok(Some(out))
+    Ok(out)
 }
 
 struct NewMicroversion<'a> {
@@ -551,6 +581,7 @@ struct NewMicroversion<'a> {
 
 /// Inserts a microversion and moves the branch head to it.
 fn insert_microversion(conn: &Connection, mv: NewMicroversion<'_>) -> Result<MicroversionId> {
+    older::make_whole(conn, mv.manifest)?;
     let manifest_hash = put_blob(conn, &manifest::encode(mv.manifest))?;
     let id = MicroversionId::generate();
     let now = now_ms();
@@ -926,7 +957,7 @@ impl Document {
         }
         self.conn()?
             .execute("VACUUM INTO ?1", [dest.to_string_lossy()])?;
-        if let Err(e) = Tidying::default().run(dest) {
+        if let Err(e) = Tidying::default().remove_displays(dest) {
             log::debug!("{}: not tidied: {e}", dest.display());
         }
         Ok(())
@@ -1290,6 +1321,9 @@ impl Document {
         description: &str,
     ) -> Result<MicroversionId> {
         let m = self.manifest(to)?;
+        let conn = self.conn()?;
+        older::make_shown(&conn, &m)?;
+        drop(conn);
         self.commit_manifest(branch, m, None, description)
     }
 
@@ -1475,13 +1509,17 @@ impl Document {
     pub fn create_branch(&mut self, from: MicroversionId, name: &str) -> Result<BranchId> {
         self.writable()?;
         let name = check_name(name)?;
-        self.microversion(from)?;
+        let shown = self.manifest(from)?;
         let id = BranchId::generate();
-        self.conn()?.execute(
+        let conn = self.conn()?;
+        let tx = rusqlite::Transaction::new_unchecked(&conn, TransactionBehavior::Immediate)?;
+        older::make_shown(&tx, &shown)?;
+        tx.execute(
             "INSERT INTO branches (id, name, head, created, created_from, is_default)
              VALUES (?1, ?2, ?3, ?4, ?3, 0)",
             params![id, name, from, now_ms()],
         )?;
+        tx.commit()?;
         Ok(id)
     }
 
@@ -1538,13 +1576,17 @@ impl Document {
     ) -> Result<VersionId> {
         self.writable()?;
         let name = check_name(name)?;
-        self.microversion(mv)?;
+        let shown = self.manifest(mv)?;
         let id = VersionId::generate();
-        self.conn()?.execute(
+        let conn = self.conn()?;
+        let tx = rusqlite::Transaction::new_unchecked(&conn, TransactionBehavior::Immediate)?;
+        older::make_shown(&tx, &shown)?;
+        tx.execute(
             "INSERT INTO versions (id, name, description, microversion, created, author)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             params![id, name, description, mv, now_ms(), self.author],
         )?;
+        tx.commit()?;
         Ok(id)
     }
 
@@ -1693,11 +1735,12 @@ impl Document {
             [],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )?;
+        let older = older::stored(&*self.conn()?)?;
         Ok(StoreStats {
             microversions: microversions as u64,
-            blobs: blobs as u64,
-            raw_bytes: raw as u64,
-            stored_bytes: stored as u64,
+            blobs: blobs as u64 + older.states,
+            raw_bytes: raw as u64 + older.raw_bytes,
+            stored_bytes: stored as u64 + older.stored_bytes,
         })
     }
 }

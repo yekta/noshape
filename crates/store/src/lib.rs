@@ -30,11 +30,14 @@ mod document;
 mod error;
 mod ids;
 mod manifest;
+mod older;
 mod schema;
 mod tidy;
 mod undo;
 mod volume;
 
+#[cfg(test)]
+mod older_tests;
 #[cfg(test)]
 mod tests;
 

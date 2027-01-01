@@ -29,6 +29,9 @@ pub enum StoreError {
     ReadOnly,
     #[error("missing blob {0}")]
     MissingBlob(BlobHash),
+    /// An older state kept as a difference ([`crate::older`]) that can't be made from it any more.
+    #[error("this earlier state of the document is damaged and can't be read")]
+    DamagedState(BlobHash),
     #[error("corrupt document: {0}")]
     Corrupt(String),
     #[error("the branch was changed outside the undo stack; undo history was cleared")]
