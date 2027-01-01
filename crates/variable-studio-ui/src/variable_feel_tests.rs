@@ -617,6 +617,8 @@ fn in_the_new_look_an_inputs_names_stand_in_line_with_its_title(cx: &mut TestApp
         for name in names {
             assert_eq!(left(name), title, "{name}");
         }
+        let dialog = vcx.debug_bounds("vs-input-dialog");
+        assert!(dialog.is_some() && vcx.debug_bounds("form-outline") == dialog, "a line parts it from the page of its colour");
     }
 }
 
