@@ -209,8 +209,8 @@ pub(crate) fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<us
                         .on_click(move |_, window, cx| accept(&c2, &n2, window, cx)),
                 );
             }
-            // Deferred, or the count under the field is drawn across it.
-            deferred(col).into_any_element()
+            // Over the dialog, or the count under the field is drawn across it.
+            deferred(col).with_priority(gpui_kit::base::POPUP_PRIORITY).into_any_element()
         });
         let (st_keys, conv_keys, cands) = (state.clone(), conv.clone(), candidates.clone());
         let field_box = div()
