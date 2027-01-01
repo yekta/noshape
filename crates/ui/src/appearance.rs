@@ -42,9 +42,9 @@ pub fn appearance_swatch(cell: Stateful<Div>, hex: u32, taken: Option<impl IntoE
 }
 
 /// The check on the colour `hex` in use, `own` in Classic: white or black, whichever stands out on it.
-pub fn swatch_check(hex: u32, own: Hsla) -> Hsla {
+pub fn swatch_check(hex: u32, own: impl Into<Hsla>) -> Hsla {
     if !floating() {
-        return own;
+        return own.into();
     }
     let (white, black, on) = (Color::rgb(0xffffff), Color::rgb(0), swatch_colour(hex));
     paint(if on.contrast(white) >= on.contrast(black) { white } else { black })
