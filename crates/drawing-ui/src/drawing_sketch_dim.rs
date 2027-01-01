@@ -113,6 +113,8 @@ impl DrawingEditor {
                 .child(
                     div()
                         .id("sk-dim-tol")
+                        .debug_selector(|| "sk-dim-tol".into())
+                        .occlude()
                         .absolute()
                         .left(noshape_ui::spaced(84.))
                         .top(-(noshape_ui::sm(18.) + noshape_ui::spaced(2.)))

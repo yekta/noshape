@@ -2278,7 +2278,7 @@ impl Render for HistoryPanel {
                                     ))
                             ),
                     )
-                    .when(self.header_out.get(), |d| d.child(header().mt_0().absolute().top_0().left_0().w_full().bg(if paged { noshape_ui::role::surface_app() } else { noshape_ui::role::surface_panel() })))
+                    .when(self.header_out.get(), |d| d.child(header().debug_selector(|| "history-head".into()).block_mouse_except_scroll().mt_0().absolute().top_0().left_0().w_full().bg(if paged { noshape_ui::role::surface_app() } else { noshape_ui::role::surface_panel() })))
             })
             .when(!paged, |d| d.child(
                 h_flex()

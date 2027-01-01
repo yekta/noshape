@@ -8323,6 +8323,8 @@ fn edit_healthy_moment_opens_the_moment_before_the_break(cx: &mut TestAppContext
     view.update(cx, |v, cx| v.edit_healthy_moment(fillet, edge, cx));
     wait_until(cx, window, |cx| crate::repair_mode::is_open(&view.read(cx).doc, cx));
     assert!(cx.update(|cx| crate::repair_mode::is_open(&view.read(cx).doc, cx)), "the Repair panel at the moment before the move");
+    draw(cx, window);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "repair-sync");
 }
 
 /// Live 1993 (c): the Extrude a Fillet's edge came from deleted, its chip reads "Missing Edge", in the error state.
@@ -16557,6 +16559,21 @@ fn a_cut_list_header_sticks_to_the_panel_top(cx: &mut TestAppContext) {
     let bar = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("table-hscroll:Cut list");
     let panel = cx.update(|cx| view.read(cx).ui.ct.panel_scroll.bounds());
     let laid = cx.update(|cx| view.read(cx).ui.ct.grid_tops.borrow().clone());
+    // The header takes the pointer from the row that passes under it; a wheel over it still scrolls the panel.
+    let lit_at = |cx: &mut TestAppContext, y: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui::point(panel.left() + px(40.), px(y)), None, gpui::Modifiers::default());
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).ui.ct.hover.is_some())
+    };
+    let (on_row, on_head) = (lit_at(cx, scrolled + 80.), lit_at(cx, scrolled + 17.));
+    assert_eq!((on_row, on_head), (true, false), "(a row lights its members, the header over a row none)");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui::ScrollWheelEvent {
+        position: gpui::point(panel.left() + px(40.), px(scrolled + 17.)),
+        delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.), px(-40.))),
+        ..Default::default()
+    });
+    let wheeled = cx.update(|cx| f32::from(view.read(cx).ui.ct.panel_scroll.offset().y));
+    assert!(wheeled < offset - 20., "a wheel over the header scrolls the panel: {offset} -> {wheeled}");
     scroll(cx, 0.);
     let back = head(cx).expect("the header scrolled back");
     let near = |a: f32, b: f32| (a - b).abs() < 1.5;

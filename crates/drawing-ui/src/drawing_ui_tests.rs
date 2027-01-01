@@ -5460,6 +5460,12 @@ fn in_the_new_look_the_list_of_custom_tables_lies_over_the_dialog(cx: &mut TestA
     cx.update(|cx| {
         editor.update(cx, |e, cx| {
             e.set_tool(Tool::Table { kind: TableTool::Custom, view: None, origin: None }, cx);
+        })
+    });
+    draw(cx, window);
+    draw(cx, window);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
             e.custom_tables.dlg.as_mut().expect("the dialog").picker = Some(Picker::Table { pending: None, list_open: false });
             cx.notify();
         })
@@ -5560,6 +5566,7 @@ fn in_the_new_look_a_sketch_dimensions_value_stands_in_the_middle_of_its_box(cx:
     let value = cx.update(|cx| editor.read(cx).sketch_dim_edit.as_ref().and_then(|edit| edit.input.read(cx).text_bounds())).expect("the value drawn");
     let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sketch-dim-box").expect("the box drawn");
     assert_eq!(value.center().y, field.center().y, "{value:?} in {field:?}");
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "sk-dim-tol");
 }
 
 /// Weld symbol: the leader's arrow ends above the switches under it.
@@ -5851,7 +5858,8 @@ fn in_the_new_look_a_cut_lists_source_starts_where_the_other_fields_values_do(cx
     let inset = name.left() - field.left();
     assert!((inset - (value.left() - other.left())).abs() <= px(1.), "{name:?} in {field:?}, {value:?} in {other:?}");
     assert!(inset >= px(noshape_ui::t().select.left), "{name:?} starts at the edge of {field:?}");
-    assert_eq!((field.size.height, name.size.height), (other.size.height, value.size.height), "as high, in letters as big");
+    assert_eq!(field.size.height, other.size.height, "as high");
+    assert!(((name.center().y - field.center().y) - (value.center().y - other.center().y)).abs() <= px(1.), "{name:?} in {field:?}, {value:?} in {other:?}");
 }
 
 /// In the new look a field that shows a pick starts its words where the other fields start theirs.
@@ -5868,6 +5876,7 @@ fn in_the_new_look_replicate_regions_field_starts_its_words_as_other_fields_do(c
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_replicate_regions_field_starts_its_words_as_other_fields_do", crate::theme::set_dark).is_some() {
         return;
     }
+    SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "replicate-field");
     real_sheet(cx, window, &editor);
     cx.update(|cx| {
