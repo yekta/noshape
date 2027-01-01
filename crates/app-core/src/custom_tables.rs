@@ -121,7 +121,7 @@ pub fn badge(name: &str) -> Div {
 /// the chosen one light blue. `width` is the field's if it is None; `pick` gets the clicked table.
 pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], chosen: Option<&TableRef>, width: Option<f32>, pick: impl Fn(TableRef, &mut Window, &mut App) + 'static) -> AnyElement {
     let pick = std::rc::Rc::new(pick);
-    let mut list = v_flex().id(id).debug_selector(|| id.into()).w(width.map_or(relative(1.).into(), |w| Length::from(px(w)))).max_h(noshape_ui::text_line(400.)).overflow_y_scroll().py(noshape_ui::spaced(2.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::popup_shadow(3., 6., 0.2)).map(noshape_ui::page_menu);
+    let mut list = v_flex().id(id).occlude().debug_selector(|| id.into()).w(width.map_or(relative(1.).into(), |w| Length::from(px(w)))).max_h(noshape_ui::text_line(400.)).overflow_y_scroll().py(noshape_ui::spaced(2.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::popup_shadow(3., 6., 0.2)).map(noshape_ui::page_menu);
     for (heading, items) in [("My custom tables", mine), ("Workspace custom tables", workspace)] {
         if items.is_empty() {
             continue;
