@@ -119,7 +119,8 @@ impl DrawingEditor {
                 (key.tab, key.config, t.view().and_then(|v| noshape_model::drawing::views::view_source(sheet, v)).and_then(|(_, p)| p), key.version)
             }
         };
-        self.open_change_config_at(Reference { tab, part, version }, config, window, cx);
+        let locked = t.view().is_some_and(|v| self.reference_locked(sheet, v));
+        self.open_change_config_at(Reference { tab, part, version, locked }, config, window, cx);
         if let Some(d) = &mut self.change_config {
             d.table = Some(table);
         }
@@ -127,8 +128,9 @@ impl DrawingEditor {
 
     /// A view's menu › Change configuration...: the panel at the view's own configuration.
     pub fn open_view_change_config(&mut self, view: noshape_model::drawing::ViewId, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((key, part)) = noshape_model::drawing::views::view_source(self.current_sheet(), view) else { return };
-        self.open_change_config_at(Reference { tab: key.tab, part, version: key.version }, key.config, window, cx);
+        let sheet = self.current_sheet();
+        let (Some((key, _)), Some(of)) = (noshape_model::drawing::views::view_source(sheet, view), Reference::of(sheet, view)) else { return };
+        self.open_change_config_at(of, key.config, window, cx);
         if let Some(d) = &mut self.change_config {
             d.views = vec![(self.sheet, view)];
         }
@@ -145,8 +147,7 @@ impl DrawingEditor {
         }
     }
 
-    pub fn open_change_config(&mut self, tab: TabId, part: Option<noshape_model::BodyId>, version: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
-        let of = Reference { tab, part, version };
+    pub fn open_change_config(&mut self, of: Reference, window: &mut Window, cx: &mut Context<Self>) {
         let values = self.reference_config(&of);
         self.open_change_config_at(of, values, window, cx);
     }

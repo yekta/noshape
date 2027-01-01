@@ -7262,8 +7262,33 @@ fn a_pinned_reference_inserted_again_has_a_row_of_its_own(cx: &mut TestAppContex
     geometry_in(cx, window, &editor);
     assert_eq!(rows(cx), [(true, 1, Some(false)), (true, before, Some(true))], "the new one on top, not pinned");
 
-    cx.update(|cx| editor.update(cx, |e, cx| e.lock_reference(&reference, false, cx)));
+    // The row pinned or unpinned last is on top, also once that is undone (live hm0101-drw-pinorder).
+    let row = |cx: &mut TestAppContext, n: usize| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let s = e.drawing_sheet();
+            Reference::of(s, e.sheet_references(s, cx)[n].1[0].id).expect("its reference")
+        })
+    };
+    let (plain, pinned) = ((true, 1, Some(false)), (true, before, Some(true)));
+    let lower = row(cx, 1);
+    cx.update(|cx| editor.update(cx, |e, cx| e.lock_reference(&lower, false, cx)));
     assert_eq!(rows(cx), [(true, before + 1, Some(false))], "one reference again");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    assert_eq!(rows(cx), [pinned, plain], "the pinned one, back, is on top");
+    let lower = row(cx, 1);
+    cx.update(|cx| editor.update(cx, |e, cx| e.lock_reference(&lower, true, cx)));
+    assert_eq!(rows(cx), [(true, before + 1, Some(true))], "both pinned");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    assert_eq!(rows(cx), [plain, pinned], "the other, back, is on top");
+
+    // Replace... and Change configuration... of a row leave the other row's views alone (live hm0101-drw-pinreplace2).
+    let of_both = [0, 1].map(|n| {
+        let of = row(cx, n);
+        cx.update(|cx| (of.locked, of.views(&editor.read(cx).drawing).len()))
+    });
+    let bases = cx.update(|cx| editor.read(cx).drawing_sheet().views.iter().filter(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Base { .. })).count());
+    assert_eq!(of_both, [(false, 1), (true, bases - 1)]);
 }
 
 /// Live hm1228-drw-panelctl (two takes): a drawing opened in a version is view only. A view is selected but not moved or

@@ -201,24 +201,28 @@ pub fn set_edge_styles(v: &mut DrawingView, edges: &[(noshape_model::BodyId, nos
 }
 
 /// A row of the Sheets panel: a tab (or one of its parts) at a version (`SourceKey::version`; None: as it is now). The
-/// same tab at another version is another row, with its own Replace…, Change configuration… and Pin reference.
+/// same tab at another version, or pinned there (live hm0101-drw-pinreplace2), is another row, with its own Replace…,
+/// Change configuration… and Pin reference.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Reference {
     pub tab: noshape_model::document::TabId,
     pub part: Option<noshape_model::BodyId>,
     pub version: Option<String>,
+    /// Pin reference.
+    pub locked: bool,
 }
 
 impl Reference {
     /// What `view` shows, by its base view.
     pub fn of(s: &Sheet, view: ViewId) -> Option<Self> {
         let (key, part) = views::view_source(s, view)?;
-        Some(Self { tab: key.tab, part, version: key.version })
+        let locked = s.view(views::root_view(s, view)?)?.pinned.as_ref().is_some_and(|p| p.locked);
+        Some(Self { tab: key.tab, part, version: key.version, locked })
     }
 
     /// Whether `v` is one of its base views.
     pub fn shown_by(&self, v: &DrawingView) -> bool {
-        self.source_of(v) && matches!(&v.kind, ViewKind::Base { part, .. } if *part == self.part)
+        self.source_of(v) && v.pinned.as_ref().is_some_and(|p| p.locked) == self.locked && matches!(&v.kind, ViewKind::Base { part, .. } if *part == self.part)
     }
 
     /// Its base views (sheet, view) on every sheet.
@@ -234,7 +238,7 @@ impl Reference {
         self.views(d).into_iter().filter(|(sheet, v)| d.sheets[*sheet].view(*v).is_some_and(at)).collect()
     }
 
-    /// Whether `v` is a base view of its tab and version, whatever the part.
+    /// Whether `v` is a base view of its tab and version, whatever the part and pinned or not.
     fn source_of(&self, v: &DrawingView) -> bool {
         matches!(&v.kind, ViewKind::Base { source, .. } if *source == self.tab) && v.pinned.as_ref().map(|p| &p.id) == self.version.as_ref()
     }
@@ -370,7 +374,7 @@ mod tests {
     }
 
     fn old() -> Reference {
-        Reference { tab: TabId(1), part: None, version: None }
+        Reference { tab: TabId(1), part: None, version: None, locked: false }
     }
 
     /// Two base views of one assembly (1, with 2 projected from it, and 3), a BOM on 2 and one on 3.

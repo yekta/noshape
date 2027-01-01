@@ -569,7 +569,7 @@ fn a_replace_left_without_a_pick_replaces_nothing_later(cx: &mut TestAppContext)
     for how in ["close", "escape", "tool"] {
         cx.update(|cx| editor.update(cx, |e, cx| {
             e.set_tool(Tool::Select, cx);
-            e.open_replace_chooser(Reference { tab: source, part: part.clone(), version: None }, false, cx);
+            e.open_replace_chooser(Reference { tab: source, part: part.clone(), version: None, locked: false }, false, cx);
         }));
         draw(cx, window);
         match how {
@@ -665,7 +665,7 @@ fn a_view_replaced_while_out_of_date_stays_as_it_was_replaced(cx: &mut TestAppCo
         let view = e.current_sheet().views[0].id;
         e.open_view_replace_chooser(view, cx);
         assert_eq!(e.insert.chooser, Some(0), "a view's own");
-        e.open_row_replace_chooser(Reference { tab: first, part: None, version: None }, None, cx);
+        e.open_row_replace_chooser(Reference { tab: first, part: None, version: None, locked: false }, None, cx);
         assert_eq!(e.insert.chooser, Some(0), "its row's");
         e.choose_source(second, None, cx);
     }));
@@ -1077,7 +1077,7 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
     assert!(pin.is_none(), "this document's part first");
     cx.update(|cx| editor.update(cx, |e, cx| {
         e.set_tool(noshape_scene::drawing_tools::Tool::Select, cx);
-        e.insert.replace = Some(Reference { tab: source, part, version: None });
+        e.insert.replace = Some(Reference { tab: source, part, version: None, locked: false });
         e.insert.chooser = Some(0);
         cx.notify();
     }));
@@ -1094,7 +1094,7 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
         let (tab, part, _, pin) = own(cx);
         cx.update(|cx| editor.update(cx, |e, cx| {
             e.chooser.other_released = false;
-            e.open_replace_chooser(Reference { tab, part, version: pin.map(|p| p.id) }, false, cx);
+            e.open_replace_chooser(Reference { tab, part, version: pin.map(|p| p.id), locked: false }, false, cx);
             assert!(!e.chooser.other, "at the current document, whatever was picked last");
             if !e.chooser.open.contains(&new) {
                 e.chooser.open.push(new);
@@ -3681,7 +3681,7 @@ fn a_parts_list_opens_with_its_only_studio_unfolded(cx: &mut TestAppContext) {
                         e.open_insert_panel(cx);
                         e.open_insert_chooser(cx);
                     }
-                    "Replace…" => e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, cx),
+                    "Replace…" => e.open_replace_chooser(Reference { tab: studio, part: None, version: None, locked: false }, false, cx),
                     _ => e.open_composite_chooser(cx),
                 }));
                 cx.run_until_parked();
@@ -3987,7 +3987,7 @@ fn a_second_configuration_change_keeps_the_first_ones_place(cx: &mut TestAppCont
     });
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
         for (input, option) in options.clone() {
-            e.open_change_config(assembly, None, None, w, cx);
+            e.open_change_config(Reference { tab: assembly, part: None, version: None, locked: false }, w, cx);
             e.change_config.as_mut().unwrap().values.0.insert(input, option);
             e.close_change_config(true, cx);
         }
@@ -4022,7 +4022,7 @@ fn a_picked_configuration_leaves_the_keyboard_in_its_list(cx: &mut TestAppContex
     let listed = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| editor.read(cx).config_list_focus(w).map(|f| f["label"].clone())).unwrap();
     let on_sheet = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| editor.read(cx).focus.is_focused(w)).unwrap();
     for close in ["change-config-ok", "change-config-close"] {
-        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(studio, part.clone(), None, w, cx))).unwrap();
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(Reference { tab: studio, part: part.clone(), version: None, locked: false }, w, cx))).unwrap();
         draw(cx, window);
         assert_eq!(listed(cx), None, "not before a pick");
         pick(cx, window, "change-config-dd-0", "Large");
@@ -4072,7 +4072,7 @@ fn a_changed_configuration_keeps_the_model_in_place_in_one_undo_step(cx: &mut Te
         cx.run_until_parked();
         geometry_in(cx, window, &editor);
     };
-    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(assembly, None, None, w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(Reference { tab: assembly, part: None, version: None, locked: false }, w, cx))).unwrap();
     draw(cx, window);
     pick(cx, window, "change-config-dd-0", "Lite");
     press(cx, window, "change-config-ok");
@@ -4113,7 +4113,7 @@ fn a_part_studio_views_first_change_of_configuration_keeps_its_centre(cx: &mut T
     let shift = (10.0 * scale * 1000.0).round() / 1000.0;
     let mut seen = Vec::new();
     for size in ["Large", "Default", "Large"] {
-        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(studio, part.clone(), None, w, cx))).unwrap();
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(Reference { tab: studio, part: part.clone(), version: None, locked: false }, w, cx))).unwrap();
         draw(cx, window);
         pick(cx, window, "change-config-dd-0", size);
         press(cx, window, "change-config-ok");
@@ -4176,7 +4176,7 @@ fn an_assemblys_and_another_documents_reference_change_their_configuration(cx: &
         let entries = cx.update(|cx| editor.read(cx).reference_menu(key.tab, part.clone(), pin.as_ref(), None, cx));
         let labels: Vec<String> = entries.iter().filter_map(|e| if let MenuEntry::Item { label, .. } = e { Some(label.to_string()) } else { None }).collect();
         assert!(labels.iter().any(|l| l == "Change configuration..."), "{input}: {labels:?}");
-        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(key.tab, part, key.version.clone(), w, cx))).unwrap();
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(Reference { tab: key.tab, part, version: key.version.clone(), locked: pin.as_ref().is_some_and(|p| p.locked) }, w, cx))).unwrap();
         draw(cx, window);
         assert_eq!(shown(cx), Some(format!("{input}: Default")), "opens on the views' configuration");
         let before = views(cx);
@@ -4242,7 +4242,7 @@ fn the_reference_changed_last_is_on_top_in_the_sheets_panel(cx: &mut TestAppCont
     };
     assert_eq!(by_reference(cx), ["Assembly 1", "Sheet1 (1)", "Part Studio 1", "Sheet1 (1)"]);
     assert!(!part_on_top(cx), "the newest reference is on top");
-    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(studio, part, None, w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(Reference { tab: studio, part, version: None, locked: false }, w, cx))).unwrap();
     draw(cx, window);
     pick(cx, window, "change-config-dd-0", "Large");
     press(cx, window, "change-config-ok");
@@ -4752,7 +4752,7 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
     });
     let replace = |cx: &mut TestAppContext, size: Option<&str>| {
         let part = shown(cx).1;
-        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part, version: None }, false, cx)));
+        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part, version: None, locked: false }, false, cx)));
         draw(cx, window);
         assert_eq!(cx.update(|cx| editor.read(cx).chooser.open.clone()), [studio], "its only studio unfolded");
         if let Some(size) = size {
@@ -4806,7 +4806,7 @@ fn a_chooser_keeps_a_studios_rows_while_its_configuration_loads(cx: &mut TestApp
     let (studio, input, large) = studio_and_large(cx, &editor);
     let mut key = SourceKey::studio(studio);
     key.config.0.insert(input.clone(), large);
-    cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, cx)));
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part: None, version: None, locked: false }, false, cx)));
     draw(cx, window);
     let there = |cx: &mut TestAppContext, id: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(id.into_boxed_str())).is_some();
     let rows = |cx: &mut TestAppContext| (0..4).filter(|i| there(cx, format!("dr-ch-c-{studio}-{i}"))).count();
@@ -4852,7 +4852,7 @@ fn a_choosers_pictures_are_of_the_configuration_picked_in_it(cx: &mut TestAppCon
     let (studio, input, _) = studio_and_large(cx, &editor);
     cx.update(|cx| {
         editor.update(cx, |e, cx| {
-            e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, cx);
+            e.open_replace_chooser(Reference { tab: studio, part: None, version: None, locked: false }, false, cx);
         })
     });
     draw(cx, window);

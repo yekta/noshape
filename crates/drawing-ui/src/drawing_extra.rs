@@ -405,8 +405,9 @@ impl DrawingEditor {
         }
     }
 
-    /// The Sheets panel's rows go by age, the newest reference on top: one that changed (its source, version or
-    /// configuration, an undo of that too) or came in counts as new (live2 hm1228-drw-tworefs, -tworefsb).
+    /// The Sheets panel's rows go by age, the newest reference on top: one that changed (its source, version,
+    /// configuration or pin, an undo of that too) or came in counts as new (live2 hm1228-drw-tworefs, -tworefsb,
+    /// hm0101-drw-pinorder).
     pub(crate) fn note_references(&mut self, new: &noshape_model::drawing::Drawing) {
         let shows = |s: &Sheet, v: &DrawingView| match &v.kind {
             ViewKind::Base { config, .. } => Reference::of(s, v.id).map(|r| (r, config.clone())),
@@ -418,7 +419,7 @@ impl DrawingEditor {
                 let Some(now) = shows(s, v) else { continue };
                 let same = match old.view(v.id) {
                     Some(o) => shows(old, o).as_ref() == Some(&now),
-                    None => old.real_views().any(|o| shows(old, o).as_ref() == Some(&now) && self.reference_locked(old, o.id) == self.reference_locked(s, v.id)),
+                    None => old.real_views().any(|o| shows(old, o).as_ref() == Some(&now)),
                 };
                 if !same {
                     self.refs_changed.retain(|k| *k != (s.uid, v.id));
@@ -460,7 +461,7 @@ impl DrawingEditor {
     }
 
     /// Whether a view's reference is pinned (Pin reference).
-    fn reference_locked(&self, sheet: &Sheet, id: ViewId) -> bool {
+    pub(crate) fn reference_locked(&self, sheet: &Sheet, id: ViewId) -> bool {
         self.reference_pin(sheet, id).is_some_and(|p| p.locked)
     }
 
@@ -486,7 +487,7 @@ impl DrawingEditor {
     pub(crate) fn reference_menu(&self, tab: TabId, part: Option<noshape_model::BodyId>, pin: Option<&noshape_model::drawing::PinnedVersion>, config: Option<&ConfigValues>, cx: &App) -> Vec<MenuEntry> {
         let other = pin.filter(|p| p.id.starts_with("ext:"));
         let shown = part.clone();
-        let of = Reference { tab, part, version: pin.map(|p| p.id.clone()) };
+        let of = Reference { tab, part, version: pin.map(|p| p.id.clone()), locked: pin.is_some_and(|p| p.locked) };
         let (replaced, row_config) = (of.clone(), config.cloned());
         // (Another document's version: that document opens, at its window.)
         let other_path = other.and_then(|p| crate::derived::ExternalRef::parse(&p.id)).map(|r| r.path);
@@ -509,7 +510,7 @@ impl DrawingEditor {
             let (row, config) = (of.clone(), config.cloned());
             out.push(MenuEntry::item("Change configuration...", move |t, w, cx| match config.clone() {
                 Some(config) => t.open_row_change_config(row.clone(), config, w, cx),
-                None => t.open_change_config(tab, row.part.clone(), row.version.clone(), w, cx),
+                None => t.open_change_config(row.clone(), w, cx),
             }));
         }
         // A version, another document's (live 2303) or this one's (live2 drw-ref-unpin-view-reference: after a
