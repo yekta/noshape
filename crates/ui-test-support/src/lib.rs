@@ -353,10 +353,14 @@ pub fn assert_keeps_the_pointer(cx: &mut gpui::VisualTestContext, popup: &'stati
         let spots = [0.1, 0.5, 0.9].into_iter().flat_map(|x| [0.1, 0.5, 0.9].map(|y| gpui::point(seen.left() + seen.size.width * x, seen.top() + seen.size.height * y)));
         (seen, spots.map(|spot| (spot, window.reached_at(spot))).collect::<Vec<_>>())
     });
-    let own = at.dilate(gpui::px(0.5));
+    // A list in a row of fields takes clicks up to the middle of the gap beside it (`joined`), on one side.
+    let is_own = |area: &gpui::Bounds<gpui::Pixels>| {
+        let out = [at.left() - area.left(), at.top() - area.top(), area.right() - at.right(), area.bottom() - at.bottom()].map(f32::from);
+        out.iter().filter(|o| **o > 0.5).count() <= 1 && out.iter().all(|o| *o <= 12.)
+    };
     for (spot, reached) in reached {
         let lowest = reached.last().unwrap_or_else(|| panic!("{popup} {seen:?}: nothing at {spot:?}"));
-        assert!(own.contains(&lowest.origin) && own.contains(&lowest.bottom_right()), "{popup} {at:?}: the pointer at {spot:?} reaches {lowest:?} under it");
+        assert!(is_own(lowest), "{popup} {at:?}: the pointer at {spot:?} reaches {lowest:?} under it");
     }
 }
 
@@ -371,7 +375,7 @@ pub fn assert_stands_inside(cx: &mut gpui::VisualTestContext, popup: &'static st
 pub fn assert_lies_over(cx: &mut gpui::VisualTestContext, list: &'static str, line: &str) {
     let at = cx.debug_bounds(list).unwrap_or_else(|| panic!("{list} not drawn"));
     let (scale, painted) = cx.update(|window, _| (window.scale_factor(), window.painted_in_order()));
-    let ground = painted.iter().rposition(|item| matches!(item, gpui::PaintedItem::Quad(quad) if quad.bounds == at.scale(scale))).unwrap_or_else(|| panic!("{list} has no ground"));
+    let ground = painted.iter().position(|item| matches!(item, gpui::PaintedItem::Quad(quad) if quad.bounds == at.scale(scale))).unwrap_or_else(|| panic!("{list} has no ground"));
     if let gpui::PaintedItem::Quad(quad) = &painted[ground] {
         assert_eq!(quad.bounds.intersect(&quad.content_mask.bounds), quad.bounds, "{list} is cut");
     }

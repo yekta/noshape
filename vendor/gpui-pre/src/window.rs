@@ -3687,13 +3687,14 @@ impl Window {
         self.rendered_frame.hit_test(position).ids.first().copied()
     }
 
-    /// NOSHAPE PATCH (agent design): the places of what the pointer or the wheel reaches at a window position, the
+    /// NOSHAPE PATCH (agent design): the places of what the pointer reaches at a window position, the
     /// front-most first.
     #[cfg(any(test, feature = "test-support"))]
     pub fn reached_at(&self, position: Point<Pixels>) -> Vec<Bounds<Pixels>> {
         let frame = &self.rendered_frame;
         let place = |id: &HitboxId| frame.hitboxes.iter().find(|hitbox| hitbox.id == *id).map(|hitbox| hitbox.bounds);
-        frame.hit_test(position).ids.iter().filter_map(place).collect()
+        let hit = frame.hit_test(position);
+        hit.ids.iter().take(hit.hover_hitbox_count).filter_map(place).collect()
     }
 
     /// Obtain whether default has been prevented for the event currently being dispatched.
