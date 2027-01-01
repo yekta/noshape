@@ -5366,7 +5366,7 @@ fn in_the_new_look_create_drawings_words_start_in_line(cx: &mut TestAppContext) 
     }
     let (_, editor) = drawing(cx, "create-in-line");
     drop(editor);
-    let (window, _) = cx.update(|cx| {
+    let (window, dialog) = cx.update(|cx| {
         let bounds = Bounds { origin: Point::default(), size: size(px(1400.), px(1000.)) };
         crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
             let request = CreateRequest { source: None, name: Some("Plate".into()), external: None };
@@ -5377,6 +5377,13 @@ fn in_the_new_look_create_drawings_words_start_in_line(cx: &mut TestAppContext) 
     draw(cx, window);
     let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     assert_eq!(at("cd-title").left(), at("cd-options").left());
+    // The heading, the list's empty line and the switch under the list; then a template's own row.
+    let left = |cx: &mut TestAppContext, text: &str| inks_now(cx, window).into_iter().find(|i| i.0 == text).unwrap_or_else(|| panic!("{text} not drawn")).1.left();
+    cx.update(|cx| dialog.update(cx, |d, cx| d.show_recent(Vec::new(), cx)));
+    let heading = left(cx, "Template");
+    assert_eq!((left(cx, "No templates for this standard."), left(cx, "Show Noshape drawing templates")), (heading, heading));
+    let first = cx.update(|cx| dialog.update(cx, |d, cx| d.show_recent(vec![0], cx))).expect("a template");
+    assert_eq!(left(cx, first), heading);
 }
 
 /// Callout: "2 Characters" leaves room before its list's arrow.
