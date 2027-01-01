@@ -1297,6 +1297,63 @@ fn show_all_sketches_in_an_open_sketch_is_one_step(cx: &mut TestAppContext) {
     assert_eq!(rows(cx), (false, false), "the step before the dialog");
 }
 
+/// Live hm0101-sk2hides: in an open sketch Shift+H shows the sketch its use hid, K hides the mate connector, and Show all
+/// shows a part, a plane and a sketch at once, each one step that Undo, Redo and the cancel take along.
+#[gpui::test]
+fn shift_h_k_and_show_all_in_an_open_sketch_are_one_step_each(cx: &mut TestAppContext) {
+    let mut start: serde_json::Value = serde_json::from_str(START).unwrap();
+    let rows = start["features"].as_array_mut().unwrap();
+    rows.truncate(3);
+    rows.insert(2, serde_json::json!({ "type": "mateConnector", "name": "Mate connector 1", "params": { "originQuery": ["vertex through [40, 20, 10]"] } }));
+    let (window, view) = part_studio_from(cx, "sk2-hides", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    settle(cx, window, &view);
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 1);
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let front = Reference::Plane(DatumPlane::Front);
+    // Hidden: Sketch 1, Mate connector 1, Front, Part 1.
+    let hidden = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        let rows = (row_hidden(cx, window, &view, "Sketch 1"), row_hidden(cx, window, &view, "Mate connector 1"));
+        cx.update(|cx| {
+            let d = &view.read(cx).display;
+            (rows.0, rows.1, d.planes.iter().any(|p| p.hidden && p.reference == front), d.bodies[0].hidden)
+        })
+    };
+    let press = |cx: &mut TestAppContext, key: &str| {
+        cx.update_window(window, |_, w, cx| {
+            let focus = view.read(cx).focus.clone();
+            w.focus(&focus, cx);
+        })
+        .unwrap();
+        keys(cx, window, &[key]);
+    };
+    let show_all = |cx: &mut TestAppContext| cx.update(|cx| view.update(cx, |v, cx| v.show_everything(cx)));
+    type Press<'a> = &'a dyn Fn(&mut TestAppContext);
+    type Hidden = (bool, bool, bool, bool);
+    let ways: [(&str, Press, [Hidden; 2]); 3] = [
+        ("Shift+H", &|cx| press(cx, "shift-h"), [(true, false, false, false), (false, false, false, false)]),
+        ("K", &|cx| press(cx, "k"), [(true, false, false, false), (true, true, false, false)]),
+        ("Show all", &show_all, [(true, false, true, true), (false, false, false, false)]),
+    ];
+    for (name, way, [opened, after]) in ways {
+        if name == "Show all" {
+            cx.update(|cx| view.update(cx, |v, cx| v.set_visibility(&[front.clone(), Reference::Body(v.display.bodies[0].id.clone())], true, cx)));
+        }
+        let before = steps(cx);
+        edit(cx, window, &view, "Sketch 2");
+        assert_eq!(hidden(cx), opened, "{name}: as opened");
+        way(cx);
+        assert_eq!((hidden(cx), steps(cx)), (after, before), "{name}: no step of the document's");
+        draft_undo(cx, window, &view, false);
+        assert_eq!(hidden(cx), opened, "{name}: Undo");
+        draft_undo(cx, window, &view, true);
+        assert_eq!(hidden(cx), after, "{name}: Redo");
+        cancel(cx, window, &view);
+        assert_eq!((hidden(cx), steps(cx)), (opened, before), "{name}: cancelled, no step left behind");
+    }
+}
+
 fn extrude_open(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>) {
     let (window, view) = sketch_below_the_open_one(cx, name);
     cancel(cx, window, &view);
