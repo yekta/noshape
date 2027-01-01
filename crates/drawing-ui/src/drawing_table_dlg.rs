@@ -527,7 +527,7 @@ impl DrawingEditor {
         let names = if editing { NAMES } else { NAMES - 20. };
         // An Insert button as wide as the names, so that the source beside it begins where the fields do.
         let beside_source = noshape_ui::text_inset() + px(names) - noshape_ui::between(4.);
-        let row = |label: &'static str, body: AnyElement| noshape_ui::table_setting(label, names, [26., 9., 6., 76., 11.], body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| noshape_ui::table_fact(label, names, [26., 9., 6., 76., 11.], body).into_any_element();
         let srow = |label: &'static str, body: AnyElement| noshape_ui::table_field(label, names, [28., 9., 6., 72., 11.], body).into_any_element();
         let value = || noshape_ui::table_value(12.);
         let corner = d.corner;
@@ -665,7 +665,14 @@ impl DrawingEditor {
                                 )
                                 .into_any_element(),
                         ))
-                        .child(h_flex().pl(px(noshape_ui::side_room(9.) + noshape_ui::padded_side(74., names))).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(noshape_ui::corner(2.)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_badge).child("In progress")))
+                        .child({
+                            let state = div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(noshape_ui::corner(2.)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_badge).child("In progress");
+                            if noshape_ui::floating() {
+                                row("", h_flex().child(state).into_any_element())
+                            } else {
+                                h_flex().pl(px(noshape_ui::side_room(83.))).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(state).into_any_element()
+                            }
+                        })
                 })
                 .when_some(config_line, |v, text| v.child(row("Configurations", value().text_color(ink).child(crate::ui::user_text(text)).into_any_element())))
                 // A cut list: Insert opens Select a composite part (live2 2278).
@@ -769,7 +776,8 @@ impl DrawingEditor {
                         }
                         m
                     });
-                    v.child(row("Sheet", sheet.into_any_element()))
+                    let sheet = sheet.into_any_element();
+                    v.child(if noshape_ui::floating() { srow("Sheet", sheet) } else { row("Sheet", sheet) })
                 })
                 .when(bom, |v| v.child(srow("Template", select("table-dlg-template", if d.default_template { "Noshape Default BOM".into() } else { "Follow assembly".into() }, sel_w, templates).into_any_element())).child(srow("BOM type", select("table-dlg-type", type_label.clone(), sel_w, types).into_any_element())))
                 .child(srow("Order", select("table-dlg-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, sel_w, orders).into_any_element()))
