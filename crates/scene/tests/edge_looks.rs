@@ -275,6 +275,56 @@ fn mix(over: [u8; 3], under: [u8; 3], alpha: f32) -> [u8; 3] {
     [m(0), m(1), m(2)]
 }
 
+fn rgb(c: noshape_theme::Color) -> [u8; 3] {
+    let [r, g, b, _] = c.rgb8();
+    [r, g, b]
+}
+
+/// Whether a pixel of `col` is nearer to `colour` than to what it is in `rest`.
+fn takes(col: &[[u8; 3]], rest: &[[u8; 3]], colour: [u8; 3]) -> bool {
+    let far = |a: [u8; 3], b: [u8; 3]| (0..3).map(|k| (a[k] as i32 - b[k] as i32).pow(2)).sum::<i32>();
+    col.iter().zip(rest).any(|(&c, &r)| far(c, colour) < far(c, r))
+}
+
+/// What a highlight lights, whatever its colours: an edge one band over itself, a hovered face its boundary, a selected
+/// face itself and no other face, a hovered part its outline, a selected part all of itself. Hovering what is selected
+/// changes nothing.
+#[test]
+fn a_highlight_lights_its_edge_face_or_part_and_nothing_else() {
+    if !in_classic::in_both_looks(module_path!(), "a_highlight_lights_its_edge_face_or_part_and_nothing_else") {
+        return;
+    }
+    let highlight = &noshape_theme::current().view3d.highlight;
+    let (hover, select) = if view_look::new_look() { (rgb(highlight.hover), rgb(highlight.selected)) } else { ([0xFF, 0xC6, 0x85], [0xFF, 0xA9, 0x0A]) };
+    for dpr in [1.0f32, 2.0] {
+        let k = dpr as usize;
+        let before = 8 * k;
+        let side = before + 4 * k;
+        let Some(p) = profiles(dpr, before as u32, 30 * k as u32) else { return };
+        let get = |name: &str| p.iter().find(|(n, _)| *n == name).map(|(_, c)| c.clone()).unwrap();
+        let rest = get("rest");
+        let show = |c: &[[u8; 3]]| c.iter().map(|&x| hex(x)).collect::<Vec<_>>().join(" ");
+        let lit = |c: &[[u8; 3]]| (0..c.len()).filter(|&i| !close(c[i], rest[i], 3)).collect::<Vec<_>>();
+        for (name, colour) in [("edge hovered", hover), ("edge selected", select)] {
+            let col = get(name);
+            let rows = lit(&col);
+            let Some((&a, &b)) = rows.first().zip(rows.last()) else { panic!("{dpr}x {name}: nothing lit") };
+            assert!(rows.len() == b - a + 1 && (b - a) as f32 / dpr < 7.0 && (a..=b).contains(&before), "{dpr}x {name}: one band over the edge: {}", show(&col));
+            assert!(takes(&col, &rest, colour), "{dpr}x {name}: not in {}: {}", hex(colour), show(&col));
+        }
+        assert_ne!(get("edge hovered"), get("edge selected"), "{dpr}x: a selected edge looks hovered");
+        for name in ["edge selected", "face selected"] {
+            assert_eq!(get(&format!("{name} + hovered")), get(name), "{dpr}x: hovering what is selected ({name})");
+        }
+        let (face, face_sel, part, part_sel) = (get("face hovered"), get("face selected"), get("part hovered"), get("part selected"));
+        assert!(face[0] == rest[0] && close(face[side], rest[side], 3) && takes(&face, &rest, hover), "{dpr}x face hovered, only its boundary: {}", show(&face));
+        assert!(!close(face_sel[0], rest[0], 24) && close(face_sel[side], rest[side], 3) && takes(&face_sel, &rest, select), "{dpr}x face selected, and not the face beside it: {}", show(&face_sel));
+        let outline = lit(&part);
+        assert!(outline.first().is_some_and(|&i| i > side), "{dpr}x part hovered, only its outline: {}", show(&part));
+        assert!(!close(part_sel[0], rest[0], 24) && !close(part_sel[side], rest[side], 24), "{dpr}x part selected, all of it: {}", show(&part_sel));
+    }
+}
+
 /// Live's rules (behaviours "psui (2026-10-27, P1) EDGE-HIGHLIGHT-LOOK"), at 1× and 2×: a hovered or selected part
 /// edge is a 5 CSS px band in one colour (#FFC685 / #FFA90A), its rim opaque and its core at 78 % over the scene (the
 /// plain edge darkening the middle), with no dark outline and nothing changed outside it; hovered + selected looks
@@ -465,11 +515,11 @@ fn a_rebuild_keeps_the_pick_ids_and_follows_renamed_faces() {
 /// (#FFC685), no fill.
 #[test]
 fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
-    if !in_classic::in_classic(module_path!(), "a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline") {
+    if !in_classic::in_both_looks(module_path!(), "a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline") {
         return;
     }
-    const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
-    const SELECT: [u8; 3] = [0xFF, 0xA9, 0x0A];
+    let highlight = &noshape_theme::current().view3d.highlight;
+    let (hover, select) = if view_look::new_look() { (rgb(highlight.hover), rgb(highlight.selected)) } else { ([0xFF, 0xC6, 0x85], [0xFF, 0xA9, 0x0A]) };
     let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     // A 300 × 200 rectangle on Top, not extruded.
     let units = UnitPrefs::default();
@@ -510,11 +560,18 @@ fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
     let (rest, rest_edge) = column(&[], None);
     let (sel, sel_edge) = column(std::slice::from_ref(&region), None);
     let (hov, hov_edge) = column(&[], Some(&region));
+    let show = |c: &[[u8; 3]]| c.iter().map(|&x| hex(x)).collect::<Vec<_>>().join(" ");
+    if view_look::new_look() {
+        assert!(!close(sel, rest, 24), "selected: no fill ({} over {})", hex(sel), hex(rest));
+        assert!(takes(&sel_edge, &rest_edge, select), "selected: no outline in {}: {} (rest {})", hex(select), show(&sel_edge), show(&rest_edge));
+        assert!(hov == rest && takes(&hov_edge, &rest_edge, hover), "hovered: an outline in {} and no fill ({} vs {}): {}", hex(hover), hex(hov), hex(rest), show(&hov_edge));
+        return;
+    }
     let want = mix([0xCD, 0x9D, 0x3C], rest, 0.2);
     assert!(close(sel, want, 6), "selected fill {} (#CD9D3C face-on at 20 % over {}: {})", hex(sel), hex(rest), hex(want));
     assert!(sel.iter().all(|&c| c >= 0xB0), "a pale fill: {}", hex(sel));
-    assert!(sel_edge.contains(&SELECT), "the orange outline: {:?}", sel_edge.iter().map(|&c| hex(c)).collect::<Vec<_>>());
-    assert!(hov == rest && hov_edge.contains(&HOVER), "hovered: no fill ({} vs {}), the light outline: {:?} (rest {:?})", hex(hov), hex(rest), hov_edge.iter().map(|&c| hex(c)).collect::<Vec<_>>(), rest_edge.iter().map(|&c| hex(c)).collect::<Vec<_>>());
+    assert!(sel_edge.contains(&select), "the orange outline: {}", show(&sel_edge));
+    assert!(hov == rest && hov_edge.contains(&hover), "hovered: no fill ({} vs {}), the light outline: {} (rest {})", hex(hov), hex(rest), show(&hov_edge), show(&rest_edge));
 }
 
 /// Live mc-reach-1122 R5: a hovered circular edge is drawn whole, its back half hidden behind the part included (an
