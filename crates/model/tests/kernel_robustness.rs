@@ -4236,6 +4236,104 @@ fn a_region_around_holes_on_one_arc_keeps_its_edges_and_corners() {
     assert_eq!(r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face), 24);
 }
 
+/// Live 1dc32b's Extrude 52 and Sketch 28: a ring and the disc in it, apart but for a sliver, were two bodies up to
+/// 0.4.127 and are one since. A later sketch's used edges on the disc's end, saved under the disc's own end, stay.
+#[test]
+fn a_united_regions_old_ends_hold_a_later_sketchs_edges() {
+    use noshape_model::reference::{Role, Source, TopoName};
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(DVec2::ZERO, 0.03);
+    sk.add_circle(DVec2::ZERO, 0.02);
+    let x = (0.02f64 * 0.02 - 0.01995 * 0.01995).sqrt();
+    let chord = sk.add_line(DVec2::new(-x, 0.01995), DVec2::new(x, 0.01995));
+    sk.add_circle(DVec2::ZERO, 0.005);
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let r = t.regen();
+    let mut regions: Vec<(f64, Vec<u32>)> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| (g.area * 1e6, g.key.clone())).collect();
+    regions.sort_by(|a, b| b.0.total_cmp(&a.0));
+    assert_eq!(regions.len(), 4, "ring, disc, hole and sliver");
+    let (ring, disc) = (regions[0].1.clone(), regions[1].1.clone());
+    let pick = |key: &[u32]| Reference::SketchRegion { sketch: s, key: key.to_vec() };
+    let extrude = t.add("extrude", &[("entities", q(vec![pick(&ring), pick(&disc)])), ("depth", e("3 mm")), ("operationType", en("NEW"))]);
+    let r = t.ok(extrude);
+    assert_eq!(r.context.bodies.len(), 1);
+
+    let face = |role: Role| std::sync::Arc::new(TopoName::face(extrude, role));
+    let top = face(Role::CapEnd(Some(Source::Region { sketch: s, key: disc })));
+    let wall = face(Role::Side(Source::Sketch { sketch: s, entity: chord.0, segment: 0 }));
+    let mut sk = noshape_sketch::Sketch::new();
+    let used = sk.add_line(DVec2::new(0.04, 0.04), DVec2::new(0.05, 0.04));
+    sk.set_external(used, true).unwrap();
+    let edge = Reference::Edge(TopoName::edge(top, wall, 0));
+    let data = SketchData { sketch: sk, external_refs: [(used.0, edge)].into_iter().collect(), ..Default::default() };
+    let later = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(data)))]);
+    let r = t.ok(later);
+    let c = r.context.sketches.iter().find(|s| s.feature == later).unwrap().sketch.curve(used).unwrap();
+    for p in [c.start_point(), c.end_point()] {
+        assert!((p.x.abs() - x).abs() < 1e-8 && (p.y - 0.01995).abs() < 1e-8, "the used edge ends at {p}");
+    }
+}
+
+/// Infento's Extrude 95 and Mirror 5: the second piece of a part cut in two, moved by a Transform, stays the one moved
+/// when a feature before the cut makes one part more; a piece that is gone is missing, not another part's piece instead.
+#[test]
+fn a_picked_piece_is_found_when_an_earlier_feature_adds_a_part() {
+    let rect = |x: f64, y: f64, a: f64, b: f64| [(x, y), (x + a, y), (x + a, y + b), (x, y + b)];
+    let mut t = T::new();
+    let new = |t: &mut T, at: [(f64, f64); 4]| {
+        let (_, r) = t.sketch(&[&at], &[]);
+        t.add("extrude", &[("entities", q(r)), ("depth", e("10 mm")), ("operationType", en("NEW"))])
+    };
+    let long = new(&mut t, rect(0.0, 0.0, 30.0, 10.0));
+    let other = new(&mut t, rect(0.0, 50.0, 30.0, 10.0));
+    let r = t.regen();
+    let part = |of: FeatureId| Reference::Body(r.context.bodies.iter().find(|b| b.id.feature == of).unwrap().id.clone());
+    let (long_part, other_part) = (part(long), part(other));
+    let (slot, at_long) = t.sketch(&[&rect(18.0, -5.0, 2.0, 20.0)], &[]);
+    let (_, at_other) = t.sketch(&[&rect(10.0, 45.0, 2.0, 20.0)], &[]);
+    let tools = at_long.into_iter().chain(at_other).collect();
+    let cut = t.add("extrude", &[("entities", q(tools)), ("endBound", en("THROUGH_ALL")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(false)), ("booleanScope", q(vec![long_part, other_part]))]);
+    let r = t.ok(cut);
+    assert_eq!(r.context.bodies.len(), 4);
+    let centre = |b: &noshape_model::regen::context::Body| noshape_kernel::volume_properties(&b.shape).unwrap().center * 1e3;
+    let volumes = |r: &RegenResult| {
+        let mut all: Vec<[i64; 4]> = r.context.bodies.iter().map(|b| {
+            let c = centre(b);
+            [b.shape.volume().unwrap() * 1e9, c.x, c.y, c.z].map(|v| (v * 1e3).round() as i64)
+        }).collect();
+        all.sort();
+        all
+    };
+    let piece = r.context.bodies.iter().find(|b| b.id.feature == cut && centre(b).y < 20.0).expect("the long part's second piece").id.clone();
+    let moved = t.add("transform", &[("entities", q(vec![Reference::Body(piece)])), ("transformType", en("TRANSLATION_3D")), ("dz", e("50 mm"))]);
+    let before = volumes(&t.ok(moved));
+    assert_eq!(before.iter().filter(|b| b[3] == 55_000).count(), 1);
+
+    let mut more = t.fork();
+    new(&mut more, rect(100.0, 0.0, 10.0, 10.0));
+    let added = more.ps.features.split_off(more.ps.features.len() - 2);
+    more.ps.features.splice(0..0, added);
+    let r = more.ok(moved);
+    let after: Vec<_> = volumes(&r).into_iter().filter(|b| b[1] < 90_000).collect();
+    assert_eq!(after, before, "the same piece moves");
+    assert!(r.display.features.iter().all(|f| f.missing == 0));
+
+    let mut gone = t.fork();
+    let Some(ParamValue::Sketch(d)) = gone.ps.feature_mut(slot).unwrap().params.0.get_mut("sketch") else { panic!("no sketch") };
+    let sk = &mut std::sync::Arc::make_mut(d).sketch;
+    let points: Vec<_> = sk.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Point).map(|e| e.id).collect();
+    for p in points {
+        let at = sk.point(p).unwrap();
+        sk.set_point(p, at + DVec2::new(0.011, 0.0)).unwrap();
+    }
+    let r = gone.regen();
+    assert_eq!(r.context.bodies.len(), 3);
+    let state = r.display.features.iter().find(|f| f.id == moved).unwrap();
+    assert!(state.missing == 1 || state.status == FeatureStatus::Error, "{state:?}");
+    assert!(r.context.bodies.iter().all(|b| centre(b).z < 6.0), "no other piece moves");
+}
+
 /// CUT-LUMPS-TOUCHING (live: asm-infento-subs' Extrude 13 makes two parts of a cut whose lumps meet along a line): a
 /// 20 x 20 x 10 block cut through by two 10 mm squares meeting at a corner leaves two cubes touching along an edge:
 /// two parts, not Parasolid's non-manifold refusal (that is for one body touching itself).

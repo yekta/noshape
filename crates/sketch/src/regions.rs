@@ -413,9 +413,9 @@ pub struct Region {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub joined: Vec<EntityId>,
     /// What `union_touching` made of its regions while arcs run along and back stayed in the loops (up to 0.4.127),
-    /// where that differs: the sides were named by it.
+    /// where that differs, each with its place among those regions: the sides and ends were named by it.
     #[serde(skip)]
-    pub before: Vec<Region>,
+    pub before: Vec<(usize, Region)>,
 }
 
 impl Region {
@@ -1394,9 +1394,9 @@ pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
     let (old, _, _) = union_by(regions, false);
     for (g, r) in out.iter_mut().enumerate() {
         let Some(r) = r else { continue };
-        let was = || old.iter().zip(&groups).filter(|(_, of)| **of == g).filter_map(|(o, _)| o.as_ref());
-        if was().count() != 1 || was().any(|o| o.outer != r.outer || o.holes != r.holes) {
-            r.before = was().cloned().collect();
+        let was = || old.iter().zip(&groups).enumerate().filter(|(_, (_, of))| **of == g).filter_map(|(i, (o, _))| Some((i, o.as_ref()?)));
+        if was().count() != 1 || was().any(|(_, o)| o.outer != r.outer || o.holes != r.holes) {
+            r.before = was().map(|(i, o)| (i, o.clone())).collect();
         }
     }
     out

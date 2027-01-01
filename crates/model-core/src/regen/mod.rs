@@ -597,6 +597,11 @@ impl Regenerator {
                     None => return self.regenerate(studio, config, units, &RegenOptions { store: None, ..opts.clone() }),
                 }
             }
+            if !suppressed
+                && let Some(followed) = ctx.follow_pieces(params)
+            {
+                ctx = Arc::new(followed);
+            }
             if reusable
                 && expr_error.is_none()
                 && let Some(versions) = self.entries.get_mut(&f.id)
