@@ -134,13 +134,44 @@ pub fn shown_faces(faces: &[Option<[f32; 4]>]) -> Vec<Option<[f32; 4]>> {
     faces.iter().map(|c| c.map(part_color)).collect()
 }
 
-/// The edges of a part of this colour.
+/// The edges of a part of this colour. A see-through part asks for the ink that stands out from it as it shows.
 pub fn edge(part: [f32; 4]) -> [f32; 4] {
     let edge = &view().edge;
-    let luminance = 0.2126 * part[0] + 0.7152 * part[1] + 0.0722 * part[2];
-    let (base, share) = if luminance < 0.05 { (edge.dark_part_base, edge.dark_part_share) } else { (edge.part_base, edge.part_share) };
-    let [r, g, b, a] = linear(base);
-    [part[0] * share + r, part[1] * share + g, part[2] * share + b, a]
+    let ink = |part: [f32; 4], base: Color, share: f32| {
+        let [r, g, b, a] = linear(base);
+        [part[0] * share + r, part[1] * share + g, part[2] * share + b, a]
+    };
+    let on_light = |part| ink(part, edge.part_base, edge.part_share);
+    let on_dark = |part| ink(part, edge.dark_part_base, edge.dark_part_share);
+    if part[3] < 0.999 {
+        let seen = over_ground(part);
+        let (a, b) = (on_light(seen), on_dark(seen));
+        return if contrast(a, seen) >= contrast(b, seen) { a } else { b };
+    }
+    if luminance(part) < 0.05 { on_dark(part) } else { on_light(part) }
+}
+
+/// [`edge`] in a display mode, which can make every part see-through.
+pub fn edge_in(mode: DisplayMode, part: [f32; 4]) -> [f32; 4] {
+    edge(shown_in(mode, part))
+}
+
+/// A part's colour in a display mode: Translucent shows its front faces at 25 %, Onshape's TRANSLUCENT_PASS_ALPHA (live
+/// 11-02: a plate's top one layer, each channel a quarter of the way from white).
+pub fn shown_in(mode: DisplayMode, [r, g, b, a]: [f32; 4]) -> [f32; 4] {
+    [r, g, b, if mode == DisplayMode::Translucent { a.min(0.25) } else { a }]
+}
+
+/// A see-through colour as it shows on the view's ground.
+fn over_ground(c: [f32; 4]) -> [f32; 4] {
+    let ground = crate::palette::background();
+    let ch = |i: usize| c[i] * c[3] + ground[i] * (1.0 - c[3]);
+    [ch(0), ch(1), ch(2), 1.0]
+}
+
+fn contrast(a: [f32; 4], b: [f32; 4]) -> f32 {
+    let (a, b) = (luminance(a), luminance(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
 /// `c`, or none where the theme leaves it transparent.
@@ -352,6 +383,23 @@ mod tests {
         assert_eq!(current(&GraphicsPrefs::default()), Look::default());
         assert!(label_rim().is_none() && plane_border() == 0);
         assert_eq!(tile(false, false, false, false), TileLook { fill: 0xffffff, ink: 0x000000, edge: None, radius: 0.0 });
+    }
+
+    /// A see-through part's edges stand out from its faces, as the ground shows through them.
+    #[test]
+    fn see_through_parts_keep_their_edges() {
+        for name in ["light", "dark"] {
+            crate::palette::scoped(crate::palette::shipped(name).unwrap(), || {
+                for c in noshape_model::regen::PART_COLORS {
+                    let [r, g, b, _] = part_color(c);
+                    for step in 0..10 {
+                        let part = [r, g, b, step as f32 * 0.1];
+                        let by = contrast(edge(part), over_ground(part));
+                        assert!(by >= 2.0, "{name}: {part:?}'s edges have {by:.2}:1");
+                    }
+                }
+            });
+        }
     }
 
     /// What is picked, and what a comparison shows, has the theme's colours in the new look, none of Classic's.
