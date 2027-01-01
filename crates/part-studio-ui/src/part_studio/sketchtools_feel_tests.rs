@@ -458,6 +458,10 @@ fn rows() -> Vec<Row> {
             keys(cx, window, &["down"]);
             draw(cx, window);
             let second = bounds(cx, "sel-image-results-active-1").is_some();
+            keys(cx, window, &["down", "down"]);
+            draw(cx, window);
+            let last = bounds(cx, "sel-image-results-3").ok_or("no fourth match")?;
+            expect((bounds(cx, "sel-image-results-active-3").is_some(), last.bottom() <= list.bottom() + px(0.5)), (true, true), "the keys reach the fourth match, which the list shows whole")?;
             keys(cx, window, &["escape"]);
             draw(cx, window);
             let escaped = (bounds(cx, "sel-image-results").is_none(), bounds(cx, "sel-lib-image-search").is_some());

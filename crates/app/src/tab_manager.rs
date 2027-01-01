@@ -172,6 +172,7 @@ pub struct TabManager {
     /// Type filters (empty = all).
     kinds: HashSet<&'static str>,
     pub(crate) selected: Option<TabId>,
+    rows: ScrollHandle,
     /// Ctrl+click selection (tabs and folders).
     multi: Vec<TabId>,
     /// While rows are dragged: the tab row under the pointer and whether they'd land after it.
@@ -241,7 +242,7 @@ impl TabManager {
         ];
         // Live 10-27 (TABS-PANEL-FOCUS): opening the panel leaves the focus
         // on the page; typing goes into Search tabs only once it is clicked.
-        Self { doc, workspace, thumbs: Thumbs::default(), evaluator: Default::default(), search, query: String::new(), kinds: HashSet::new(), selected: active, multi: Vec::new(), drop_at: None, collapsed: HashSet::new(), renaming: None, sort: TabSort::TabOrder, sort_open: false, sort_focus: cx.focus_handle(), sort_anchor: Default::default(), show_search: true, show_filters: true, compact: false, show_preview: true, _subs: subs }
+        Self { doc, workspace, thumbs: Thumbs::default(), evaluator: Default::default(), search, query: String::new(), kinds: HashSet::new(), selected: active, rows: ScrollHandle::new(), multi: Vec::new(), drop_at: None, collapsed: HashSet::new(), renaming: None, sort: TabSort::TabOrder, sort_open: false, sort_focus: cx.focus_handle(), sort_anchor: Default::default(), show_search: true, show_filters: true, compact: false, show_preview: true, _subs: subs }
     }
 
     /// The workspace's active tab changed (keep it selected, like Onshape).
@@ -553,13 +554,19 @@ impl TabManager {
         .detach();
     }
 
-    fn step(&mut self, delta: isize, cx: &mut Context<Self>) {
+    pub(crate) fn step(&mut self, delta: isize, cx: &mut Context<Self>) {
         let m = self.matches(cx);
         if m.is_empty() {
             return;
         }
         let i = self.selected.and_then(|s| m.iter().position(|t| t.0 == s)).map(|i| i as isize + delta).unwrap_or(0);
-        self.selected = Some(m[i.rem_euclid(m.len() as isize) as usize].0);
+        let at = i.rem_euclid(m.len() as isize) as usize;
+        let id = m[at].0;
+        self.selected = Some(id);
+        let row = if self.tree_mode() { self.tree(false, cx).iter().position(|t| t.0 == id) } else { Some(at) };
+        if let Some(row) = row {
+            self.rows.scroll_to_item(row);
+        }
         cx.notify();
     }
 }
@@ -806,7 +813,7 @@ impl Render for TabManager {
                             })),
                     ),
             ))
-            .child(v_flex().id("tm-rows").debug_selector(|| "tm-rows".into()).flex_1().min_h_0().when(noshape_ui::floating(), |d| d.min_h(noshape_ui::xl(54.) * 3.)).when(self.show_filters, |d| d.pt(noshape_ui::under_line())).overflow_y_scroll().children(rows))
+            .child(v_flex().id("tm-rows").debug_selector(|| "tm-rows".into()).flex_1().min_h_0().when(noshape_ui::floating(), |d| d.min_h(noshape_ui::xl(54.) * 3.)).when(self.show_filters, |d| d.pt(noshape_ui::under_line())).overflow_y_scroll().track_scroll(&self.rows).children(rows))
             .when(self.sort_open, |d| d.child(self.render_sort_menu(cx)))
             .children(preview)
             .child(

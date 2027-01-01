@@ -197,7 +197,7 @@ pub struct SelectItemPanel {
     /// Its list was closed by a pick, until the text changes; the Onshape images' pictures, made at the first search.
     lib_image_search_closed: bool,
     /// The active row of the open library search (images' or forms'): the first as one types, Down and Up move it.
-    lib_hit: usize,
+    lib_hit: ActiveRow,
     lib_image_pictures: Option<HashMap<&'static str, Arc<RenderImage>>>,
     frame_previews: HashMap<(String, u32), Arc<gpui_kit::Image>>,
     /// The user's frame profiles library (live 2530: Library ▾ "‹name› frame profiles" first), whether it is the one
@@ -472,7 +472,7 @@ impl SelectItemPanel {
             frame_search: None,
             lib_image_search: None,
             lib_image_search_closed: false,
-            lib_hit: 0,
+            lib_hit: ActiveRow::default(),
             lib_image_pictures: None,
             frame_previews: HashMap::new(),
             frames_lib,
@@ -1497,13 +1497,13 @@ impl SelectItemPanel {
                 let s = cx.new(|cx| InputState::new(window, cx));
                 let sub = cx.subscribe_in(&s, window, |this: &mut Self, st, ev: &InputEvent, _, cx| match ev {
                     InputEvent::PressEnter { .. } => {
-                        if let Some(hit) = this.image_hits(&st.read(cx).value()).into_iter().nth(this.lib_hit) {
+                        if let Some(hit) = this.image_hits(&st.read(cx).value()).into_iter().nth(this.lib_hit.at()) {
                             this.jump_image(hit, cx);
                         }
                     }
                     InputEvent::Change => {
                         this.lib_image_search_closed = false;
-                        this.lib_hit = 0;
+                        this.lib_hit.go(0);
                         this.load_library_pictures(cx);
                         cx.notify();
                     }
@@ -1518,7 +1518,7 @@ impl SelectItemPanel {
         let hits = if self.lib_image_search_closed { Vec::new() } else { self.image_hits(&query) };
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.hit_picture(&h.at), icon: Some("image") }).collect();
         let count = hits.len();
-        let results = library_results("sel-image-results", &query, rows, (self.lib_hit, 33., 200.), cx, move |this, i, _, cx| this.jump_image(hits[i].clone(), cx));
+        let results = library_results("sel-image-results", &query, rows, (&self.lib_hit, 33., 200.), cx, move |this, i, _, cx| this.jump_image(hits[i].clone(), cx));
         let search_box = library_keys(h_flex(), count, |this| &mut this.lib_hit, |this, _, _| this.lib_image_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 42., 8.)).when(noshape_ui::floating(), |d| d.flex_none()).child(div().flex_1().debug_selector(|| "sel-lib-image-search".into()).child(crate::os_ui::search_field_cleared(
             &search,
             div()
@@ -1669,13 +1669,13 @@ impl SelectItemPanel {
                 let sub = cx.subscribe_in(&s, window, |this: &mut Self, st, ev: &InputEvent, _, cx| match ev {
                     // Enter takes the first match (as Frame's library, live D134).
                     InputEvent::PressEnter { .. } => {
-                        if let Some(hit) = this.form_hits(&st.read(cx).value()).into_iter().nth(this.lib_hit) {
+                        if let Some(hit) = this.form_hits(&st.read(cx).value()).into_iter().nth(this.lib_hit.at()) {
                             this.jump_form(hit, cx);
                         }
                     }
                     InputEvent::Change => {
                         this.form_search_closed = false;
-                        this.lib_hit = 0;
+                        this.lib_hit.go(0);
                         cx.notify();
                     }
                     _ => {}
@@ -1703,7 +1703,7 @@ impl SelectItemPanel {
             cx,
         ));
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.thumbs.get(&h.key).cloned(), icon: Some("form") }).collect();
-        let results = library_results("sel-form-results", &query, rows, (self.lib_hit, 33., 330.), cx, move |this, i, _, cx| this.jump_form(hits[i].clone(), cx));
+        let results = library_results("sel-form-results", &query, rows, (&self.lib_hit, 33., 330.), cx, move |this, i, _, cx| this.jump_form(hits[i].clone(), cx));
         let levels = self.render_forms_levels(window, cx);
         v_flex().flex_1().min_h_0().relative().child(search_box).child(levels).children(results).into_any_element()
     }
@@ -2388,9 +2388,27 @@ fn picked_studio_exists(picked: &str, sources: &[RefSource]) -> bool {
     !picked.is_empty() && (picked.starts_with("ext:") || sources.iter().any(|s| s.tab == picked))
 }
 
+/// A list's active row; going to one shows it, however far the list is scrolled.
+#[derive(Clone, Default)]
+pub(crate) struct ActiveRow {
+    at: usize,
+    scroll: ScrollHandle,
+}
+
+impl ActiveRow {
+    pub fn at(&self) -> usize {
+        self.at
+    }
+
+    pub fn go(&mut self, to: usize) {
+        self.at = to;
+        self.scroll.scroll_to_item(to);
+    }
+}
+
 /// The keys of a library's search box while its list of `count` matches is open: Down and Up move the active row (`at`),
 /// Escape closes the list and leaves the text (live2 hm1222-libsearch).
-pub(crate) fn library_keys<V: 'static>(field: Div, count: usize, at: fn(&mut V) -> &mut usize, close: fn(&mut V, &mut Window, &mut Context<V>), cx: &mut Context<V>) -> Div {
+pub(crate) fn library_keys<V: 'static>(field: Div, count: usize, at: fn(&mut V) -> &mut ActiveRow, close: fn(&mut V, &mut Window, &mut Context<V>), cx: &mut Context<V>) -> Div {
     use gpui_kit::component::input::{Escape, MoveDown, MoveUp};
     if count == 0 {
         return field;
@@ -2405,13 +2423,13 @@ pub(crate) fn library_keys<V: 'static>(field: Div, count: usize, at: fn(&mut V) 
         .capture_action(cx.listener(move |this, _: &crate::actions::Cancel, window, cx| shut(this, window, cx)))
         .capture_action(cx.listener(move |this, _: &MoveDown, _, cx| {
             let at = at(this);
-            *at = (*at + 1).min(count - 1);
+            at.go((at.at() + 1).min(count - 1));
             cx.stop_propagation();
             cx.notify();
         }))
         .capture_action(cx.listener(move |this, _: &MoveUp, _, cx| {
             let at = at(this);
-            *at = at.saturating_sub(1);
+            at.go(at.at().saturating_sub(1));
             cx.stop_propagation();
             cx.notify();
         }))
@@ -2430,11 +2448,11 @@ pub(crate) struct LibraryRow {
 /// The matches of a library's search box, over what is under it: the active row, the list's top and its most height;
 /// `pick` gets the clicked one's place. (Live2 hm1222-libsearch: right under the box, 200 px of 55 px rows, the names
 /// #666666, the second line at half opacity, the active row #1651b0.)
-pub(crate) fn library_results<V: 'static>(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, top, height): (usize, f32, f32), cx: &mut Context<V>, pick: impl Fn(&mut V, usize, &mut Window, &mut Context<V>) + 'static) -> Option<gpui_kit::Stateful<gpui_kit::Div>> {
+pub(crate) fn library_results<V: 'static>(id: &'static str, query: &str, rows: Vec<LibraryRow>, (active_row, top, height): (&ActiveRow, f32, f32), cx: &mut Context<V>, pick: impl Fn(&mut V, usize, &mut Window, &mut Context<V>) + 'static) -> Option<gpui_kit::Stateful<gpui_kit::Div>> {
     let pick = std::rc::Rc::new(pick);
     (!rows.is_empty()).then(|| {
         let q = query.trim().to_lowercase();
-        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(noshape_ui::search_list_top(top)).left(noshape_ui::spaced(6.)).right(noshape_ui::spaced(6.)).max_h(px(height)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
+        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(noshape_ui::search_list_top(top)).left(noshape_ui::spaced(6.)).right(noshape_ui::spaced(6.)).max_h(px(height)).overflow_y_scroll().track_scroll(&active_row.scroll).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
         for (i, hit) in rows.into_iter().enumerate() {
             let name = hit.name.clone();
             let (a, m, b) = match name.to_lowercase().find(&q) {
@@ -2453,7 +2471,7 @@ pub(crate) fn library_results<V: 'static>(id: &'static str, query: &str, rows: V
                 n if n > room && room > 1 => format!("…{}", crumbs.chars().skip(n - room + 1).collect::<String>()),
                 _ => crumbs,
             };
-            let active = i == at;
+            let active = i == active_row.at();
             let ink = if active { noshape_ui::role::surface_panel() } else { noshape_ui::role::text_secondary() };
             list = list.child(
                 h_flex()
