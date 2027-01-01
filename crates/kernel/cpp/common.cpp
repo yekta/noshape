@@ -4558,6 +4558,12 @@ void ThreadScopes::restore() const
   }
 }
 
+void ThreadScopes::clear()
+{
+  for (const ThreadScopeVar& v : thread_scope_vars())
+    std::memset(v.addr(), 0, v.size);
+}
+
 thread_local const ShapeIMap* t_unify_keep = nullptr;
 NOSHAPE_THREAD_SCOPE(t_unify_keep);
 

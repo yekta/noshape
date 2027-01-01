@@ -1634,6 +1634,7 @@ thread_local FreeSections* t_free = nullptr;
 NOSHAPE_THREAD_SCOPE(t_free);
 // The sections a RustSectionsShared keeps (by the arguments they were made of), or none.
 thread_local RustSectionsShared* t_shared_sections = nullptr;
+NOSHAPE_THREAD_SCOPE(t_shared_sections);
 
 // A section's tolerance as the pave filler gives it: its own, at least the faces' (ToleranceFF), at least 5e-6
 // unless both faces are planes, cylinders, cones, spheres or tori.
@@ -7895,16 +7896,16 @@ bool shells_valid(const TopoDS_Shape& s)
   return true;
 }
 
-RustTargetChecked::RustTargetChecked() { t_target_checked = true; }
-RustTargetChecked::~RustTargetChecked() { t_target_checked = false; }
+RustTargetChecked::RustTargetChecked() : outer(t_target_checked) { t_target_checked = true; }
+RustTargetChecked::~RustTargetChecked() { t_target_checked = outer; }
 
 struct RustSectionsShared::Kept
 {
   std::vector<TopoDS_Shape>                                       args;
   std::map<std::array<uint32_t, 4>, std::vector<IntTools_Curve>> ahead;
 };
-RustSectionsShared::RustSectionsShared() : kept(std::make_unique<Kept>()) { t_shared_sections = this; }
-RustSectionsShared::~RustSectionsShared() { t_shared_sections = nullptr; }
+RustSectionsShared::RustSectionsShared() : kept(std::make_unique<Kept>()), outer(t_shared_sections) { t_shared_sections = this; }
+RustSectionsShared::~RustSectionsShared() { t_shared_sections = outer; }
 
 // The result's check where its target was checked before: the faces `fs` (the result's, in `r`'s order) other than
 // the target's left as they were, then the shells.
@@ -8791,7 +8792,9 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
   FreeSections free;
   free.srcs       = &srcs;
   free.exact.srcs = &srcs;
-  t_free          = &free;
+  // (This thread may be waiting inside another of its Booleans, whose sections come back after.)
+  FreeSections* const outer = t_free;
+  t_free                    = &free;
   RustSectionsShared::Kept* const kept = t_shared_sections != nullptr ? t_shared_sections->kept.get() : nullptr;
   const bool same_args = kept != nullptr && kept->args.size() == args.size() && std::equal(args.begin(), args.end(), kept->args.begin(), [](const TopoDS_Shape& x, const TopoDS_Shape& y) { return x.IsEqual(y); });
   if (same_args)
@@ -8801,19 +8804,22 @@ static bool rust_boolean_tried(uint8_t op, const std::vector<TopoDS_Shape>& args
     FreeSections&                   free;
     RustSectionsShared::Kept* const kept;
     const std::vector<TopoDS_Shape>& args;
+    FreeSections* const              outer;
     ~Reset()
     {
-      t_free = nullptr;
+      t_free = outer;
       if (kept == nullptr)
         return;
       kept->args  = args;
       kept->ahead = std::move(free.ahead);
     }
-  } reset{free, kept, args};
+  } reset{free, kept, args, outer};
   {
     const KernelTimer     timer("boolean.rust.brep");
     const RustMemoryWatch watch;
-    if (!brep_boolean(op, rust::Slice<const BrepBody>(bodies.data(), bodies.size()), rust::Slice<const uint32_t>(shared.data(), shared.size()), tol, fuzzy, static_cast<uint8_t>((touching_only ? 1 : 0) | (scaled_inputs ? 2 : 0) | (t_slab || brep_slab() ? 4 : 0) | (or_plain ? 8 : 0) | (kept != nullptr ? 16 : 0) | (same_args ? 32 : 0)), r))
+    const bool            done = brep_boolean(op, rust::Slice<const BrepBody>(bodies.data(), bodies.size()), rust::Slice<const uint32_t>(shared.data(), shared.size()), tol, fuzzy, static_cast<uint8_t>((touching_only ? 1 : 0) | (scaled_inputs ? 2 : 0) | (t_slab || brep_slab() ? 4 : 0) | (or_plain ? 8 : 0) | (kept != nullptr ? 16 : 0) | (same_args ? 32 : 0)), r);
+    t_built.set                = false; // (one this thread made while it waited)
+    if (!done)
     {
       // (Declined "cancelled": stopped, not handed to OCCT; so past the memory budget, with OCCT's error.)
       stop();

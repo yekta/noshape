@@ -1128,6 +1128,40 @@ fn brep_own_sections_give_occts_result() {
     }
 }
 
+/// A thread waiting for its Boolean's workers takes another task of the pool's meanwhile, a Boolean too (two ribs of one
+/// feature): the first has its sections still after it. It had lost them and was declined, OCCT building it instead, as
+/// the scheduler picked (c2-parting-line-draft's Rib 2, built otherwise in a third of the regenerations).
+#[test]
+fn a_boolean_keeps_its_sections_while_its_thread_takes_another() {
+    use rayon::prelude::*;
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let cubic = |poles: Vec<DVec2>| Segment2d::BSpline { poles, weights: None, knots: vec![0.0, 1.0], mults: vec![4, 4], degree: 3, periodic: false };
+    let line = |a: DVec2, b: DVec2| Segment2d::Line { a, b };
+    let side = cubic(vec![mm(20.0, 0.0), mm(28.0, 10.0), mm(14.0, 22.0), mm(20.0, 30.0)]);
+    let profile = [line(mm(0.0, 0.0), mm(20.0, 0.0)), side, line(mm(20.0, 30.0), mm(0.0, 30.0)), line(mm(0.0, 30.0), mm(0.0, 0.0))];
+    let vase = revolve(&make_face_2d(&Plane::xz(), &profile, &[]).unwrap(), DVec3::ZERO, DVec3::Z, std::f64::consts::TAU).unwrap().shape;
+    let prism = |way: f64| {
+        let base = Plane::new(DVec3::new(0.0, 0.0, 0.005), DVec3::Z, DVec3::X * way);
+        let wavy = cubic(vec![mm(12.0, -30.0), mm(4.0, -10.0), mm(22.0, 10.0), mm(12.0, 30.0)]);
+        let outline = [wavy, line(mm(12.0, 30.0), mm(40.0, 30.0)), line(mm(40.0, 30.0), mm(40.0, -30.0)), line(mm(40.0, -30.0), mm(12.0, -30.0))];
+        extrude(&make_face_2d(&base, &outline, &[]).unwrap(), DVec3::new(0.0, 0.0, 0.040)).unwrap().shape
+    };
+    let tools = [prism(1.0), prism(-1.0)];
+    let cut = || {
+        set_rust_boolean_only(true);
+        let r = boolean(BooleanOp::Cut, std::slice::from_ref(&vase), &tools, &BooleanOptions::default());
+        let (why, marched) = (last_rust_decline(), last_marched());
+        set_rust_boolean_only(false);
+        let r = r.unwrap_or_else(|e| panic!("declined: {why} ({e})"));
+        assert!(marched >= 2, "{marched} pairs marched: no workers to wait for");
+        r.shape.to_bin_bytes(false).unwrap()
+    };
+    let alone = cut();
+    let pool = rayon::ThreadPoolBuilder::new().num_threads(8).build().unwrap();
+    let many: Vec<bool> = pool.install(|| (0..64).into_par_iter().with_max_len(1).map(|_| cut() == alone).collect());
+    assert!(many.iter().all(|&same| same), "{} of {} differ", many.iter().filter(|&&same| !same).count(), many.len());
+}
+
 /// A cone (a countersink's frustum) cut by a plane at an angle to its axis, through it off the axis: an ellipse
 /// whose centre is off the axis; noshape's own Boolean takes them as OCCT.
 #[test]

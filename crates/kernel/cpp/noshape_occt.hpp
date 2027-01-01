@@ -329,6 +329,8 @@ struct ThreadScopes
   unsigned char bytes[64];
   ThreadScopes();
   void restore() const;
+  // Each as a new thread has it (null, false).
+  static void clear();
 };
 #define NOSHAPE_THREAD_SCOPE(var) \
   [[maybe_unused]] static const int var##_scope = ::noshape::register_thread_scope([]() -> void* { return &var; }, sizeof var)

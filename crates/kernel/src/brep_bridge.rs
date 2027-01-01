@@ -527,6 +527,9 @@ unsafe extern "C" {
     fn noshape_pool_capture() -> *mut std::ffi::c_void;
     fn noshape_pool_enter(context: *mut std::ffi::c_void) -> *mut std::ffi::c_void;
     fn noshape_pool_leave(previous: *mut std::ffi::c_void);
+    // boolean.cpp: the same for a task a waiting thread takes, with nothing of what it was in itself.
+    fn noshape_task_enter(context: *mut std::ffi::c_void) -> *mut std::ffi::c_void;
+    fn noshape_task_leave(outer: *mut std::ffi::c_void);
 }
 
 fn pool_capture() -> usize {
@@ -555,15 +558,18 @@ pub fn stop_state() -> StopState {
 }
 
 /// Runs `f` on this (worker) thread under `s`, the stop state of a thread that waits for it: its cancel and budgets
-/// stop the kernel's work here too.
+/// stop the kernel's work here too. What this thread was in the middle of (a Boolean waiting for its own workers, the
+/// pool handing it `f` meanwhile) doesn't reach `f`, and is as it was after.
 pub fn with_stop_state<R>(s: StopState, f: impl FnOnce() -> R) -> R {
-    struct Leave(usize);
+    struct Leave(*mut std::ffi::c_void);
     impl Drop for Leave {
         fn drop(&mut self) {
-            pool_leave(self.0);
+            // SAFETY: what `noshape_task_enter` gave on this thread.
+            unsafe { noshape_task_leave(self.0) }
         }
     }
-    let _leave = Leave(pool_enter(s.0));
+    // SAFETY: a capture of the thread that waits for this one.
+    let _leave = Leave(unsafe { noshape_task_enter(s.0 as *mut std::ffi::c_void) });
     f()
 }
 
@@ -780,6 +786,19 @@ mod tests {
                 assert_eq!(crate::with_kernel_legacy(legacy, super::brep_thread_settings), want);
                 assert_eq!(super::brep_thread_settings(), 0);
             });
+        });
+    }
+
+    /// A worker waiting inside its own work takes another thread's task: that one's cancel doesn't stop it, none set where
+    /// it was handed over, and is the worker's again after.
+    #[test]
+    fn a_task_taken_while_waiting_has_its_own_stop_state() {
+        let none = super::stop_state();
+        let cancelled = std::sync::atomic::AtomicBool::new(true);
+        crate::with_cancel(&cancelled, || {
+            assert!(super::kernel_should_break());
+            assert!(!super::with_stop_state(none, super::kernel_should_break));
+            assert!(super::kernel_should_break());
         });
     }
 }
