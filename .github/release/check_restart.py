@@ -5,6 +5,8 @@ the card's Restart button (found on the screen by its colour) is clicked; then t
 document reopened and be the one installed. Watched through the app's log (NOSHAPE_UPDATE_LOG, read by every build).
 The document holds a part and a drawing the previous release made (update_document.py): every feature has the same
 status after the update, and part and drawing are drawn the same, with a screenshot of each in the new version.
+With NOSHAPE_CHECK_RESTARTS=<n> (qa-os.yml) the app is closed and started n times while the update waits, before Restart:
+each time it must be ready again with the same download, not a new one (from 0.4.126 on; 0.4.125 downloads it again).
 The settings folder's `updates` is looked at too (updates_folder.py): old downloads gone, a user's files still there.
 
   python check_restart.py --want <version> --exe <installed program> --log <log> --doc <document> --shots <dir> -- <start command...>
@@ -17,7 +19,9 @@ the reason (also in the job summary) on any failure.
 import argparse
 import ctypes
 import os
+import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -261,6 +265,65 @@ except Exception as e:
 wait_for([f"found {args.want}", f"verified {args.want}"], args.find_minutes, stop=[f"refused {args.want}", "manual:"])
 say(f"verified; the card shows Restart: pressed {'at once, as users do' if not args.card_wait else f'after {args.card_wait:.0f} s'}")
 time.sleep(args.card_wait)
+
+
+
+def closed(pid, seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        if sys.platform == "win32":
+            r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=60)
+            gone = str(pid) not in r.stdout.split()
+        else:
+            try:
+                os.kill(pid, 0)
+                gone = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip().startswith("Z")
+            except ProcessLookupError:
+                gone = True
+        if gone:
+            return True
+        time.sleep(1)
+    return False
+
+
+def close_app():
+    """The running app, by the number in its own log: asked to close, ended by force if it doesn't within 20 s."""
+    pid = int(re.findall(r"^app (\d+): started ", read_log(), re.M)[-1])
+    for how in ("asked to close", "ended by force"):
+        force = how != "asked to close"
+        if sys.platform == "win32":
+            subprocess.run(["taskkill", "/PID", str(pid)] + (["/F"] if force else []), capture_output=True, timeout=60)
+        else:
+            os.kill(pid, signal.SIGKILL if force else signal.SIGTERM)
+        if closed(pid, 20):
+            say(f"app {pid} {how}")
+            return
+    fail(f"app {pid} doesn't close")
+
+
+def waiting_download():
+    d = updates_folder.folder()
+    names = [n for n in updates_folder.archives(args.want, args.exe) if os.path.isfile(os.path.join(d, n))]
+    return {n: (os.path.getsize(os.path.join(d, n)), os.stat(os.path.join(d, n)).st_mtime_ns, updates_folder.digest(os.path.join(d, n))) for n in names}
+
+
+for n in range(1, int(os.environ.get("NOSHAPE_CHECK_RESTARTS") or 0) + 1):
+    waits = waiting_download()
+    if not waits:
+        fail(f"no download of v{args.want} waits in {updates_folder.folder()}: {sorted(os.listdir(updates_folder.folder()))}")
+    close_app()
+    if waiting_download() != waits:
+        fail(f"closing the app changed the waiting download: {waits} before, {waiting_download()} after")
+    with open(os.path.join(args.shots, f"log-before-restart-{n}.txt"), "w", encoding="utf-8") as f:
+        f.write(read_log())
+    os.remove(args.log)
+    subprocess.Popen(start_cmd, env=env, stdin=subprocess.DEVNULL, start_new_session=sys.platform != "win32")
+    began = time.time()
+    wait_for(["started ", f"verified {args.want}"], args.find_minutes, stop=[f"refused {args.want}", "manual:"])
+    if waiting_download() != waits:
+        fail(f"restart {n}: v{args.want} was downloaded again: {waits} before, {waiting_download()} after")
+    say(f"restart {n} of the waiting update: ready again after {time.time() - began:.0f} s with the same download {', '.join(waits)}")
+    shot(f"waiting-{n}")
 
 # 4. Restart pressed: the button found on the screen, clicked until the app says it restarts.
 for attempt in range(6):
