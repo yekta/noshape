@@ -520,7 +520,7 @@ impl DrawingEditor {
                 .child(
                     noshape_ui::drawing_bar(28., 6.)
                         .child(noshape_ui::drawing_title(div().debug_selector(|| "dr-title".into()).child("Insert view")))
-                        .child(Button::new("div-close").ghost().child(crate::drawing_chrome::cancel_x(cx)).w(px(noshape_ui::setting_height(28.))).h(px(noshape_ui::setting_height(28.))).map(noshape_ui::pane_button).p_0().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(Button::new("div-close").ghost().child(crate::drawing_chrome::cancel_x(cx)).w(px(noshape_ui::setting_height(28.))).h(px(noshape_ui::setting_height(28.))).map(noshape_ui::pane_press).p_0().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.insert.chooser = None;
                             this.cancel(cx);
                         }))),
