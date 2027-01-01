@@ -10916,7 +10916,7 @@ impl SketchEditor {
     /// Paste sketch entities from clipboard JSON; the pasted entities are
     /// selected so they can be dragged or transformed into place.
     pub fn paste_clipboard(&mut self, data: &mut SketchData, text: &str) -> bool {
-        let Ok(v) = serde_json::from_str::<serde_json::Value>(text) else { return false };
+        let Ok(v) = noshape_model::deep_names::read_json::<serde_json::Value>(text.as_bytes()) else { return false };
         let Some(clip) = v.get("noshape_sketch_entities").and_then(|c| serde_json::from_value::<Sketch>(c.clone()).ok()) else { return false };
         let exprs: std::collections::BTreeMap<u32, ExprValue> = v.get("dimension_exprs").and_then(|e| serde_json::from_value(e.clone()).ok()).unwrap_or_default();
         // Live (behaviours "qa (2026-10-26, P2 sketch) Copy/paste inside a

@@ -6,6 +6,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## psui 01-01: a document that grows, and its reopening (user)
 
+- [x] (lands with this fix) P0 **DEEP-NAME-DOCUMENT-DOESNT-OPEN (psui)** (side: ours; found by psui 01-01 while timing reopenings; every release since v0.1.0, seen in the published 0.4.126) A document that refers to a face off which many features have each cut a piece (hollow bosses; plain holes and pins don't count) was saved without a word and never
+  opened again ("recursion limit exceeded"): each cut puts the face's name two levels deeper in the file, and our reader stops at 128, so some 57 cuts of one face were enough (a sketch on a plate with 60 bosses added one by one). Kept results failed the same way, so such a studio regenerated in full at every opening.
+  Now a name past 100 levels is written flat, the same name as before (references stay), and every reader (opening, versions, history, Undo, merge, copies, tabs moved, links, clipboard, kept results, CLI and MCP) also reads what older releases saved nested. Comparing, copying and dropping such a name no longer needs
+  the thread's stack. A damaged file still ends in a plain error, and a change that couldn't be read back is refused at the edit, with a message. Tests: crates/model-data/src/deep_names_tests.rs (130, 1,000 and 5,000 levels, on a 128 KB stack), crates/ops/tests/deep_names.rs (66 real cuts, then edits, a version, a merge, a copy, a moved tab).
 - [x] (lands with this fix) P1 **DOC-GROWS-BY-OPENING (psui)** (side: ours; the user, 01-01) Opening an 8 MB document with 414 parts made it 82 MB: the display kept for an instant reopening was written into the .noshape.
   Now it lies in the cache folder only (1 GB cap, as before), and the next save of a document takes old ones out and gives the room back: at once as it closes (up to 64 MB of content, about 0.3 s), else once it has been idle
   a moment; an edit stops that and goes first. Save as and Duplicate leave them behind too. The thumbnail stays. Price: on another machine, or after the cache was emptied, the first opening shows nothing until the regeneration

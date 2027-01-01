@@ -617,9 +617,14 @@ fn kind_name(debug: &str) -> String {
 /// A face or edge name with pattern copies traced back to the patterned
 /// original (`Role::Copy`), so all instances share it.
 fn pattern_root(n: &TopoName) -> TopoName {
-    match n {
-        TopoName::Face { role: Role::Copy { of, .. }, .. } => pattern_root(of),
-        TopoName::Edge { faces, ordinal } => TopoName::edge(Arc::new(pattern_root(&faces[0])), Arc::new(pattern_root(&faces[1])), *ordinal),
+    fn original(mut n: &TopoName) -> &TopoName {
+        while let TopoName::Face { role: Role::Copy { of, .. }, .. } = n {
+            n = of;
+        }
+        n
+    }
+    match original(n) {
+        TopoName::Edge { faces: [a, b], ordinal } => TopoName::edge(Arc::new(original(a).clone()), Arc::new(original(b).clone()), *ordinal),
         other => other.clone(),
     }
 }

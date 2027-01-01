@@ -20,6 +20,7 @@ pub mod compare;
 pub use noshape_model_data::configuration;
 pub use noshape_model_data::custom;
 pub mod demo;
+pub use noshape_model_data::deep_names;
 pub use noshape_model_data::default_names;
 pub mod demo_fab;
 pub mod display;

@@ -2782,7 +2782,7 @@ impl PartStudioView {
     /// and move them onto that plane.
     pub(super) fn paste_sketch_onto(&mut self, plane: Reference, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
-        let Ok(mut v) = serde_json::from_str::<serde_json::Value>(&text) else { return };
+        let Ok(mut v) = noshape_model::deep_names::read_json::<serde_json::Value>(text.as_bytes()) else { return };
         let Some(Ok(features)) = v.get_mut("noshape_features").map(|f| serde_json::from_value::<Vec<noshape_model::partstudio::Feature>>(f.take())) else { return };
         let sketches: Vec<_> = features.into_iter().filter(|f| f.type_id == "sketch").collect();
         if sketches.is_empty() {
@@ -2828,7 +2828,7 @@ impl PartStudioView {
     /// workflow-derived rows 29 / 30)" (b)). True when the clipboard holds one.
     pub(super) fn paste_part(&self, cx: &App) -> bool {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return false };
-        serde_json::from_str::<serde_json::Value>(&text).is_ok_and(|v| v.get("noshape_part").is_some())
+        noshape_model::deep_names::read_json::<serde_json::Value>(text.as_bytes()).is_ok_and(|v| v.get("noshape_part").is_some())
     }
 
     // ------------------------------------------------------------ dynamic suppression

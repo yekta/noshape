@@ -15,6 +15,7 @@
 //!   ordinal for multiple edges between the same faces.
 //! * Vertices are named by their sorted set of adjacent face names.
 
+pub use crate::deep_names::Look;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::sync::Arc;
@@ -94,7 +95,8 @@ pub enum Role {
     Datum(u32),
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+/// (Compared, hashed, written, read and dropped in [`crate::deep_names`].)
+#[derive(Clone)]
 pub enum TopoName {
     Face { feature: FeatureId, role: Role },
     /// One piece of a face that a later feature split.
@@ -153,23 +155,16 @@ impl TopoName {
     /// `self` with every face name `f` maps somewhere in it put in its place (through splits, an edge's or vertex's
     /// faces, a boundary's face); `None` when nothing in it maps.
     pub fn renamed(&self, f: &dyn Fn(&TopoName) -> Option<Arc<TopoName>>) -> Option<TopoName> {
-        if let Some(n) = f(self) {
-            return Some((*n).clone());
-        }
-        let re = |n: &Arc<TopoName>| n.renamed(f).map(Arc::new);
-        match self {
-            TopoName::Split { parent, by, ordinal } => re(parent).map(|p| TopoName::Split { parent: p, by: *by, ordinal: *ordinal }),
-            TopoName::Edge { faces: [a, b], ordinal } => {
-                let (x, y) = (re(a), re(b));
-                (x.is_some() || y.is_some()).then(|| TopoName::edge(x.unwrap_or_else(|| a.clone()), y.unwrap_or_else(|| b.clone()), *ordinal))
-            }
-            TopoName::Vertex { faces, ordinal } => {
-                let mapped: Vec<Option<Arc<TopoName>>> = faces.iter().map(re).collect();
-                mapped.iter().any(Option::is_some).then(|| TopoName::vertex(mapped.into_iter().zip(faces.iter()).map(|(m, o)| m.unwrap_or_else(|| o.clone())).collect(), *ordinal))
-            }
-            TopoName::Boundary { face, ordinal } => re(face).map(|x| TopoName::Boundary { face: x, ordinal: *ordinal }),
-            _ => None,
-        }
+        let mut any = false;
+        let new = Arc::new(self.clone()).remade(
+            |n| {
+                let to = f(n);
+                any |= to.is_some();
+                to.or_else(|| matches!(**n, TopoName::Face { .. } | TopoName::Wire { .. }).then(|| n.clone()))
+            },
+            |by| by,
+        );
+        any.then(|| (*new).clone())
     }
 
     /// Strip split wrappers: the original face this one came from.

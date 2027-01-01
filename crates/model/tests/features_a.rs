@@ -3330,11 +3330,12 @@ fn move_face_offset_keeps_references_by_occts_offset_names() {
     let res = t.ok();
     let b = &res.context.bodies[0];
     let (Reference::Face(top), Reference::Face(bottom)) = (face_with_normal(b, DVec3::Z), face_with_normal(b, -DVec3::Z)) else { panic!("faces") };
-    let Some(TopoName::Edge { faces: [x, y], ordinal }) = b.edges.iter().map(|n| (**n).clone()).find(|n| matches!(n, TopoName::Edge { faces: [x, y], .. } if ![x, y].iter().any(|f| ***f == top || ***f == bottom))) else { panic!("an upright edge") };
+    let upright = b.edges.iter().map(|n| (**n).clone()).find(|n| matches!(n, TopoName::Edge { faces: [x, y], .. } if ![x, y].iter().any(|f| ***f == top || ***f == bottom)));
+    let Some(TopoName::Edge { faces: [x, y], ordinal }) = &upright else { panic!("an upright edge") };
     let top_ref = face_with_normal(b, DVec3::Z);
     let m = t.add("moveFace", &[("moveFaces", q(vec![top_ref])), ("offsetDistance", e("5 mm"))]);
     let offset = |f: &std::sync::Arc<TopoName>| std::sync::Arc::new(TopoName::face(m, Role::Offset(f.clone())));
-    let edge = Reference::Edge(TopoName::edge(offset(&x), offset(&y), ordinal));
+    let edge = Reference::Edge(TopoName::edge(offset(x), offset(y), *ordinal));
     t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("1 mm"))]);
     let res = t.regen();
     let f = &res.display.features[3];

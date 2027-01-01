@@ -37,7 +37,7 @@ pub use convert::*;
 pub use query::{Ent, entity_type_of};
 pub use status::{feature_list_refs, feature_list_value};
 
-use crate::reference::{BodyId, FeatureId, Reference, Role, TopoName};
+use crate::reference::{BodyId, FeatureId, Look, Reference, Role, TopoName};
 use crate::regen::context::{Body, Context};
 use crate::regen::eval::{EvalCtx, FeatureError};
 use glam::{DMat4, DVec3};
@@ -913,27 +913,21 @@ pub fn op_marker(n: &TopoName) -> Option<FeatureId> {
 
 /// Rename a name created under `marker` so it belongs to `feature`.
 fn wrap_name(n: &Arc<TopoName>, marker: FeatureId, feature: FeatureId) -> Arc<TopoName> {
-    match &**n {
-        TopoName::Face { feature: f, .. } if *f == marker => Arc::new(TopoName::face(feature, Role::Generated(n.clone()))),
-        TopoName::Split { parent, by, ordinal } => {
-            let p = wrap_name(parent, marker, feature);
-            let by2 = if *by == marker { feature } else { *by };
-            if Arc::ptr_eq(&p, parent) && by2 == *by {
-                return n.clone();
-            }
-            Arc::new(TopoName::Split { parent: p, by: by2, ordinal: *ordinal })
-        }
-        TopoName::Wire { feature: f, source } if *f == marker => Arc::new(TopoName::Wire { feature, source: crate::reference::Source::Topo(Arc::new(TopoName::face(marker, Role::Generated(Arc::new(TopoName::Wire { feature: marker, source: source.clone() }))))) }),
-        _ => n.clone(),
-    }
+    let is = |n: &Arc<TopoName>| match &**n {
+        TopoName::Split { .. } => None,
+        TopoName::Face { feature: f, .. } if *f == marker => Some(Arc::new(TopoName::face(feature, Role::Generated(n.clone())))),
+        TopoName::Wire { feature: f, source } if *f == marker => Some(Arc::new(TopoName::Wire { feature, source: crate::reference::Source::Topo(Arc::new(TopoName::face(marker, Role::Generated(Arc::new(TopoName::Wire { feature: marker, source: source.clone() }))))) })),
+        _ => Some(n.clone()),
+    };
+    n.remade(is, |f| if f == marker { feature } else { f })
 }
 
 fn mentions(n: &TopoName, marker: FeatureId) -> bool {
-    match n {
-        TopoName::Face { feature, .. } | TopoName::Wire { feature, .. } => *feature == marker,
-        TopoName::Split { parent, by, .. } => *by == marker || mentions(parent, marker),
-        _ => false,
-    }
+    n.look(|n| match n {
+        TopoName::Face { feature: f, .. } | TopoName::Wire { feature: f, .. } | TopoName::Split { by: f, .. } if *f == marker => Look::Found,
+        TopoName::Split { .. } => Look::Inside,
+        _ => Look::Past,
+    })
 }
 
 /// The bits of operation bodies' ids per operation of one feature. Two

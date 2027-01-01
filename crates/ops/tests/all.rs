@@ -8,6 +8,7 @@ mod bool_sweep;
 mod config_dir;
 mod coverage;
 mod crop_fixtures;
+mod deep_names;
 mod derived_mirror;
 mod drawing_drawn_by;
 mod dx_perf;

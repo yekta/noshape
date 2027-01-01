@@ -5,7 +5,7 @@ use super::context::{Body, BodyReads, Context, LookupKind, SketchResult, face_ke
 use crate::display::{BodyKind, PlaneFrame};
 use crate::naming::{FaceNamingInput, HistRecord, Kind, Name, Relation, ShapeNames, name_faces};
 use crate::params::{NumKind, ParamValue, ParamValues};
-use crate::reference::{BodyId, FeatureId, Reference, Role, Source, TopoName};
+use crate::reference::{BodyId, FeatureId, Look, Reference, Role, Source, TopoName};
 use glam::{DMat4, DVec2, DVec3};
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
@@ -321,17 +321,15 @@ pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamS
     /// Whether every face `n` is named after comes from this studio's features
     /// (sketch and wire-body curves are left alone).
     fn own_topo(n: &TopoName, own: &dyn Fn(FeatureId) -> bool) -> bool {
-        match n {
+        !n.look(|n| match n {
             // A deleted feature's too (live ce438-delete-extrude-key: Fillet 1 on a deleted Extrude's edge, "1 missing
             // selection"): a plain id. Not a synthetic one (an Assembly context's, a sheet metal flat's), whose faces
             // live outside the studio's bodies.
-            TopoName::Face { feature, .. } => own(*feature) || (feature.0 != 0 && feature.0 >> 48 == 0),
-            TopoName::Split { parent, .. } => own_topo(parent, own),
-            TopoName::Edge { faces, .. } => faces.iter().all(|f| own_topo(f, own)),
-            TopoName::Vertex { faces, .. } => !faces.is_empty() && faces.iter().all(|f| own_topo(f, own)),
-            TopoName::Boundary { face, .. } => own_topo(face, own),
-            TopoName::Wire { .. } => false,
-        }
+            TopoName::Face { feature, .. } if own(*feature) || (feature.0 != 0 && feature.0 >> 48 == 0) => Look::Past,
+            TopoName::Face { .. } | TopoName::Wire { .. } => Look::Found,
+            TopoName::Vertex { faces, .. } if faces.is_empty() => Look::Found,
+            _ => Look::Inside,
+        })
     }
     let found = |kind: LookupKind, n: &TopoName, any: &dyn Fn(&Body) -> bool| {
         ctx.bodies.note_lookup(kind, n);

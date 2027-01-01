@@ -127,7 +127,7 @@ pub fn merge_tabs(s: &Session, from: MicroversionId, restore: bool) -> Result<Me
     let ours = s.head()?;
     let base = if restore { from } else { store.merge_base(ours, from)?.ok_or_else(|| anyhow::anyhow!("These workspaces share no history."))? };
     let (bb, ob, tb) = (store.read_all(base)?, store.read_all(ours)?, store.read_all(from)?);
-    let tab_of = |m: &BTreeMap<String, Vec<u8>>, n: &str| m.get(n).and_then(|b| serde_json::from_slice::<Tab>(b).ok());
+    let tab_of = |m: &BTreeMap<String, Vec<u8>>, n: &str| m.get(n).and_then(|b| noshape_model::deep_names::read_json::<Tab>(b).ok());
     // The target's tab order as its tab bar shows it (live 49-merge-dialog: Part Studio 1 / Variable Studio 1 /
     // Assembly 1), then tabs only in the source.
     let current = &s.doc;

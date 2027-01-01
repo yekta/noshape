@@ -51,7 +51,7 @@ pub(crate) fn store_sheet(shelf: &cache::Shelf, key: &str, built: &BuiltSheet) -
 }
 
 pub(crate) fn load_sheet(shelf: &cache::Shelf, key: &str) -> Option<BuiltSheet> {
-    serde_json::from_slice(&cache::load::<Vec<u8>>(shelf, key)?).ok()
+    noshape_model::deep_names::read_json(&cache::load::<Vec<u8>>(shelf, key)?).ok()
 }
 
 impl DrawingEditor {

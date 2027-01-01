@@ -1,7 +1,7 @@
 //! A curved extruded side's edges as live lists them (live2 hm1227-asm-mc-spline-sides, thirteen parts): which comes first
 //! and which way each runs. A mate connector on the side takes the first one's middle, away from the others.
 
-use crate::reference::{Reference, Role, Source, TopoName};
+use crate::reference::{Look, Reference, Role, Source, TopoName};
 use crate::regen::context::{Body, Context};
 use crate::regen::eval::EvalCtx;
 use glam::DVec3;
@@ -37,15 +37,21 @@ struct SideEdge<'a> {
 
 /// The cap a face is, or a fillet or chamfer on that cap's edge comes from.
 fn cap_of(face: &TopoName) -> Option<Cap> {
-    match face.root() {
-        TopoName::Face { role: Role::CapStart(_), .. } => Some(Cap::Start),
-        TopoName::Face { role: Role::CapEnd(_), .. } => Some(Cap::End),
-        TopoName::Face { role: Role::Blend(edge), .. } => match edge.root() {
-            TopoName::Edge { faces, .. } => faces.iter().find_map(|f| cap_of(f)),
-            _ => None,
-        },
-        _ => None,
-    }
+    let mut cap = None;
+    face.look(|n| match n {
+        TopoName::Face { role: Role::CapStart(_), .. } => {
+            cap = Some(Cap::Start);
+            Look::Found
+        }
+        TopoName::Face { role: Role::CapEnd(_), .. } => {
+            cap = Some(Cap::End);
+            Look::Found
+        }
+        TopoName::Face { role: Role::Blend(edge), .. } if matches!(edge.root(), TopoName::Edge { .. }) => Look::Inside,
+        TopoName::Split { .. } | TopoName::Edge { .. } => Look::Inside,
+        _ => Look::Past,
+    });
+    cap
 }
 
 fn side_edges(body: &Body, face: usize) -> Option<Vec<SideEdge<'_>>> {

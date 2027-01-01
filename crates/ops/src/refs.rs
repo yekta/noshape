@@ -95,7 +95,7 @@ fn topo_parse(kind: &str, s: &str) -> Option<TopoName> {
         return SHORT_IDS.lock().unwrap_or_else(|e| e.into_inner()).get(&format!("{kind}:{}", s.to_ascii_lowercase())).cloned().flatten();
     }
     let raw = miniz_oxide::inflate::decompress_to_vec(&b64_decode(s)?).ok()?;
-    serde_json::from_slice(&raw).ok()
+    noshape_model::deep_names::read_json(&raw).ok()
 }
 
 /// The short face, edge and vertex ids in `v` (nested anywhere) this process doesn't know yet.

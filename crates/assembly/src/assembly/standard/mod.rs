@@ -90,15 +90,9 @@ fn eye_aliases(ctx: &mut crate::regen::context::Context) {
         };
         Some(TopoName::Face { feature: *feature, role })
     }
-    fn whole(n: &TopoName) -> &TopoName {
-        match n {
-            TopoName::Split { parent, .. } => whole(parent),
-            n => n,
-        }
-    }
     let Some(b) = ctx.bodies.iter().next().cloned() else { return };
     let faces = b.shape.faces();
-    let named = |is: &dyn Fn(&Surface, &TopoName) -> bool| faces.iter().zip(b.faces.iter()).find(|(f, n)| f.face_surface().is_ok_and(|s| is(&s, whole(n)))).map(|(_, n)| n.clone());
+    let named = |is: &dyn Fn(&Surface, &TopoName) -> bool| faces.iter().zip(b.faces.iter()).find(|(f, n)| f.face_surface().is_ok_and(|s| is(&s, n.root()))).map(|(_, n)| n.clone());
     let flat = |start: bool| named(&|s, n| matches!((s, n), (Surface::Plane(p), TopoName::Face { role: Role::Generated(x), .. }) if p.normal.y.abs() > 0.5 && matches!(&**x, TopoName::Face { role, .. } if cap(role, start))));
     let (Some(hole), Some(ball), Some(round), Some(chamfer), Some(end), Some(start_flat), Some(end_flat)) = (
         named(&|s, _| matches!(s, Surface::Cylinder { axis, .. } if axis.y.abs() > 0.5)),
@@ -111,7 +105,7 @@ fn eye_aliases(ctx: &mut crate::regen::context::Context) {
     ) else {
         return;
     };
-    let round = Arc::new(whole(&round).clone());
+    let round = Arc::new(round.root().clone());
     let mut shank: Vec<(f64, Name)> = Vec::new();
     for (f, n) in faces.iter().zip(b.faces.iter()) {
         if let (Ok(Surface::Cylinder { axis, .. }), Ok(bb)) = (f.face_surface(), f.bounding_box(false))
@@ -125,7 +119,7 @@ fn eye_aliases(ctx: &mut crate::regen::context::Context) {
     // The old plate's faces, a letter each: its rim, sides, bottom (two pieces) and two flats, the hole; the shank's top
     // disc, three pieces, chamfer and end.
     let curve = |of: &Name, entity: u32| {
-        with_role(whole(of), &|r| match r {
+        with_role(of.root(), &|r| match r {
             Role::Side(Source::Sketch { sketch, segment, .. }) => Some(Role::Side(Source::Sketch { sketch: *sketch, entity, segment: *segment })),
             _ => None,
         })
@@ -135,7 +129,7 @@ fn eye_aliases(ctx: &mut crate::regen::context::Context) {
             Some(Source::Region { sketch, .. }) => Some(Source::Region { sketch: *sketch, key: vec![0, 2, 7, 12, 18, 24] }),
             _ => None,
         };
-        with_role(whole(of), &|r| match r {
+        with_role(of.root(), &|r| match r {
             Role::CapStart(s) => region(s).map(|s| Role::CapStart(Some(s))),
             Role::CapEnd(s) => region(s).map(|s| Role::CapEnd(Some(s))),
             _ => None,

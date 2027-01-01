@@ -4942,9 +4942,10 @@ impl<'a> Translator<'a> {
             .filter_map(|f| f["id"].as_str())
             .filter(|id| {
                 let Some(Reference::Face(n)) = crate::refs::parse_str(id) else { return false };
-                let TopoName::Face { role: Role::Copy { instance, of }, .. } = unsplit(&n) else { return false };
-                instance == code
-                    && matches!(unsplit(&of), TopoName::Face { feature, ref role } if feature.to_string() == extrude && matches!((role, is_start), (Role::CapStart(_), true) | (Role::CapEnd(_), false)))
+                let copy = unsplit(&n);
+                let TopoName::Face { role: Role::Copy { instance, of }, .. } = &copy else { return false };
+                *instance == code
+                    && matches!(&unsplit(of), TopoName::Face { feature, role } if feature.to_string() == extrude && matches!((role, is_start), (Role::CapStart(_), true) | (Role::CapEnd(_), false)))
             })
             .map(str::to_string)
             .collect();
@@ -4972,13 +4973,12 @@ impl<'a> Translator<'a> {
         }
         let code = self.copy_code(pattern, index);
         fn back(n: &TopoName, code: u32) -> TopoName {
-            match n {
-                TopoName::Face { role: Role::Copy { instance, of }, .. } if *instance == code => (**of).clone(),
-                TopoName::Split { parent, by, ordinal } => TopoName::Split { parent: Arc::new(back(parent, code)), by: *by, ordinal: *ordinal },
-                TopoName::Edge { faces: [a, b], ordinal } => TopoName::edge(Arc::new(back(a, code)), Arc::new(back(b, code)), *ordinal),
-                TopoName::Vertex { faces, ordinal } => TopoName::vertex(faces.iter().map(|f| Arc::new(back(f, code))).collect(), *ordinal),
-                other => other.clone(),
-            }
+            let is = |n: &Arc<TopoName>| match &**n {
+                TopoName::Face { role: Role::Copy { instance, of }, .. } if *instance == code => Some(of.clone()),
+                TopoName::Split { .. } | TopoName::Edge { .. } | TopoName::Vertex { .. } => None,
+                _ => Some(n.clone()),
+            };
+            (*Arc::new(n.clone()).remade(is, |f| f)).clone()
         }
         let name = |r: Reference| match r {
             Reference::Face(n) | Reference::Edge(n) | Reference::Vertex(n) => Some(n),

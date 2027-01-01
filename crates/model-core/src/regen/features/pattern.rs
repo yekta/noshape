@@ -36,7 +36,7 @@
 use super::helpers_a::*;
 use crate::display::BodyKind;
 use crate::naming::Name;
-use crate::reference::{BodyId, FeatureId, Reference, Role, Source, TopoName};
+use crate::reference::{BodyId, FeatureId, Look, Reference, Role, TopoName};
 use crate::regen::context::{Body, Connector, SketchResult};
 use crate::regen::eval::{EffectiveFeature, EvalCtx, FResult, FeatureError, NamedShape, err, err_at, kernel_plane, transform_frame};
 use glam::{DMat4, DQuat, DVec3, DVec4};
@@ -1926,83 +1926,25 @@ struct Renamer {
 
 impl Renamer {
     fn contains(&self, n: &TopoName) -> bool {
-        match n {
-            TopoName::Face { feature, role } => *feature == self.tmp || self.role_contains(role),
-            TopoName::Split { parent, by, .. } => *by == self.tmp || self.contains(parent),
-            TopoName::Edge { faces, .. } => faces.iter().any(|f| self.contains(f)),
-            TopoName::Vertex { faces, .. } => faces.iter().any(|f| self.contains(f)),
-            TopoName::Wire { feature, source } => *feature == self.tmp || self.source_contains(source),
-            TopoName::Boundary { face, .. } => self.contains(face),
-        }
-    }
-    fn role_contains(&self, r: &Role) -> bool {
-        match r {
-            Role::Side(s) | Role::Profile(s) => self.source_contains(s),
-            Role::CapStart(s) | Role::CapEnd(s) => s.as_ref().is_some_and(|s| self.source_contains(s)),
-            Role::Blend(n) | Role::Generated(n) | Role::Offset(n) | Role::Copy { of: n, .. } => self.contains(n),
-            Role::New(_) | Role::Datum(_) => false,
-        }
-    }
-    fn source_contains(&self, s: &Source) -> bool {
-        matches!(s, Source::Topo(n) if self.contains(n))
+        n.look(|n| match n {
+            TopoName::Face { feature: f, .. } | TopoName::Wire { feature: f, .. } | TopoName::Split { by: f, .. } if *f == self.tmp => Look::Found,
+            _ => Look::Inside,
+        })
     }
 
     /// The name the seed feature would give: `tmp` replaced by the seed id.
     fn to_seed(&self, n: &Name) -> Name {
-        if !self.contains(n) {
-            return n.clone();
-        }
-        Arc::new(match &**n {
-            TopoName::Face { feature, role } => TopoName::Face { feature: if *feature == self.tmp { self.seed } else { *feature }, role: self.map_role(role, true) },
-            TopoName::Split { parent, by, ordinal } => TopoName::Split { parent: self.to_seed(parent), by: if *by == self.tmp { self.seed } else { *by }, ordinal: *ordinal },
-            TopoName::Edge { faces: [a, b], ordinal } => TopoName::edge(self.to_seed(a), self.to_seed(b), *ordinal),
-            TopoName::Vertex { faces, ordinal } => TopoName::vertex(faces.iter().map(|f| self.to_seed(f)).collect(), *ordinal),
-            TopoName::Wire { feature, source } => TopoName::Wire { feature: if *feature == self.tmp { self.seed } else { *feature }, source: self.map_source(source, true) },
-            TopoName::Boundary { face, ordinal } => TopoName::Boundary { face: self.to_seed(face), ordinal: *ordinal },
-        })
+        n.remade(|_| None, |f| if f == self.tmp { self.seed } else { f })
     }
 
     /// Final instance name: faces created by `tmp` become
     /// `Copy { instance, of: <seed name> }` of the pattern feature.
     fn rename(&self, n: &Name) -> Name {
-        if !self.contains(n) {
-            return n.clone();
-        }
-        Arc::new(match &**n {
-            TopoName::Face { feature, role } if *feature == self.tmp => {
-                let of = Arc::new(TopoName::Face { feature: self.seed, role: self.map_role(role, true) });
-                TopoName::Face { feature: self.pattern, role: Role::Copy { instance: self.code, of } }
-            }
-            TopoName::Face { feature, role } => TopoName::Face { feature: *feature, role: self.map_role(role, false) },
-            TopoName::Split { parent, by, ordinal } => TopoName::Split { parent: self.rename(parent), by: if *by == self.tmp { self.pattern } else { *by }, ordinal: *ordinal },
-            TopoName::Edge { faces: [a, b], ordinal } => TopoName::edge(self.rename(a), self.rename(b), *ordinal),
-            TopoName::Vertex { faces, ordinal } => TopoName::vertex(faces.iter().map(|f| self.rename(f)).collect(), *ordinal),
-            TopoName::Wire { feature, source } => TopoName::Wire { feature: if *feature == self.tmp { self.pattern } else { *feature }, source: self.map_source(source, false) },
-            TopoName::Boundary { face, ordinal } => TopoName::Boundary { face: self.rename(face), ordinal: *ordinal },
-        })
-    }
-
-    fn map_name(&self, n: &Name, seed: bool) -> Name {
-        if seed { self.to_seed(n) } else { self.rename(n) }
-    }
-    fn map_source(&self, s: &Source, seed: bool) -> Source {
-        match s {
-            Source::Topo(n) => Source::Topo(self.map_name(n, seed)),
-            other => other.clone(),
-        }
-    }
-    fn map_role(&self, r: &Role, seed: bool) -> Role {
-        match r {
-            Role::Side(s) => Role::Side(self.map_source(s, seed)),
-            Role::Profile(s) => Role::Profile(self.map_source(s, seed)),
-            Role::CapStart(s) => Role::CapStart(s.as_ref().map(|s| self.map_source(s, seed))),
-            Role::CapEnd(s) => Role::CapEnd(s.as_ref().map(|s| self.map_source(s, seed))),
-            Role::Blend(n) => Role::Blend(self.map_name(n, seed)),
-            Role::Generated(n) => Role::Generated(self.map_name(n, seed)),
-            Role::Offset(n) => Role::Offset(self.map_name(n, seed)),
-            Role::Copy { instance, of } => Role::Copy { instance: *instance, of: self.map_name(of, seed) },
-            other => other.clone(),
-        }
+        let is = |n: &Name| {
+            let made = matches!(**n, TopoName::Face { feature, .. } if feature == self.tmp);
+            made.then(|| Arc::new(TopoName::Face { feature: self.pattern, role: Role::Copy { instance: self.code, of: self.to_seed(n) } }))
+        };
+        n.remade(is, |f| if f == self.tmp { self.pattern } else { f })
     }
 
     fn body_id(&self, id: &BodyId) -> BodyId {
@@ -2064,7 +2006,11 @@ pub fn instance_references(ctx: &crate::regen::context::Context, params: &crate:
                         }
                         // (Or a face an operation since made of it: the instance's tool merged by the pattern.)
                         fn made_of(x: &TopoName, m: &TopoName) -> bool {
-                            x == m || matches!(x, TopoName::Face { role: Role::Generated(inner), .. } if made_of(inner, m))
+                            x.look(|x| match x {
+                                x if x == m => Look::Found,
+                                TopoName::Face { role: Role::Generated(_), .. } => Look::Inside,
+                                _ => Look::Past,
+                            })
                         }
                         // (Else the one edge where a face the instance made meets the same face of the part, which each
                         // instance splits anew: a rib's foot.)
