@@ -30,21 +30,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-01 09:30 UTC; older history: git log of this file)
-- **FIRST: P0 DEEP-NAME-DOCUMENT-DOESNT-OPEN, for the cut at 16:57 UTC today** (lead 08:43). About 57 cuts of one face that a sketch or feature names make a document impossible to open (two JSON levels a cut, the reader stops at 128;
-  every release since v0.1.0, seen in 0.4.126). Branch **psui-deepnames** (worktree psui-varuser, parked, one commit, tag psui-deeppre): names past 100 levels are written flat, every reader also reads the old nested text, a change that
-  couldn't be read back is refused while saving (12 to 30 ms on a 17.8 MB tab). Clippy clean. Runs: dn1 on ymini (own tests, must-fails), then dn2a (ymini) and dn2b (ymini2): whole suites (psui-scratch/dn*.sh); proof4.sh on vibe2
-  (~/tmp/psui/slow/p4/log: two files that don't open today, and reopening times). Then it lands alone. The user's ESP32 document: 18 of 128 levels, kept results 45.
-- **THEN the user's P1 of 01-01 (a document grows by being opened and edited; private document: this machine and vibe2 only, mode-700 copies in vibe2 ~/tmp/psui/esp, local psui-scratch/esp32; the brief is in the lead's relay folder
-  of 01-01).** One stack, each parked as parked/<branch>, landing one at a time from the bottom:
-  1. Display picture out of the file: on main f5634ce80f (09:09 UTC).
-  2. **psui-quitland** dfaa3c9419 (closing, Quit, an update's restart, a log-out during a regeneration is no crash): in the land queue since 09:17 UTC. Afterwards one run of the real app (psui-scratch/slow/realquit.py with /root/green/noshape).
-  3. **psui-older** ad25c940d9: an edit adds only what it changed (store/src/older.rs; the lead's conditions a to e, no new version number). The check with the published 0.4.126 is accepted. Waits for esp4 (ymini). Then rebase (the stack still
-     stands on psui-quitmark: `git rebase --update-refs --onto origin/main psui-quitmark psui-keep`).
-  4. **psui-picture** fff7d8094b: equal meshes once, compression that sees far repeats, at most 256 MB of meshes in a kept picture. Tests and must-fails in esp4; sizes and times to be measured.
-  5. **psui-keep** f7cfe7de57, a TRIAL, not to land before the lead has the estimate (size, load time, risk, server and Mac figure): results of documents with custom features are kept. vibe2, first / second opening: main 214 / 96 s, trial
-     344 (loaded host) / 13.4 s, store 545 MB. Mac figures: esp5 (ymini, after esp4).
-  Ticket rows: psui-scratch/rows-{older,picture}.md; release lines are in release-lines.md. Delete before landing: ck*.sh in both worktrees, crates/store/examples/convert.rs in psui-older.
+## NOW (01-01 12:50 UTC; older history: git log of this file)
+- **Release 0.4.127 is cut at 16:57 UTC today** (release/v0.4.127, CI run 53138660524). It holds the P0 DEEP-NAME-DOCUMENT-DOESNT-OPEN (main 848ec301) and its Windows test fix (c615ad77c6; for main queued as 0277ccf5). qa writes at once if the 261
+  documents or the private ones show something. vibe2's run with the open-files probe (/tmp/psui-dnfix.out): a file still open after the close is told to the lead AT ONCE.
+- **The lead's order of 01-01 11:50 (verbatim in psui-scratch/next-1145.md), each landing alone:**
+  1. **psui-keep** 4b7699cffb (kept results, alone on main 8805f5c33c; worktree psui-handoff, parked): documents with custom features reopen from the store (383 features: 96.4 -> 13.4 s; store 194 -> 545 MB); every key covers what the
+     result was made from. Made-up board of 123 features on ymini: 0.4.126 1.15 s at every opening; now the first 4.03 s with the writing at the CLI's exit, then 0.09 s. Waits for esp7 (ymini: must-fails, 261 public documents from the
+     store against fresh) and the same over the private documents (vibe2 only). Before landing: psui-scratch/tk-keep.py on TICKETS.md, suites of custom, featurescript, model-core, model, ops, assembly.
+  2. **psui-oldpic** (the earlier version's picture after an update; worktree psui-oldpic, not committed yet): found by the saved state of the document, not by our types. Before, it stood in after about 4 of 13 updates and never for a
+     studio with a pattern; now after 10 or 11. Works from the second update on. Lint runs; then pu1.sh on ymini, and one real old-build / new-build check.
+  3. **psui-older** 112d4d0bcf (an edit adds only what it changed, no new version number), then **psui-copyfresh** 601d9a3914 (Copy workspace starts a fresh history, as live; docs/AGENT_API.md to be regenerated). cp1.sh on ymini.
+  4. **psui-rounds** 26c7b8f9e8 (results kept about every 10 s of a rebuild): esp8.sh on ymini, then the 2 % measurement. Lands in this place.
+  5. **psui-picture** 675aa322fc (equal meshes once, a size bound): its format must become NSDISP04, with readers for the older ones, since psui-oldpic takes NSDISP03.
+  6. The fingerprint (P2): findings in psui-scratch/next-1100.md.
+  Private copies: vibe2 ~/tmp/psui/esp, local psui-scratch/esp32 (mode 700); delete when done. Ticket rows psui-scratch/rows-*.md, release lines release-lines.md. Delete before landing: ck*.sh, crates/store/examples/convert.rs (vibe2's copy).
+- **After these:** the stack. Its tip is now psui-asmmenu 53b0666474 (cw57a was all red for the right reason; its six product and test faults are mended, cw58.sh proves them on ymini). spark builds its app (/tmp/psui-sparkb.out), then drw7/dr7.sh a b c d.
+- **New, P2, after the ordered work:** WIN-CLOSED-DOCUMENT-FILE-STAYS-IN-USE (qa, Windows only).
 - **Snap mode rule settled 01-01** (behaviours.md 58286): adbfd94ab3 and bc357461f8 may land with the stack.
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
