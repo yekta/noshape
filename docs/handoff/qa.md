@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-01 06:00)
+# QA handoff (agent qa; current state only, updated 2027-01-01 06:13)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,15 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-01 06:00 UTC)
+## START HERE (2027-01-01 06:13 UTC)
 
 - **0.4.126: GO given 02:27 for eaacedfc81; tagged v0.4.126, release run 53076865795.** Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
   measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
-- **0.4.126 is published (05:39:58). Checked:** in-app update from 0.4.125 (run 53095997466) and 0.4.124 (53096118093) on Windows, Linux and macOS, old downloads
-  gone, the user's files kept; a waiting download survives two restarts on Linux (main 673c1110 against the real feed, compat/updwait-0.4.126.log).
-  - Waiting: the install on ymini2 (first in line for its slot; compat/rel-0.4.126-mac.log, ends MACINST-DONE). Its result goes to the lead in one message
-    (Gatekeeper, fresh, over 0.4.124 and 0.4.125, saved document). If it still waits at 07:00, tell the lead.
-  - `TIDY_FROM` = 0.4.126 in .github/release/updates_folder.py: cc25bee0d9, in the land queue.
+- **0.4.126 is published (05:39:58) and its install and update checks are done.** In-app update from 0.4.125 (run 53095997466) and 0.4.124 (53096118093) on Windows,
+  Linux and macOS, old downloads gone, the user's files kept; a waiting download survives two restarts on Linux (main 673c1110 against the real feed). Mac install
+  (compat/rel-0.4.126-mac.log): Gatekeeper, fresh, over 0.4.124 and 0.4.125 good. Its NO-GO was false: the part's picture had to be the same to the byte.
+  - `bin/relopen.py` now compares the body itself and allows 3 of 255 colour steps (lead), with the count of pixels printed; a body 0.01 mm taller and one face in another
+    colour were both caught on the Mac.
+  - **For look (ao.wgsl, 0.4.125 -> 0.4.126):** a 60 x 40 x 15 mm plate with an 18 mm hole, isometric, 800 x 600, CLI on the Mac: 6943 of 480000 pixels differ, by at most 2 of 255,
+    every one brighter in 0.4.126. Pictures: /root/qa-scratch/compat/relopen126/old.png and new.png.
+  - The release check fails on a download left behind since ebb9046601.
 - **For 0.4.127's checks (lead 01-01):** the waiting download over two restarts with the RELEASE program 0.4.126 on macOS and Windows (Linux too: `bin/updwait.sh`).
 - **The 44 dialogs in New (dab6101274; newlook/dsg/a125-new.txt): 33 match live, the other 11 gone through 01-01.**
   - Tickets: doc-tab-manager-search (TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK, P3 design), cl100-picked-frames (PLAYER-CUT-LIST-TOOL-TAKES-THE-STRIP-BUTTON-NEW-LOOK, P3 psui:
@@ -34,7 +37,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - **The lead's order of 01-01 04:5x, in this order:**
   1. The test player's Cut list button in New: branch agent/qa-cutlist (worktree noshape-wt/qa-cutlist, crates/app/src/ui_script.rs, one unit test), on skasm's
      agent/skasm-rest. `/root/qa-scratch/cutlist/t.sh` runs the test without and with the fix, then clippy. skasm sends its new sha before it lands: rebase on that,
-     land after it. Then `bin/afterplayer.sh <sha8> 46x cut` (the 46 recordings in New, about an hour), and tick the ticket.
+     land after it (e7f4f2606b, tests and clippy green 06:07). Then some Classic takes as well (tools are matched to buttons earlier than before), `bin/afterplayer.sh <sha8> 46x cut` (the 46 recordings in New, about an hour), and tick the ticket.
   2. Ready, each tried on one group or recording: `bin/foldrun.sh <sha8 of rel/cli-*>` once agent/skasm-freepart is on main (0.4.125: 14 of 30 groups folded);
      `bin/afterplayer.sh <sha8> 46x perp` once skasm-rest is on main (sk552 and hs442, three times each, New and Classic; f0818dd1 shows sk552's and
      cl100-qty's fault in New only, as known). skasm ticks both tickets from my results.
