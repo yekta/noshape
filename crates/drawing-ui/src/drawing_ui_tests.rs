@@ -5240,6 +5240,43 @@ fn in_the_new_look_a_notes_fields_end_in_line(cx: &mut TestAppContext) {
     assert!((panel.right() - height.right() - pad).abs() <= px(1.), "{height:?} in {panel:?}");
 }
 
+/// Note: a font, a height and a shape that are set have the text's own colour, as only a placeholder is grey.
+#[gpui::test]
+fn in_the_new_look_a_notes_values_are_not_grey(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_notes_values_are_not_grey", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "note-values");
+    real_sheet(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_note_panel(None, [100.0, 100.0], w, cx))).unwrap();
+    draw(cx, window);
+    let inks = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap();
+    for id in ["note-font", "note-height", "note-flag-shape"] {
+        let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+        let (text, _, color) = inks.iter().find(|(text, at, _)| !text.trim().is_empty() && field.contains(&at.center())).unwrap_or_else(|| panic!("{id}: no value"));
+        assert_eq!(*color, noshape_ui::role::text_primary().into(), "{id}: {text:?}");
+    }
+}
+
+/// Surface finish stands on the same ground as the other dialogs, and its type starts where a dropdown's value does.
+#[gpui::test]
+fn in_the_new_look_surface_finish_is_a_dialog_as_the_others(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_surface_finish_is_a_dialog_as_the_others", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "sf-ground");
+    real_sheet(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_surface_finish_panel(None, [100.0, 100.0], "3.2", &Default::default(), w, cx))).unwrap();
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (panel, kind) = (at("dr-panel"), at("dr-sf-type"));
+    let (scale, quads, inks) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let grounds: Vec<_> = quads.iter().filter(|q| q.bounds == panel.scale(scale)).filter_map(|q| q.background.as_solid()).filter(|fill| fill.a > 0.).collect();
+    assert_eq!(grounds, [noshape_ui::form_fill()]);
+    let name = inks.iter().find(|(text, at, _)| !text.is_empty() && kind.contains(&at.center())).expect("the type's name").1;
+    assert!((name.left() - kind.left() - px(noshape_ui::t().select.left)).abs() <= px(1.), "{name:?} in {kind:?}");
+}
+
 /// Table: Rows and Columns end the dialog's own room before its edge.
 #[gpui::test]
 fn in_the_new_look_the_table_tools_fields_reach_its_side(cx: &mut TestAppContext) {

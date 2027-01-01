@@ -536,7 +536,7 @@ impl DrawingEditor {
                 .px(noshape_ui::spaced(3.))
                 .map(noshape_ui::input_box)
                 // Live: the text fields are 14 px `#555` (dom/drawing-dimension-edit-dialog.txt).
-                .text_color(noshape_ui::role::text_label())
+                .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
                 .child(input);
             match w {
                 Some(w) => b.w(px(w)),
