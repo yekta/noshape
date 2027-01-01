@@ -2572,7 +2572,6 @@ impl PartStudioView {
             // graphics area's bottom-right corner (2 px above its bottom) until moved, over the panel strip and the
             // measure buttons.
             .w(noshape_ui::measure_width())
-            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::form_edge)
             .text_color(noshape_ui::role::text_primary())
             .child(noshape_ui::form_header().child(crate::ui::panel_title(MEASURE, noshape_ui::form_title(div()).h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
