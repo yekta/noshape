@@ -324,19 +324,34 @@ fn a_double_clicked_value_edits_all_selected_esc_reverts_a_click_away_commits(cx
 /// edited; no header is grey once nothing in the table has the keyboard.
 #[gpui::test]
 fn the_focused_cells_column_header_turns_grey(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_focused_cells_column_header_turns_grey", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = studio(cx, "header-focus");
     cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
     let active = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).active_column(w)).unwrap();
+    // The headers drawn in the focused column's fill (a header's size, not a line in the same colour).
+    let filled = |cx: &mut TestAppContext| {
+        let on = gpui_kit::Background::from(noshape_ui::role::surface_table_head_on());
+        let shapes = gpui_kit::VisualTestContext::from_window(window, cx).filled_shapes();
+        shapes.into_iter().filter(|(b, fill)| *fill == on && b.size.height > px(12.) && b.size.width > px(30.)).map(|s| s.0).collect::<Vec<_>>()
+    };
+    assert!(filled(cx).is_empty(), "{:?}", filled(cx));
     assert_eq!(active(cx), None, "nothing focused");
     let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("vs-val-0").expect("the value cell").center();
     click_at(cx, window, at, 1);
     assert_eq!(active(cx), Some(2), "a click on w's value: the Value header");
+    let value = filled(cx);
+    assert!(value.len() == 1 && value[0].left() < at.x && at.x < value[0].right() && value[0].bottom() < at.y, "filled over the cell: {value:?} {at:?}");
     keys(cx, window, &["enter"]);
     assert_eq!(cx.update(|cx| view.read(cx).cell_editing.clone()), Some("e0".into()), "Enter edits it");
     assert_eq!(active(cx), Some(2), "still the Value header while edited");
+    assert_eq!(filled(cx), value);
     keys(cx, window, &["escape", "left"]);
     assert_eq!(active(cx), Some(1), "the left arrow: the Variable type header");
-    if noshape_ui_test_support::in_classic(module_path!(), "the_focused_cells_column_header_turns_grey", crate::theme::set_dark) {
+    let kind = filled(cx);
+    assert!(kind.len() == 1 && kind[0].right() <= value[0].left() + px(1.), "{kind:?} left of {value:?}");
+    if !noshape_ui::floating() {
         assert_eq!(noshape_ui::role::surface_table_head_on(), gpui_kit::rgb(0xd7d7d7), "live's grey");
     }
 }
