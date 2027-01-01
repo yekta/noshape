@@ -338,7 +338,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                     .text_color(noshape_ui::role::text_primary())
                     .child(div().map(noshape_ui::bare_text).child(intro))
                     .child(list)
-                    .when(none_found, |d| d.child(noshape_ui::empty_line(div().text_color(noshape_ui::role::text_secondary())).child("No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…"))),
+                    .when(none_found, |d| d.child(noshape_ui::empty_line(div().map(noshape_ui::bare_text).text_color(noshape_ui::role::text_secondary())).child("No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…"))),
             )
             .footer(os::modal_footer().child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", ok_label), ok_pale)))).children(cancel))
             .on_ok(move |_, window, cx| {
