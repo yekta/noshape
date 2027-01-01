@@ -2,7 +2,7 @@ use crate::{ground_fill, layers, line, paint, shadow, t};
 use crate::Button;
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, App, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Pixels, ScrollHandle, Stateful, Styled, canvas, div, fill, linear_color_stop, linear_gradient, px};
+use gpui_kit::{AnyElement, App, Bounds, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Pixels, ScrollHandle, Stateful, Styled, canvas, div, fill, linear_color_stop, linear_gradient, point, px, size};
 use noshape_theme::{NoticeTone, PanelStyle};
 use std::cell::Cell;
 
@@ -46,6 +46,11 @@ pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
     }
     let card = side_body(div()).w(px(width)).h_full().overflow_hidden().pl(border).shadow(shadow(|s| &s.panel));
     div().h_full().flex_none().mr(px(t.shell.gap)).pt(px(rail_top())).pb(px(page_end())).child(card.child(panel).child(crate::pane::card_side()))
+}
+
+/// The head of a [`side_panel`] drawn at `panel`. Classic's stands beside the toolbar and counts as part of it: none.
+pub fn side_head(panel: Bounds<Pixels>) -> Option<Bounds<Pixels>> {
+    floating().then(|| Bounds::new(point(panel.left(), panel.top() + px(rail_top())), size(panel.size.width, px(t().form.header.height))))
 }
 
 /// The ground of what stands in a [`side_panel`], round where the panel is.
