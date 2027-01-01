@@ -1018,6 +1018,23 @@ impl<'a> EvalCtx<'a> {
         Ok(out)
     }
 
+    /// `refs` with a whole sketch (qSketchRegion(…, true)) as the regions it has now: not the face's imprinted pieces nor
+    /// what its holes hold.
+    pub fn sketches_as_regions(&self, refs: &[Reference]) -> Vec<Reference> {
+        let mut out = Vec::with_capacity(refs.len());
+        for r in refs {
+            let Reference::Sketch(sketch) = r else {
+                out.push(r.clone());
+                continue;
+            };
+            let Some(s) = self.ctx.sketch(*sketch) else { continue };
+            let inner = super::features::sketch::inner_regions(s);
+            let left_out = |i: usize| s.imprinted.get(i).copied().unwrap_or(false) || inner.get(i).copied().unwrap_or(false);
+            out.extend(s.regions.iter().enumerate().filter(|(i, _)| !left_out(*i)).map(|(_, g)| Reference::SketchRegion { sketch: *sketch, key: encode_region_key(&g.id) }));
+        }
+        out
+    }
+
     /// `refs` with each sketch region once (an extrude's query is a set: c2-impeller-loft's Extrude 4, two queries of one
     /// region, made its prism twice and fused the copies). Not a sweep's profiles: live sweeps a region as often as it is
     /// picked (c2-genesis-trunk-hanger's Sweep 1, regions A, B, A).
@@ -1109,13 +1126,10 @@ impl<'a> EvalCtx<'a> {
                 // regions as they are now, not the face's imprinted pieces nor what its holes hold (qSketchRegion(…,
                 // true): a plate with a circle in it extrudes with the hole, as live).
                 Reference::Sketch(sketch) => {
-                    let Some(s) = self.ctx.sketch(*sketch).cloned() else {
+                    if self.ctx.sketch(*sketch).is_none() {
                         return err("A selected sketch no longer exists");
-                    };
-                    let inner = super::features::sketch::inner_regions(&s);
-                    let left_out = |i: usize| s.imprinted.get(i).copied().unwrap_or(false) || inner.get(i).copied().unwrap_or(false);
-                    let regions: Vec<Reference> = s.regions.iter().enumerate().filter(|(i, _)| !left_out(*i)).map(|(_, g)| Reference::SketchRegion { sketch: *sketch, key: encode_region_key(&g.id) }).collect();
-                    out.extend(self.profiles(&regions)?);
+                    }
+                    out.extend(self.profiles(&self.sketches_as_regions(std::slice::from_ref(r)))?);
                 }
                 _ => {}
             }

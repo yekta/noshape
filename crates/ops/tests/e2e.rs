@@ -17073,3 +17073,28 @@ fn a_whole_part_studio_brings_in_what_its_edit_says() {
     let e = try_call(&mut ctx, "assembly_edit_part_studio", json!({ "instance": one, "surfaces": true })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("instance"), "{e:?}");
 }
+
+/// A whole sketch that has no region (an open line) is nothing to extrude, revolve or sweep: each says what to select.
+#[test]
+fn a_whole_sketch_without_a_region_is_nothing_picked() {
+    let mut ctx = Ctx::new();
+    let path = scratch("whole-sketch-no-region.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let mut line = |plane: &str, to: [f64; 2]| {
+        let s = call(&mut ctx, "sketch_create", json!({ "plane": plane }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": s, "tool": "line", "points": [[0, 0], to] }));
+        let g = call(&mut ctx, "sketch_get", json!({ "sketch": s }));
+        let curve = g["entities"].as_array().unwrap().iter().find(|e| e["type"] == "line").unwrap()["id"].as_str().unwrap().to_string();
+        (format!("sketch:{s}"), curve)
+    };
+    let (open, _) = line("plane:top", [20.0, 5.0]);
+    let (_, upright) = line("plane:front", [0.0, 30.0]);
+    for (ty, params, message) in [
+        ("extrude", json!({ "entities": [open], "depth": "10 mm" }), "Select face or sketch region to extrude."),
+        ("revolve", json!({ "entities": [open], "axis": [upright] }), "Select face or sketch region to revolve."),
+        ("sweep", json!({ "profiles": [open], "path": [upright] }), "Select faces or sketch regions to sweep."),
+    ] {
+        let f = call(&mut ctx, "feature_add", json!({ "type": ty, "params": params }));
+        assert_eq!((&f["feature_status"]["status"], &f["feature_status"]["message"]), (&json!("Error"), &json!(message)), "{ty}: {f}");
+    }
+}
