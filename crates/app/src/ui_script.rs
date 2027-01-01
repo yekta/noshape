@@ -450,6 +450,12 @@ fn control_name(t: &Value) -> Option<String> {
 
 type Studio = Option<Entity<PartStudioView>>;
 
+/// A feature's own tool: one folded away in the toolbar is looked up by its name, never taken for a button that has the
+/// same one (the right strip's "Cut list" opens the table: cl100-picked-frames s3 in the New look).
+fn is_feature_tool(name: &str) -> bool {
+    name.strip_prefix("tool:").is_some_and(|tool| noshape_model::features::all().any(|f| f.name == tool))
+}
+
 /// Where target `t` shows now, in window coordinates.
 /// Whether the menu row `row` is the one a script names `name` (both lowercase): a part of its text, but never the start
 /// of a longer row ("Open" is not "Open in new browser tab": qa session-studio-1119 opened a second window that way, the
@@ -534,7 +540,9 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
     }
     if let Some(mut name) = control_name(t) {
         // The shared Undo / Redo buttons are marked as buttons; live names them as the drawing toolbar's tools.
+        let feature_tool = drawing.is_none() && is_feature_tool(&name);
         if noshape_app_core::ui_script::bounds_of(&name).is_none()
+            && !feature_tool
             && let Some(rest) = name.strip_prefix("tool:")
             && noshape_app_core::ui_script::bounds_of(&format!("button:{rest}")).is_some()
         {
@@ -615,13 +623,9 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
         {
             return Ok(visible_center(b, noshape_app_core::ui_script::clip_of(&row)));
         }
-        // A toolbar button live's runner names as a tool that ours marks as a button (the shared Undo / Redo: live2
-        // drw-toolbar-tips-view-showhide).
-        if let Some(b) = name.strip_prefix("tool:").and_then(|d| noshape_app_core::ui_script::bounds_of(&format!("button:{d}"))) {
-            return Ok(b.center());
-        }
-        // ... with its key after the name ("Construction (Q)": live2 hm1224-ses-arcprofile s102 hovers it).
-        if let Some(d) = name.strip_prefix("tool:")
+        // A toolbar button live's runner names as a tool that ours marks as a button with its key after the name
+        // ("Construction (Q)": live2 hm1224-ses-arcprofile s102 hovers it).
+        if let Some(d) = name.strip_prefix("tool:").filter(|_| !feature_tool)
             && let [(_, b)] = noshape_app_core::ui_script::named(&format!("button:{d} (")).as_slice()
         {
             return Ok(b.center());
@@ -629,7 +633,7 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
         // ... or by the words of its tooltip, when only one has them all (live ev1214-session-mass-properties-tool: "Mass
         // properties" is the corner's "Display mass and section properties", not a tool search).
         // (Names of two words or more: a dropdown's one-word tool stays a search.)
-        if let Some(f) = name.strip_prefix("tool:").map(str::to_lowercase).filter(|f| f.split_whitespace().count() >= 2) {
+        if let Some(f) = name.strip_prefix("tool:").map(str::to_lowercase).filter(|f| !feature_tool && f.split_whitespace().count() >= 2) {
             let near: Vec<_> = noshape_app_core::ui_script::named("button:")
                 .into_iter()
                 .filter(|(k, _)| {
@@ -2406,6 +2410,14 @@ mod tests {
         assert_eq!(k("shift+e", true), p("shift-e"));
         assert_eq!(k("Control+z", false), p("ctrl-z"));
         assert_eq!(k("Meta+z", true), p("cmd-z"));
+    }
+
+    #[test]
+    fn a_features_tool_is_no_button_of_the_same_name() {
+        assert!(super::is_feature_tool("tool:Cut list"));
+        assert!(!super::is_feature_tool("button:Cut list"));
+        assert!(!super::is_feature_tool("tool:Undo"));
+        assert!(!super::is_feature_tool("tool:Mass properties"));
     }
 
     #[test]
