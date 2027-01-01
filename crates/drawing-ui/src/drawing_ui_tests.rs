@@ -170,6 +170,24 @@ fn export_drawing_opens_with_the_last_exports_choices(cx: &mut TestAppContext) {
     assert_eq!(DrawingExportPrefs::load().as_ref(), Some(&saved));
 }
 
+/// A press beside a dialog closes the list that is open in it; the dialog stays, also at the next press there.
+#[gpui::test]
+fn a_press_beside_a_dialog_closes_only_its_open_list(cx: &mut TestAppContext) {
+    let (window, editor) = drawing(cx, "press-beside-list");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_export_dialog(w, cx))).unwrap();
+    draw(cx, window);
+    press(cx, window, "ex-format");
+    assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "the list of formats is open");
+    let dialog = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("dialog-0").expect("the dialog");
+    let beside = gpui_kit::point(dialog.left() - px(40.), dialog.center().y);
+    for _ in 0..2 {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(beside, gpui_kit::Modifiers::default());
+        draw(cx, window);
+        assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "the list is closed");
+        assert!(cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::has_active_dialog(w, cx)).unwrap(), "the dialog is open");
+    }
+}
+
 /// qa DRW-EXPORT-HIDE-INSPECTION-SIZE (live drawing/1358-dk-export-default): Export Drawing's labels 75 px apart, and
 /// "Hide inspection items" Chrome's 13 px box at the fields' left edge, 19 px under the Options select.
 #[gpui::test]

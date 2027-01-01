@@ -1068,6 +1068,39 @@ fn a_tab_delete_warning_stays_through_a_click_outside(cx: &mut TestAppContext) {
     assert_eq!((open(cx), kept), (true, true), "(the warning, the studio) after a click outside");
 }
 
+/// Live hm0101-dialog-beside: a press beside or below an open dialog leaves it open with what was typed, also while it
+/// still slides in; the field loses the cursor.
+#[gpui::test]
+fn a_press_beside_a_dialog_keeps_it_and_what_was_typed(cx: &mut TestAppContext) {
+    let (w, ws, _) = workspace(cx, "press-beside-dialog");
+    let doc = ws.read_with(cx, |ws, _| ws.doc.clone());
+    draw(cx, w);
+    let d = dialog_window(cx);
+    cx.update_window(d, |_, window, cx| noshape_history_ui::history_panel::open_create_version(doc.clone(), window, cx)).unwrap();
+    draw(cx, d);
+    let open = |cx: &mut TestAppContext| cx.update_window(d, |_, window, cx| gpui_kit::component::WindowExt::has_active_dialog(window, cx)).unwrap();
+    let press = |cx: &mut TestAppContext, x: f32, y: f32| {
+        let at = Point { x: px(x), y: px(y) };
+        let dialog = VisualTestContext::from_window(d, cx).debug_bounds("dialog-0").expect("the dialog");
+        assert!(!dialog.contains(&at), "{at:?} is on the dialog: {dialog:?}");
+        VisualTestContext::from_window(d, cx).simulate_click(at, Modifiers::default());
+        draw(cx, d);
+        assert!(open(cx), "a press at {x}, {y} closed the dialog");
+    };
+    VisualTestContext::from_window(d, cx).simulate_input("Kept");
+    press(cx, 450., 690.);
+    VisualTestContext::from_window(d, cx).simulate_input("lost");
+    cx.executor().advance_clock(std::time::Duration::from_secs(1));
+    draw(cx, d);
+    press(cx, 2., 690.);
+    press(cx, 450., 690.);
+    let ok = VisualTestContext::from_window(d, cx).debug_bounds("modal-ok").expect("Create").center();
+    VisualTestContext::from_window(d, cx).simulate_click(ok, Modifiers::default());
+    draw(cx, d);
+    let versions = doc.read_with(cx, |d, _| d.session.store.graph().unwrap().versions.into_iter().map(|v| v.name).collect::<Vec<_>>());
+    assert_eq!((open(cx), versions.last().map(String::as_str)), (false, Some("Kept")), "{versions:?}");
+}
+
 /// Live vi145-vs-insert-twice s11: Undo is off while a Variable Studio's Insert Variable Studio dialog is open, and
 /// back once it closes.
 #[gpui::test]

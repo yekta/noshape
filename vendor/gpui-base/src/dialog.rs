@@ -555,6 +555,7 @@ impl RenderOnce for Dialog {
         let escape_handle = self.handle.clone();
         let confirm_handle = self.handle.clone();
         let backdrop_handle = self.handle.clone();
+        let backdrop_focus = self.focus.clone();
         let escape_change = self.on_open_change.clone();
         let confirm_change = self.on_open_change.clone();
         let backdrop_change = self.on_open_change.clone();
@@ -635,6 +636,8 @@ impl RenderOnce for Dialog {
                                     }
                                     let button = event.button;
                                     cx.stop_propagation();
+                                    // NOSHAPE PATCH: the field loses the cursor, the dialog itself takes the keyboard.
+                                    window.focus(&backdrop_focus, cx);
                                     let event = ClickEvent::default();
                                     if button == MouseButton::Left
                                         && overlay_closable

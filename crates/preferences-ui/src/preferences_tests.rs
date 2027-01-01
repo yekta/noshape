@@ -167,10 +167,7 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
     for at in takes_clicks {
         VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
         draw(cx, window);
-        if !cx.update_window(window, |_, w, cx| w.has_active_dialog(cx)).unwrap() {
-            cx.update_window(window, |_, w, cx| crate::material_libraries::open(|_, _, _| {}, w, cx)).unwrap();
-            draw(cx, window);
-        }
+        assert!(cx.update_window(window, |_, w, cx| w.has_active_dialog(cx)).unwrap(), "a click at {at:?} closed the dialog");
     }
     cx.update_window(window, |_, w, cx| w.close_dialog(cx)).unwrap();
     away(cx);

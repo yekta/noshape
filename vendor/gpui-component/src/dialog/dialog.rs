@@ -229,7 +229,8 @@ impl Default for DialogProps {
             enter_confirms: true,
             overlay_visible: false,
             close_button: true,
-            overlay_closable: true,
+            // NOSHAPE PATCH: a press beside a dialog leaves it open (live hm0101-dialog-beside).
+            overlay_closable: false,
             entrance: DialogEntrance::default(),
         }
     }
@@ -524,7 +525,7 @@ impl Dialog {
         self
     }
 
-    /// Set the overlay closable of the dialog, defaults to `true`.
+    /// Set the overlay closable of the dialog, defaults to `false` (NOSHAPE PATCH).
     ///
     /// When the overlay is clicked, the dialog will be closed.
     pub fn overlay_closable(mut self, overlay_closable: bool) -> Self {
