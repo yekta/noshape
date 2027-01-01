@@ -1328,6 +1328,10 @@ fn show_all_sketches_in_an_open_sketch_is_one_step(cx: &mut TestAppContext) {
     assert_eq!(rows(cx), (true, true), "Undo hides both");
     draft_undo(cx, window, &view, true);
     assert_eq!(rows(cx), (false, false), "Redo shows both");
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide all sketches");
+    assert_eq!(rows(cx), (true, true), "hidden beside the open dialog");
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Show all sketches");
+    assert_eq!((rows(cx), steps(cx)), ((false, false), before), "the open one too");
     cancel(cx, window, &view);
     assert_eq!((rows(cx), steps(cx)), ((true, true), before), "hidden again after the cancel");
     doc_undo(cx, window, &view, false);

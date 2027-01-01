@@ -352,6 +352,15 @@ fn a_shown_mates_glyph_lights_and_lets_a_new_mates_pick_through_to_the_face(cx: 
         let face = Some((vec![part_2], crate::scene_builder::PickKind::Face));
         assert_eq!(now(cx), (Some(shown), face, true, both.clone()), "the mate lit, the face under it offered");
     }
+    // (Resting 2 px from the edge, past the face's first move: its edge's middle is the nearest point it offers.)
+    let offered = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.update_inference(cx);
+            let ((_, on), _, points) = v.infer.as_ref().unwrap();
+            assert!(matches!(on, noshape_model::reference::Reference::Face(_)), "the face's points, not the edge's: {on:?}");
+            v.infer_choice.map(|i| points[i].reference.clone())
+        })
+    });
     let w = at_window(cx, &view, near_edge);
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
     wait_until(cx, window, &view, |v, cx| v.new_mate(cx).is_some_and(|d| d.slots()[0].is_some()));
@@ -359,11 +368,7 @@ fn a_shown_mates_glyph_lights_and_lets_a_new_mates_pick_through_to_the_face(cx: 
         let v = view.read(cx);
         let c = v.new_mate(cx).unwrap().slots()[0].clone().expect("the click picks");
         assert_eq!(c.instance, part_2, "the part under the glyph");
-        let on = match &c.reference {
-            noshape_model::reference::Reference::Implicit { on, .. } => (**on).clone(),
-            r => r.clone(),
-        };
-        assert!(matches!(on, noshape_model::reference::Reference::Face(_)), "its face, not the edge 2 px away: {on:?}");
+        assert_eq!(Some(&c.reference), offered.as_ref(), "the point its face offered, not the edge 2 px away");
         assert_eq!(v.selected_mate, None, "never the mate");
     });
     move_to(cx, window, &view, centre + DVec2::new(0.0, 200.0));

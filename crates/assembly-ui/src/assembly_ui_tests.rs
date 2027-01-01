@@ -4030,6 +4030,10 @@ fn snap_drag_turns_by_the_connector_it_starts_at(cx: &mut TestAppContext, held: 
                 assert_eq!(t.path, o.path, "{case}");
                 assert!(pressed.distance(on_top(0.46, 0.44)) < 1e-4, "{case}: its top");
                 v.hover = Some(t);
+                // The pointer comes in over the face's middle, where the face's centre is offered first.
+                v.pointer = v.viewport.read(cx).project(on_top(0.1, 0.1)).unwrap();
+                v.connector_from_hover(cx);
+                std::thread::sleep(std::time::Duration::from_millis(60));
                 v.pointer = at;
                 let units = v.units(cx);
                 let first = v.connector_from_hover(cx).and_then(|c| v.result.connector_world(&c, &units)).unwrap();
@@ -4699,6 +4703,10 @@ fn a_snap_mode_drag_off_its_target_keeps_the_turn_and_the_depth(cx: &mut TestApp
                     let s = v.snap_drag.as_ref().unwrap();
                     v.result.connector_world(&s.sources[s.source_ix], &units).unwrap()
                 };
+                // The connector is settled by the second move.
+                for _ in 0..2 {
+                    v.update_snap_drag(at + glam::DVec2::new(0.0, -4.0), cx);
+                }
                 // Of two targets in one pull the last counts.
                 let mut depths = Vec::new();
                 for pin in ["Part 2 <1>", "Part 2 <2>"] {
@@ -5682,6 +5690,7 @@ fn a_hide_after_an_insertion_is_undone_before_it(cx: &mut TestAppContext) {
             v.toggle_insert(w, cx);
             let studio = v.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id;
             let id = v.insert_part(studio, None, cx).unwrap();
+            v.start_placing(vec![id], cx);
             v.drop_placing(cx);
             v.selected = vec![id];
         })
