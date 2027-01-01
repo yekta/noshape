@@ -91,3 +91,70 @@ fn version_and_help_name_the_app() {
     assert!(help.contains("Usage: noshape ") && help.contains("opens the app") && help.contains("mcp"), "{help}");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// `noshape call …` told to end while a feature regenerates is no crash, as with noshape-cli; one killed outright is.
+#[cfg(unix)]
+#[test]
+fn a_command_through_the_app_told_to_end_is_no_crash() {
+    use std::os::unix::process::{CommandExt, ExitStatusExt};
+    unsafe extern "C" {
+        fn signal(sig: i32, handler: usize) -> usize;
+    }
+    const SLOW: &str = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+
+annotation { "Feature Type Name" : "Slow" }
+export const slow = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+        for (var i = 0; i < 1e12; i += 1) {}
+    });
+"#;
+    let dir = scratch("stopped");
+    let path = dir.join("slow.noshape");
+    let doc = path.to_str().expect("utf-8 path");
+    // (Markers lie in the temporary folder: this test's own.)
+    let command = |tool: &str, args: Value| {
+        let mut c = app(&dir);
+        c.args(["call", tool, &args.to_string()]).env("TMPDIR", &dir);
+        c
+    };
+    let run = |tool: &str, args: Value| {
+        let out = command(tool, args).output().expect("run noshape");
+        let text = String::from_utf8_lossy(&out.stdout).to_string();
+        assert!(out.status.success(), "{tool}: {text} {}", String::from_utf8_lossy(&out.stderr));
+        serde_json::from_str::<Value>(&text).expect("JSON reply")
+    };
+    run("document_create", json!({ "path": doc }));
+    run("tab_create", json!({ "doc": doc, "kind": "featurestudio" }));
+    run("featurestudio_edit", json!({ "doc": doc, "source": SLOW }));
+    let c = run("featurestudio_commit", json!({ "doc": doc }));
+    let ty = c["feature_types"].as_array().and_then(|types| types.iter().find(|t| t["name"] == "Slow")).unwrap_or_else(|| panic!("{c}"))["type"].clone();
+
+    let markers = || std::fs::read_dir(dir.join("noshape-regen")).map_or(0, |d| d.flatten().filter(|e| e.path().extension().is_some_and(|x| x == "marker")).count());
+    for (number, name, crashed) in [(2, "-INT", false), (15, "-TERM", false), (9, "-KILL", true)] {
+        let mut add = command("feature_add", json!({ "doc": doc, "tab": "Part Studio 1", "type": ty, "params": {} }));
+        // (A test run in the background passes its ignored signals on; 0 is the default again.)
+        unsafe {
+            add.pre_exec(move || {
+                signal(number, 0);
+                Ok(())
+            })
+        };
+        let mut child = add.stdout(Stdio::null()).stderr(Stdio::null()).spawn().expect("start noshape");
+        let start = std::time::Instant::now();
+        // (A marker comes and goes with each quick regeneration: the slow one's stays.)
+        let mut seen = 0;
+        while seen < 20 {
+            assert!(start.elapsed() < std::time::Duration::from_secs(120) && child.try_wait().expect("status").is_none(), "the slow feature isn't being regenerated");
+            seen = if markers() > 0 { seen + 1 } else { 0 };
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(Command::new("kill").args([name, &child.id().to_string()]).status().expect("kill").success());
+        assert_eq!(child.wait().expect("exit").signal(), Some(number), "after {name}");
+        assert_eq!(markers() > 0, crashed, "after {name}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
