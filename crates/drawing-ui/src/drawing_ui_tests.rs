@@ -6014,6 +6014,49 @@ fn in_the_new_look_a_panels_list_stands_clear_of_its_name(cx: &mut TestAppContex
     }
 }
 
+/// The texts of Inspection table stand clear of the lines beside them, and those of MBD status under their columns' names.
+#[gpui::test]
+fn in_the_new_look_a_panel_tables_texts_stand_in_their_columns(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_panel_tables_texts_stand_in_their_columns", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    HOLED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let hole = call(ctx, "query_entities", json!({ "kind": "faces", "surface": "cylinder", "tab": "Part Studio 1" }))["faces"][0]["id"].clone();
+        call(ctx, "part_annotation", json!({ "tab": "Part Studio 1", "action": "add_dimension", "entities": [hole], "plane": "top", "position": [0, 10, 20] }));
+        call(ctx, "drawing_note", json!({ "drawing": dw, "text": "NOTE", "position": [30, 40] }));
+    }));
+    let (window, editor) = drawing(cx, "panel-table-columns");
+    let mut texts_of = |panel: crate::drawing_panels::RightPanel, scope: &'static str| {
+        cx.update(|cx| {
+            editor.update(cx, |e, cx| {
+                e.right_panel = Some(panel);
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        let scope = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(scope).unwrap_or_else(|| panic!("no {scope} in {panel:?}"));
+        let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        let texts = items.into_iter().filter_map(|item| match item {
+            gpui::PaintedItem::Text { text, bounds, .. } if scope.contains(&bounds.origin) => Some((text, bounds)),
+            _ => None,
+        });
+        (scope, texts.collect::<Vec<_>>())
+    };
+    let side = noshape_ui::field_side(3.);
+    let (table, texts) = texts_of(crate::drawing_panels::RightPanel::InspectionTable, "it-scroll");
+    let item = texts.iter().find(|t| t.0 == "Item").unwrap_or_else(|| panic!("no Item: {texts:?}")).1;
+    assert!(item.left() - table.left() >= side, "{item:?} in {table:?}");
+    let (_, texts) = texts_of(crate::drawing_panels::RightPanel::MbdStatus, "mbd-chars");
+    let names: Vec<_> = texts.iter().filter(|t| ["Type", "Nominal Value", "Tolerance", "Upper Limit", "Lower Limit"].contains(&t.0.as_str())).collect();
+    let rows: Vec<_> = texts.iter().filter(|t| t.1.top() > names[0].1.bottom()).collect();
+    assert!(names.len() == 5 && rows.len() >= 2, "the columns' names and a dimension's row: {texts:?}");
+    for (text, at) in rows {
+        assert!(names.iter().any(|n| (n.1.left() - at.left()).abs() <= gpui_kit::px(0.5)), "{text} stands under no column's name: {texts:?}");
+    }
+}
+
 /// The lists of Inspection item fill their fields, so that their arrows stand at the fields' ends.
 #[gpui::test]
 fn in_the_new_look_inspection_items_lists_fill_their_fields(cx: &mut TestAppContext) {
