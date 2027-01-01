@@ -5382,7 +5382,7 @@ impl LabelPick {
         let matches: Vec<String> = self.all.iter().filter(|l| !chosen.contains(l) && (query.is_empty() || l.to_lowercase().contains(&query))).cloned().collect();
         let mut col = v_flex().relative().child(field);
         if focused && !none {
-            let mut list = noshape_ui::under(v_flex().absolute(), 36.).left_0().right_0().py(noshape_ui::room(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
+            let mut list = noshape_ui::under(v_flex().absolute().occlude().debug_selector(|| "prompt-label-list".into()), 36.).left_0().right_0().py(noshape_ui::room(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
             if matches.is_empty() {
                 list = list.child(noshape_ui::empty_line(div().h(noshape_ui::md(27.)).px(noshape_ui::room(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_secondary())).child("No matching labels"));
             }
@@ -5409,7 +5409,8 @@ impl LabelPick {
                         }),
                 );
             }
-            col = col.child(list);
+            // Deferred, or the dialog's next lines are drawn across it.
+            col = col.child(deferred(list));
         }
         col.into_any_element()
     }
