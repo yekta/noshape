@@ -1353,7 +1353,7 @@ impl PartStudioView {
                             };
                             m.item(item("Delete", Box::new(move |this, _, cx| this.remove_appearance(i, cx))))
                         })
-                        .when_some(rename_popup_here.take(), |d, popup| d.relative().child(div().absolute().top_0().left_0().size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
+                        .when_some(rename_popup_here.take(), |d, popup| d.relative().child(div().absolute().top_0().left(-noshape_ui::beside_row()).size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
                         .into_any_element(),
                 ));
             }
@@ -1395,7 +1395,7 @@ impl PartStudioView {
                                 .when(configurable, |m| m.item(item("Configure appearance", Box::new(move |this, _, cx| this.configure_appearance(c.clone(), cx)))))
                         })
                         // The popup beside the row, left of the panel.
-                        .when_some(rename_popup, |d, popup| d.relative().child(div().absolute().top_0().left_0().size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
+                        .when_some(rename_popup, |d, popup| d.relative().child(div().absolute().top_0().left(-noshape_ui::beside_row()).size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
                         .into_any_element(),
                 ));
                 let (mine, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut face_rows).into_iter().partition(|(o, ..)| o.as_ref() == Some(&body.id));
@@ -1536,6 +1536,7 @@ impl PartStudioView {
     pub(super) fn render_add_face_appearance(&mut self, cx: &mut Context<Self>) -> AnyElement {
         div()
             .id("ap-add-face")
+            .debug_selector(|| "ap-add-face".into())
             .map(|d| crate::ui_script::mark(d, || "button:Add face appearance".into()))
             .size(noshape_ui::sm(26.))
             .flex()
