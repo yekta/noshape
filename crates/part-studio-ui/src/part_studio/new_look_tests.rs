@@ -538,6 +538,60 @@ fn a_rows_mark_stands_in_the_place_its_icon_leaves(cx: &mut TestAppContext) {
     assert_eq!((cell.right() - beside - mark.right(), cell.bottom() - mark.bottom()), (px(cut.right), px(cut.bottom)));
 }
 
+/// A custom feature with a warning: its sign leaves the letters in the initials box free and ends before the name, and
+/// the letters are as red as the name, as a failed one's are.
+#[gpui::test]
+fn a_custom_features_warning_leaves_its_letters_free(cx: &mut TestAppContext) {
+    if !in_theme("a_custom_features_warning_leaves_its_letters_free") {
+        return;
+    }
+    let (window, view) = part_studio(cx, "new-look-custom-warning");
+    let source = r#"FeatureScript 3044;
+import(path : "onshape/std/common.fs", version : "3044.0");
+annotation { "Feature Type Name" : "uip Feature" }
+export const warns = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+        reportFeatureWarning(context, id, "Too thin");
+    });
+"#;
+    let id = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let tab = v.tab;
+            let units = v.doc.read(cx).session.doc.settings.units;
+            v.doc.update(cx, |doc, cx| {
+                let mut fs = None;
+                doc.edit_document("Add a Feature Studio", cx, |d| fs = Some(d.add_tab("Probes", noshape_model::TabContent::FeatureStudio(noshape_model::custom::FeatureStudio::new(source)))));
+                let _ = doc.custom_features();
+                let mut id = None;
+                doc.edit_studio(tab, "Add the feature", cx, |ps| {
+                    let f = ps.new_feature(&noshape_model::custom::type_id(fs.expect("the studio"), "warns"), &units).expect("the feature");
+                    id = Some(f.id);
+                    ps.features.push(f);
+                });
+                id.expect("its id")
+            })
+        })
+    });
+    wait_until(cx, window, |cx| view.read(cx).pending.is_none() && view.read(cx).display.feature_state(id).is_some());
+    let status = cx.update(|cx| view.read(cx).display.feature_state(id).map(|s| s.status));
+    assert_eq!(status, Some(noshape_model::display::FeatureStatus::Warning));
+    draw(cx, window);
+    let (name, texts) = cx.update_window(window, |_, w, cx| (view.read(cx).studio(cx).and_then(|s| s.feature(id)).map(|f| f.name.clone()), w.painted_inks())).unwrap();
+    let name = name.expect("the feature");
+    let of = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}"));
+    let ((_, letters, ink), (_, name, _)) = (of("uF"), of(&name));
+    assert_eq!(*ink, gpui_kit::Hsla::from(noshape_ui::role::text_invalid()), "the letters' colour");
+    let mark = VisualTestContext::from_window(window, cx).debug_bounds("warning-badge").expect("the sign");
+    assert!(mark.right() <= name.left(), "the sign {mark:?} ends before the name {name:?}");
+    // The sign is a triangle: a point at the top, as wide as its box at the foot. The letters end a sixth above their line's foot.
+    let depth = (letters.bottom() - letters.size.height / 6. - mark.top()).max(px(0.)) / mark.size.height;
+    let covered = letters.right() - (mark.center().x - mark.size.width * depth / 2.);
+    assert!(covered <= letters.size.width / 4., "the sign {mark:?} covers {covered:?} of the letters {letters:?}");
+}
+
 /// The field each name of the lists and of a dialog turns into while it is typed.
 #[gpui::test]
 fn every_name_field_stands_on_the_scale(cx: &mut TestAppContext) {
