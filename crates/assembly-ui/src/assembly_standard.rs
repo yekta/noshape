@@ -502,7 +502,7 @@ impl AssemblyView {
             .text_size(noshape_ui::text_step(14.))
             .text_color(if grey { noshape_ui::role::text_faint() } else { noshape_ui::role::text_primary() })
             .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well()))))
-            .when(!on && !grey, |d| d.opacity(0.4))
+            .when(!on && !grey, |d| d.opacity(noshape_ui::faded(0.4)))
             .map(noshape_ui::pane_button)
             .child(label)
     }
