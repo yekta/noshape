@@ -494,6 +494,18 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P1 **FILLET-FACE-BESIDE-CURVED-WALL (core)** (side: ours, not new; core 01-01) a picked planar face that stands beside a cylinder's wall: its concave foot and convex rims are rounded on the wall's tangent plane, not on the wall itself: Ok with a body that is slightly wrong, no message.
   Measured on main at 3 mm, section area against the exact one: bushing2-0-joshua face (28.503,-20.1513,-12.5) cuts 4.404 mm² instead of 5.370; cf-lighten face (74.1502,-16.51,-22.1588) fills 0.2569 instead of 0.2270, (73.8159,-16.51,13.3324) 0.2957 instead of 0.2672.
   Made-up part: a post R15.4, 20 mm high, and a 10 mm high wedge (5,5), (15.4,0), (30,0), (30,20) on it, the side face y = 0 picked, 1 mm: main -3.9018 mm³, 18 faces. Single edges there are exact in core-second (+4.3685 and +3.7528 mm³ at 3 mm); the whole face still goes main's way, as the last resort.
+  The same made-up part with the wedge's corner (30,0) moved to (30,dy), volume change by hand (a ball along the edges, the foot on the post itself) against main's:
+  | dy | hand 1 mm | main 1 mm | hand 3 mm |
+  |---|---|---|---|
+  | -10 | -8.388 | +1.196 | -82.66 |
+  | -4 | -6.809 | -2.206 | -64.95 |
+  | 0 | -6.474 | -3.902 | -61.22 (main -25.15) |
+  | 4 | -6.666 | -5.272 | -62.74 (main -42.28) |
+  | 8 | -7.298 | -6.511 | -68.34 |
+  Two causes on main: the foot is made on the wall's tangent plane (0.811 instead of 0.691 mm² at dy -10), and it runs on up the post's seam above the wedge, a bar standing free
+  on the post over the whole 10 mm. Main's body of cf-lighten face (74.1502,-16.51,-22.1588) has such a bar too (0.15 mm², out to y -39.02, 0.9 mm beyond the part).
+  A bore's lip picked alone has the same fault: block 15..27.5 x -20..0 x 19 mm, bore R25 through, both end faces chamfered 0.5 mm, edge (25,0,9.5), 3 mm, propagation off: main
+  cuts 35.66 mm³, by hand at most 30.86. Live is asked for dy -10 at 1 and 3 mm (hm0101-facebypost).
   Right when the rounds touch the cylinder itself, checked by section areas and volume.
 - [ ] P2 **FILLET-MESH-OPEN-AT-SEAM (core)** (side: ours, not new; core 01-01) compat-pattern edge (100,15,2.5), 3 mm: the round's display mesh is open along the cylinder's seam, on main (with propagation) and core-second. The cause isn't looked into.
 - [ ] P1 **FILLET-RUNS-ON-ALONG-SEAM (core)** (side: ours, not new: the same on main and core-second; core 01-01) A round or chamfer that
