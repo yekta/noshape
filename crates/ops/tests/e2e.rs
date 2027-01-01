@@ -3950,24 +3950,25 @@ fn an_imports_settings_are_edited_afterwards() {
     block_with_hole(&mut ctx, "import-edit.noshape");
     let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].as_str().unwrap().to_string();
     call(&mut ctx, "part_set_appearance", json!({ "parts": [part], "color": "#e51919" }));
+    let top = call(&mut ctx, "query_entities", json!({ "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "part_set_appearance", json!({ "faces": [top], "color": "#00ff00" }));
     let step = scratch("edit-later.step");
     call(&mut ctx, "export_parts", json!({ "format": "STEP", "file": step.to_str().unwrap() }));
     call(&mut ctx, "import_files", json!({ "files": [step.to_str().unwrap()] }));
     let part = |ctx: &mut Ctx| call(ctx, "query_parts", json!({ "tab": "edit-later" }))["parts"][0].clone();
     let size = |p: &Value| [0, 1, 2].map(|i| (num(&p["bounding_box"]["max"][i]) - num(&p["bounding_box"]["min"][i])).round());
     let edit = |ctx: &mut Ctx, params: Value| call(ctx, "feature_edit", json!({ "tab": "edit-later", "feature": "Import 1", "params": params }));
+    let faces = |ctx: &mut Ctx| call(ctx, "part_appearances", json!({ "tab": "edit-later" }))["imported"].as_array().map_or(0, Vec::len);
     let before = part(&mut ctx);
-    assert_eq!((size(&before), &before["color"]), ([80., 40., 20.], &json!("#e51919")), "{before}");
+    assert_eq!((size(&before), faces(&mut ctx)), ([80., 40., 20.], 1), "{before}");
     edit(&mut ctx, json!({ "yAxisIsUp": true }));
     let turned = part(&mut ctx);
-    assert_eq!((size(&turned), &turned["color"]), ([80., 20., 40.], &json!("#e51919")), "{turned}");
+    assert_eq!((size(&turned), faces(&mut ctx)), ([80., 20., 40.], 1), "{turned}");
     edit(&mut ctx, json!({ "yAxisIsUp": false, "importAppearances": false }));
     let plain = part(&mut ctx);
-    assert_eq!(size(&plain), [80., 40., 20.], "{plain}");
-    assert_ne!(plain["color"], "#e51919", "{plain}");
+    assert_eq!((size(&plain), faces(&mut ctx), &plain["color"]), ([80., 40., 20.], 0, &json!("#e51919")), "the part keeps its colour, its face doesn't: {plain}");
     edit(&mut ctx, json!({ "importAppearances": true }));
-    let back = part(&mut ctx);
-    assert_eq!(back["color"], "#e51919", "{back}");
+    assert_eq!(faces(&mut ctx), 1, "the face has its colour again");
 }
 
 /// STEP-EXPORT-FACE-APPEARANCE (live face-appearance-1125): a face appearance goes out on its face, the face named
