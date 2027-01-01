@@ -259,7 +259,7 @@ impl DrawingEditor {
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     noshape_ui::padded_header(noshape_ui::drawing_bar(30., 11.), 3.)

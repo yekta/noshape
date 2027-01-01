@@ -1104,7 +1104,7 @@ impl DrawingEditor {
                     }
                 }))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 // The drag handle.
                 .child(h_flex().h(noshape_ui::text_line(13.)).justify_center().map(|d| if noshape_ui::floating() { noshape_ui::grip(d) } else { d.border_b_1().border_color(noshape_ui::role::drawing_grip_rule()).child(div().text_size(noshape_ui::picture_text(8.)).text_color(noshape_ui::role::text_sign()).child("▫▫▫")) }))

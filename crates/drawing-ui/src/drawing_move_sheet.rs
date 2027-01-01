@@ -379,7 +379,7 @@ impl DrawingEditor {
                 .text_color(noshape_ui::role::text_primary())
                 .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Move to sheet", moves, |t, cx| t.accept_move_sheet(cx), |t, cx| {
                     t.cancel_move_sheet(cx);
@@ -422,7 +422,7 @@ impl DrawingEditor {
                 .text_color(ink)
                 .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Table properties", true, |t, cx| t.close_table_props(true, cx), |t, cx| t.close_table_props(false, cx), ("tp-ok", "tp-close"), cx))
                 .child(div().pl(px(noshape_ui::side_room(11.))).ml(noshape_ui::text_inset()).pt(noshape_ui::spaced(14.)).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::corner_title).child("Select fixed corner"))
