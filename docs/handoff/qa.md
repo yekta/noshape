@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-01 02:45)
+# QA handoff (agent qa; current state only, updated 2027-01-01 04:30)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,13 +7,31 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-01 02:45 UTC)
+## START HERE (2027-01-01 04:30 UTC)
 
 - **0.4.126: GO given 02:27 for eaacedfc81; tagged v0.4.126, release run 53076865795.** Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
   measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
-- **Right after publishing:** installs and in-app update on 3 systems (bin/updfrom.sh, bin/macinst.sh), set `TIDY_FROM` in
-  .github/release/updates_folder.py to this release, land, bin/updfolder.sh; by hand a waiting download survives a restart (note line 43); then tick
-  UPDATE-DOWNLOADS-NEVER-REMOVED. CLI and `open` only on ymini2, never its documents folder.
+- **Right after publishing (ready, nothing started; on 01-01 04:27 macOS was still building):**
+  1. `git apply /root/qa-scratch/cand126/tidy.patch` in noshape-wt/qa-docs (sets `TIDY_FROM` in .github/release/updates_folder.py to 0.4.126, so that a download
+     left behind fails the check instead of only being reported), commit, land.sh.
+  2. `bin/updfolder.sh 0.4.125 0.4.126`: update inside the app on the three systems, with three made-up old downloads and a user's files put into the folder first;
+     ends "MEASURED: 3 of 3 systems" (compat/updfolder-0.4.125-0.4.126/).
+  3. `bin/updfrom.sh 0.4.126 0.4.124`: the same from two versions back (compat/upd-0.4.124-0.4.126.log).
+  4. `bin/macinst.sh 0.4.126 0.4.124 0.4.125`: installs on ymini2, by CLI and `open` only, never its documents folder (compat/rel-0.4.126-mac.log, ends MACINST-DONE).
+  5. `bin/updwait.sh 0.4.126 0.4.125`, here: a downloaded update that waits for its restart survives two restarts and isn't fetched again (note line 43). A build of
+     main pointed at the real release feed; a release build can show it only once 0.4.127 is out. New, its syntax checked, never run (compat/updwait-0.4.126.log, ends UPDWAIT-DONE).
+  6. Then tick UPDATE-DOWNLOADS-NEVER-REMOVED.
+- **The 44 dialogs in New (dab6101274; newlook/dsg/a125-new.txt): 33 match live, the other 11 gone through 01-01.**
+  - Tickets: doc-tab-manager-search (TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK, P3 design), cl100-picked-frames (PLAYER-CUT-LIST-TOOL-TAKES-THE-STRIP-BUTTON-NEW-LOOK, P3 psui:
+    46 takes that start from frame-l say nothing about New until the player is fixed).
+  - Match live when compared by hand (live's file wasn't in the folder used): tg110-reedit-standard, tg216-frame-ok, ver-search-history.
+  - Same in Classic: sketch-insert-dxf-select-row (ticket closed by psui 12-26), asm-standard-content-edit-instance (our first standard part is another than
+    live's: known, TICKETS "Standard content, first item inserted"; the one difference of New alone is a click of the recording at an empty place 20 px beside).
+  - The recording points at fixed window pixels, where New's panel or menu has another row: drw-gtol-type-list, drw-weld-panel-lists, drw-sheet-properties-custom-zones,
+    asm-section-view-edit (only the row lit under the resting pointer). Classic matches in all four. Not seen in New: custom-zones' tooltip and its
+    Include border; needs a take that names them.
+- **Cleared 01-01:** vibe2 ~/agents/qa-cand; here the builds 21f3f770, 805e3e19, 9b986492, dab61012. **vibe2 ~/agents/qa-keep is a LINK to ~/keep/qa: never
+  delete through it.** qa-dbllane now takes green 673c1110 as main (its first 11 pairs were on 21f3f770). Kept until the release is checked: a5/eaacedfc, cand126.
 - **On spark, nothing of it holds the release:** New look 47 (1386062), the other 122 drag recordings
   (1177581, list recut/drag-eaacedfc.txt). `dropturns-1.sh` there plays two versions in turns with the load written down.
 - **SKETCH-DROP-LEVEL-MISSED-ON-ARM (P2 skasm, new):** a drop plumb or level with the Origin misses its Vertical on ARM, 12 of 78 in 0.4.125 and 0.4.126.
@@ -23,9 +41,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - **design's part F:** New look whole-app check on the first green that holds dce96f44c1, light and dark; only what is wrong in New alone.
 - **The other 19 crash runs of 0.4.126** (vibe2 ~/keep/qa/crash59/run126e.sh), one turn at load 80 or higher; core wants some at high load.
 - **UPDATE-DOWNLOADS-NEVER-REMOVED (P1, psui):** measured on installed updates: Linux tar.gz 546 MB, .deb 156, macOS 163, Windows 143
-  (both runs in compat/updfolder.log). When psui sends the cure's sha: set `TIDY_FROM` in
-  .github/release/updates_folder.py to its release, land, run bin/updfolder.sh for it. By hand: a download still waiting survives a restart and isn't
-  fetched again. Not in 0.4.126 = doesn't hold it.
+  (both runs in compat/updfolder.log). The cure is in 0.4.126; the check is steps 1, 2 and 5 above.
 - **The 22:54 alert "roundf eaacedfc: spark build FAILED" was false.** It was the spark release build of eaacedfc81 itself: built at 22:48:01 (program sha256
   3c2d4adb679a); my follower copied only the last 25 lines of the build log and looked for the BUILT line there. Every spark result for eaacedfc in the
   0.4.126 verdict comes from that program; no line of the verdict rests on the alert.
@@ -43,8 +59,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - **Loop region:** live's 3906.4 mm2 is the outline of both round ends joined; ours left the overlap as a region of its own. That is
   SKETCH-SLOT-ENDS-OVERLAP, cured on main by b3a310b35c; to be seen there with the loop, U and saved-slot checks (slotgap/play.sh, chk.py).
 - **70 takes whose double-click the player skipped** (dblskip/takes; it plays them since 9e568b7aba): unit `qa-dbllane` replays them on 0.4.124 and main
-  21f3f770 in turns; `python3 bin/dblcmp.py` compares both with live. An app before 9e568b7aba and one after don't compare on them otherwise.
-- **After this:** the rest of New as default (table below; first the seven recordings design fixed, then the other 29); restart qa-dlg125, qa-newfour,
+  in turns (stopped at 11 of 70 pairs); `python3 bin/dblcmp.py` compares both with live. An app before 9e568b7aba and one after don't compare on them otherwise.
+- **After this:** the rest of New as default (table below; first the seven recordings design fixed, then the other 29); restart
   qa-hold124b when the load here is under 14; main's times once smooth surfaces are off (look, after a7a2feaf44).
 - **Alerts:** bin/bigalert.sh in the background, one only, started again after each firing.
 - **Classic after resizing:** declined by the user, not measured, by no other route.
