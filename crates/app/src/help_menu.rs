@@ -71,7 +71,8 @@ impl Render for GuideView {
         let whole = self.section.is_some().then(|| {
             div()
                 .id("guide-whole")
-                .px(noshape_ui::spaced(16.))
+                // Under the guide's own text.
+                .px(noshape_ui::spaced(16.) + if noshape_ui::floating() { noshape_ui::panel_side(15.) } else { px(0.) })
                 .pb(noshape_ui::spaced(12.))
                 .text_size(noshape_ui::pane_text(14.))
                 .text_color(noshape_ui::role::text_link())
