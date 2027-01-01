@@ -2338,7 +2338,7 @@ fn path_moves(to: &Value) -> Option<Vec<(Point<Pixels>, u64)>> {
 /// `"interval_ms"` (30) between them. A left drag waits the interval after its last move too (live's runner); a right or
 /// middle one lets go at once, a flick (qa FEEL-NAV-INERTIA). A left press rests 200 ms before the first move, as live's
 /// runner's (hm1218-snapprio-k3 s529: three moves in 30 ms fell in the press's first 50 ms, a click), and `"end_ms"`
-/// after the last. `"hold": true` keeps the button down for the shot; a
+/// (400, as live's runner: none of 1008 recorded drags let go within 472 ms of its last move) after the last. `"hold": true` keeps the button down for the shot; a
 /// "release" step lets it go.
 struct DragPlan {
     button: MouseButton,
@@ -2390,7 +2390,7 @@ fn drag_plan(step: &Value) -> DragPlan {
         _ => MouseButton::Left,
     };
     let left = button == MouseButton::Left;
-    DragPlan { button, moves: step["moves"].as_u64().map_or(15, |n| n.clamp(1, 1000) as usize), interval_ms: step["interval_ms"].as_u64().unwrap_or(30), press_ms: if left { 200 } else { 0 }, end_ms: if left { step["end_ms"].as_u64().unwrap_or(0).min(2000) } else { 0 }, settle: left, hold: step["hold"].as_bool().unwrap_or(false) }
+    DragPlan { button, moves: step["moves"].as_u64().map_or(15, |n| n.clamp(1, 1000) as usize), interval_ms: step["interval_ms"].as_u64().unwrap_or(30), press_ms: if left { 200 } else { 0 }, end_ms: if left { step["end_ms"].as_u64().unwrap_or(400).min(2000) } else { 0 }, settle: left, hold: step["hold"].as_bool().unwrap_or(false) }
 }
 
 #[cfg(test)]
@@ -2525,7 +2525,7 @@ mod tests {
         use gpui_kit::MouseButton;
         let plain = super::drag_plan(&json!({ "do": "drag" }));
         assert_eq!((plain.button, plain.moves, plain.interval_ms, plain.settle), (MouseButton::Left, 15, 30, true));
-        assert_eq!((plain.press_ms, plain.end_ms), (200, 0));
+        assert_eq!((plain.press_ms, plain.end_ms), (200, 400));
         let quick = super::drag_plan(&json!({ "do": "drag", "moves": 3, "interval_ms": 10, "end_ms": 30 }));
         assert_eq!((quick.press_ms, quick.end_ms), (200, 30));
         let flick = super::drag_plan(&json!({ "do": "drag", "button": "right", "moves": 6, "interval_ms": 8 }));
