@@ -2560,7 +2560,7 @@ fn add_sources<'a>(doc: &'a Document, steps: &mut Vec<Prewarm<'a>>, units: &nosh
             i += 1;
             continue;
         }
-        let sources: Vec<String> = steps[i].ps.features.iter().filter_map(crate::features::importing::source_studio).collect();
+        let sources: Vec<String> = steps[i].ps.features.iter().filter_map(|f| crate::features::importing::source_studio_of(&f.type_id, &f.params)).collect();
         for source in sources {
             let Some((tab, ps)) = doc.tabs.iter().find(|t| t.id.to_string() == source).and_then(|t| match &t.content {
                 TabContent::PartStudio(ps) => Some((t.id, ps)),

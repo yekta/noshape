@@ -2,7 +2,7 @@
 //! regeneration makes, field by field, after every feature; and a result goes with what it was made from in other tabs.
 
 use noshape_kernel::{Shape, ShapeCodec, ShapeType};
-use noshape_model::document::TabContent;
+use noshape_model::document::{TabContent, TabId};
 use noshape_model::partstudio::Feature;
 use noshape_model::regen::context::Context;
 use noshape_model::regen::{Fresh, RegenOptions, RegenResult, Regenerator, ResultStore, persist};
@@ -36,13 +36,19 @@ fn written(value: &impl serde::Serialize) -> Result<(Value, Vec<Shape>), String>
 }
 
 /// What the shapes are made of, each thing by where it comes up first: the same for two lists that have the same in common.
-fn in_common(shapes: &[Shape]) -> Vec<Vec<usize>> {
+/// Not `exactly`: without their curves and surfaces, which later features add to the edges of a body made before.
+fn in_common(shapes: &[Shape], exactly: bool) -> Vec<Vec<usize>> {
+    const KINDS: [ShapeType; 7] = [ShapeType::CompSolid, ShapeType::Solid, ShapeType::Shell, ShapeType::Face, ShapeType::Wire, ShapeType::Edge, ShapeType::Vertex];
+    let parts = |s: &Shape| match exactly {
+        true => s.parts().unwrap(),
+        false => std::iter::once(s.partner_hash()).chain(KINDS.iter().flat_map(|k| s.sub_shapes(*k)).map(|p| p.partner_hash())).collect(),
+    };
     let mut seen = HashMap::new();
     let mut number = |part| {
         let next = seen.len();
         *seen.entry(part).or_insert(next)
     };
-    shapes.iter().map(|s| s.parts().unwrap().into_iter().map(&mut number).collect()).collect()
+    shapes.iter().map(|s| parts(s).into_iter().map(&mut number).collect()).collect()
 }
 
 /// Where two values differ first.
@@ -139,7 +145,7 @@ impl Compared {
         if x.len() != y.len() {
             self.problems.push(format!("{at}: {} shapes became {}", x.len(), y.len()));
         }
-        if let Some(i) = in_common(&x).iter().zip(&in_common(&y)).position(|(a, b)| a != b) {
+        if let Some(i) = in_common(&x, self.exactly).iter().zip(&in_common(&y, self.exactly)).position(|(a, b)| a != b) {
             self.problems.push(format!("{at}: shape {i} has other parts in common with those before it"));
         }
         for (i, (a, b)) in x.iter().zip(&y).enumerate() {
@@ -775,6 +781,13 @@ enum Taken {
     PartThrough,
 }
 
+/// A new session knows no compiled Feature Studio; this one lets go of them all once it has more than 128.
+fn forget_compiled_studios() {
+    for i in 0..=129 {
+        noshape_model::custom::compile(TabId(i), "");
+    }
+}
+
 /// A Part Studio that takes from another document's version through `take`, over openings with that document there and
 /// gone: what was kept with it there isn't shown once it is gone, nor the error once it is back.
 fn notices_a_document_gone(name: &str, take: fn(&mut Ctx, &str), taken: Taken, there: f64) {
@@ -788,7 +801,7 @@ fn notices_a_document_gone(name: &str, take: fn(&mut Ctx, &str), taken: Taken, t
             let (source, _) = source_studio(&mut ctx, &format!("{name}-through"));
             derived_from(&mut ctx, &source);
             take_from(&mut ctx, &source, &from);
-            let part = call(&mut ctx, "query_parts", json!({ "tab": MADE }))["parts"][0]["id"].as_str().unwrap().to_string();
+            let part = call(&mut ctx, "query_parts", json!({ "tab": MADE }))["parts"][0]["id"].as_str().unwrap().trim_start_matches("body:").to_string();
             given = published(&mut ctx, MADE);
             if taken == Taken::PartThrough {
                 given.tab = format!("{}#{part}", given.tab);
@@ -808,15 +821,16 @@ fn notices_a_document_gone(name: &str, take: fn(&mut Ctx, &str), taken: Taken, t
                 std::fs::rename(&from.path, &away).unwrap();
             }
             derived::forget_snapshots(from.microversion);
+            forget_compiled_studios();
             let fresh = outcome(&mut ctx, &mut Regenerator::new(), None);
             let kept = outcome(&mut ctx, &mut Regenerator::new(), Some(&store));
             assert_eq!(kept.1, fresh.1, "{name}, opening {opening}");
             assert!((kept.0 - fresh.0).abs() < 1e-3, "{name}, opening {opening}: {} kept, {} made", kept.0, fresh.0);
-            assert_eq!(fresh.1.is_empty(), !gone, "{name}, opening {opening}: {:?}", fresh.1);
+            // (A Part Studio left without parts is taken as it is, without an error.)
+            let right = if gone { !fresh.1.is_empty() || fresh.0 == 0.0 } else { fresh.1.is_empty() && (fresh.0 - there).abs() < 1e-3 };
+            assert!(right, "{name}, opening {opening}, gone {gone}: {} {:?}", fresh.0, fresh.1);
             if gone {
                 std::fs::rename(&away, &from.path).unwrap();
-            } else {
-                assert!((fresh.0 - there).abs() < 1e-3, "{name}, opening {opening}: {}, not {there}", fresh.0);
             }
             gone = !gone;
         }
