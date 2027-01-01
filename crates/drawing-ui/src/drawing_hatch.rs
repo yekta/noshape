@@ -604,7 +604,7 @@ impl DrawingEditor {
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .map(noshape_ui::input_box)
                 .child(div().flex_1().child(Input::new(input).text_size(noshape_ui::typed_size(13.33)).text_color(noshape_ui::role::text_primary()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))))
-                .child(crate::ui_script::wrap(div().capture_any_mouse_down(move |_, _, cx| pressed.set(crate::os_ui::dropdown_open(id, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).when(noshape_ui::floating(), |b| b.rounded(px(noshape_ui::t().size.xs.radius))).on_click(move |_, window, cx| {
+                .child(crate::ui_script::wrap(div().debug_selector(|| id.into()).capture_any_mouse_down(move |_, window, cx| pressed.set(crate::os_ui::dropdown_open(id, cx) && crate::os_menu::open_in(window, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).when(noshape_ui::floating(), |b| b.rounded(px(noshape_ui::t().size.xs.radius))).on_click(move |_, window, cx| {
                     if was_open.take() {
                         return;
                     }
