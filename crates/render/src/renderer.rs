@@ -3957,7 +3957,14 @@ impl Renderer {
         let rgba = |r: f32, g: f32, b: f32, a: f32| [r / 255.0, g / 255.0, b / 255.0, a];
         let select = globals.select.map(|c| linear_to_srgb(c) as f32 / 255.0);
         let border = req.scene.body_outline_rgb.or(req.style.look.marks.map(|m| m.selected.map(linear_to_srgb))).map_or(rgba(255.0, 192.0, 76.0, 1.0), |c| rgba(f32::from(c[0]), f32::from(c[1]), f32::from(c[2]), 1.0));
-        let body_rgb = [border, rgba(255.0, 160.0, 51.0, 1.0), [select[0], select[1], select[2], 1.0], rgba(242.0, 195.0, 108.0, 0.85)];
+        let mark = |own: [f32; 4], mark: fn(&Marks) -> [f32; 3]| {
+            let Some(c) = req.style.look.marks.as_ref().map(mark) else { return own };
+            let [r, g, b] = c.map(|v| f32::from(linear_to_srgb(v)));
+            rgba(r, g, b, 1.0)
+        };
+        let of_selected = mark(rgba(255.0, 160.0, 51.0, 1.0), |m| m.part_of_selected);
+        let of_connector = mark(rgba(242.0, 195.0, 108.0, 0.85), |m| m.part_of_connector);
+        let body_rgb = [border, of_selected, [select[0], select[1], select[2], 1.0], of_connector];
         // Where it has the selected face's own colour it covers the soft side of that face's boundary too, a darker line.
         let as_filled = req.style.look.marks.is_some_and(|m| border[..3].iter().zip(m.selected_fill).all(|(a, b)| (a - linear_to_srgb(b) as f32 / 255.0).abs() < 0.04));
         let body_line = (band_line.0, if smooth && as_filled { 1.5 } else { band_line.1 });

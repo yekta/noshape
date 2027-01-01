@@ -1951,6 +1951,8 @@ Faces, edges and outlines under the pointer or picked.
 | `view3d.highlight.previewed-hidden` | The same, behind other parts. | `view3d.highlight.hover` |  |
 | `view3d.highlight.hidden` | The edges of a lit part behind other parts. | `view3d.highlight.hover` |  |
 | `view3d.highlight.ghost-edge` | The edges of a part's ghost. | `view3d.highlight.selected` |  |
+| `view3d.highlight.part-of-selected` | The outline of a part while one of its faces, edges or corners is selected. | `#b8621a` | `#ffa033` |
+| `view3d.highlight.part-of-connector` | The outline of the part a lit mate connector is on. | `#a87c2c` | `#f2c36c` |
 
 ### view3d.edge
 
