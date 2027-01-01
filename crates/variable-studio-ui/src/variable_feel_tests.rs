@@ -593,7 +593,7 @@ fn in_the_new_look_a_line_parts_the_dialogs_from_the_page(cx: &mut TestAppContex
                 _ => None,
             })
         });
-        let (ink, page) = (gpui_kit::Rgba::from(ink.expect("the line is painted")), gpui_kit::Rgba::from(noshape_ui::role::surface_panel()));
+        let (ink, page) = (gpui_kit::Rgba::from(ink.expect("the line is painted")), noshape_ui::role::surface_panel());
         let apart = [ink.r - page.r, ink.g - page.g, ink.b - page.b].map(f32::abs).into_iter().fold(0., f32::max) * 255.;
         assert!(ink.a == 1. && apart >= 10., "{dialog}: the line is {apart} levels from the page");
         cx.update_window(window, |_, w, cx| w.close_all_dialogs(cx)).unwrap();
