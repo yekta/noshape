@@ -2610,6 +2610,52 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Escape in an instance row's menu closes the dialog open beside it too: a mate opened again stays as it was, a new one
+/// isn't made, Insert leaves nothing (live hm0101-asm-mateesc). With no dialog open only the menu closes.
+#[gpui::test]
+fn escape_in_a_rows_menu_closes_the_dialog_beside_it(cx: &mut TestAppContext) {
+    let path = document(cx, "menu-escape-dialog", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
+        call(ctx, "assembly_mate", json!({ "type": "fastened", "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b }, "offset": { "x": "70 mm" } }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    let saved = |cx: &mut TestAppContext| cx.update(|cx| serde_json::to_value(view.read(cx).assembly(cx).unwrap()).unwrap());
+    let before = saved(cx);
+    let dialogs = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).mate.is_some(), view.read(cx).insert_open));
+    type Open = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
+    let cases: [(&str, Open, (bool, bool)); 4] = [
+        ("no dialog", |_, _, _| {}, (false, false)),
+        ("a mate opened again", |v, w, cx| v.edit_mate(v.assembly(cx).unwrap().mates[0].id, w, cx), (true, false)),
+        ("a new mate", |v, w, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx), (true, false)),
+        ("Insert", |v, w, cx| v.toggle_insert(w, cx), (false, true)),
+    ];
+    for (name, open, shown) in cases {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| open(v, w, cx))).unwrap();
+        settle(cx, window, &view);
+        if name == "Insert" {
+            wait_until(cx, window, &view, |v, _| v.catalog.studios.iter().any(|s| s.name == "Part Studio 1" && s.parts.len() == 2));
+        }
+        assert_eq!(dialogs(cx), shown, "{name}: open");
+        let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+        let b = v.debug_bounds("inst-row Part 2 <1>").expect("the instance's row");
+        let at = gpui_kit::point(b.left() + px(60.), b.center().y);
+        v.simulate_mouse_move(at, None, Modifiers::default());
+        v.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
+        v.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
+        settle(cx, window, &view);
+        assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "{name}: the row's menu");
+        assert_eq!(dialogs(cx), shown, "{name}: open beside the menu");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        settle(cx, window, &view);
+        assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "{name}: the menu closed");
+        assert_eq!(dialogs(cx), (false, false), "{name}: the dialog after one Escape");
+        assert_eq!(saved(cx), before, "{name}: the assembly");
+    }
+}
+
 /// A folder's row stays filled while its right-click menu is open, wherever the pointer goes (v0.4.118; qa 12-27).
 #[gpui::test]
 fn an_open_folder_menu_keeps_its_row_filled(cx: &mut TestAppContext) {

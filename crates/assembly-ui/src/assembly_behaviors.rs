@@ -68,11 +68,15 @@ pub fn fill_menu(mut m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyVi
             }
         }
     }
-    // Escape in a menu closes an open Edit standard content too (live hm1231-asm-stdupd2).
-    m.after_escape(move |_, cx| {
+    // Escape in a menu closes the dialog open beside it too (live hm1231-asm-stdupd2, hm0101-asm-mateesc).
+    m.after_escape(move |window, cx| {
         view.update(cx, |this, cx| {
             if this.ui.std.editing.is_some() {
                 this.std_edit_cancel(cx);
+            } else if this.placing.is_some() || this.insert_open {
+                this.cancel_insert(window, cx);
+            } else if this.mate.is_some() {
+                this.close_mate(window, cx);
             }
         })
     })
