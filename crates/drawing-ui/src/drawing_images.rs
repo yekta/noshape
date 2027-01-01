@@ -253,7 +253,7 @@ impl DrawingEditor {
                 .text_color(noshape_ui::role::text_primary())
                 .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Image properties", true, |t, cx| t.cancel_panel(cx), |t, cx| t.cancel_panel(cx), ("dr-panel-check", "dr-panel-x"), cx))
                 .child(div().h(noshape_ui::spaced(4.)))
