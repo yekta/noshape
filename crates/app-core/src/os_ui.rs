@@ -1098,8 +1098,9 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
         .flex_none()
         .child(button)
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-        .capture_any_mouse_down(move |_, _, cx| {
-            let open = dropdown_open(&own, cx);
+        .capture_any_mouse_down(move |_, window, cx| {
+            // (The same field of another window may have its list open.)
+            let open = dropdown_open(&own, cx) && crate::os_menu::open_in(window, cx);
             PRESSED_OPEN.with_borrow_mut(|pressed| {
                 if open {
                     *pressed = Some(own.clone());
