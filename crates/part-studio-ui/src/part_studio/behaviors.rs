@@ -3393,9 +3393,21 @@ impl PartStudioView {
 
     // ------------------------------------------------------------ hide / show
 
-    /// Y: hide what is under the cursor (or the selection if the cursor is
-    /// over a selected entity or nothing).
+    /// Y: hide what the open feature's active field holds (live hm0101-ex2y: an Extrude's shown sketch, whatever is under
+    /// the pointer), else what is under the cursor (or the selection if the cursor is over a selected entity or nothing).
     pub(super) fn hide_hovered_or_selected(&mut self, cx: &mut Context<Self>) {
+        let mut chosen = match (&self.edit, &self.sketch) {
+            (Some(e), None) => e.dialog.read(cx).active_refs(),
+            _ => Vec::new(),
+        };
+        chosen.retain(|r| match r {
+            Reference::SketchRegion { sketch, .. } | Reference::SketchEntity { sketch, .. } | Reference::Sketch(sketch) => self.studio(cx).and_then(|s| s.feature(*sketch)).is_some_and(|f| !self.feature_hidden(f, cx)),
+            _ => true,
+        });
+        if !chosen.is_empty() {
+            self.set_visibility(&chosen, true, cx);
+            return;
+        }
         let targets: Vec<Reference> = match &self.hover {
             Some(h) if !self.selection.contains(h) => vec![h.clone()],
             _ => self.selection.clone(),
