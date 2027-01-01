@@ -4689,24 +4689,30 @@ fn a_snap_mode_drag_off_its_target_keeps_the_turn_and_the_depth(cx: &mut TestApp
             view.update(cx, |v, cx| {
                 let (at, _) = press_the_block_in_snap_mode(v, w, cx);
                 let units = v.units(cx);
-                let pin = v.result.connector_world(&face_connector(v, "Part 2 <1>", true, cx), &units).unwrap().origin;
-                let over = v.viewport.read(cx).project(pin).unwrap();
-                v.update_snap_drag(over, cx);
-                assert!(v.snap_drag.as_ref().unwrap().target.is_some());
                 let source = |v: &AssemblyView| {
                     let s = v.snap_drag.as_ref().unwrap();
                     v.result.connector_world(&s.sources[s.source_ix], &units).unwrap()
                 };
-                let snapped = source(v);
-                for off in [at + glam::DVec2::new(0.0, -300.0), at + glam::DVec2::new(-40.0, -260.0)] {
-                    v.update_snap_drag(off, cx);
-                    assert!(v.snap_drag.as_ref().unwrap().target.is_none());
-                    let now = source(v);
-                    let vp = v.viewport.read(cx);
-                    assert!(now.x().distance(snapped.x()) < 1e-9 && now.z().distance(snapped.z()) < 1e-9, "the turn it snapped with");
-                    assert!((now.origin - pin).dot(vp.camera.forward()).abs() < 1e-9, "at the target's depth");
-                    assert!(vp.project(now.origin).unwrap().distance(off) < 0.1, "its connector at the pointer");
+                // Of two targets in one pull the last counts.
+                let mut depths = Vec::new();
+                for pin in ["Part 2 <1>", "Part 2 <2>"] {
+                    let pin = v.result.connector_world(&face_connector(v, pin, true, cx), &units).unwrap().origin;
+                    let over = v.viewport.read(cx).project(pin).unwrap();
+                    v.update_snap_drag(over, cx);
+                    assert!(v.snap_drag.as_ref().unwrap().target.is_some());
+                    let snapped = source(v);
+                    for off in [at + glam::DVec2::new(0.0, -300.0), at + glam::DVec2::new(-40.0, -260.0)] {
+                        v.update_snap_drag(off, cx);
+                        assert!(v.snap_drag.as_ref().unwrap().target.is_none());
+                        let now = source(v);
+                        let vp = v.viewport.read(cx);
+                        assert!(now.x().distance(snapped.x()) < 1e-9 && now.z().distance(snapped.z()) < 1e-9, "the turn it snapped with");
+                        assert!((now.origin - pin).dot(vp.camera.forward()).abs() < 1e-9, "at the target's depth");
+                        assert!(vp.project(now.origin).unwrap().distance(off) < 0.1, "its connector at the pointer");
+                    }
+                    depths.push(pin.dot(v.viewport.read(cx).camera.forward()));
                 }
+                assert!((depths[0] - depths[1]).abs() > 1e-3, "two depths");
                 v.on_cancel(&crate::actions::Cancel, w, cx);
                 assert!(v.snap_drag.is_some(), "Esc doesn't cancel the drag");
                 let left = pose(v, cx);
