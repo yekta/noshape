@@ -672,6 +672,17 @@ impl DrawingEditor {
         Some(div().absolute().top_0().left_0().child(dlg).children(picker).into_any_element())
     }
 
+    /// Opens or closes the picker's list of tables (`None`: the other way round).
+    fn open_table_list(&mut self, open: Option<bool>, cx: &mut Context<Self>) {
+        if let Some(CustomDlg { picker: Some(Picker::Table { list_open, .. }), .. }) = &mut self.custom_tables.dlg {
+            *list_open = open.unwrap_or(!*list_open);
+            if !*list_open {
+                crate::ui_script::note_list(None);
+            }
+        }
+        cx.notify();
+    }
+
     /// "Select a Part Studio" / "Select a custom table" (help
     /// custom-tables-02, -03): a 300 px dialog right of the Custom table
     /// dialog.
@@ -684,56 +695,52 @@ impl DrawingEditor {
             Picker::Studio => {}
             Picker::Table { pending, list_open } => {
                 let label = pending.as_ref().map(|t| t.display.clone()).unwrap_or_else(|| "Select a custom table".into());
-                body = body.child(
-                    h_flex()
-                        .id("ct-pick-table")
-                        .map(|d| {
-                            let shown = label.clone();
-                            crate::ui_script::mark(d, move || format!("dropdown:{shown}"))
-                        })
-                        .h(noshape_ui::item_height(32.))
-                        .px(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(6.) })
-                        .gap(noshape_ui::between(5.))
-                        .rounded(px(noshape_ui::t().radius.control))
-                        .border_1()
-                        .border_color(noshape_ui::role::border_control())
-                        .bg(noshape_ui::role::surface_well())
-                        .map(noshape_ui::input_box)
-                        .cursor_pointer()
-                        .when_some(pending.as_ref(), |r, t| r.child(ct::badge(&t.display)))
-                        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).when(pending.is_none(), |d| d.text_color(noshape_ui::placeholder_ink(ink))).child(label))
-                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CHEVRON_DOWN, 14., noshape_ui::arrow_ink(ink)))
-                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                            if let Some(CustomDlg { picker: Some(Picker::Table { list_open, .. }), .. }) = &mut this.custom_tables.dlg {
-                                *list_open = !*list_open;
-                                if !*list_open {
-                                    crate::ui_script::note_list(None);
-                                }
-                            }
-                            cx.notify();
-                        })),
-                );
-                if list_open {
+                let field = h_flex()
+                    .id("ct-pick-table")
+                    .debug_selector(|| "ct-pick-table".into())
+                    .map(|d| {
+                        let shown = label.clone();
+                        crate::ui_script::mark(d, move || format!("dropdown:{shown}"))
+                    })
+                    .h(noshape_ui::item_height(32.))
+                    .px(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(6.) })
+                    .gap(noshape_ui::between(5.))
+                    .rounded(px(noshape_ui::t().radius.control))
+                    .border_1()
+                    .border_color(noshape_ui::role::border_control())
+                    .bg(noshape_ui::role::surface_well())
+                    .map(noshape_ui::input_box)
+                    .cursor_pointer()
+                    .when_some(pending.as_ref(), |r, t| r.child(ct::badge(&t.display)))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).when(pending.is_none(), |d| d.text_color(noshape_ui::placeholder_ink(ink.into()))).child(label))
+                    .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CHEVRON_DOWN, 14., noshape_ui::arrow_ink(ink.into())))
+                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_table_list(None, cx)));
+                let list = list_open.then(|| {
                     // Its rows as live's 11-15 recorder reads the open list (live drw-custom-table-cell s3: "Part
                     // faces"; older ones read none, drw-custom-table-insert).
                     let rows: Vec<String> = mine.iter().chain(ws.iter()).map(|t| t.display.to_string()).collect();
                     crate::ui_script::note_list(Some(serde_json::json!({ "kind": "context-menu", "rows": rows, "highlighted": null, "disabled": [], "drawing": true })));
                     let ed = cx.entity();
-                    body = body.child(ct::table_list("ct-pick-list", mine, ws, pending.as_ref(), 286., move |t, _, cx| {
+                    let width = (!noshape_ui::floating()).then_some(286.);
+                    ct::table_list("ct-pick-list", mine, ws, pending.as_ref(), width, move |t, _, cx| {
                         ed.update(cx, |this, cx| {
-                            if let Some(CustomDlg { picker: Some(Picker::Table { pending, list_open }), .. }) = &mut this.custom_tables.dlg {
+                            if let Some(CustomDlg { picker: Some(Picker::Table { pending, .. }), .. }) = &mut this.custom_tables.dlg {
                                 *pending = Some(t);
-                                *list_open = false;
                             }
-                            crate::ui_script::note_list(None);
-                            cx.notify();
+                            this.open_table_list(Some(false), cx);
                         })
-                    }));
-                }
+                    })
+                });
+                body = if noshape_ui::floating() {
+                    let ed = cx.entity();
+                    body.child(noshape_ui::with_list_under(field, list, move |_, cx| ed.update(cx, |this, cx| this.open_table_list(Some(false), cx))))
+                } else {
+                    body.child(field).children(list)
+                };
                 let ready = pending.clone();
                 body = body.child(
                     h_flex().justify_end().child(
-                        crate::ui_script::mark(Button::new("ct-pick-done"), || "button:Done".to_string())
+                        crate::ui_script::mark(Button::new("ct-pick-done").debug_selector(|| "ct-pick-done".into()), || "button:Done".to_string())
                             .label("Done")
                             .primary()
                             .small()
