@@ -2725,6 +2725,7 @@ impl Sketch {
         let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { rep } else { self.caps_made_whole(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() && opts.constructive { self.sized_lines_unturned(&snapshot, opts).unwrap_or(rep) } else { rep };
+        let rep = if opts.constructive { self.lines_unfolded(&snapshot, rep, opts) } else { rep };
         let mut rep = rep;
         self.keep_analysis(analysis, &mut rep);
         // Live (qa4 round 5 v3 s6, CON-HV-COLLAPSE): constraints that
@@ -2870,6 +2871,78 @@ impl Sketch {
         }
         *self = moved;
         Some(rep)
+    }
+
+    /// New values never fold a line back over the arc it ran on from: where the solve folded one (the free arc beside it
+    /// left behind), the lines at those arcs keep their directions and what is free follows; else the values go there in
+    /// steps. `rep` and self as solved when neither keeps them all.
+    fn lines_unfolded(&mut self, before: &Sketch, rep: SolveReport, opts: &SolveOptions) -> SolveReport {
+        if !rep.is_solved() {
+            return rep;
+        }
+        let smooth = before.smooth_arc_joints();
+        let folds = |sk: &Sketch| smooth.iter().any(|j| sk.is_cusp(j) && !sk.ran_back(j, before));
+        if !folds(self) {
+            return rep;
+        }
+        let quick = SolveOptions { analyze: false, constructive: false, ..opts.clone() };
+        for try_one in [Sketch::turned_lines_held, Sketch::walked_to_values] {
+            let Some(mut sk) = try_one(before, self, &smooth, &quick) else { continue };
+            let r = sk.solve_inner(opts);
+            if r.is_solved() && !folds(&sk) && sk.collapsed_curves(before).is_empty() {
+                *self = sk;
+                return r;
+            }
+        }
+        rep
+    }
+
+    /// Whether the line at `j` runs backwards on its slope of `before`, nothing giving it that direction, and the arc kept a
+    /// radius nothing gives it: live takes that (live2 01-01, a free S at #t 1).
+    fn ran_back(&self, j: &ArcJoint, before: &Sketch) -> bool {
+        let along = |sk: &Sketch| sk.end_places(j.line).and_then(|(p, q)| (q - p).try_normalize());
+        let radius = |sk: &Sketch| match sk.curve(j.arc) {
+            Some(Curve2::Arc { radius, .. }) => Some(radius),
+            _ => None,
+        };
+        along(before).zip(along(self)).is_some_and(|(was, now)| was.perp_dot(now).abs() < 1e-7)
+            && radius(before).zip(radius(self)).is_some_and(|(was, now)| (was - now).abs() < 1e-9)
+            && before.lines_turning_with(j.line).is_some()
+            && !before.size_is_given(j.arc)
+    }
+
+    /// `self` solved with the lines at the arcs `solved` folded a line over held in their directions.
+    fn turned_lines_held(&self, solved: &Sketch, smooth: &[ArcJoint], opts: &SolveOptions) -> Option<Sketch> {
+        let arcs: HashSet<EntityId> = smooth.iter().filter(|j| solved.is_cusp(j)).map(|j| j.arc).collect();
+        let lines: BTreeSet<EntityId> = smooth.iter().filter(|j| arcs.contains(&j.arc)).map(|j| j.line).collect();
+        let mut held = self.clone();
+        for l in lines {
+            if !self.hold_direction(&mut held, l) {
+                return None;
+            }
+        }
+        if !held.solve_inner(opts).is_solved() {
+            return None;
+        }
+        let mut sk = self.clone();
+        sk.adopt_geometry(&held);
+        Some(sk)
+    }
+
+    /// `self` taken to its values in steps, each solved from the last.
+    fn walked_to_values(&self, _solved: &Sketch, smooth: &[ArcJoint], opts: &SolveOptions) -> Option<Sketch> {
+        const STEPS: usize = 32;
+        let mut sk = self.clone();
+        let dims = self.walk_dims();
+        for k in 1..=STEPS {
+            for (id, a, b) in &dims {
+                sk.constraint_mut_silent(*id)?.kind.set_value(if k == STEPS { *b } else { a + (b - a) * k as f64 / STEPS as f64 });
+            }
+            if !run_ext(&mut sk, opts, &[], false).is_solved() || smooth.iter().any(|j| sk.is_cusp(j)) {
+                return None;
+            }
+        }
+        Some(sk)
     }
 
     /// The lines with a driving Length that point the other way than in `before`.
@@ -3353,6 +3426,10 @@ impl Sketch {
                 .find(|(at_end, far_end)| (if *at_end { b } else { a }).distance(if *far_end { q } else { p }) <= near)
                 .map(|(at_end, from_second)| ArcJoint { arc, line, at_end, from_second })
         }).filter(|j| !self.is_cusp(j)).collect()
+    }
+
+    pub(crate) fn runs_on_into_an_arc(&self, line: EntityId) -> bool {
+        self.smooth_arc_joints().iter().any(|j| j.line == line)
     }
 
     /// The arcs' ends held on a line that ends at the arc's centre.

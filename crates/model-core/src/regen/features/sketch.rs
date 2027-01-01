@@ -1282,6 +1282,93 @@ mod text_expression_tests {
         }
     }
 
+    /// live2 01-01 (arm, elbow, side): a shape follows the drawn sketch and the present values, never the way there: past
+    /// its turning point refused with the drawn points, back from it on the drawn side.
+    #[test]
+    fn a_sketch_with_two_solutions_returns_to_its_drawn_side() {
+        use crate::configuration::ConfigValues;
+        use crate::partstudio::PartStudio;
+        use crate::reference::{DatumPlane, Reference};
+        use crate::regen::{RegenOptions, Regenerator};
+        use crate::sketch_feature::SketchData;
+        use noshape_sketch::{EntityId, Sketch};
+        fn v(x: f64, y: f64) -> glam::DVec2 {
+            glam::DVec2::new(x, y) * 1e-3
+        }
+        let units = noshape_units::UnitPrefs::default();
+        let start = || {
+            let mut sk = Sketch::new();
+            let origin = sk.add_point(glam::DVec2::ZERO);
+            sk.set_external(origin, true).unwrap();
+            (sk, origin)
+        };
+        // (The watched points, the sized dimension's drawn value and its change at 1.)
+        let arm = || {
+            let (mut sk, origin) = start();
+            let l = sk.add_line(glam::DVec2::ZERO, v(16.0, 12.0));
+            let (a, b) = sk.endpoints(l).unwrap();
+            sk.add_constraint(ConstraintKind::Coincident { a, b: origin }).unwrap();
+            sk.add_constraint(ConstraintKind::Length { curve: l, value: 0.02 }).unwrap();
+            let d = sk.add_constraint(ConstraintKind::VerticalDistance { a: origin, b, value: 0.012 }).unwrap();
+            (sk, vec![b], d, 12.0, 8.0)
+        };
+        let elbow = || {
+            let (mut sk, origin) = start();
+            let p = [v(0.0, 0.0), v(12.0, 16.0), v(24.0, 0.0)].map(|q| sk.add_point(q));
+            for k in 0..2 {
+                let l = sk.add_line_between(p[k], p[k + 1]).unwrap();
+                sk.add_constraint(ConstraintKind::Length { curve: l, value: 0.02 }).unwrap();
+            }
+            sk.add_constraint(ConstraintKind::Coincident { a: p[0], b: origin }).unwrap();
+            sk.add_constraint(ConstraintKind::Horizontal { a: p[2], b: Some(origin) }).unwrap();
+            let d = sk.add_constraint(ConstraintKind::HorizontalDistance { a: origin, b: p[2], value: 0.024 }).unwrap();
+            (sk, vec![p[1], p[2]], d, 24.0, 16.0)
+        };
+        let side = || {
+            let (mut sk, origin) = start();
+            let (wall, bar) = (sk.add_line(v(10.0, 0.0), v(10.0, 20.0)), sk.add_line(v(15.0, 5.0), v(15.0, 12.0)));
+            let ((w, _), (b, _)) = (sk.endpoints(wall).unwrap(), sk.endpoints(bar).unwrap());
+            for (l, mm) in [(wall, 0.02), (bar, 0.007)] {
+                sk.add_constraint(ConstraintKind::Vertical { a: l, b: None }).unwrap();
+                sk.add_constraint(ConstraintKind::Length { curve: l, value: mm }).unwrap();
+            }
+            sk.add_constraint(ConstraintKind::Horizontal { a: w, b: Some(origin) }).unwrap();
+            sk.add_constraint(ConstraintKind::VerticalDistance { a: origin, b, value: 0.005 }).unwrap();
+            sk.add_constraint(ConstraintKind::Distance { a: bar, b: wall, value: 0.005, mode: noshape_sketch::DistanceMode::Minimum }).unwrap();
+            let d = sk.add_constraint(ConstraintKind::HorizontalDistance { a: origin, b: w, value: 0.01 }).unwrap();
+            (sk, vec![w, b], d, 10.0, 20.0)
+        };
+        type Live = fn(f64) -> Vec<(f64, f64)>;
+        let arm_live: Live = |t| vec![if t > 1.0 { (16.0, 12.0) } else { let h = 12.0 + 8.0 * t; ((400.0 - h * h).max(0.0).sqrt(), h) }];
+        let elbow_live: Live = |t| if t > 1.0 { vec![(12.0, 16.0), (24.0, 0.0)] } else { let h = 12.0 + 8.0 * t; vec![(h, (400.0 - h * h).max(0.0).sqrt()), (2.0 * h, 0.0)] };
+        let side_live: Live = |t| vec![(10.0 + 20.0 * t, 0.0), (15.0 + 20.0 * t, 5.0)];
+        type Made = (Sketch, Vec<EntityId>, ConstraintId, f64, f64);
+        let cases: [(&str, Made, Live, bool); 3] = [("arm", arm(), arm_live, true), ("elbow", elbow(), elbow_live, true), ("side", side(), side_live, false)];
+        for (name, (sk, watched, dim, drawn, by), live, turns) in cases {
+            for order in [&[1.0, 0.0][..], &[0.5], &[0.25, 0.5, 0.75, 1.0, 0.0], &[1.2, 1.0, 0.5, 0.0]] {
+                let mut ps = PartStudio::new();
+                let mut f = ps.new_feature("sketch", &units).unwrap();
+                f.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+                ps.features.push(f);
+                let mut regen = Regenerator::new();
+                for &t in order {
+                    let mut data = SketchData { sketch: sk.clone(), ..Default::default() };
+                    data.dimension_exprs.insert(dim.0, noshape_units::ExprValue::new(format!("{drawn} mm + {by} mm * {t}")));
+                    ps.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+                    let r = regen.regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+                    let now = &r.context.sketches[0];
+                    assert_eq!(now.report.is_solved(), !(turns && t > 1.0), "{name} {order:?} at {t}: {:?}", now.report.status);
+                    for (p, (x, y)) in watched.iter().zip(live(t)) {
+                        let at = now.sketch.point(*p).unwrap();
+                        // (Where the two solutions meet, a length right to 1e-10 m leaves the point 1e-6 m to either side.)
+                        let near = if turns && t == 1.0 { 2e-6 } else { 1e-7 };
+                        assert!(at.distance(v(x, y)) < near, "{name} {order:?} at {t}: {:.6} is not live's ({x}, {y})", at * 1e3);
+                    }
+                }
+            }
+        }
+    }
+
     /// Live (qa4 DIM-UNSOLVED-GEOM): a dimension set against an Equal keeps
     /// the last solved shape and is listed with the conflict (red).
     #[test]

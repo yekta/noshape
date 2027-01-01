@@ -227,9 +227,21 @@ impl Sketch {
             let own: Vec<EntityId> = comp.iter().flat_map(|u| std::iter::once(*u).chain(self.entity(*u).map(|e| e.point_refs()).unwrap_or_default())).collect();
             let was: Vec<(EntityId, Geometry)> = own.iter().filter_map(|e| self.entity(*e).map(|x| (*e, x.geometry.clone()))).collect();
             let before: HashMap<EntityId, Geometry> = was.iter().cloned().collect();
-            if !self.place_component(&comp, &comp_cons, &unit_of) {
+            let mut settled = self.place_component(&comp, &comp_cons, &unit_of);
+            if !settled {
                 self.put_back(was.clone());
-                if !self.hold_the_base(&comp, &comp_cons) {
+                settled = self.hold_the_base(&comp, &comp_cons);
+            }
+            if !settled || self.resized_a_free_round(&comp, &before) {
+                let other = settled.then(|| self.clone());
+                self.put_back(was.clone());
+                // (Where a free round has to change anyway, it's as placed.)
+                if self.hold_the_lines(&comp, &comp_cons, true) && (other.is_none() || !self.resized_a_free_round(&comp, &before)) {
+                    continue;
+                }
+                if let Some(other) = other {
+                    *self = other;
+                } else if !self.hold_the_lines(&comp, &comp_cons, false) {
                     left.extend(own);
                     continue;
                 }
@@ -360,11 +372,8 @@ impl Sketch {
         })
     }
 
-    /// A component the pass couldn't place: its unchanged units held,
-    /// lowest first, each while the rest still solves, then the rest at
-    /// least change (live fuzz s653 / s725: a T's wider top and thinner
-    /// flange keep the whole stem; the Equal overhangs centre the top on it).
-    fn hold_the_base(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+    /// The units of `comp` that meet all their constraints as they are, lowest first.
+    fn steady_lowest_first(&self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> Vec<EntityId> {
         let unheld = self.unheld_constraints(1e-9);
         let steady = |u: EntityId| !cons.iter().any(|(c, us)| us.contains(&u) && unheld.contains(c));
         let low = |u: EntityId| self.anchor(u).and_then(|p| self.point(p)).unwrap_or(DVec2::splat(f64::MAX));
@@ -382,6 +391,16 @@ impl Sketch {
             let (pa, pb) = (bottom(*a), bottom(*b));
             if (pa.y - pb.y).abs() <= 1e-9 { pa.x.total_cmp(&pb.x) } else { pa.y.total_cmp(&pb.y) }
         });
+        base
+    }
+
+    /// A component the pass couldn't place: its unchanged units held,
+    /// lowest first, each while the rest still solves, then the rest at
+    /// least change (live fuzz s653 / s725: a T's wider top and thinner
+    /// flange keep the whole stem; the Equal overhangs centre the top on it).
+    fn hold_the_base(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+        let unheld = self.unheld_constraints(1e-9);
+        let base = self.steady_lowest_first(comp, cons);
         let opts = SolveOptions { analyze: false, constructive: false, ..Default::default() };
         let mut held: BTreeSet<EntityId> = BTreeSet::new();
         let mut done = None;
@@ -487,6 +506,108 @@ impl Sketch {
         }
         self.touch();
         true
+    }
+
+    /// Whether an arc or circle of `comp` that nothing gives a size has another radius than in `before`.
+    fn resized_a_free_round(&self, comp: &[EntityId], before: &HashMap<EntityId, Geometry>) -> bool {
+        let point = |p: &EntityId| match before.get(p) {
+            Some(Geometry::Point { pos }) => Some(*pos),
+            _ => None,
+        };
+        comp.iter().any(|u| {
+            let was = match before.get(u) {
+                Some(Geometry::Circle { radius, .. }) => Some(*radius),
+                Some(Geometry::Arc { center, start, .. }) => point(center).zip(point(start)).map(|(c, s)| (s - c).length()),
+                _ => None,
+            };
+            was.is_some_and(|was| (self.size(*u) - was).abs() > 1e-9) && !self.size_is_given(*u)
+        })
+    }
+
+    /// Solves `comp` with its lines keeping their directions, and the level and upright ones no distance places their
+    /// place where the rest allows it (live2 bottle-madeup: a free shoulder arc comes down with a shorter neck, the line
+    /// between them keeps its slant, the neck its place across), and with `rounds` its arcs and circles without a size
+    /// theirs, even where a line then runs backwards (live2 01-01, a free S). False, and as it was, where one has to give.
+    fn hold_the_lines(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], rounds: bool) -> bool {
+        let lines: Vec<EntityId> = comp.iter().copied().filter(|u| self.kind(*u) == Some(EntityKind::Line)).collect();
+        // (One of several that are only parallel or perpendicular to each other holds them all.)
+        let mut slanted: Vec<EntityId> = Vec::new();
+        for &u in &lines {
+            let tied = self.lines_turning_with(u);
+            if tied.is_some_and(|tied| !tied.iter().any(|t| slanted.contains(t))) {
+                slanted.push(u);
+            }
+        }
+        let free: Vec<EntityId> = comp.iter().copied().filter(|u| rounds && matches!(self.kind(*u), Some(EntityKind::Circle | EntityKind::Arc)) && !self.size_is_given(*u)).collect();
+        // (Without the rounds' sizes only where such a line runs on into an arc, as the bottle's shoulder.)
+        let worth_holding = if rounds { !free.is_empty() } else { slanted.iter().any(|u| self.runs_on_into_an_arc(*u)) };
+        if !worth_holding {
+            return false;
+        }
+        let opts = SolveOptions { analyze: false, constructive: false, ..Default::default() };
+        let holding = |still: &BTreeSet<EntityId>| {
+            let mut base = self.sub_sketch(comp, cons, &|_| true, still)?;
+            let all = slanted.iter().filter(|u| !still.contains(u)).all(|u| self.hold_direction(&mut base, *u)) && free.iter().filter(|u| !still.contains(u)).all(|u| self.hold_size(&mut base, *u));
+            all.then_some(base)
+        };
+        let Some(mut base) = holding(&BTreeSet::new()) else { return false };
+        // (Walked there where one step doesn't reach it: live's bottle at 160 %.)
+        let solve = |from: &Sketch| {
+            let mut sub = from.clone();
+            if sub.solve_trial(&opts) {
+                return Some(sub);
+            }
+            let mut sub = from.clone();
+            (sub.solve_inner(&opts).is_solved() && sub.collapsed_beyond(from, &opts).is_empty()).then_some(sub)
+        };
+        let Some(mut done) = solve(&base) else { return false };
+        // What needn't move stays, lowest first, as in `hold_the_base` (live's S: its first line and arc stay, the next line
+        // gives).
+        if rounds {
+            let mut still = BTreeSet::new();
+            for u in self.steady_lowest_first(comp, cons) {
+                let mut with = still.clone();
+                with.insert(u);
+                if let Some(held) = holding(&with)
+                    && let Some(sub) = solve(&held)
+                {
+                    (still, base, done) = (with, held, sub);
+                }
+            }
+        }
+        for &u in lines.iter().filter(|u| !slanted.contains(u)) {
+            let (Some((a, b)), Some((p, q))) = (self.endpoints(u), self.endpoints(u).and_then(|(a, b)| self.point(a).zip(self.point(b)))) else { continue };
+            let across = |x: DVec2| (q - p).normalize_or_zero().perp_dot(x - p).abs();
+            if [a, b].iter().filter_map(|e| done.point(*e)).all(|x| across(x) < 1e-12) {
+                continue;
+            }
+            // (A line that has yet to turn has no place across to keep.)
+            let turned = done.point(a).zip(done.point(b)).is_none_or(|(x, y)| (y - x).normalize_or_zero().perp_dot((q - p).normalize_or_zero()).abs() > 1e-9);
+            if turned {
+                continue;
+            }
+            let mut held = base.clone();
+            let rail = held.add_line(p, q);
+            let _ = held.set_construction(rail, true);
+            if held.add_constraint(ConstraintKind::Fix { entity: rail }).is_err() || held.add_constraint(ConstraintKind::Coincident { a, b: rail }).is_err() {
+                continue;
+            }
+            if let Some(sub) = solve(&held) {
+                (base, done) = (held, sub);
+            }
+        }
+        self.take_places(&done, comp);
+        true
+    }
+
+    /// The units of `comp` and their points as they are in `from`.
+    fn take_places(&mut self, from: &Sketch, comp: &[EntityId]) {
+        for p in comp.iter().filter_map(|u| self.entity(*u)).flat_map(|e| e.point_refs().into_iter().chain([e.id])).collect::<Vec<_>>() {
+            if let (Some(x), Some(mine)) = (from.entity(p).map(|x| x.geometry.clone()), self.entity_mut_silent(p)) {
+                mine.geometry = x;
+            }
+        }
+        self.touch();
     }
 
     /// Places `comp`'s units from what changes outwards (module docs).
@@ -694,9 +815,37 @@ impl Sketch {
                 let k = self.kept_first_in(us, cons, Some(*c));
                 (!own_hold(k)).then_some(k)
             });
+            // Of several lines with new Lengths of their own, the lowest first where it stands on a line that can stay as it is
+            // (live2 train-madeup: an upright grows from its foot and carries a level line up before that one grows; six1:
+            // a rectangle's bottom resizes with its top, so the side doesn't stand on it), unless placed geometry already
+            // pulls one along.
+            let pulled = |u: EntityId| cons.iter().any(|(c, us)| us.len() > 1 && us.contains(&u) && !holds[c] && us.iter().all(|x| *x == u || placed.contains(x)));
+            let lowest_resized = if best.0 == 0 || open.iter().any(|u| pulled(*u)) {
+                None
+            } else {
+                let ends = |u: EntityId| self.endpoints(u).and_then(|(a, b)| self.point(a).zip(self.point(b)));
+                let foot = |(a, b): (DVec2, DVec2)| if (a.y - b.y).abs() <= 1e-9 { (a.y, a.x.min(b.x)) } else if a.y < b.y { (a.y, a.x) } else { (b.y, b.x) };
+                let as_good = |u: EntityId| { let r = rank(u); (r.0, r.1, r.2) == (best.0, best.1, best.2) };
+                let own: Vec<(EntityId, (f64, f64))> = open.iter().copied().filter(|u| as_good(*u) && self.kind(*u) == Some(EntityKind::Line) && own_change(*u, false)).filter_map(|u| Some((u, foot(ends(u)?)))).collect();
+                let lowest = own.iter().min_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal)).map(|(u, _)| *u);
+                let stands = |u: EntityId| {
+                    let Some((a, b)) = self.endpoints(u) else { return false };
+                    let Some((pa, pb)) = self.point(a).zip(self.point(b)) else { return false };
+                    let v = if (pa.y - pb.y).abs() <= 1e-9 { if pa.x < pb.x { a } else { b } } else if pa.y < pb.y { a } else { b };
+                    let at: Vec<EntityId> = std::iter::once(v).chain(self.coincident_with(v)).collect();
+                    let opts = SolveOptions { analyze: false, constructive: false, ..Default::default() };
+                    open.iter().copied().filter(|w| *w != u && self.kind(*w) == Some(EntityKind::Line) && self.endpoints(*w).is_some_and(|(s, e)| at.contains(&s) || at.contains(&e))).any(|w| {
+                        let held: BTreeSet<EntityId> = placed.iter().copied().chain([w]).collect();
+                        self.sub_sketch(comp, cons, &|_| true, &held).is_some_and(|mut sub| sub.solve_trial(&opts))
+                    })
+                };
+                lowest.filter(|u| own.len() > 1 && self.direction_bound(*u) && stands(*u))
+            };
             let u = if let Some(k) = forced {
                 k
             } else if let Some(k) = concentric_first {
+                k
+            } else if let Some(k) = lowest_resized {
                 k
             } else if best.0 > 0 {
                 // Ties: the member a relation keeps, else the lower one
@@ -1338,6 +1487,31 @@ impl Sketch {
                 .filter_map(|q| self.entities().find(|e| e.id != not && e.point_refs().contains(&q)).map(|e| (e.id, q)))
                 .collect()
         };
+        // Whether line `x` is placed, or something placed or fixed keeps it from being moved by `t`.
+        let held_across = |x: EntityId, t: DVec2| {
+            if placed.contains(&x) {
+                return true;
+            }
+            let mut moved = self.clone();
+            for p in self.entity(x).into_iter().flat_map(|e| e.point_refs()) {
+                if let Some(at) = self.point(p) {
+                    let _ = moved.set_point(p, at + t);
+                }
+            }
+            let (was, now) = (self.unheld_constraints(1e-9), moved.unheld_constraints(1e-9));
+            cons.iter().any(|(c, us)| us.contains(&x) && us.iter().all(|y| *y == x || placed.contains(y)) && now.contains(c) && !was.contains(c))
+        };
+        // (Not when its other end is on `u` and takes another move: live2 01-01, six2 and six8, a rectangle with a diagonal
+        // keeps its left side. Nor when that end is on a line held across the move: it would leave the line.)
+        let carried = |w: EntityId, near: EntityId, t: DVec2| {
+            let far = self.entity(w).into_iter().flat_map(|e| e.point_refs()).filter(|r| *r != near);
+            far.flat_map(|r| sharing(r, w)).all(|(x, r)| {
+                if x == u {
+                    return before.get(&r).zip(sub.point(r)).is_some_and(|(from, to)| (to - *from - t).length() <= 1e-9);
+                }
+                self.placing_line_dir(x).filter(|d| d.length() > 0.0).is_none_or(|d| d.normalize().perp_dot(t).abs() <= 1e-9) || !held_across(x, t)
+            })
+        };
         for &mine in own.iter() {
             let (Some(p0), Some(p1)) = (before.get(&mine).copied(), sub.point(mine)) else { return false };
             let d = p1 - p0;
@@ -1380,7 +1554,7 @@ impl Sketch {
                             let (Some(a), Some(b)) = (self.point(wq), self.point(q)) else { return false };
                             ((a - b) - t).dot(n).abs() <= 1e-9
                         } else {
-                            self.kind(w) != Some(EntityKind::Line) || along(w, t) || (loose(w) && !set_along(v))
+                            self.kind(w) != Some(EntityKind::Line) || along(w, t) || (loose(w) && !set_along(v) && carried(w, wq, t))
                         };
                         if !follows {
                             return false;
@@ -2020,6 +2194,59 @@ impl Sketch {
         })
     }
 
+    /// Whether a dimension gives `u` its size, its own or that of a curve it is Equal to.
+    pub(crate) fn size_is_given(&self, u: EntityId) -> bool {
+        let mut equal = vec![u];
+        let mut i = 0;
+        while i < equal.len() {
+            let v = equal[i];
+            i += 1;
+            for c in self.constraints().filter(|c| c.driving) {
+                match c.kind {
+                    ConstraintKind::Equal { a, b } if a == v || b == v => {
+                        let w = if a == v { b } else { a };
+                        if !equal.contains(&w) {
+                            equal.push(w);
+                        }
+                    }
+                    _ if c.kind.is_dimension() && c.kind.entities().as_slice() == [v] => return true,
+                    _ => {}
+                }
+            }
+        }
+        false
+    }
+
+    /// `u` and the lines parallel or perpendicular to it, one after another; None where something else gives one of them
+    /// its direction (level, upright, fixed, at an Angle).
+    pub(crate) fn lines_turning_with(&self, u: EntityId) -> Option<Vec<EntityId>> {
+        let mut tied = vec![u];
+        let mut i = 0;
+        while i < tied.len() {
+            let v = tied[i];
+            i += 1;
+            if self.entity(v).is_none_or(|e| e.external) {
+                return None;
+            }
+            for c in self.constraints().filter(|c| c.driving) {
+                match c.kind {
+                    ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } | ConstraintKind::Fix { entity: a } if a == v => return None,
+                    ConstraintKind::Angle { a, b, .. } if a == v || b == v => return None,
+                    ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } | ConstraintKind::Coincident { a, b }
+                        if (a == v || b == v) && self.kind(a) == self.kind(b) =>
+                    {
+                        let w = if a == v { b } else { a };
+                        if !tied.contains(&w) {
+                            tied.push(w);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Some(tied)
+    }
+
     /// Turns line `u` about the intersection of its line with a placed
     /// line it must be Perpendicular to (a pending one that doesn't hold),
     /// the shortest way; its points' new positions, or None.
@@ -2048,7 +2275,7 @@ impl Sketch {
 
     /// Holds a line's direction in `sub` (parallel to a fixed construction
     /// line along it); false for other curves.
-    fn hold_direction(&self, sub: &mut Sketch, u: EntityId) -> bool {
+    pub(crate) fn hold_direction(&self, sub: &mut Sketch, u: EntityId) -> bool {
         // An arc: the directions from its center to its ends (live fuzz
         // s104: a dimensioned quarter arc stays a quarter arc, scaled about
         // the end it shares).
