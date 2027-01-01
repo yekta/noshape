@@ -5221,6 +5221,64 @@ fn in_the_new_look_flag_notes_stands_above_its_fields(cx: &mut TestAppContext) {
     assert!(shape.right() < size.left(), "{shape:?} {size:?}");
 }
 
+/// Note: the font and the height stand over the flag's shape and size, in line with them, and the colour is a button as wide
+/// as Bold beside it.
+#[gpui::test]
+fn in_the_new_look_a_notes_fields_end_in_line(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_notes_fields_end_in_line", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "note-in-line");
+    real_sheet(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_note_panel(None, [100.0, 100.0], w, cx))).unwrap();
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (panel, font, height, shape, size) = (at("dr-note-panel"), at("note-font"), at("note-height"), at("note-flag-shape"), at("note-flag-size"));
+    assert_eq!((font.left(), height.left(), height.right()), (shape.left(), size.left(), size.right()));
+    let pad = px(noshape_ui::t().form.pad);
+    assert!((font.left() - panel.left() - pad).abs() <= px(1.), "{font:?} in {panel:?}");
+    assert!((panel.right() - height.right() - pad).abs() <= px(1.), "{height:?} in {panel:?}");
+}
+
+/// Table: Rows and Columns end the dialog's own room before its edge.
+#[gpui::test]
+fn in_the_new_look_the_table_tools_fields_reach_its_side(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_table_tools_fields_reach_its_side", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "table-fields-side");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind: TableTool::General, view: None, origin: None }, cx)));
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (panel, rows, columns) = (at("dr-table-tool"), at("tt-field-Rows"), at("tt-field-Columns"));
+    assert_eq!((rows.left(), rows.right()), (columns.left(), columns.right()));
+    assert!((panel.right() - rows.right() - px(noshape_ui::t().form.pad)).abs() <= px(1.), "{rows:?} in {panel:?}");
+}
+
+/// Create Drawing: "Options" starts under the title.
+#[gpui::test]
+fn in_the_new_look_create_drawings_words_start_in_line(cx: &mut TestAppContext) {
+    use crate::drawing_create::{CreateDrawingDialog, CreateRequest};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_create_drawings_words_start_in_line", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (_, editor) = drawing(cx, "create-in-line");
+    drop(editor);
+    let (window, _) = cx.update(|cx| {
+        let bounds = Bounds { origin: Point::default(), size: size(px(1400.), px(1000.)) };
+        crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
+            let request = CreateRequest { source: None, name: Some("Plate".into()), external: None };
+            cx.new(|cx| CreateDrawingDialog::new(request, "Plate".into(), Vec::new(), window, cx))
+        })
+        .unwrap()
+    });
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    assert_eq!(at("cd-title").left(), at("cd-options").left());
+}
+
 /// Note and Cell: the text height stands in its field whole, before the list's arrow.
 #[gpui::test]
 fn in_the_new_look_a_text_height_is_not_cut(cx: &mut TestAppContext) {

@@ -156,6 +156,12 @@ pub fn table_field(name: &'static str, names: f32, own: [f32; 5], field: AnyElem
     table_setting(name, names, own, field).when(floating(), |row| row.mb(px(t().form.gap)))
 }
 
+/// The name of a setting in a small drawing panel, its size and colour the panel's own in Classic.
+pub fn panel_setting_name<E: Styled>(name: E) -> E {
+    let t = t();
+    if floating() { name.text_size(px(t.font.size.label)).text_color(paint(t.text.primary)) } else { name }
+}
+
 /// The line over the four corners a table can be held by.
 pub fn corner_title<E: Styled>(title: E) -> E {
     let t = t();
