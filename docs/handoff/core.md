@@ -1,6 +1,6 @@
 # core: state
 
-(22:40 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(00:25 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -11,10 +11,10 @@
 1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it at 15:21: Linux build, release build, Test 2 and 3 green; Linux Test 1, macOS and Windows still running, nothing failed. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
 
 ## For 0.4.127
-2. **core-second** b40ca628d4 (14 commits on 2e61f20312) plus the test 9c20b09943 (branch core-dip): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, and the four draft-pool Shells the first gate found refused. bool gates b40ca628d4: don't change it.
+2. **core-second** (its gate on b40ca628d4 was stopped on 12-31: 16 more 3 mm picks go from working to refused; a new sha follows) b40ca628d4 (14 commits on 2e61f20312) plus the test 9c20b09943 (branch core-dip): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, and the four draft-pool Shells the first gate found refused. bool gates b40ca628d4: don't change it.
    - cli-suppress-segv "Chamfer 4" now builds (accepted by name). Its Part 5 is 52217.9657 mm³ after Chamfer 3, main 52217.9533, by hand 52217.9529: 0.013 mm³ whose cause is inferred, not proven.
    - Open: motor-mount-jack face (0,0,-3) at 1 mm (refused once; a second refusal is a red for me), and every pick at 3 and 1 mm against main (runs core-pk-sec9-*, core-pk-secbase-*).
-   - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. All are allowed by name.**
+   - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. These 32 are allowed by name; the 16 below are not.**
      | radius | document | faces | picks | before (0.4.124) | ruling |
      |---|---|---|---|---|---|
      | 1 mm | c2-config-parts-screws, last tab | (1.299,-0.75,2.912), (-1.299,0.75,2.912), (-1.299,-0.75,2.912), (1.299,0.75,2.912), (0,-1.5,2.912), (0,1.5,2.912) | 12 | four flat stubs; live refuses it | FILLET-SOCKET-WALL-MAY-REFUSE |
@@ -24,6 +24,15 @@
 
      Counterparts that aren't lost: c2-housing-draft's other three corners (12.36,13.2115), (12.36,-13.2115), (-12.36,-13.2115) build before and after, with a wrong body in both; cf-transform-pattern's copy (5.548,-40.8414,27.5) fails in 0.4.124 too.
      The rulings are extended to 0.4.127 (3372a5a3fc). In 0.4.128 the socket picks must refuse within 0.3 s of 0.4.124's time.
+   - **16 more, found by the whole 3 mm replay (not allowed; each goes to the lead with the new sha):**
+     - clamp-guillem edges (0,-13,40), (-55,-13,40), propagation on: main builds them. Cured, not committed: 38.3645 mm³ (by hand 38.3596, main 38.6283 with 0.27 in the air).
+     - c2-rib-wrap edge (2.8393,-15.1623,45.5934), propagation on: main is right (2.6264 mm³). Cured, not committed: the round is tried again with square ends.
+     - c2-config-parts-sprockets edge (-2.3275,19.5243,0) alone: main says Ok and changes nothing (3302.3583 mm³). With the cures ours does the same again.
+     - cli-delete-crash edges (16.25,25.9825,±1.9393), (23.7853,25.9603,±1.9393) alone: main's round runs on into the air (16.7497 mm³). The right volume isn't known: an earlier figure of about 2.5 was compared between two of my own builds only and is withdrawn. Ticket FILLET-CONE-WALL-ROUND, live asked. Ours refuses.
+     - c2-config-parts-linear-rail faces (-50|-30|-10,0,3), 6 picks: main closes the hole with a 0.04 mm skin and cuts up to 1.7 mm deep under it (4882.533 to 4881.443 mm³). Ours refuses.
+     - c2-rib-wrap face (-11.8831,-11.6993,35.0128), 2 picks: main hangs a 2 mm post in the air under the rib (191987.29 to 191985.627 mm³). Ours refuses.
+   - **86 picks change their body at 3 mm** (52 groups, off/body.py): being judged one by one against the rounds' own balls (off/judge.log).
+   - **Before the new sha's gate:** every pick at 1 and 3 mm, propagation off and on, against main (lead 12-31 23:30).
    - **Newly building, 3 mm:** cf-transform-pattern (35.8476,-26.7266,12.3495); draft-pool-hang-2133 (20,19.9466,10.5572) and, with propagation, (31.8388,33.444,13.5554); c2-extension-spring edges (-0.728,0.5,3) and (10.8019,0.5,1.8298) with propagation, with slivers (FILLET-SPRING-END-SLIVERS).
    - **Other body, checked against exact numbers:** draft-pool-hang-2133 and -b184, corner face (1.1428,40.8572), 3 mm: -183.96 mm³ (exact -183.94, before -10.99); their hole face (20,-19.95): nearer the exact round than before.
    - **Other body, still wrong:** c2-config-parts-screws edge (-1.7321,0,3), 1 and 3 mm with propagation: wrong in 0.4.124, wrong in another way now (P1 FILLET-SOCKET-EDGE-ENDS).
@@ -40,7 +49,7 @@
      | ymini2: core-lug4 | FILLET-TOP-BETWEEN-DRAFTED-WALLS (P1). lug3: all 996 other model tests pass, its own failed; cause found (the round wall's seam counted as an edge), corrected. core-second doesn't wait for it |
      | ymini2: core-pk-boss-3, -1 | FILLET-FOOT-ONE-SIDE (P1: a round boss as wide as its plate, Ok with up to 50,210 mm³ cut away) and variable rounds along closed outlines, five commits on core-foot9. All its tests are green (model 954, model-core 191, kernel 806, clippy 0); these are its picks |
      | ymini2: core-low5 | FILLET-LOW-POCKET-WALL, FILLET-SOCKET-EDGE-ENDS, FILLET-POCKET-WALL-FLAT-STRIPS, FILLET-WALL-OF-A-DRAFTED-POCKET, FILLET-SOCKET-WALL-WIDE-COUNTERSINK (live is right by hand: 133.7917 and 133.848 mm³). FILLET-LOW-RIB-WALL is green and committed alone: 2ae718defe, lands after core-second once its picks are clean |
-     | not queued yet | FILLET-ROUND-WITH-A-STRETCH-MISSING on core-mend: at a helical groove's bottom OCCT leaves out a 0.15 mm edge and ends everything at one loose corner. The edge is put back (new corner_edges.cpp); needs bool's gate |
+     | not queued yet | FILLET-ROUND-WITH-A-STRETCH-MISSING on core-mend: at a helical groove's bottom OCCT leaves out a 0.15 mm edge and ends everything at one loose corner. The edge is put back (new corner_edges.cpp), and a sprocket tooth's round keeps the arcs OCCT collapsed to a point; 06a5967242, three commits, run queued on ymini2. Live gives the groove +0.417 / +1.499 / +3.036 mm³ at 0.5 / 1 / 1.5 mm, ours with the cure +0.445 / +1.674: the difference is to be explained first. Needs bool's gate |
      | ymini, ymini2: core-pk-sec9-3, -1; core-pk-secbase-3, -1 | the picks with core-second and with main, the baselines |
 
 ## The rest of the fillet stack, each on the one before
@@ -51,7 +60,7 @@
    - The inside-out check without the volume (928560347e, for SPEED-ASM-OPEN): 220 saved documents, none differs; no wrongly kept solid in 1050 checks. Needs bool's gate.
    - FILLET-SEAM-BESIDE-A-CURVED-WALL: cause found (cuts a full turn off along a bowed round), cure uncommitted in core-arcc, run core-led14 on ymini. All three written cures (this, the low walls and socket edge, the round beside a round wall) have tests that check live's volume, faces and edges.
 Plan: one replay of all picks and saved documents on the tip instead of one per change.
-8. **core-cuts** a698086d71 (on b40ca628d4), SPEED-ASM-OPEN, two commits. Goes on top of bool's Shell candidate, one gate for both (lead 21:43).
+8. **core-cuts** 5941ba1c07 (now on main dbf5b1d185, not on core-second; lead 12-31 23:30), SPEED-ASM-OPEN, two commits. If bool's Shell candidate lands first, it goes on top of that.
    - First commit: the search for the nearest point on a face, 2.3 times faster (crates/kernel/cpp/geom.cpp `face_project_point`, used by every fillet, not only this one).
    - Second commit: a cut by many tools that leaves loose pieces of them or a body cut into itself is done right (crates/kernel/cpp/boolean.cpp `op_boolean`), with its test in crates/kernel/tests/boolean_groups.rs.
    - **crates/brep: not touched. Shared Boolean code: touched (`op_boolean`). So it needs bool's gate**; the sha goes to the lead when the times and the list of changed features are in.
