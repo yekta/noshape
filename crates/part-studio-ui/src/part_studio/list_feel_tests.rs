@@ -3909,7 +3909,9 @@ fn a_panels_question_mark_opens_the_guide_at_its_section(cx: &mut TestAppContext
     let link = l.bounds(cx, "cfg-excluded-learn").expect("the note's link");
     l.press(cx, link.center(), MouseButton::Left, NONE, 1);
     assert_eq!(std::mem::take(&mut *OPENED.lock()), ["Configurations"]);
-    // Input propagation's, in its dialog.
+    // Input propagation's, in its dialog: in its place at once. (It slides in by the real clock: on a busy host its "?"
+    // moved away between the press and the release.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     cx.update_window(l.window, |_, w, cx| {
         l.view.update(cx, |v, cx| {
             v.right_panel = None;
