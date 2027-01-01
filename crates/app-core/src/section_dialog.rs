@@ -231,7 +231,9 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                                     .on_click(act(Action::PopupList)),
                             )
                             .when(pp.list_open, |d| {
-                                d.child(noshape_ui::under(v_flex().absolute().occlude().debug_selector(|| "sec-pop-list".into()), 27.).left_0().w_full().map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
+                                let list = noshape_ui::under(v_flex().absolute().occlude().debug_selector(|| "sec-pop-list".into()), 27.).left_0().w_full().map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right"));
+                                // Deferred, or the card's own line is drawn across it.
+                                if floating { d.child(deferred(list)) } else { d.child(list) }
                             }),
                     )
                     .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover())).map(noshape_ui::pane_button).child(crate::assets::icon("flip-direction", 20., cx)))
