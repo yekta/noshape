@@ -346,7 +346,11 @@ pub fn assert_field_toggles_its_list(cx: &mut gpui::VisualTestContext, field: &'
     draw(cx);
     for (click, open) in [(1, true), (2, false), (3, true), (4, false)] {
         let at = cx.debug_bounds(field).unwrap_or_else(|| panic!("{field} not drawn")).center();
-        cx.simulate_click(at, gpui::Modifiers::default());
+        // All is drawn anew between the press and its release, as when the press changes something on screen.
+        cx.simulate_mouse_down(at, gpui::MouseButton::Left, gpui::Modifiers::default());
+        cx.update(|window, _| window.refresh());
+        draw(cx);
+        cx.simulate_mouse_up(at, gpui::MouseButton::Left, gpui::Modifiers::default());
         draw(cx);
         assert_eq!(cx.debug_bounds(list).is_some(), open, "{list} drawn after click {click} on {field}");
         if open {
@@ -384,7 +388,12 @@ pub fn assert_stands_inside(cx: &mut gpui::VisualTestContext, popup: &'static st
 /// The open list `list` covers the line that says `line`: it stands over it and is painted after it.
 pub fn assert_lies_over(cx: &mut gpui::VisualTestContext, list: &'static str, line: &str) {
     let at = cx.debug_bounds(list).unwrap_or_else(|| panic!("{list} not drawn"));
-    let (scale, painted) = cx.update(|window, _| (window.scale_factor(), window.painted_in_order()));
+    // Drawn anew: a view kept from the last frame has its texts at the end of the order.
+    let (scale, painted) = cx.update(|window, cx| {
+        window.refresh();
+        window.draw(cx).clear(cx);
+        (window.scale_factor(), window.painted_in_order())
+    });
     let ground = painted.iter().position(|item| matches!(item, gpui::PaintedItem::Quad(quad) if quad.bounds == at.scale(scale))).unwrap_or_else(|| panic!("{list} has no ground"));
     if let gpui::PaintedItem::Quad(quad) = &painted[ground] {
         assert_eq!(quad.bounds.intersect(&quad.content_mask.bounds), quad.bounds, "{list} is cut");
