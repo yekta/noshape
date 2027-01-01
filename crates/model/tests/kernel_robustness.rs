@@ -4110,6 +4110,77 @@ fn a_region_with_holes_joined_by_a_side_run_on_extrudes() {
     assert_eq!(r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face), 11);
 }
 
+/// INFENTO-EXTRUDE-51-SLIT-ARC: in a 100 mm square on Top, (1) three toothed holes on one drawn arc of R20, (2) two
+/// slivers and (3) two deep pieces cut off an arc's ends by upright lines. The region around them runs along the arc
+/// between its holes and back: it extrudes as the square with the holes, no wall inside the solid; all regions picked
+/// give the plain square.
+#[test]
+fn a_region_around_holes_on_one_arc_extrudes() {
+    type Line = ((f64, f64), (f64, f64));
+    let polar = |r: f64, deg: f64| (r * deg.to_radians().cos(), r * deg.to_radians().sin());
+    let teeth = [30.0, 80.0, 130.0];
+    let sides: Vec<Line> = teeth.iter().flat_map(|&t| [t, t + 20.0]).map(|t| (polar(20.0, t), polar(35.0, t))).collect();
+    let tips: Vec<(f64, f64, f64)> = teeth.iter().map(|&t| (35.0, t, t + 20.0)).collect();
+    // An arc open at the top between its points `above` its middle, and upright lines through both ends.
+    let cut_off = |r: f64, above: f64, half: f64| {
+        let (x, end) = ((r * r - above * above).sqrt(), (above / r).asin().to_degrees());
+        ((r, 180.0 - end, 360.0 + end), vec![((-x, -half), (-x, half)), ((x, -half), (x, half))])
+    };
+    let piece = |r: f64, above: f64| {
+        let h = (above / r).asin();
+        (r * r * (h - h.sin() * h.cos()), 2.0 * r * h * 3.0)
+    };
+    let (sliver, sliver_wall) = piece(3.5, 0.1408);
+    let (deep, deep_wall) = piece(20.0, 10.0);
+    let tooth = (35.0f64.powi(2) - 20.0f64.powi(2)) * 10f64.to_radians();
+    let (sliver_arc, sliver_lines) = cut_off(3.5, 0.1408, 1.0);
+    let (deep_arc, deep_lines) = cut_off(20.0, 10.0, 20.0);
+    let arcs_1: Vec<(f64, f64, f64)> = std::iter::once((20.0, 30.0, 150.0)).chain(tips).collect();
+    let cases = [
+        ("three holes", arcs_1, sides, 3.0 * tooth, 18, vec![20.0 * 20f64.to_radians() * 3.0; 3]),
+        ("two slivers", vec![sliver_arc], sliver_lines, 2.0 * sliver, 10, vec![sliver_wall; 2]),
+        ("two deep pieces", vec![deep_arc], deep_lines, 2.0 * deep, 10, vec![deep_wall; 2]),
+    ];
+    for (name, arcs, lines, holes, faces, walls) in cases {
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let mm = |p: (f64, f64)| DVec2::new(p.0, p.1) * 1e-3;
+        let corners = [(-50.0, -50.0), (50.0, -50.0), (50.0, 50.0), (-50.0, 50.0)];
+        for (a, b) in (0..4).map(|i| (corners[i], corners[(i + 1) % 4])).chain(lines) {
+            sk.add_line(mm(a), mm(b));
+        }
+        let shared_radius = arcs[0].0;
+        for (r, from, to) in arcs {
+            sk.add_arc(DVec2::ZERO, mm(polar(r, from)), mm(polar(r, to)));
+        }
+        let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let r = t.regen();
+        let mut regions: Vec<(f64, Reference)> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| (g.area * 1e6, Reference::SketchRegion { sketch: s, key: g.key.clone() })).collect();
+        regions.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let around = regions[0].1.clone();
+        assert!((regions[0].0 - (10000.0 - holes)).abs() < 1e-3, "{name}: {}", regions[0].0);
+
+        let x = t.add("extrude", &[("entities", q(vec![around])), ("depth", e("3 mm")), ("operationType", en("NEW"))]);
+        let r = t.ok(x);
+        assert_eq!(r.context.bodies.len(), 1, "{name}");
+        let v = volume(&r);
+        assert!((v - (10000.0 - holes) * 3.0).abs() < 1e-3, "{name}: {v}");
+        let shape = &r.context.bodies[0].shape;
+        assert_eq!(shape.count(noshape_kernel::ShapeType::Face), faces, "{name}");
+        let on_arc: Vec<f64> = shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Cylinder { radius, .. }) if (radius * 1e3 - shared_radius).abs() < 1e-6)).map(|f| f.area().unwrap() * 1e6).collect();
+        assert!(on_arc.len() == walls.len() && on_arc.iter().zip(&walls).all(|(a, w)| (a - w).abs() < 1e-3), "{name}: walls {on_arc:?}, not {walls:?}");
+        let mesh = noshape_kernel::tessellate_export(shape, 0.24e-6, 12.5f64.to_radians(), 0.0).unwrap();
+        assert_eq!(noshape_kernel::open_sides(&mesh), 0, "{name}: the mesh is open");
+
+        t.set(x, "entities", q(regions.into_iter().map(|g| g.1).collect()));
+        let r = t.ok(x);
+        assert_eq!(r.context.bodies.len(), 1, "{name}, all regions");
+        assert_eq!(r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face), 6, "{name}, all regions");
+        let v = volume(&r);
+        assert!((v - 30000.0).abs() < 1e-3, "{name}, all regions: {v}");
+    }
+}
+
 /// CUT-LUMPS-TOUCHING (live: asm-infento-subs' Extrude 13 makes two parts of a cut whose lumps meet along a line): a
 /// 20 x 20 x 10 block cut through by two 10 mm squares meeting at a corner leaves two cubes touching along an edge:
 /// two parts, not Parasolid's non-manifold refusal (that is for one body touching itself).
