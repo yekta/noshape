@@ -778,6 +778,34 @@ fn closing_a_sketch_leaves_the_redo_of_other_tabs(cx: &mut TestAppContext) {
     assert!(lost.is_empty(), "the Variable Studio's Redo is gone after: {lost:?}");
 }
 
+/// Live hm0101-sk-tabredo-cancel: a sketch with a line cancelled leaves the tab's own Redo too: what was undone before it
+/// comes back. While the sketch is open, its own Undo is on and its Redo off.
+#[gpui::test]
+fn a_cancelled_sketch_leaves_its_own_tabs_redo(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-own-redo");
+    let (doc, tab) = cx.update(|cx| (view.read(cx).doc.clone(), view.read(cx).tab));
+    let before = list(cx, &view);
+    cx.update(|cx| doc.update(cx, |d, cx| d.edit_studio(tab, "Rename", cx, |ps| ps.features.last_mut().unwrap().name = "Plate".into())));
+    let renamed = list(cx, &view);
+    assert_ne!(renamed, before);
+    for new in [true, false] {
+        doc_undo(cx, window, &view, false);
+        assert_eq!(list(cx, &view), before, "undone");
+        if new {
+            sketch_in(cx, window, view.clone(), Tool::Line);
+        } else {
+            edit(cx, window, &view, "Sketch 1");
+        }
+        draw_line(cx, window, &view, (300., 200.), &[]);
+        assert_eq!(cx.update(|cx| view.read(cx).draft_history_state()), (true, false), "the sketch's own Undo and Redo, new: {new}");
+        cancel(cx, window, &view);
+        assert_eq!(list(cx, &view), before, "the cancelled sketch is gone");
+        assert!(cx.update(|cx| doc.read(cx).session.can_redo()), "Redo waits through the cancelled sketch, new: {new}");
+        doc_undo(cx, window, &view, true);
+        assert_eq!(list(cx, &view), renamed, "redone, new: {new}");
+    }
+}
+
 /// Live hm1229-var-insketch, hm1229-var-insketch-cancel, hm1226-ptvert2 s42/s64: planes hidden with P in an open sketch
 /// are the sketch's: Undo and Redo in it walk through them, ✗ shows them again and leaves no step, ✓ is one step with
 /// them. A variable made meanwhile stays, its own step without the planes.
