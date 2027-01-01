@@ -143,6 +143,19 @@ fn in_the_new_look_the_search_field_is_as_wide_as_the_rows(cx: &mut TestAppConte
     assert!((gap - 8.).abs() <= 1., "{gap} px under the field");
 }
 
+#[gpui::test]
+fn a_second_click_on_sort_tabs_closes_its_menu(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_sort_tabs_closes_its_menu", crate::theme::set_dark) {
+        return;
+    }
+    manager(cx, "sort-twice");
+    let window = cx.windows()[0];
+    noshape_ui_test_support::assert_field_toggles_its_list(&mut VisualTestContext::from_window(window, cx), "tm-sort", "tm-sort-menu", |cx| {
+        cx.update(|w, cx| w.draw(cx).clear(cx));
+        cx.run_until_parked();
+    });
+}
+
 /// In a low window the picture of the chosen tab gives way to the list, which shows three rows at least.
 #[gpui::test]
 fn in_the_new_look_the_list_keeps_three_rows_in_a_low_window(cx: &mut TestAppContext) {

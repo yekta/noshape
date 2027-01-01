@@ -371,7 +371,7 @@ impl PartStudioView {
                 cx.notify();
             }));
         let types = div()
-            .id("insp-types")
+            .id("insp-types").debug_selector(|| "insp-types".into())
             .relative()
             .h(noshape_ui::md(26.))
             .px(noshape_ui::spaced(6.))
@@ -404,7 +404,7 @@ impl PartStudioView {
                 d.child(
                     deferred(anchored().position(point(at.origin.x, at.bottom() + noshape_ui::menu_gap(2.))).child(
                         v_flex()
-                            .id("insp-types-list")
+                            .id("insp-types-list").debug_selector(|| "insp-types-list".into())
                             .occlude()
                             .w(noshape_ui::text_width(138.))
                             .py(noshape_ui::spaced(2.))
@@ -425,10 +425,10 @@ impl PartStudioView {
                                     cx.notify();
                                 })))
                             }))
-                            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                            .on_mouse_down_out(noshape_ui::press_elsewhere(&self.ui.insp.types_at, cx.listener(|this, _: &MouseDownEvent, _, cx| {
                                 this.ui.insp.types_open = false;
                                 cx.notify();
-                            })),
+                            }))),
                     ))
                     .with_priority(3),
                 )

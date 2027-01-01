@@ -345,6 +345,17 @@ pub fn assert_switch_ends_its_row(cx: &mut gpui::VisualTestContext, row: &'stati
     assert!(knob.is_some() && is_on(track, knob) != on, "{row}: a click before the switch turns it over");
 }
 
+/// Clicks `field` four times: its `list` opens, closes, opens again and is closed at the end.
+pub fn assert_field_toggles_its_list(cx: &mut gpui::VisualTestContext, field: &'static str, list: &'static str, draw: impl Fn(&mut gpui::VisualTestContext)) {
+    draw(cx);
+    for (click, open) in [(1, true), (2, false), (3, true), (4, false)] {
+        let at = cx.debug_bounds(field).unwrap_or_else(|| panic!("{field} not drawn")).center();
+        cx.simulate_click(at, gpui::Modifiers::default());
+        draw(cx);
+        assert_eq!(cx.debug_bounds(list).is_some(), open, "{list} drawn after click {click} on {field}");
+    }
+}
+
 /// The open list `list` covers the line that says `line`: it stands over it and is painted after it.
 pub fn assert_lies_over(cx: &mut gpui::VisualTestContext, list: &'static str, line: &str) {
     let at = cx.debug_bounds(list).unwrap_or_else(|| panic!("{list} not drawn"));
