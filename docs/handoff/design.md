@@ -1,9 +1,9 @@
-# design: current state (1 Jan 2027, 21:55 UTC)
+# design: current state (1 Jan 2027, 21:40 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 1 Jan 21:55
+## 0. Now (before anything below), 1 Jan 21:40
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
