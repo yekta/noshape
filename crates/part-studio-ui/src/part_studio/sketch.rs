@@ -7836,7 +7836,7 @@ impl PartStudioView {
                                 })),
                         ))
                         .child(
-                            noshape_ui::dimension_row(compact, || div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::glyph("ui-chevron-right", 12., noshape_ui::role::border_subtle())))
+                            noshape_ui::dimension_row(compact, || div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::glyph("ui-chevron-right", 12., crate::ui::fold_off_ink())))
                                 // A press in the wrapper beside the field only leaves the box (live sk28-fillet-four-corners s21).
                                 .when(compact, |r| r.child(div().w(noshape_ui::length::slot_sm()).h_full().on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| {
                                     cx.stop_propagation();
