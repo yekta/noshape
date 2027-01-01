@@ -418,7 +418,7 @@ impl DrawingEditor {
                 let Some(now) = shows(s, v) else { continue };
                 let same = match old.view(v.id) {
                     Some(o) => shows(old, o).as_ref() == Some(&now),
-                    None => old.real_views().any(|o| shows(old, o).as_ref() == Some(&now)),
+                    None => old.real_views().any(|o| shows(old, o).as_ref() == Some(&now) && self.reference_locked(old, o.id) == self.reference_locked(s, v.id)),
                 };
                 if !same {
                     self.refs_changed.retain(|k| *k != (s.uid, v.id));
@@ -429,13 +429,14 @@ impl DrawingEditor {
     }
 
     /// A sheet's reference rows with their views, the newest reference first: a source shown in two configurations has
-    /// a row for each, and in a row the views changed last come last (live hm1228-drw-cfgasm5).
+    /// a row for each, a pinned reference one of its own (live hm0101-drw-pinagain), and in a row the views changed last
+    /// come last (live hm1228-drw-cfgasm5).
     pub(crate) fn sheet_references(&self, s: &Sheet, cx: &App) -> Vec<(String, Vec<DrawingView>)> {
-        type Row = ((String, Vec<(String, ShownValue)>), Vec<(Option<usize>, DrawingView)>);
+        type Row = ((String, Vec<(String, ShownValue)>, bool), Vec<(Option<usize>, DrawingView)>);
         let mut rows: Vec<Row> = Vec::new();
         for v in s.real_views() {
             let config = views::view_source(s, v.id).map(|(k, _)| self.config_selection(k.tab, k.version.as_deref(), &k.config, cx)).unwrap_or_default();
-            let key = (self.view_reference(s, v.id, cx), config);
+            let key = (self.view_reference(s, v.id, cx), config, self.reference_locked(s, v.id));
             let root = views::root_view(s, v.id);
             let view = (self.refs_changed.iter().position(|k| Some(*k) == root.map(|r| (s.uid, r))), v.clone());
             match rows.iter_mut().find(|(k, _)| *k == key) {
@@ -446,7 +447,7 @@ impl DrawingEditor {
         let mut rows: Vec<_> = rows.into_iter().enumerate().collect();
         rows.sort_by_key(|(i, (_, vs))| std::cmp::Reverse((vs.iter().map(|v| v.0).max(), *i)));
         rows.into_iter()
-            .map(|(_, ((name, _), mut vs))| {
+            .map(|(_, ((name, ..), mut vs))| {
                 vs.sort_by_key(|v| v.0);
                 (name, tree_order(s, vs.into_iter().map(|v| v.1).collect()))
             })
@@ -456,6 +457,11 @@ impl DrawingEditor {
     /// The version a view's reference is pinned to (its base view's).
     fn reference_pin(&self, sheet: &Sheet, id: ViewId) -> Option<noshape_model::drawing::PinnedVersion> {
         sheet.view(views::root_view(sheet, id)?)?.pinned.clone()
+    }
+
+    /// Whether a view's reference is pinned (Pin reference).
+    fn reference_locked(&self, sheet: &Sheet, id: ViewId) -> bool {
+        self.reference_pin(sheet, id).is_some_and(|p| p.locked)
     }
 
     /// The source tab and part of a view's reference.
@@ -895,6 +901,7 @@ impl DrawingEditor {
             // Another document's version (live 2303): "In progress", ⧫ and its version name ("V1"), the ⧫ a blue
             // update icon while a newer version exists (not pinned); hovered, only the row's text in full.
             // This document's version reads the same (live drw-ref-selective-update-pin: "In progress", "V1").
+            let locked = pin.as_ref().is_some_and(|p| p.locked);
             let other = pin.as_ref().map(|p| {
                 let (label, newer) = this.ext_info_of(p).unwrap_or_else(|| (p.name.clone(), false));
                 (label, newer && !p.locked)
@@ -974,6 +981,10 @@ impl DrawingEditor {
                                     this.open_ref_manager(cx);
                                 }))
                                 .into_any_element(),
+                            false if locked => {
+                                let pinned = format!("{mark}-pinned");
+                                div().debug_selector(move || pinned).child(crate::assets::icon("inserted-version-pin", 14., cx)).into_any_element()
+                            }
                             false => crate::assets::icon("version", 12., cx).into_any_element(),
                         })
                         .child(div().text_size(noshape_ui::text_step(11.)).child(crate::ui::user_text(label))),
@@ -1000,12 +1011,13 @@ impl DrawingEditor {
         let mut fields: Vec<serde_json::Value> = Vec::new();
         if by_ref {
             // The rows of "Sort by sheet", in its order (live hm1228-drw-roworder), with their sheets under them.
-            type Row = ((String, Vec<(String, ShownValue)>), Vec<(usize, DrawingView)>);
+            type Row = ((String, Vec<(String, ShownValue)>, bool), Vec<(usize, DrawingView)>);
             let mut refs: Vec<Row> = Vec::new();
             for (sheet_i, s) in self.drawing.sheets.iter().enumerate() {
                 for (r, vs) in self.sheet_references(s, cx) {
                     let config = vs.first().and_then(|v| views::view_source(s, v.id)).map(|(k, _)| self.config_selection(k.tab, k.version.as_deref(), &k.config, cx)).unwrap_or_default();
-                    let key = (r, config);
+                    let locked = vs.first().is_some_and(|v| self.reference_locked(s, v.id));
+                    let key = (r, config, locked);
                     let vs = vs.into_iter().map(|v| (sheet_i, v));
                     match refs.iter_mut().find(|(k, _)| *k == key) {
                         Some((_, all)) => all.extend(vs),
@@ -1013,7 +1025,7 @@ impl DrawingEditor {
                     }
                 }
             }
-            for (k, ((r, config), vs)) in refs.iter().enumerate() {
+            for (k, ((r, config, _), vs)) in refs.iter().enumerate() {
                 let first = vs.first().map(|(si, v)| (&self.drawing.sheets[*si], v.id));
                 let src = first.and_then(|(s, v)| self.reference_source(s, v));
                 let pin = first.and_then(|(s, v)| self.reference_pin(s, v));

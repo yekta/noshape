@@ -146,12 +146,14 @@ impl DrawingEditor {
         cx.notify();
     }
 
-    /// What the drawing's base views show, each once.
+    /// What the drawing's base views show, each once: a pinned one as any other, as its new view isn't pinned (live
+    /// hm0101-drw-pinagain).
     fn drawing_sources(&self) -> Vec<InsertSource> {
         let mut all: Vec<InsertSource> = Vec::new();
         for v in self.drawing.sheets.iter().flat_map(|s| s.real_views()) {
             let ViewKind::Base { source, part, config, .. } = &v.kind else { continue };
-            let new = InsertSource { tab: *source, part: part.clone(), pinned: v.pinned.clone(), config: config.clone() };
+            let pinned = v.pinned.clone().map(|p| noshape_model::drawing::PinnedVersion { locked: false, ..p });
+            let new = InsertSource { tab: *source, part: part.clone(), pinned, config: config.clone() };
             if !all.iter().any(|s| s.is(&new)) {
                 all.push(new);
             }

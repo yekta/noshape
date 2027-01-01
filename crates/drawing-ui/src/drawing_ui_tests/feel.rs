@@ -7201,6 +7201,71 @@ fn a_view_inserted_beside_views_at_a_version_shows_the_part_as_it_is_now(cx: &mu
     });
 }
 
+/// Live hm0101-drw-pinagain: Pin reference changes its row's icon only, and the same version inserted again is a
+/// reference of its own, not pinned, in a row above it. Unpinned again, they are one row.
+#[gpui::test]
+fn a_pinned_reference_inserted_again_has_a_row_of_its_own(cx: &mut TestAppContext) {
+    use noshape_ops::workspace_update::{OwnState, own_views_to};
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "insert-beside-pinned");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.doc.update(cx, |d, _| {
+                d.session.create_version("VD", "").unwrap();
+                d.session.store.list_versions().unwrap().last().unwrap().id.to_string()
+            });
+            let to = OwnState::Version(noshape_model::drawing::PinnedVersion { id, name: "VD".into(), locked: false });
+            let own = e.doc.read(cx).session.path.clone();
+            e.edit("Change to version : VD", cx, |d| _ = own_views_to(d, &own, &to));
+            e.ensure_sources(false, cx);
+            if !e.sheets_open {
+                e.toggle_sheets_panel(cx);
+            }
+        })
+    });
+    geometry_in(cx, window, &editor);
+    let rows = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let s = e.drawing_sheet();
+            let locked = |v: &noshape_model::drawing::DrawingView| noshape_model::drawing::views::root_view(s, v.id).and_then(|r| s.view(r)).and_then(|v| v.pinned.as_ref()).map(|p| p.locked);
+            e.sheet_references(s, cx).iter().map(|(name, vs)| (name.contains("\u{1}VD"), vs.len(), locked(&vs[0]))).collect::<Vec<_>>()
+        })
+    };
+    let before = cx.update(|cx| editor.read(cx).drawing_sheet().views.len());
+    assert_eq!(rows(cx), [(true, before, Some(false))]);
+    let reference = cx.update(|cx| {
+        let s = editor.read(cx).drawing_sheet();
+        Reference::of(s, s.views[0].id).expect("its reference")
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.lock_reference(&reference, true, cx)));
+    assert_eq!(rows(cx), [(true, before, Some(true))]);
+    draw(cx, window);
+    let name = cx.update(|cx| {
+        let e = editor.read(cx);
+        e.sheet_references(e.drawing_sheet(), cx)[0].0.split('\u{1}').next().unwrap().to_string()
+    });
+    let icon: &'static str = Box::leak(format!("{name}-pinned").into_boxed_str());
+    assert!(VisualTestContext::from_window(window, cx).debug_bounds(icon).is_some(), "the pinned version's icon");
+
+    // The Insert view tool takes the one reference the drawing has.
+    let at = empty_sheet_point(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+        e.open_insert_panel(cx);
+        assert!(matches!(e.tool, Tool::InsertView { .. }), "its source chosen");
+        e.cursor = at;
+        e.tool_click(w, cx);
+        e.set_tool(Tool::Select, cx);
+    }))
+    .unwrap();
+    geometry_in(cx, window, &editor);
+    assert_eq!(rows(cx), [(true, 1, Some(false)), (true, before, Some(true))], "the new one on top, not pinned");
+
+    cx.update(|cx| editor.update(cx, |e, cx| e.lock_reference(&reference, false, cx)));
+    assert_eq!(rows(cx), [(true, before + 1, Some(false))], "one reference again");
+}
+
 /// Live hm1228-drw-panelctl (two takes): a drawing opened in a version is view only. A view is selected but not moved or
 /// deleted, a note isn't even selected, no tool starts, the menus have only what reads, and a double click opens the
 /// view's or the sheet's properties.
