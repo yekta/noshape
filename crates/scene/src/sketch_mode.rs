@@ -16445,6 +16445,37 @@ mod tests {
         DVec2::new(x, y)
     }
 
+    /// Live's colour `classic` of a mark, as the look on the screen draws it: the theme's own in the new look.
+    fn look_color(classic: [u8; 4]) -> [u8; 4] {
+        let view = crate::palette::view();
+        let own = match classic {
+            PREVIEW_COLOR | EXTEND_START_DOT => view.sketch_tool.preview,
+            SNAP_SQUARE_COLOR | INFERRED_DASH_COLOR | DIRECTION_DASH_COLOR => view.sketch_tool.inference,
+            EXTEND_LINE_CORE => view.sketch.under_defined,
+            USE_HOVER_COLOR => view.highlight.hover,
+            USE_HOVER_EDGE_COLOR => view.point.hover.ring,
+            [0xf2, 0xff, 0x80, _] => view.sketch_tool.related,
+            [0, 0, 0, 255] => view.sketch_tool.ink,
+            _ => panic!("no mark has {classic:?}"),
+        };
+        mark(classic, own)
+    }
+
+    /// The width of a lit curve's band, live's 5 px in Classic.
+    fn band_px() -> f32 {
+        view_look::size(5.0, crate::palette::view().sketch_mark.band)
+    }
+
+    /// The size of a lit point that Classic draws `classic` big.
+    fn lit_dot(classic: f32) -> f32 {
+        view_look::size(classic, crate::palette::view().sketch_mark.lit)
+    }
+
+    /// The sides of the snap squares drawn. (In the new look a guide has their colour, and the style of an inferred line.)
+    fn square_sides(lines: &LineData) -> Vec<&LineSegment> {
+        lines.segments.iter().filter(|s| s.color == look_color(SNAP_SQUARE_COLOR) && s.style & LineSegment::INFERRED == 0).collect()
+    }
+
     /// Move to `p` and click (press + release in place).
     fn click(ed: &mut SketchEditor, data: &mut SketchData, p: DVec2) {
         ed.pointer_move(data, p, false, false);
@@ -21677,23 +21708,27 @@ mod tests {
     /// blue with the others a faint ghost.
     #[test]
     fn transform_handles_light_when_hovered_and_held() {
-        if !crate::in_classic::in_classic(module_path!(), "transform_handles_light_when_hovered_and_held") {
+        if !crate::in_classic::in_both_looks(module_path!(), "transform_handles_light_when_hovered_and_held") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Transform);
         let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
         ed.selection.push(l);
         ed.apply_preselection(&mut d);
-        let colors = |ed: &SketchEditor, d: &SketchData, c: [u8; 4]| ed.overlay(d, &UnitPrefs::default()).0.segments.iter().filter(|s| s.color == c).count();
+        let drawn = |ed: &SketchEditor, d: &SketchData, state: Handle, classic: view_look::Stroke| {
+            let (outline, middle) = handle(state, classic);
+            let (lines, _) = ed.overlay(d, &UnitPrefs::default());
+            [(outline, 3.0), (middle, 1.2)].iter().all(|(color, width)| lines.segments.iter().any(|s| s.color == *color && s.width == *width))
+        };
         let away = v(0.06, 0.04);
         ed.pointer_move(&mut d, away, false, false);
-        assert!(colors(&ed, &d, XF_REST.0) > 0 && colors(&ed, &d, XF_HOVER.0) == 0, "grey at rest");
+        assert!(drawn(&ed, &d, Handle::Idle, XF_REST) && !drawn(&ed, &d, Handle::Hovered, XF_HOVER), "grey at rest");
         let at = ed.pattern_handles(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::MoveY).expect("the Y arrow").1;
         ed.pointer_move(&mut d, at, false, false);
-        assert!(colors(&ed, &d, XF_HOVER.0) > 0, "the hovered arrow blue");
+        assert!(drawn(&ed, &d, Handle::Hovered, XF_HOVER) && !drawn(&ed, &d, Handle::Dragged, XF_HELD), "the hovered arrow blue");
         ed.tool_down(&mut d, at, None, false, false);
         ed.tool_drag(&mut d, at + v(0.0, 0.002));
-        assert!(colors(&ed, &d, XF_HELD.0) > 0 && colors(&ed, &d, XF_GHOST.0) > 0 && colors(&ed, &d, XF_HOVER.0) == 0, "held dark blue, the others ghosts");
+        assert!(drawn(&ed, &d, Handle::Dragged, XF_HELD) && drawn(&ed, &d, Handle::Faded, XF_GHOST) && !drawn(&ed, &d, Handle::Hovered, XF_HOVER), "held dark blue, the others ghosts");
     }
 
     /// Live tr170-scale-type / tf203-scale-circle: the scale grows from where its handle was pressed; live
@@ -23539,7 +23574,7 @@ mod tests {
     /// reached); an end extended into empty space leaves nothing selected.
     #[test]
     fn an_extend_pick_adds_to_the_selection_and_empty_space_clears_it() {
-        if !crate::in_classic::in_classic(module_path!(), "an_extend_pick_adds_to_the_selection_and_empty_space_clears_it") {
+        if !crate::in_classic::in_both_looks(module_path!(), "an_extend_pick_adds_to_the_selection_and_empty_space_clears_it") {
             return;
         }
         let (mut ed, mut data) = editor(Tool::Extend);
@@ -23551,7 +23586,7 @@ mod tests {
         let marks = |ed: &SketchEditor, data: &SketchData| {
             let (lines, points) = ed.overlay(data, &UnitPrefs::default());
             let dot = |color: [u8; 4]| points.points.iter().filter(|p| p.color == color).count();
-            (dot(EXTEND_START_DOT), dot(PREVIEW_COLOR), dot(SNAP_SQUARE_COLOR), lines.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).count())
+            (dot(look_color(EXTEND_START_DOT)), dot(look_color(PREVIEW_COLOR)), dot(look_color(SNAP_SQUARE_COLOR)), square_sides(&lines).len())
         };
         click(&mut ed, &mut data, v(0.03 - 2.0 * PX, 0.06));
         assert_eq!(marks(&ed, &data), (1, 0, 0, 0), "at rest on the pick");
@@ -23561,7 +23596,7 @@ mod tests {
         for x in [0.05, 0.05 + 20.0 * PX, 0.05 + 40.0 * PX, 0.045, 0.05] {
             ed.pointer_move(&mut data, v(x, 0.06), false, false);
             let (lines, _) = ed.overlay(&data, &UnitPrefs::default());
-            let bands: Vec<_> = lines.segments.iter().filter(|s| s.width == 5.0).map(|s| s.color).collect();
+            let bands: Vec<_> = lines.segments.iter().filter(|s| s.width == band_px()).map(|s| s.color).collect();
             assert!(!bands.is_empty() && bands.iter().all(|c| *c == crate::palette::view().highlight.chip.rgb8()), "the pointer at {x}: {bands:?}");
         }
         click(&mut ed, &mut data, v(0.05, 0.06));
@@ -23573,10 +23608,10 @@ mod tests {
         ed.pointer_move(&mut data, v(0.035, 0.10), false, false);
         let (lines, points) = ed.overlay(&data, &UnitPrefs::default());
         let drawn = |color: [u8; 4], width: f32| lines.segments.iter().position(|s| s.color == color && s.width == width);
-        assert!(drawn(band, 5.0).is_some() && drawn(band, 5.0) < drawn(EXTEND_LINE_CORE, 2.0), "a solid 5 px band, the line faint on it");
+        assert!(drawn(band, band_px()).is_some() && drawn(band, band_px()) < drawn(look_color(EXTEND_LINE_CORE), 2.0), "a solid band, the line faint on it");
         // Live2 ext-ahead (E1-to-V3, E2-to-empty, the pointer ahead of the end).
         let dot = |color: [u8; 4], size: f32| points.points.iter().filter(|p| p.color == color && p.size == size).count();
-        assert_eq!((dot(band, 11.0), dot(EXTEND_START_DOT, 6.0), dot(PREVIEW_COLOR, 6.0)), (1, 1, 1), "a disc on the picked end, blue dots at the preview's ends");
+        assert_eq!((dot(band, lit_dot(11.0)), dot(look_color(EXTEND_START_DOT), 6.0), dot(look_color(PREVIEW_COLOR), 6.0)), (1, 1, 1), "a disc on the picked end, blue dots at the preview's ends");
         click(&mut ed, &mut data, v(0.04, 0.10));
         assert!((data.sketch.curve(l2).unwrap().end_point() - v(0.04, 0.10)).length() < 1e-9, "extended into empty space");
         assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![]), "nothing selected");
@@ -26654,11 +26689,11 @@ mod tests {
     /// leave the new end plain until the pointer moves; the snap itself is there for the next click.
     #[test]
     fn a_lines_click_shows_no_snap_until_the_pointer_moves() {
-        if !crate::in_classic::in_classic(module_path!(), "a_lines_click_shows_no_snap_until_the_pointer_moves") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_lines_click_shows_no_snap_until_the_pointer_moves") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Line);
-        let squares = |ed: &SketchEditor, d: &SketchData| ed.overlay(d, &UnitPrefs::default()).0.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).count();
+        let squares = |ed: &SketchEditor, d: &SketchData| square_sides(&ed.overlay(d, &UnitPrefs::default()).0).len();
         for (p, first) in [(v(0.0, 0.0), true), (v(0.05, 0.02), false), (v(0.03, 0.04), false)] {
             click(&mut ed, &mut d, p);
             ed.reinfer(&d.sketch);
@@ -27566,12 +27601,12 @@ mod tests {
     /// yellow-orange square round it; snapped onto a line, no square (its glyph only).
     #[test]
     fn a_snapped_point_or_midpoint_gets_the_square_and_a_curve_none() {
-        if !crate::in_classic::in_classic(module_path!(), "a_snapped_point_or_midpoint_gets_the_square_and_a_curve_none") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_snapped_point_or_midpoint_gets_the_square_and_a_curve_none") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Line);
         d.sketch.add_line(v(0.0, 0.0), v(200.0 * PX, 0.0));
-        let squares = |ed: &SketchEditor, d: &SketchData| ed.overlay(d, &noshape_units::UnitPrefs::default()).0.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).count();
+        let squares = |ed: &SketchEditor, d: &SketchData| square_sides(&ed.overlay(d, &noshape_units::UnitPrefs::default()).0).len();
         click(&mut ed, &mut d, v(60.0 * PX, 80.0 * PX));
         for (at, kind, square) in [(v(203.0 * PX, 4.0 * PX), InferenceKind::Endpoint, true), (v(103.0 * PX, 3.0 * PX), InferenceKind::Midpoint, true), (v(150.0 * PX, 3.0 * PX), InferenceKind::OnCurve, false)] {
             ed.pointer_move(&mut d, at, false, false);
@@ -27585,7 +27620,7 @@ mod tests {
     /// hover-matrix-1121 sk/inference-on-line-at), there is no mark.
     #[test]
     fn a_hovered_lines_midpoint_gets_the_square_under_an_idle_drawing_tool() {
-        if !crate::in_classic::in_classic(module_path!(), "a_hovered_lines_midpoint_gets_the_square_under_an_idle_drawing_tool") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_hovered_lines_midpoint_gets_the_square_under_an_idle_drawing_tool") {
             return;
         }
         for (tool, started, marked) in [(Tool::CornerRect, false, true), (Tool::Line, false, true), (Tool::Line, true, false), (Tool::Select, false, false)] {
@@ -27599,7 +27634,7 @@ mod tests {
                 ed.pointer_move(&mut d, at, false, false);
                 ed.hover = Some(line);
                 let (lines, _) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
-                let sides: Vec<_> = lines.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).collect();
+                let sides = square_sides(&lines);
                 let centre = sides.iter().fold(DVec2::ZERO, |c, s| c + DVec2::new(f64::from(s.a[0] + s.b[0]), f64::from(s.a[1] + s.b[1])) / (2.0 * sides.len() as f64));
                 assert_eq!(sides.len(), if marked { 4 } else { 0 }, "{tool:?} at {at:?}: one square");
                 assert!(!marked || centre.distance(mid) < 0.5 * PX, "{tool:?} at {at:?}: the square on the midpoint, not at {centre:?}");
@@ -27612,17 +27647,17 @@ mod tests {
     /// line; a closed loop has no end dots.
     #[test]
     fn use_draws_the_hovered_edge_as_hovered() {
-        if !crate::in_classic::in_classic(module_path!(), "use_draws_the_hovered_edge_as_hovered") {
+        if !crate::in_classic::in_both_looks(module_path!(), "use_draws_the_hovered_edge_as_hovered") {
             return;
         }
         let (mut ed, d) = editor(Tool::Use);
         let units = noshape_units::UnitPrefs::default();
         ed.use_preview = vec![vec![v(0.0, 0.0), v(100.0 * PX, 0.0)]];
         let (lines, points) = ed.overlay(&d, &units);
-        let band = |c: [u8; 4], w: f32| lines.segments.iter().position(|s| s.color == c && s.width == w);
-        assert!(band(USE_HOVER_COLOR, 5.0).is_some() && !lines.segments.iter().any(|s| s.color == PREVIEW_COLOR), "the edge light orange, no light-blue line");
-        assert!(band(USE_HOVER_EDGE_COLOR, 2.5) > band(USE_HOVER_COLOR, 5.0), "the edge's darker core over the band's middle");
-        assert_eq!(points.points.iter().filter(|p| p.color == PREVIEW_COLOR).count(), 2, "its two end dots");
+        let band = |c: [u8; 4], w: f32| lines.segments.iter().position(|s| s.color == look_color(c) && s.width == w);
+        assert!(band(USE_HOVER_COLOR, band_px()).is_some() && !lines.segments.iter().any(|s| s.color == look_color(PREVIEW_COLOR)), "the edge light orange, no light-blue line");
+        assert!(band(USE_HOVER_EDGE_COLOR, view_look::size(2.5, crate::palette::view().sketch_mark.thin_lit)) > band(USE_HOVER_COLOR, band_px()), "the edge's darker core over the band's middle");
+        assert_eq!(points.points.iter().filter(|p| p.color == look_color(PREVIEW_COLOR)).count(), 2, "its two end dots");
         ed.use_preview = vec![(0..=16).map(|k| DVec2::from_angle(f64::from(k) / 16.0 * std::f64::consts::TAU) * (50.0 * PX)).collect()];
         assert!(ed.overlay(&d, &units).1.points.is_empty(), "a circle: no end dots");
     }
@@ -27631,7 +27666,7 @@ mod tests {
     /// under the lit target (the dot through the point's disc, #C3B89C), not over it; elsewhere it stays on top.
     #[test]
     fn the_line_end_dot_goes_under_a_lit_target() {
-        if !crate::in_classic::in_classic(module_path!(), "the_line_end_dot_goes_under_a_lit_target") {
+        if !crate::in_classic::in_both_looks(module_path!(), "the_line_end_dot_goes_under_a_lit_target") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Line);
@@ -27642,7 +27677,7 @@ mod tests {
             ed.pointer_move(&mut d, at, false, false);
             // The rubber band's end: where the snap puts it.
             let end = ed.frame.to_world(ed.snapped().map_or(at, |s| s.0));
-            let at_end = |p: &PointSprite| p.size == 6.0 && p.color[..3] == PREVIEW_COLOR[..3] && glam::DVec3::new(f64::from(p.position[0]), f64::from(p.position[1]), f64::from(p.position[2])).distance(end) < 1e-5;
+            let at_end = |p: &PointSprite| p.size == 6.0 && p.color[..3] == look_color(PREVIEW_COLOR)[..3] && glam::DVec3::new(f64::from(p.position[0]), f64::from(p.position[1]), f64::from(p.position[2])).distance(end) < 1e-5;
             let (over, below) = (ed.overlay(&d, &units).1.points.iter().filter(|p| at_end(p)).count(), ed.end_dot_under_target(&d).points.iter().filter(|p| at_end(p)).count());
             // (In free space the Line's end dot and the cursor dot coincide.)
             assert!(if under { (over, below) == (0, 1) } else { over >= 1 && below == 0 }, "at {at:?} ({:?}): end dots over {over}, under {below}", ed.inference.as_ref().map(|i| i.kind));
@@ -27686,7 +27721,7 @@ mod tests {
     /// Live2 hm1221-userflow4 s36: Tangent arc over a line's end before its first click shows no snap square; Line does.
     #[test]
     fn tangent_arc_shows_no_snap_square_before_its_start() {
-        if !crate::in_classic::in_classic(module_path!(), "tangent_arc_shows_no_snap_square_before_its_start") {
+        if !crate::in_classic::in_both_looks(module_path!(), "tangent_arc_shows_no_snap_square_before_its_start") {
             return;
         }
         for (tool, square) in [(Tool::TangentArc, false), (Tool::Line, true)] {
@@ -27696,7 +27731,7 @@ mod tests {
             ed.pointer_move(&mut d, v(0.02, 0.01), false, false);
             assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::Endpoint), "{tool:?}");
             let (lines, _) = ed.overlay(&d, &UnitPrefs::default());
-            assert_eq!(lines.segments.iter().any(|s| s.color == SNAP_SQUARE_COLOR), square, "{tool:?}");
+            assert_eq!(!square_sides(&lines).is_empty(), square, "{tool:?}");
         }
     }
 
@@ -28144,7 +28179,7 @@ mod tests {
 
     #[test]
     fn a_hovered_glyph_highlights_orange_and_a_mirrored_pairs_lines_yellow() {
-        if !crate::in_classic::in_classic(module_path!(), "a_hovered_glyph_highlights_orange_and_a_mirrored_pairs_lines_yellow") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_hovered_glyph_highlights_orange_and_a_mirrored_pairs_lines_yellow") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Select);
@@ -28156,17 +28191,18 @@ mod tests {
         let (lines, points) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
         let orange = crate::palette::view().highlight.hover.rgb8();
         // Live (sketch/2203–2217): two free points about a line: all orange, no yellow.
-        let yellow = [0xf2, 0xff, 0x80, 255];
+        let yellow = look_color([0xf2, 0xff, 0x80, 255]);
+        // (The sketch's thin frame has that colour too in the new look.)
+        let yellow_lines = |lines: &LineData| lines.segments.iter().filter(|s| s.color == yellow && s.width > 1.0).count();
         assert_eq!(points.points.iter().filter(|p| p.color == orange).count(), 2, "both points orange");
-        assert!(lines.segments.iter().any(|s| s.color == orange) && !lines.segments.iter().any(|s| s.color == yellow), "the symmetry line orange");
-        assert!(!lines.segments.iter().any(|s| s.color == [0xf2, 0xff, 0x80, 150]), "no translucent halo for a hovered glyph");
+        assert!(lines.segments.iter().any(|s| s.color == orange) && yellow_lines(&lines) == 0, "the symmetry line orange");
+        assert!(!lines.segments.iter().any(|s| s.color == look_color([0xf2, 0xff, 0x80, 150])), "no translucent halo for a hovered glyph");
         // A Mirror-made point pair: the lines owning the points turn yellow.
         let (p1, p2) = (d.sketch.add_point(v(-0.02, 0.01)), d.sketch.add_point(v(0.02, 0.01)));
         let l1 = d.sketch.add_line_between(a, p1).unwrap();
         let l2 = d.sketch.add_line_between(b, p2).unwrap();
         let (lines, _) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
-        let yellow_lines = lines.segments.iter().filter(|s| s.color == yellow).count();
-        assert!(yellow_lines >= 2, "{l1:?} {l2:?} yellow");
+        assert!(yellow_lines(&lines) >= 2, "{l1:?} {l2:?} yellow");
     }
 
     /// Live workflow 32 step 42 (qa FEEL-DIM-SELECTED-REF-LINE-YELLOW): a selected dimension, the pointer on it or off,
@@ -28797,13 +28833,13 @@ mod tests {
     /// Live offset-look-1121 (3): the pointer on the distance label hides the dimension's two arrowheads, not its line.
     #[test]
     fn the_offset_label_hovered_hides_its_arrowheads() {
-        if !crate::in_classic::in_classic(module_path!(), "the_offset_label_hovered_hides_its_arrowheads") {
+        if !crate::in_classic::in_both_looks(module_path!(), "the_offset_label_hovered_hides_its_arrowheads") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Offset);
         d.sketch.add_line(v(0.01, 0.01), v(0.03, 0.01));
         click(&mut ed, &mut d, v(0.02, 0.01));
-        let black = |ed: &SketchEditor| ed.overlay(&d, &UnitPrefs::default()).0.segments.iter().filter(|s| s.color == [0, 0, 0, 255]).count();
+        let black = |ed: &SketchEditor| ed.overlay(&d, &UnitPrefs::default()).0.segments.iter().filter(|s| s.color == look_color([0, 0, 0, 255])).count();
         let shown = black(&ed);
         ed.offset_label_hovered = true;
         assert_eq!(black(&ed), shown - 14, "2 arrowheads of 7 strokes go");
@@ -29163,7 +29199,7 @@ mod tests {
     /// included, and their centres and the construction line through them orange.
     #[test]
     fn a_hovered_pattern_glyph_lights_its_circles_yellow_and_its_line_orange() {
-        if !crate::in_classic::in_classic(module_path!(), "a_hovered_pattern_glyph_lights_its_circles_yellow_and_its_line_orange") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_hovered_pattern_glyph_lights_its_circles_yellow_and_its_line_orange") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Select);
@@ -29178,7 +29214,7 @@ mod tests {
         ed.hover_pattern = Some(d.patterns[0].id);
         let (lines, points) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
         let orange = crate::palette::view().highlight.hover.rgb8();
-        let yellow = [0xf2, 0xff, 0x80, 255];
+        let yellow = look_color([0xf2, 0xff, 0x80, 255]);
         let circles = lines.segments.iter().filter(|s| s.color == yellow).count();
         assert!(circles >= 3 * 8, "3 yellow circles: {circles} segments");
         assert!(points.points.iter().filter(|p| p.color == orange).count() >= 3, "3 orange centres");
@@ -33237,7 +33273,7 @@ mod tests {
     /// its middle 2 px a greyer orange (live hm1219-sktools-trim).
     #[test]
     fn trims_hovered_piece_is_the_hover_orange_with_a_dot_at_each_crossing() {
-        if !crate::in_classic::in_classic(module_path!(), "trims_hovered_piece_is_the_hover_orange_with_a_dot_at_each_crossing") {
+        if !crate::in_classic::in_both_looks(module_path!(), "trims_hovered_piece_is_the_hover_orange_with_a_dot_at_each_crossing") {
             return;
         }
         let (mut ed, mut data) = editor(Tool::Trim);
@@ -33248,11 +33284,11 @@ mod tests {
         (ed.hover, ed.cursor) = (Some(c), Some(mm(14.0, 9.0)));
         let (lines, points) = ed.overlay(&data, &units);
         let orange = crate::palette::view().highlight.hover.rgb8();
-        let band: Vec<&LineSegment> = lines.segments.iter().filter(|g| g.color == orange && g.width == 5.0).collect();
+        let band: Vec<&LineSegment> = lines.segments.iter().filter(|g| g.color == orange && g.width == band_px()).collect();
         assert!(band.len() > 10 && band.iter().all(|g| g.a[1].min(g.b[1]) > -1e-6), "the upper arc's band: {} segments", band.len());
         let core_color = crate::palette::view().sketch.trim.rgb8();
         let core = lines.segments.iter().position(|g| g.color == core_color && g.width == 2.0).expect("a core along the band");
-        let first_band = lines.segments.iter().position(|g| g.color == orange && g.width == 5.0).unwrap();
+        let first_band = lines.segments.iter().position(|g| g.color == orange && g.width == band_px()).unwrap();
         assert!(core > first_band, "the core drawn over the band");
         let x = 27.0_f64.sqrt();
         let dots: Vec<[f32; 3]> = points.points.iter().filter(|p| p.color == orange).map(|p| p.position).collect();
@@ -34025,7 +34061,7 @@ mod tests {
     /// midpoint; elsewhere on the line no mark at all (the line is lit whole).
     #[test]
     fn split_marks_only_a_lines_middle() {
-        if !crate::in_classic::in_classic(module_path!(), "split_marks_only_a_lines_middle") {
+        if !crate::in_classic::in_both_looks(module_path!(), "split_marks_only_a_lines_middle") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Split);
@@ -34034,7 +34070,7 @@ mod tests {
             ed.pointer_move(&mut d, at, false, false);
             ed.hover = Some(line);
             let (lines, points) = ed.overlay(&d, &noshape_units::UnitPrefs::default());
-            let sides = lines.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).count();
+            let sides = square_sides(&lines).len();
             let dots: Vec<_> = points.points.iter().filter(|p| p.size >= 9.0).map(|p| (f64::from(p.position[0]) / PX).round()).collect();
             assert_eq!((sides, dots), if marked { (4, vec![100.0]) } else { (0, vec![]) }, "at {at:?}: square sides, marks");
         }
@@ -35515,14 +35551,14 @@ mod tests {
     /// clicks stays drawn (qa FEEL-SPLINE-PREVIEW-VANISHES).
     #[test]
     fn a_spline_stays_drawn_with_the_pointer_still_after_a_click() {
-        if !crate::in_classic::in_classic(module_path!(), "a_spline_stays_drawn_with_the_pointer_still_after_a_click") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_spline_stays_drawn_with_the_pointer_still_after_a_click") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Spline);
         for p in [v(0.0, 0.0), v(0.02, 0.01), v(0.04, 0.0)] {
             click(&mut ed, &mut d, p);
             let (lines, _) = ed.overlay(&d, &UnitPrefs::default());
-            let blue = lines.segments.iter().filter(|s| s.color == [68, 156, 205, 255]).count();
+            let blue = lines.segments.iter().filter(|s| s.color == look_color(PREVIEW_COLOR)).count();
             let want = match ed.clicks.len() { 0 | 1 => 0, 2 => 1, _ => 5 };
             assert!(blue >= want, "after click {}: {blue} preview segments", ed.clicks.len());
         }
@@ -35532,7 +35568,7 @@ mod tests {
     /// point aligns with it, and the point placed over the Origin keeps its VERTICAL.
     #[test]
     fn a_splines_placed_points_keep_their_dots_and_alignments() {
-        if !crate::in_classic::in_classic(module_path!(), "a_splines_placed_points_keep_their_dots_and_alignments") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_splines_placed_points_keep_their_dots_and_alignments") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Spline);
@@ -35543,7 +35579,7 @@ mod tests {
         ed.pointer_move(&mut d, v(0.03, 0.01), false, false);
         let (_, points) = ed.overlay(&d, &UnitPrefs::default());
         for c in [v(-0.02, 0.0), v(0.0, 0.01), v(0.02, 0.0)] {
-            assert!(points.points.iter().any(|p| p.color == PREVIEW_COLOR && (p.position[0] as f64 - c.x).abs() < 1e-6 && (p.position[1] as f64 - c.y).abs() < 1e-6), "dot at {c}");
+            assert!(points.points.iter().any(|p| p.color == look_color(PREVIEW_COLOR) && (p.position[0] as f64 - c.x).abs() < 1e-6 && (p.position[1] as f64 - c.y).abs() < 1e-6), "dot at {c}");
         }
         ed.escape_commit(&mut d).expect("Esc commits the spline");
         let fit = d.sketch.entities().find_map(|e| match &e.geometry {
@@ -36205,7 +36241,7 @@ mod tests {
     /// Live sketch/132: with the Text dialog open only the dash-dot box and its 4 corner points, no text.
     #[test]
     fn the_text_box_is_drawn_without_its_text_while_the_dialog_is_open() {
-        if !crate::in_classic::in_classic(module_path!(), "the_text_box_is_drawn_without_its_text_while_the_dialog_is_open") {
+        if !crate::in_classic::in_both_looks(module_path!(), "the_text_box_is_drawn_without_its_text_while_the_dialog_is_open") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Text);
@@ -36213,19 +36249,19 @@ mod tests {
         click(&mut ed, &mut d, v(0.02, 0.01));
         assert!(ed.pending_text.is_some());
         let (lines, points) = ed.overlay(&d, &UnitPrefs::default());
-        let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).collect();
+        let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == look_color(PREVIEW_COLOR)).collect();
         assert!(blue.len() > 8, "dash-dot pieces: {}", blue.len());
         let on_box = |p: [f32; 3]| [(p[0] + 0.02).abs(), (p[0] - 0.02).abs(), p[1].abs(), (p[1] - 0.01).abs()].iter().any(|d| *d < 1e-6);
         assert!(blue.iter().all(|s| on_box(s.a) && on_box(s.b) && s.style & LineSegment::DASHED == 0), "text strokes drawn");
         for c in [v(-0.02, 0.0), v(0.02, 0.0), v(0.02, 0.01), v(-0.02, 0.01)] {
-            assert!(points.points.iter().any(|p| p.color == PREVIEW_COLOR && (p.position[0] as f64 - c.x).abs() < 1e-6 && (p.position[1] as f64 - c.y).abs() < 1e-6), "corner {c}");
+            assert!(points.points.iter().any(|p| p.color == look_color(PREVIEW_COLOR) && (p.position[0] as f64 - c.x).abs() < 1e-6 && (p.position[1] as f64 - c.y).abs() < 1e-6), "corner {c}");
         }
     }
     /// Live dashdot-guides-1124: after its centre click the Center point arc shows a dash-dot circle through the pointer
     /// and a dash-dot radius to it (dash 30 px first); both go with the start click, leaving the solid arc.
     #[test]
     fn a_center_arc_shows_its_dash_dot_circle_and_radius_until_the_start_click() {
-        if !crate::in_classic::in_classic(module_path!(), "a_center_arc_shows_its_dash_dot_circle_and_radius_until_the_start_click") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_center_arc_shows_its_dash_dot_circle_and_radius_until_the_start_click") {
             return;
         }
         let units = UnitPrefs::default();
@@ -36233,7 +36269,7 @@ mod tests {
         click(&mut ed, &mut d, v(0.0, 0.0));
         ed.pointer_move(&mut d, v(0.02, 0.0), false, false);
         let (lines, _) = ed.overlay(&d, &units);
-        let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).collect();
+        let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == look_color(PREVIEW_COLOR)).collect();
         assert!(blue.iter().all(|s| s.style & LineSegment::DASHED == 0), "no plain dashes");
         let len = |s: &&&LineSegment| ((s.b[0] - s.a[0]).powi(2) + (s.b[1] - s.a[1]).powi(2)).sqrt() as f64;
         let radius: Vec<_> = blue.iter().filter(|s| s.a[1].abs() < 1e-7 && s.b[1].abs() < 1e-7 && s.a[0] < 0.0199 && s.b[0] < 0.0199).collect();
@@ -36244,10 +36280,10 @@ mod tests {
         assert!(blue.iter().filter(|s| on_circle(s.a) && on_circle(s.b)).count() > 20, "dash-dot circle");
         click(&mut ed, &mut d, v(0.02, 0.0));
         let (lines, _) = ed.overlay(&d, &units);
-        assert!(lines.segments.iter().all(|s| s.color != PREVIEW_COLOR), "no arc while the pointer rests on the start");
+        assert!(lines.segments.iter().all(|s| s.color != look_color(PREVIEW_COLOR)), "no arc while the pointer rests on the start");
         ed.pointer_move(&mut d, v(0.0, 0.02), false, false);
         let (lines, _) = ed.overlay(&d, &units);
-        let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).collect();
+        let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == look_color(PREVIEW_COLOR)).collect();
         assert!(!blue.is_empty(), "the arc");
         assert!(blue.iter().all(|s| on_circle(s.a) && on_circle(s.b)), "only the arc stays");
     }
@@ -36258,14 +36294,14 @@ mod tests {
     /// does at its end click.
     #[test]
     fn three_point_circles_and_arcs_open_round_before_their_last_point() {
-        if !crate::in_classic::in_classic(module_path!(), "three_point_circles_and_arcs_open_round_before_their_last_point") {
+        if !crate::in_classic::in_both_looks(module_path!(), "three_point_circles_and_arcs_open_round_before_their_last_point") {
             return;
         }
         let units = UnitPrefs::default();
         let blue = |ed: &SketchEditor, d: &SketchData| -> (Vec<[f32; 3]>, Vec<DVec2>) {
             let (lines, points) = ed.overlay(d, &units);
-            let ends = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).flat_map(|s| [s.a, s.b]).collect();
-            let dots = points.points.iter().filter(|p| p.color == PREVIEW_COLOR).map(|p| DVec2::new(p.position[0] as f64, p.position[1] as f64)).collect();
+            let ends = lines.segments.iter().filter(|s| s.color == look_color(PREVIEW_COLOR)).flat_map(|s| [s.a, s.b]).collect();
+            let dots = points.points.iter().filter(|p| p.color == look_color(PREVIEW_COLOR)).map(|p| DVec2::new(p.position[0] as f64, p.position[1] as f64)).collect();
             (ends, dots)
         };
         let at = |p: &[f32; 3], ctr: DVec2| (DVec2::new(p[0] as f64, p[1] as f64) - ctr).length();
@@ -36321,14 +36357,14 @@ mod tests {
     /// (ptr-20-18). The values sit on the radii's midpoints.
     #[test]
     fn an_ellipse_preview_starts_half_as_high_as_wide() {
-        if !crate::in_classic::in_classic(module_path!(), "an_ellipse_preview_starts_half_as_high_as_wide") {
+        if !crate::in_classic::in_both_looks(module_path!(), "an_ellipse_preview_starts_half_as_high_as_wide") {
             return;
         }
         let units = UnitPrefs::default();
         let (mut ed, mut d) = editor(Tool::Ellipse);
         let only_ellipse = |ed: &SketchEditor, d: &SketchData, major: DVec2, minor: f64| {
             let (lines, _) = ed.overlay(d, &units);
-            let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == PREVIEW_COLOR).collect();
+            let blue: Vec<_> = lines.segments.iter().filter(|s| s.color == look_color(PREVIEW_COLOR)).collect();
             let (a, u) = (major.length(), major.normalize());
             let on = |p: [f32; 3]| {
                 let q = DVec2::new(p[0] as f64, p[1] as f64);
@@ -36392,7 +36428,7 @@ mod tests {
     /// to their heads; the selected line under the X arrow stays on top of its shaft (none drawn along it).
     #[test]
     fn a_transforms_arrows_have_shafts_under_a_lit_line() {
-        if !crate::in_classic::in_classic(module_path!(), "a_transforms_arrows_have_shafts_under_a_lit_line") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_transforms_arrows_have_shafts_under_a_lit_line") {
             return;
         }
         let (mut ed, mut d) = editor(Tool::Select);
@@ -36405,7 +36441,8 @@ mod tests {
         let units = UnitPrefs::default();
         let (lines, _) = ed.overlay(&d, &units);
         let to_px = |p: [f32; 3]| (ed.frame.to_local(DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)) - m) / px;
-        let grey: Vec<(DVec2, DVec2)> = lines.segments.iter().filter(|s| s.color == XF_REST.0).map(|s| (to_px(s.a), to_px(s.b))).collect();
+        let rest = handle(Handle::Idle, XF_REST).0;
+        let grey: Vec<(DVec2, DVec2)> = lines.segments.iter().filter(|s| s.color == rest).map(|s| (to_px(s.a), to_px(s.b))).collect();
         let along = |x: bool| -> Vec<(f64, f64)> {
             grey.iter().filter(|(a, b)| if x { a.y.abs() < 0.5 && b.y.abs() < 0.5 } else { a.x.abs() < 0.5 && b.x.abs() < 0.5 })
                 .map(|(a, b)| if x { (a.x.min(b.x), a.x.max(b.x)) } else { (a.y.min(b.y), a.y.max(b.y)) }).collect()
@@ -36424,7 +36461,7 @@ mod tests {
     /// /50, live2 hm1221-userflow4 s77, s102).
     #[test]
     fn a_pointer_dot_waits_for_a_drawing_tools_first_click() {
-        if !crate::in_classic::in_classic(module_path!(), "a_pointer_dot_waits_for_a_drawing_tools_first_click") {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_pointer_dot_waits_for_a_drawing_tools_first_click") {
             return;
         }
         let units = UnitPrefs::default();
@@ -36436,7 +36473,7 @@ mod tests {
             ed.pointer_move(&mut d, p, false, false);
             let at = ed.frame.to_world(p);
             let dots = ed.overlay(&d, &units).1.points.iter()
-                .filter(|s| s.size == 6.0 && s.color == PREVIEW_COLOR && (DVec3::new(s.position[0] as f64, s.position[1] as f64, s.position[2] as f64) - at).length() < 1e-5)
+                .filter(|s| s.size == 6.0 && s.color == look_color(PREVIEW_COLOR) && (DVec3::new(s.position[0] as f64, s.position[1] as f64, s.position[2] as f64) - at).length() < 1e-5)
                 .count();
             assert_eq!(dots, want, "{tool:?}");
         }
@@ -36446,14 +36483,14 @@ mod tests {
     /// pointer while it sets a 3 point arc's or circle's third point, nor where a shape was just finished until it moves.
     #[test]
     fn no_pointer_dot_at_a_third_point_or_a_finished_shape() {
-        if !crate::in_classic::in_classic(module_path!(), "no_pointer_dot_at_a_third_point_or_a_finished_shape") {
+        if !crate::in_classic::in_both_looks(module_path!(), "no_pointer_dot_at_a_third_point_or_a_finished_shape") {
             return;
         }
         let units = UnitPrefs::default();
         let dots_at = |ed: &SketchEditor, d: &SketchData, p: DVec2| {
             let at = ed.frame.to_world(p);
             ed.overlay(d, &units).1.points.iter()
-                .filter(|s| s.size == 6.0 && s.color == PREVIEW_COLOR && (DVec3::new(s.position[0] as f64, s.position[1] as f64, s.position[2] as f64) - at).length() < 1e-5)
+                .filter(|s| s.size == 6.0 && s.color == look_color(PREVIEW_COLOR) && (DVec3::new(s.position[0] as f64, s.position[1] as f64, s.position[2] as f64) - at).length() < 1e-5)
                 .count()
         };
         for tool in [Tool::Arc3, Tool::ThreePointCircle, Tool::Ellipse] {
@@ -36494,28 +36531,31 @@ mod tests {
     /// yellow (254,203,51) dashes, a Line's rubber band into the guide's (226,188,44) (live2 hm1221-userflow4 s21).
     #[test]
     fn an_inferred_horizontal_rubber_band_is_yellow_dashes() {
-        if !crate::in_classic::in_classic(module_path!(), "an_inferred_horizontal_rubber_band_is_yellow_dashes") {
+        if !crate::in_classic::in_both_looks(module_path!(), "an_inferred_horizontal_rubber_band_is_yellow_dashes") {
             return;
         }
         let units = UnitPrefs::default();
-        let dashed = |ed: &SketchEditor, d: &SketchData| -> Vec<[u8; 4]> {
-            ed.overlay(d, &units).0.segments.iter().filter(|s| s.style & LineSegment::INFERRED != 0).map(|s| s.color).collect()
+        let inferred = |ed: &SketchEditor, d: &SketchData| -> Vec<LineSegment> {
+            ed.overlay(d, &units).0.segments.into_iter().filter(|s| s.style & LineSegment::INFERRED != 0).collect()
         };
+        let dashed = |ed: &SketchEditor, d: &SketchData| -> Vec<[u8; 4]> { inferred(ed, d).iter().map(|s| s.color).collect() };
+        // (In the new look a guide has the edge's colour: told apart by its place.)
+        let along_the_edge = |ed: &SketchEditor, d: &SketchData| inferred(ed, d).iter().any(|s| s.a[1].abs() < 1e-6 && s.b[1].abs() < 1e-6);
         for tool in [Tool::Line, Tool::Arc3, Tool::AlignedRect] {
             let (mut ed, mut d) = editor(tool);
             click(&mut ed, &mut d, v(0.0, 0.0));
             ed.pointer_move(&mut d, v(0.03, 0.2 * PX), false, false);
             let dashed = dashed(&ed, &d);
-            assert!(!dashed.is_empty() && dashed.iter().all(|c| *c == if tool == Tool::Line { INFERRED_DASH_COLOR } else { [0xfe, 0xcb, 0x33, 255] }), "{tool:?}: {dashed:?} ({:?})", ed.inference.as_ref().map(|i| i.kind));
+            assert!(!dashed.is_empty() && dashed.iter().all(|c| *c == look_color(if tool == Tool::Line { INFERRED_DASH_COLOR } else { DIRECTION_DASH_COLOR })), "{tool:?}: {dashed:?} ({:?})", ed.inference.as_ref().map(|i| i.kind));
         }
         // (The aligned rectangle's edge keeps them while the pointer rests on its end: live2 hm1219-sktools3-arect click2-b.)
         let (mut ed, mut d) = editor(Tool::AlignedRect);
         click(&mut ed, &mut d, v(0.0, 0.0));
         ed.pointer_move(&mut d, v(0.03, 0.0), false, false);
         click(&mut ed, &mut d, v(0.03, 0.0));
-        assert!(!dashed(&ed, &d).is_empty(), "kept at rest");
+        assert!(along_the_edge(&ed, &d), "kept at rest");
         ed.pointer_move(&mut d, v(0.02, 0.01), false, false);
-        assert!(!dashed(&ed, &d).contains(&[0xfe, 0xcb, 0x33, 255]), "gone with the height");
+        assert!(!along_the_edge(&ed, &d) && (view_look::new_look() || !dashed(&ed, &d).contains(&DIRECTION_DASH_COLOR)), "gone with the height");
     }
 
     /// Live sk31 (a busy face in normal view, 5.65 px a mm): one mm.
