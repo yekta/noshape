@@ -496,6 +496,27 @@ fn a_shape_read_from_its_bytes_has_its_very_numbers() {
     }
 }
 
+/// A body changed where it stands holds its parts at that place's inverse, which cancels only as the very same step:
+/// stored apart from its place and put back, it is the same text again.
+#[test]
+fn a_moved_body_is_put_back_over_its_own_place() {
+    let text = |s: &Shape| String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
+    let f = Plane::new(DVec3::new(0.3, -1.7, 2.9), DVec3::new(0.2, 0.5, 0.9).normalize(), DVec3::new(0.5, -0.2, 0.0).normalize());
+    let moved = transform(&Shape::compound(&[make_box(&Plane::xy(), 1.1, 2.3, 3.7).unwrap()]), &Transform::frame_to_frame(&Plane::xy(), &f), false).unwrap().shape;
+    let plain = text(&moved);
+    let (table, shapes) = plain.split_once("Curve2ds").unwrap();
+    let (before, after) = shapes.rsplit_once(" 0 *").unwrap();
+    let held = format!("{}2 1 -1 0\nCurve2ds{before} 2 *{after}", table.replacen("Locations 1", "Locations 2", 1));
+    let held = Shape::from_brep_bytes(held.as_bytes()).unwrap();
+    assert!(text(&held).contains("Locations 2"));
+    for s in [moved, held] {
+        let (body, place) = s.split_place().unwrap().unwrap();
+        let body = Shape::from_bin_bytes(&body.to_bin_bytes(false).unwrap()).unwrap();
+        assert_eq!(text(&body.at_place(&place).unwrap()), text(&s));
+        assert!(body.at_place(&place[..place.len() / 2]).is_err());
+    }
+}
+
 /// Results are written in the background while the same shapes are meshed, which puts polygons on their edges: each
 /// time the same bytes.
 #[test]

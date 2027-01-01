@@ -71,9 +71,17 @@ fn shape_differs(a: &Shape, b: &Shape) -> Option<String> {
     (!same).then(|| format!("{x:?} became {y:?}; edge tolerance {:e} became {:e}; {}", a.max_edge_tolerance(), b.max_edge_tolerance(), text_differs(a, b)))
 }
 
+/// A shape's BREP text but for the first of the seven marks each of its parts carries, "free": whether something holds
+/// the part already, which any later feature that shares it changes.
+fn exact_text(s: &Shape) -> String {
+    let text = String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
+    let marks = |l: &str| l.len() == 7 && l.bytes().all(|c| matches!(c, b'0' | b'1'));
+    text.lines().map(|l| if marks(l) { format!("-{}\n", &l[1..]) } else { format!("{l}\n") }).collect()
+}
+
 /// The first lines two shapes' BREP texts differ in.
 fn text_differs(a: &Shape, b: &Shape) -> String {
-    let text = |s: &Shape| s.to_brep_bytes().map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default().replace("-0 ", "0 ");
+    let text = |s: &Shape| exact_text(s).replace("-0 ", "0 ");
     let (x, y) = (text(a), text(b));
     let lines: Vec<_> = x.lines().zip(y.lines()).enumerate().filter(|(_, (v, w))| v != w).map(|(i, (v, w))| format!("line {i}: {v} became {w}")).collect();
     format!("{} lines of {} differ: {}", lines.len(), x.lines().count(), lines.iter().take(3).cloned().collect::<Vec<_>>().join("; "))
@@ -125,7 +133,7 @@ impl Compared {
         let (x, y) = match [fresh, kept].map(Shape::shape_type) {
             [ShapeType::Compound, ShapeType::Compound] => (fresh.children(), kept.children()),
             _ => {
-                let text = |s: &Shape| s.unlocated().and_then(|s| s.to_brep_bytes()).unwrap_or_default();
+                let text = |s: &Shape| exact_text(&s.unlocated().unwrap());
                 let digits = (self.exactly && text(fresh) != text(kept)).then(|| format!("digits: {}", text_differs(fresh, kept)));
                 return self.problems.extend(shape_differs(fresh, kept).or(digits).map(|d| format!("{at}: {d}")));
             }

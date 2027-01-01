@@ -1296,6 +1296,62 @@ void read_exact_numbers(const TopoDS_Shape& s, std::string_view bytes)
   if (!count || numbers.gone_over() != *count || !numbers.all_used())
     fail_io("the shape's exact numbers belong to another shape");
 }
+
+// The datums that what is inside `s` is placed by, in an order that writing and reading keep.
+class DatumsInside
+{
+public:
+  explicit DatumsInside(const TopoDS_Shape& s) { shape(s); }
+
+  const std::vector<occ::handle<TopLoc_Datum3D>>& all() const { return datums; }
+
+private:
+  std::vector<occ::handle<TopLoc_Datum3D>> datums;
+  std::unordered_set<const void*>          shapes, known;
+
+  void location(const TopLoc_Location& l)
+  {
+    if (l.IsIdentity())
+      return;
+    location(l.NextLocation());
+    if (known.insert(l.FirstDatum().get()).second)
+      datums.push_back(l.FirstDatum());
+  }
+
+  void shape(const TopoDS_Shape& s)
+  {
+    location(s.Location());
+    if (!shapes.insert(s.TShape().get()).second)
+      return;
+    if (s.ShapeType() == TopAbs_FACE)
+      location(static_cast<const BRep_TFace*>(s.TShape().get())->Location());
+    else if (s.ShapeType() == TopAbs_EDGE)
+      for (const occ::handle<BRep_CurveRepresentation>& c : static_cast<const BRep_TEdge*>(s.TShape().get())->Curves())
+      {
+        // (Meshing adds and drops the others.)
+        if (!c->IsCurve3D() && !c->IsCurveOnSurface() && !c->IsRegularity())
+          continue;
+        location(c->Location());
+        if (c->IsRegularity())
+          location(c->Location2());
+      }
+    for (TopoDS_Iterator it(s, false, false); it.More(); it.Next())
+      shape(it.Value());
+  }
+};
+
+// `l` with the datums `known` gives for its own (none: its own), from the chain's far end on.
+TopLoc_Location over_datums(const TopLoc_Location& l, const std::vector<occ::handle<TopLoc_Datum3D>>& known)
+{
+  if (l.IsIdentity())
+    return l;
+  const TopLoc_Location rest = over_datums(l.NextLocation(), known);
+  size_t                at   = 0;
+  for (TopLoc_Location next = l.NextLocation(); !next.IsIdentity(); next = next.NextLocation())
+    ++at;
+  const occ::handle<TopLoc_Datum3D>& datum = at < known.size() && !known[at].IsNull() ? known[at] : l.FirstDatum();
+  return rest * TopLoc_Location(datum).Powered(l.FirstPower());
+}
 } // namespace
 
 rust::Vec<uint8_t> bin_to_bytes(const OcShape& s, bool with_triangles)
@@ -1326,6 +1382,74 @@ std::unique_ptr<OcShape> bin_from_bytes(rust::Slice<const uint8_t> bytes)
     fail_io("could not parse binary BREP data");
   read_exact_numbers(s, read_kept_marks(s, str));
   return wrap(s);
+}
+
+// How many datums the place's chain has, for each from the far end on which of those inside the shape it is (-1: none),
+// then an empty compound standing there. A place and its own inverse inside the shape cancel only over one datum.
+rust::Vec<uint8_t> shape_place(const OcShape& s)
+{
+  require_non_null(s.shape, "shape");
+  std::vector<int32_t> same;
+  {
+    std::shared_lock<std::shared_mutex> lock(mesh_mutex());
+    const DatumsInside                  inside(s.shape.Located(TopLoc_Location()));
+    for (TopLoc_Location l = s.shape.Location(); !l.IsIdentity(); l = l.NextLocation())
+    {
+      const auto at = std::find(inside.all().begin(), inside.all().end(), l.FirstDatum());
+      same.insert(same.begin(), at == inside.all().end() ? -1 : static_cast<int32_t>(at - inside.all().begin()));
+    }
+  }
+  TopoDS_Compound c;
+  BRep_Builder().MakeCompound(c);
+  const auto         stands = wrap(c.Located(s.shape.Location(), false).Oriented(s.shape.Orientation()));
+  rust::Vec<uint8_t> bytes;
+  const auto         put = [&](int32_t n) {
+    for (int i = 0; i < 4; ++i)
+      bytes.push_back(static_cast<uint8_t>(static_cast<uint32_t>(n) >> (8 * i)));
+  };
+  put(static_cast<int32_t>(same.size()));
+  for (int32_t n : same)
+    put(n);
+  for (uint8_t b : bin_to_bytes(*stands, false))
+    bytes.push_back(b);
+  return bytes;
+}
+
+std::unique_ptr<OcShape> shape_at_place(const OcShape& s, rust::Slice<const uint8_t> place)
+{
+  require_non_null(s.shape, "shape");
+  size_t     from = 0;
+  const auto next = [&]() -> int32_t {
+    if (place.size() < from + 4)
+      fail_io("the shape's place is cut off");
+    uint32_t n = 0;
+    for (int i = 0; i < 4; ++i)
+      n |= static_cast<uint32_t>(place[from++]) << (8 * i);
+    return static_cast<int32_t>(n);
+  };
+  const int32_t count = next();
+  if (count < 0 || static_cast<size_t>(count) > place.size() / 4)
+    fail_io("the shape's place is cut off");
+  std::vector<int32_t> same(static_cast<size_t>(count));
+  for (int32_t& n : same)
+    n = next();
+  const auto stands = bin_from_bytes(rust::Slice<const uint8_t>(place.data() + from, place.size() - from));
+
+  std::vector<occ::handle<TopLoc_Datum3D>> known(same.size());
+  if (std::any_of(same.begin(), same.end(), [](int32_t n) { return n >= 0; }))
+  {
+    std::shared_lock<std::shared_mutex> lock(mesh_mutex());
+    const DatumsInside                  inside(s.shape);
+    for (size_t i = 0; i < same.size(); ++i)
+    {
+      if (same[i] < 0)
+        continue;
+      if (static_cast<size_t>(same[i]) >= inside.all().size())
+        fail_io("the shape's place belongs to another shape");
+      known[i] = inside.all()[static_cast<size_t>(same[i])];
+    }
+  }
+  return wrap(s.shape.Located(over_datums(stands->shape.Location(), known), false).Oriented(stands->shape.Orientation()));
 }
 
 // ---------------------------------------------------------------- STEP

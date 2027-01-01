@@ -204,18 +204,18 @@ impl Shape {
         Shape::from_res(ffi::shape_unlocated(self.raw()))
     }
 
-    /// A moved shape as what its partners share (its TShape, unplaced) and an empty shape standing where it stands;
-    /// `None` where it stands at the identity. [`Shape::at_place`] puts them together again, exactly.
-    pub fn split_place(&self) -> Result<Option<(Shape, Shape)>> {
+    /// A moved shape as what its partners share (its TShape, unplaced) and where it stands, as bytes; `None`
+    /// where it stands at the identity. [`Shape::at_place`] puts them together again, exactly.
+    pub fn split_place(&self) -> Result<Option<(Shape, Vec<u8>)>> {
         if self.is_null() || self.location() == [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0] {
             return Ok(None);
         }
-        Ok(Some((Shape::from_res(ffi::shape_unplaced(self.raw()))?, Shape::from_res(ffi::shape_place(self.raw()))?)))
+        Ok(Some((Shape::from_res(ffi::shape_unplaced(self.raw()))?, ck(ffi::shape_place(self.raw()))?)))
     }
 
     /// This shape where `place` ([`Shape::split_place`]) stands.
-    pub fn at_place(&self, place: &Shape) -> Result<Shape> {
-        Shape::from_res(ffi::shape_at_place(self.raw(), place.raw()))
+    pub fn at_place(&self, place: &[u8]) -> Result<Shape> {
+        Shape::from_res(ffi::shape_at_place(self.raw(), place))
     }
 
     /// Hash consistent with [`Shape::is_same`] (`std::hash<TopoDS_Shape>`).

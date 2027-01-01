@@ -1408,7 +1408,7 @@ pub fn with_shape_codec<R>(codec: Box<dyn ShapeCodec>, f: impl FnOnce() -> R) ->
 
 /// What starts the bytes of a moved shape: then its unplaced shape's number (or hash), then its place. Pattern
 /// instances read back so share one TShape again, hence one mesh (OCCT's own bytes start otherwise).
-pub const MOVED: &[u8; 8] = b"NSMOVED1";
+pub const MOVED: &[u8; 8] = b"NSMOVED2";
 
 /// A table of the shapes' bytes: filled while serializing, read while deserializing. A shape is in it once.
 #[derive(Default)]
@@ -1430,7 +1430,7 @@ impl ShapeCodec for BlobTable {
             Vec::new()
         } else if let Some((base, place)) = shape.split_place().map_err(text)? {
             let base = self.put(&base)?;
-            [MOVED.as_slice(), &base.to_le_bytes(), &place.to_bin_bytes(false).map_err(text)?].concat()
+            [MOVED.as_slice(), &base.to_le_bytes(), &place].concat()
         } else {
             shape.to_bin_bytes(false).map_err(text)?
         };
@@ -1448,7 +1448,7 @@ impl ShapeCodec for BlobTable {
         let shape = if bytes.is_empty() {
             Shape::null()
         } else if let Some((base, place)) = bytes.strip_prefix(MOVED).and_then(|b| b.split_first_chunk::<8>()) {
-            let (base, place) = (u64::from_le_bytes(*base), Shape::from_bin_bytes(place).map_err(text)?);
+            let (base, place) = (u64::from_le_bytes(*base), place.to_vec());
             // (Written before it: never itself.)
             if base >= at {
                 return Err("no such shape".into());

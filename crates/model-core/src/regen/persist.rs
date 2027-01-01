@@ -304,7 +304,7 @@ impl Entry {
         let bytes = if shape.is_null() {
             Vec::new()
         } else if let Some((base, place)) = shape.split_place().map_err(text)? {
-            [noshape_kernel::MOVED.as_slice(), &self.keep(&base)?, &place.to_bin_bytes(false).map_err(text)?].concat()
+            [noshape_kernel::MOVED.as_slice(), &self.keep(&base)?, &place].concat()
         } else {
             shape.to_bin_bytes(false).map_err(text)?
         };
@@ -410,7 +410,7 @@ impl Entry {
         let shape = if bytes.is_empty() {
             noshape_kernel::Shape::null()
         } else if let Some((base, place)) = bytes.strip_prefix(noshape_kernel::MOVED).and_then(|b| b.split_first_chunk::<16>()) {
-            self.read(*base)?.at_place(&noshape_kernel::Shape::from_bin_bytes(place).map_err(text)?).map_err(text)?
+            self.read(*base)?.at_place(place).map_err(text)?
         } else {
             noshape_kernel::Shape::from_bin_bytes(&bytes).map_err(text)?
         };
