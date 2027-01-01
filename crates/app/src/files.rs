@@ -15,6 +15,24 @@ pub use noshape_app_core::doc_files::{OpenDocs, add_recent, canonical, is_docume
 /// Quits when the start window is the last window closed (macOS keeps running
 /// and reopens the start window from the dock).
 pub fn init(cx: &mut App) {
+    cx.on_window_closed(|cx, id| {
+        eprintln!("PROBE window {id:?} closed, {} left", cx.windows().len());
+        cx.spawn(async move |cx| {
+            for after in [1, 5, 15] {
+                cx.background_executor().timer(std::time::Duration::from_secs(after)).await;
+                PROBED.with_borrow(|all| {
+                    for (name, what, weak) in all {
+                        eprintln!("PROBE {after} s on: {name} {what} {}", if weak.is_upgradable() { "ALIVE" } else { "gone" });
+                        if after == 5 && weak.is_upgradable() {
+                            eprintln!("PROBE-HOLDERS {name} {}", weak.holders());
+                        }
+                    }
+                });
+            }
+        })
+        .detach();
+    })
+    .detach();
     cx.set_global(OpenDocs::default());
     // Author of new history entries: the Preferences name, else the OS name.
     noshape_store::set_default_author(user_name_pref());
@@ -47,6 +65,10 @@ pub fn init(cx: &mut App) {
         }
     })
     .detach();
+}
+
+thread_local! {
+    static PROBED: std::cell::RefCell<Vec<(String, &'static str, AnyWeakEntity)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// Show (or focus) the documents start window.
@@ -387,6 +409,7 @@ pub(crate) fn open_session_window(session: session::Session, gpu: Gpu, cx: &mut 
 
 /// A document's workspace in `window` (its title, the document model, the live server for the CLI and MCP).
 fn build_workspace(session: session::Session, gpu: Gpu, window: &mut Window, cx: &mut App) -> Entity<workspace::Workspace> {
+    let probed = session.name().to_string();
     window.set_window_title(&format!("{} — Noshape", session.name()));
     let doc = cx.new(|cx| {
         let mut d = doc_model::DocModel::new(session);
@@ -395,10 +418,12 @@ fn build_workspace(session: session::Session, gpu: Gpu, window: &mut Window, cx:
         d
     });
     noshape_render::perf::milestone("window: document model");
+    PROBED.with_borrow_mut(|all| all.push((probed.clone(), "document", doc.downgrade().into())));
     // The CLI and MCP server edit this document here while it is open.
     crate::live_server::serve(&doc, cx);
     noshape_render::perf::milestone("window: live server");
     let ws = cx.new(|cx| workspace::Workspace::new(doc, gpu, window, cx));
+    PROBED.with_borrow_mut(|all| all.push((probed, "workspace", ws.downgrade().into())));
     noshape_render::perf::milestone("window: workspace built");
     let fh = ws.read(cx).focus_handle(cx);
     // The workspace focuses its active tab view (so Part Studio shortcuts

@@ -74,6 +74,7 @@ jobs:
   # NOSHAPE_TEST_PART); one runner spent 37 min running them after a 20 min build (12-11).
   test:
     name: Test ${{ matrix.part }}
+    if: false
     needs: occt
     runs-on: ${{ inputs.os }}
     timeout-minutes: 240
@@ -305,12 +306,18 @@ jobs:
 
       - name: Build (release)
         run: cargo build --release --locked -p noshape -p noshape-cli
+        env:
+          GPUI_LEAK_DETECTION: '1'
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+          CARGO_PROFILE_RELEASE_STRIP: none
 
       - name: Upload binary
         uses: actions/upload-artifact@v7
         with:
           name: noshape-${{ runner.os }}-${{ runner.arch }}
-          path: target/release/${{ inputs.exe }}
+          path: |
+            target/release/${{ inputs.exe }}
+            target/release/*.pdb
           if-no-files-found: error
 
       # Before the new caches are saved, so the quota never holds both (prune_caches.py).

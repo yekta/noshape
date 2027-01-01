@@ -608,8 +608,15 @@ impl rwh::HasDisplayHandle for WindowsWindow {
     }
 }
 
+impl Drop for WindowsWindowInner {
+    fn drop(&mut self) {
+        eprintln!("PROBE inner window {:?} dropped", self.hwnd);
+    }
+}
+
 impl Drop for WindowsWindow {
     fn drop(&mut self) {
+        eprintln!("PROBE window {:?} dropped, {} hold its inner", self.0.hwnd, Rc::strong_count(&self.0));
         self.0.dialog_owner.close();
         unsafe { ShowWindowAsync(self.0.hwnd, SW_HIDE).ok().log_err() };
         // `DestroyWindow` below sends `WM_SHOWWINDOW`; without a callback the

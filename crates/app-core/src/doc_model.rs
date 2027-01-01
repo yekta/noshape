@@ -601,6 +601,7 @@ impl Drop for DocModel {
     /// A pending edit is saved even if the app quits mid-session.
     fn drop(&mut self) {
         let _ = self.pending.flush(&mut self.session);
+        eprintln!("PROBE document model of {} dropped", self.session.name());
     }
 }
 

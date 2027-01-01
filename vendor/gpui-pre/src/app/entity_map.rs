@@ -689,6 +689,25 @@ impl AnyWeakEntity {
         }
     }
 
+    /// The live handles of the entity and where each was made.
+    pub fn holders(&self) -> String {
+        #[cfg(any(test, gpui_leak_detection))]
+        {
+            let Some(counts) = self.entity_ref_counts.upgrade() else { return "no app".into() };
+            let mut counts = counts.write();
+            let Some(data) = counts.leak_detector.entity_handles.get_mut(&self.entity_id) else { return "gone".into() };
+            let mut out = format!("{} {}: {} handles\n", data.type_name, self.entity_id, data.handles.len());
+            for backtrace in data.handles.values().flatten().take(12) {
+                let mut backtrace = backtrace.clone();
+                backtrace.resolve();
+                out += &format!("HANDLE\n{:?}\n", BacktraceFormatter(backtrace));
+            }
+            out
+        }
+        #[cfg(not(any(test, gpui_leak_detection)))]
+        "not built with GPUI_LEAK_DETECTION".into()
+    }
+
     /// Creates a weak entity that can never be upgraded.
     pub fn new_invalid() -> Self {
         /// To hold the invariant that all ids are unique, and considering that slotmap
