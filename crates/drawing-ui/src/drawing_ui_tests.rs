@@ -5872,6 +5872,24 @@ fn in_the_new_look_table_properties_shows_its_whole_title(cx: &mut TestAppContex
     assert_eq!(words, ["Table properties"], "the title in {title:?} of {card:?}");
 }
 
+/// The small dialog that renames a row keeps a dialog's room around its field.
+#[gpui::test]
+fn in_the_new_look_a_rows_rename_field_has_room_around_it(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_rows_rename_field_has_room_around_it", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "row-rename-room");
+    cx.update(|cx| editor.update(cx, |e, _| e.sheets_open = true));
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_row_rename(crate::drawing_extra::RowRename::Sheet(0), w, cx))).unwrap();
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [card, field] = ["dr-row-rename", "row-rename-field"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    let pad = noshape_ui::t().form.pad;
+    for side in [field.left() - card.left(), card.right() - field.right(), card.bottom() - field.bottom()] {
+        assert!((f32::from(side) - pad).abs() < 1.1, "{side:?} beside {field:?} in {card:?}");
+    }
+}
+
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
 fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
