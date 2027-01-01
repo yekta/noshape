@@ -396,7 +396,7 @@ impl PartStudioView {
         .top_0()
         .left_0()
         .size_full();
-        let grid = div().relative().pt(noshape_ui::spaced(34.)).child(body).child(measure).child(div().absolute().left_0().top(px(dy)).debug_selector({
+        let grid = div().relative().pt(noshape_ui::spaced(34.)).child(body).child(measure).child(div().absolute().left_0().top(px(dy)).block_mouse_except_scroll().debug_selector({
             let title = t.title.clone();
             move || format!("table-head:{title}")
         }).child(h_flex().child(head)));

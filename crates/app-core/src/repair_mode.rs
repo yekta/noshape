@@ -185,7 +185,9 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
             .child(
                 div()
                     .id("repair-sync")
+                    .debug_selector(|| "repair-sync".into())
                     .map(|d| crate::ui_script::mark(d, || "button:Synchronize view".into()))
+                    .occlude()
                     .absolute()
                     .left(noshape_ui::spaced(10.))
                     .bottom(noshape_ui::spaced(8.))

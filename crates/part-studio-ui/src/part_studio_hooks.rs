@@ -300,7 +300,7 @@ pub fn register_for_tests() {
         compare_selected: |_, _| None,
         repair_open: |_, _| false,
         repair_close: |_, _| {},
-        repair_panel: |_, _, _| None,
+        repair_panel: crate::repair_mode::render_panel,
         materials_of: |_| MaterialLibrary::default(),
         open_add_material_library: |_, _, _| {},
         code_view: |_, _, cx| cx.new(|_| gpui_kit::Empty).into(),

@@ -218,6 +218,7 @@ fn the_history_scrolls_as_one_under_a_pinned_header(cx: &mut TestAppContext) {
     assert!(moved > 100., "the search box scrolls away: {moved}");
     assert_eq!(f32::from(v1.origin.y - v12.origin.y), moved, "with the rows");
     assert!(cx.update(|cx| view.read(cx).header_out.get()), "the header is pinned");
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut VisualTestContext::from_window(window, cx), "history-head");
     let change = cx.update(|cx| view.read(cx).rows.as_ref().and_then(|r| r.iter().find(|r| r.kind == super::RowKind::Version).and_then(|r| r.changes.first().copied())));
     if let Some(mv) = change {
         let row = VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(format!("hist-change c{mv}").into_boxed_str()));
