@@ -344,7 +344,7 @@ impl DrawingEditor {
         let select = |id: &'static str, label: String, w: f32, items: Vec<StyleChoice>| {
             let ed = ed.clone();
             let shown = label.clone();
-            Button::new(id).label(label).ghost().xsmall().w(px(w)).dropdown_caret(true).map(noshape_ui::choice_value).map(noshape_ui::line_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).debug_selector(|| id.into()).label(label).ghost().xsmall().w(px(w)).dropdown_caret(true).map(noshape_ui::choice_value).map(noshape_ui::line_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {

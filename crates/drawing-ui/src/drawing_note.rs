@@ -270,7 +270,7 @@ impl DrawingEditor {
         let font_value = font_label.clone();
         let field = |w: f32| div().w(px(w)).h(noshape_ui::md(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         // The height is shown whole, as wide as the flag's size; the font takes the rest.
-        let height_wide = noshape_ui::padded_side(75., 105.);
+        let height_wide = noshape_ui::padded_side(75., 124.);
         // (Found by its value, as live's select: live2 drw-note-panel-dropdowns.)
         let font_box = crate::ui_script::mark(field(238.).when(noshape_ui::floating(), |d| d.w_full()), { let v = font_label.clone(); move || format!("dropdown:{v}") })
             .id("note-font")
@@ -577,8 +577,8 @@ impl DrawingEditor {
             }, cx)
         }));
         let shape_sel = flag_select("note-flag-shape", 166., shape_label);
-        let size_sel = flag_select("note-flag-size", 105., size_name(st.flag_chars));
-        let flag_box = div().text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box);
+        let size_sel = flag_select("note-flag-size", noshape_ui::padded_side(105., 130.), size_name(st.flag_chars));
+        let flag_box = div().text_size(noshape_ui::text_step(12.)).when(item.is_none() && !noshape_ui::switches(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box);
         let shape_sel = with_menu(shape_sel.when(noshape_ui::switches(), |d| d.w_full()), "note-flag-shape", flag_on, true, shapes);
         let size_sel = with_menu(size_sel, "note-flag-size", flag_on, true, sizes);
         let flag_rows = if noshape_ui::switches() {
