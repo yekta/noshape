@@ -5407,6 +5407,25 @@ fn in_the_new_look_an_inserted_tables_order_is_not_cut(cx: &mut TestAppContext) 
     }
 }
 
+/// Custom table: its rows stand as far apart as in every other form.
+#[gpui::test]
+fn in_the_new_look_a_custom_tables_rows_stand_evenly(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_custom_tables_rows_stand_evenly", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "custom-table-rows");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind: TableTool::Custom, view: None, origin: None }, cx)));
+    draw(cx, window);
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let rows = ["ct-add", "ct-insert", "ct-order"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")));
+    let gap = px(noshape_ui::t().form.gap);
+    assert_eq!([rows[1].top() - rows[0].bottom(), rows[2].top() - rows[1].bottom()], [gap, gap]);
+}
+
 /// Callout: "2 Characters" leaves room before its list's arrow.
 #[gpui::test]
 fn in_the_new_look_a_callouts_size_keeps_off_its_arrow(cx: &mut TestAppContext) {
