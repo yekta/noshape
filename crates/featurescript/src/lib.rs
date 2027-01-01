@@ -22,6 +22,7 @@ pub mod natives;
 pub mod parser;
 mod spline;
 mod std_ops;
+pub mod stored;
 pub mod value;
 
 pub use compile::{CompileError, CompiledModule, Level, compile_module, std_module};

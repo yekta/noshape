@@ -1089,11 +1089,11 @@ pub struct Context {
     pub part_source: BTreeMap<BodyId, (BodyId, bool)>,
     /// FeatureScript attributes (`setAttribute`), kept from feature to
     /// feature (custom/host loads and saves them around each custom feature).
-    #[serde(skip)]
+    #[serde(default, with = "fs_values")]
     pub fs_attributes: Vec<(crate::reference::Reference, noshape_featurescript::Value)>,
     /// FeatureScript variables that aren't quantities (`setVariable(context, "t", <function>)`: cf-parametric-curve's
     /// Define Parameter), kept from feature to feature like the attributes.
-    #[serde(skip)]
+    #[serde(default, with = "fs_values")]
     pub fs_variables: BTreeMap<String, noshape_featurescript::Value>,
     /// Bodies FeatureScript keeps out of the Part Studio (std sheet metal's
     /// definition sheets): no part, no display; custom features see them
@@ -1694,6 +1694,58 @@ mod pairs {
 
     pub fn deserialize<'de, D: Deserializer<'de>, K: Deserialize<'de> + Ord, V: Deserialize<'de>>(d: D) -> Result<BTreeMap<K, V>, D::Error> {
         Ok(Vec::<(K, V)>::deserialize(d)?.into_iter().collect())
+    }
+}
+
+/// FeatureScript values under their keys: the keys, and the values' bytes ([`noshape_featurescript::stored`]) as text.
+mod fs_values {
+    use noshape_featurescript::Value;
+    use noshape_featurescript::stored::{Reader, Writer};
+    use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _, ser::Error as _};
+    use std::fmt::Write as _;
+
+    pub fn serialize<'a, S: Serializer, K: Serialize + 'a, M>(entries: &'a M, s: S) -> Result<S::Ok, S::Error>
+    where
+        &'a M: IntoIterator<Item: Entry<'a, K>>,
+    {
+        let mut w = Writer::default();
+        let mut keys = Vec::new();
+        for (k, v) in entries.into_iter().map(Entry::parts) {
+            w.value(v).ok_or_else(|| S::Error::custom("a value of the run that made it"))?;
+            keys.push(k);
+        }
+        let bytes = w.finish();
+        let mut text = String::with_capacity(bytes.len() * 2);
+        for b in bytes {
+            let _ = write!(text, "{b:02x}");
+        }
+        (keys, text).serialize(s)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>, K: Deserialize<'de>, M: FromIterator<(K, Value)>>(d: D) -> Result<M, D::Error> {
+        let (keys, text) = <(Vec<K>, String)>::deserialize(d)?;
+        let damaged = || D::Error::custom("FeatureScript values that can't be read");
+        let digit = |c: u8| (c as char).to_digit(16).map(|d| d as u8);
+        let bytes = text.as_bytes().chunks(2).map(|c| Some(digit(c[0])? << 4 | digit(*c.get(1)?)?)).collect::<Option<Vec<u8>>>().ok_or_else(damaged)?;
+        let mut r = Reader::new(&bytes).ok_or_else(damaged)?;
+        keys.into_iter().map(|k| r.value().map(|v| (k, v)).ok_or_else(damaged)).collect()
+    }
+
+    /// A list's pair or a map's entry.
+    pub trait Entry<'a, K> {
+        fn parts(self) -> (&'a K, &'a Value);
+    }
+
+    impl<'a, K> Entry<'a, K> for &'a (K, Value) {
+        fn parts(self) -> (&'a K, &'a Value) {
+            (&self.0, &self.1)
+        }
+    }
+
+    impl<'a, K> Entry<'a, K> for (&'a K, &'a Value) {
+        fn parts(self) -> (&'a K, &'a Value) {
+            self
+        }
     }
 }
 

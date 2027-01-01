@@ -6089,3 +6089,118 @@ fn an_operation_on_every_body_takes_the_default_planes_and_the_origin() {
     let (planes, origin) = shown(&[0, 2]);
     assert!(origin && planes.len() == 3 && planes.iter().all(|p| p.distance(glam::DVec3::new(0.05, 0.0, 0.007)) < 1e-9), "{planes:?}");
 }
+
+const MARKS: &str = r#"
+export enum Kind
+{
+    ROUGH,
+    FINE
+}
+
+export type Mark typecheck canBeMark;
+
+export predicate canBeMark(value)
+{
+    value is map;
+    value.kind is Kind;
+}
+
+annotation { "Feature Type Name" : "Mark" }
+export const mark = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+        fCuboid(context, id + "a", { "corner1" : vector(0, 0, 0) * meter, "corner2" : vector(10, 20, 30) * millimeter });
+        const face = qContainsPoint(qCreatedBy(id + "a", EntityType.FACE), vector(5, 10, 30) * millimeter);
+        setAttribute(context, { "entities" : face, "name" : "mark", "attribute" : {
+            "kind" : Kind.FINE,
+            "at" : vector(1, 2, 3) * millimeter,
+            "along" : vector(0, 0, 1),
+            "angle" : 30 * degree,
+            "area" : 2 * millimeter ^ 2,
+            "names" : ["a", "b", undefined, true],
+            "far" : inf,
+            "byKind" : { Kind.ROUGH : 1, Kind.FINE : 2, "other" : 3 },
+            "plane" : plane(vector(1, 0, 0) * inch, vector(0, 1, 0))
+        } as Mark });
+        setVariable(context, "where", plane(vector(0, 0, 5) * millimeter, vector(1, 0, 0)));
+        setVariable(context, "label", "first");
+    });
+
+annotation { "Feature Type Name" : "Tell" }
+export const tell = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Word" }
+        definition.word is string;
+    }
+    {
+        const face = qHasAttribute("mark");
+        const m = getAttribute(context, { "entity" : face, "name" : "mark" });
+        println(definition.word ~ " " ~ size(evaluateQuery(context, face)) ~ " " ~ (m is Mark) ~ " " ~ (m.kind == Kind.FINE) ~ " " ~ m.byKind[Kind.FINE]);
+        println(m);
+        println(getVariable(context, "where") is Plane);
+        println(getVariable(context, "where"));
+        println(getVariable(context, "label"));
+    });
+
+annotation { "Feature Type Name" : "Keep a function" }
+export const keepAFunction = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+        setVariable(context, "f", function(x) { return x + 1; });
+    });
+"#;
+
+/// A studio whose custom features leave attributes and variables reopens from the kept results as another does: nothing
+/// runs again, and an edit after that runs from the edited feature on, which reads the same attributes and variables.
+#[test]
+fn attributes_and_variables_are_kept_with_the_results() {
+    use noshape_model::regen::persist;
+    let mut doc = Document::new();
+    let fs = doc.add_tab("Feature Studio 1", TabContent::FeatureStudio(FeatureStudio::new(&studio(MARKS))));
+    let scripts = DocumentScripts::from_document(&doc);
+    let units = UnitPrefs::default();
+    let mut ps = PartStudio::new();
+    for name in ["mark", "tell"] {
+        let f = ps.new_feature(&custom::type_id(fs, name), &units).unwrap();
+        ps.features.push(f);
+    }
+    let tell = ps.features[1].id;
+    ps.features[1].params.set("word", ParamValue::Text("one".into()));
+    let dir = std::env::temp_dir().join(format!("noshape-kept-attributes-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store: std::sync::Arc<dyn noshape_model::regen::ResultStore> = std::sync::Arc::new(persist::DirStore { dir: dir.clone(), build: "a".into(), cap: 1 << 30 });
+    let opts = RegenOptions { custom_features: Some(scripts), store: Some(store.clone()), ..Default::default() };
+    let open = |ps: &PartStudio| Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, &opts);
+    let first = open(&ps);
+    assert_ok(&first);
+    let said = custom::run::output_of(tell).unwrap().output;
+    assert!(said.starts_with("one 1 true true 2\n"), "{said}");
+    persist::keep_now(store.clone(), &first);
+
+    let again = open(&ps);
+    assert!(again.from_store, "the whole result came from the store");
+    assert_eq!(again.context.fs_attributes, first.context.fs_attributes);
+    assert_eq!(again.context.fs_variables, first.context.fs_variables);
+
+    ps.features[1].params.set("word", ParamValue::Text("two".into()));
+    let edited = open(&ps);
+    assert_ok(&edited);
+    assert_eq!(edited.evaluated, vec![tell], "only the edited feature ran");
+    assert_eq!(custom::run::output_of(tell).unwrap().output, said.replacen("one", "two", 1));
+
+    // A function belongs to the run that made it: that studio isn't kept, and regenerates as before.
+    let f = ps.new_feature(&custom::type_id(fs, "keepAFunction"), &units).unwrap();
+    ps.features.push(f);
+    let with_function = open(&ps);
+    assert_ok(&with_function);
+    persist::keep_now(store.clone(), &with_function);
+    let again = open(&ps);
+    assert_ok(&again);
+    assert!(!again.from_store);
+    let _ = std::fs::remove_dir_all(&dir);
+}

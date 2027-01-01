@@ -864,3 +864,55 @@ fn a_stray_token_before_the_version_gives_two_notices() {
         ]
     );
 }
+
+/// Values written for another process come back equal, in their form and order; a changed or cut text reads as nothing,
+/// and a value that holds a function or a box isn't written.
+#[test]
+fn stored_values_come_back_equal() {
+    use crate::stored::{Reader, Writer, storable};
+    let src = r#"FeatureScript 3095;
+import(path : "onshape/std/common.fs", version : "3095.0");
+enum Kind { ROUGH, FINE }
+type Mark typecheck isMark;
+predicate isMark(value) { value is map; }
+function plain()
+{
+    var long = {};
+    for (var i = 0; i < 40; i += 1)
+        long["k" ~ i] = i * degree;
+    return [undefined, true, -0.5, 1 / 3, inf, "text \"é\"", Kind.FINE, [], {}, [1, [2, [3]]],
+        2 * meter, 3 * millimeter ^ 2, vector(1, 2), vector(1, 2, 3) * inch, plane(vector(1, 0, 0) * meter, vector(0, 1, 0)),
+        { Kind.ROUGH : 1, Kind.FINE : 2, "b" : 3, 4 : vector(0, 0, 1) }, { "a" : 1 } as Mark, long, undefined as Mark];
+}
+function withFunction() { return { "a" : [1, function(x) { return x; }] }; }
+function withBox() { return [new box(1)]; }
+"#;
+    let m = compile_module(&unique_path(), src, &NoImports).unwrap_or_else(|e| panic!("{}", e.iter().map(|e| e.to_string()).collect::<Vec<_>>().join("\n")));
+    for compact in [true, false] {
+        let value = |name: &str| {
+            let mut i = Interp::new();
+            i.compact = compact;
+            i.call_set_in(&m.functions(name).expect(name), vec![]).unwrap_or_else(|e| panic!("{name}: {}", e.message()))
+        };
+        let v = value("plain");
+        assert!(storable(&v));
+        let mut w = Writer::default();
+        w.value(&v).expect("written");
+        w.value(&Value::num(7.0)).expect("written");
+        let bytes = w.finish();
+        let mut r = Reader::new(&bytes).expect("read");
+        let back = r.value().expect("read");
+        assert_eq!(back, v);
+        assert_eq!(to_display(&back), to_display(&v));
+        assert_eq!(back.has_compact(), v.has_compact());
+        assert_eq!(r.value(), Some(Value::num(7.0)));
+        assert!(r.value().is_none(), "nothing after the last");
+        for end in 0..bytes.len() - 10 {
+            assert!(Reader::new(&bytes[..end]).and_then(|mut r| r.value().and_then(|_| r.value())).is_none(), "cut at {end}");
+        }
+        for name in ["withFunction", "withBox"] {
+            let v = value(name);
+            assert!(!storable(&v) && Writer::default().value(&v).is_none(), "{name}");
+        }
+    }
+}

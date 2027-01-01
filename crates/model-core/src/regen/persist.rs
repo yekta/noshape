@@ -1,7 +1,8 @@
 //! Regeneration results as bytes (the persistent regeneration cache's entries): a header, the value as JSON (zstd),
 //! its shapes as OCCT's binary B-rep, each once in a table the JSON numbers into (a pattern's instances as one shape and
-//! their places, so they share it, and its mesh, again), and a checksum. A context holding
-//! FeatureScript attributes or variables isn't stored (they can hold functions): its studio regenerates as before.
+//! their places, so they share it, and its mesh, again), and a checksum. A context whose
+//! FeatureScript attributes or variables hold a function or another thing of their run isn't stored: its studio
+//! regenerates as before.
 
 use super::context::Context;
 use crate::display::FeatureState;
@@ -10,7 +11,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 /// What starts every entry: a different start (another format) is never read.
-const MAGIC: &[u8; 8] = b"NSCTX003";
+const MAGIC: &[u8; 8] = b"NSCTX004";
 
 /// A context as bytes, or `None` where it can't be stored.
 pub fn encode(ctx: &Context) -> Option<Vec<u8>> {
@@ -34,7 +35,7 @@ pub fn decode_result(bytes: &[u8]) -> Option<(Context, Vec<FeatureState>)> {
 }
 
 fn storable(ctx: &Context) -> bool {
-    ctx.fs_attributes.is_empty() && ctx.fs_variables.is_empty()
+    ctx.fs_attributes.iter().map(|(_, v)| v).chain(ctx.fs_variables.values()).all(noshape_featurescript::stored::storable)
 }
 
 fn frame<T: Serialize>(value: &T) -> Option<Vec<u8>> {
@@ -296,7 +297,7 @@ pub fn context_key(key: super::RegenKey) -> super::RegenKey {
 }
 
 /// What starts a feature's context entry.
-const CONTEXT_MAGIC: &[u8; 8] = b"NSCTF002";
+const CONTEXT_MAGIC: &[u8; 8] = b"NSCTF003";
 
 /// A stored feature's state, without its context: what stepping past it needs.
 pub struct FeatureLight {
