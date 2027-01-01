@@ -1365,8 +1365,8 @@ fn extrude_open(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity
     (window, view)
 }
 
-/// Live hm0101-ex2y: Y in a reopened Extrude hides the sketch its active field holds, not the part under the pointer, as a
-/// step of the dialog.
+/// Live hm0101-ex2y and -ex2yb: Y in a reopened Extrude hides the sketch its active field holds, not the part under the
+/// pointer, as a step of the dialog, also where its use had hidden it; a second Y does nothing.
 #[gpui::test]
 fn y_in_a_reopened_extrude_hides_its_sketch_not_the_part_under_the_pointer(cx: &mut TestAppContext) {
     let (window, view) = extrude_open(cx, "extrude-y");
@@ -1377,8 +1377,6 @@ fn y_in_a_reopened_extrude_hides_its_sketch_not_the_part_under_the_pointer(cx: &
     let sketch = sketch.expect("the active field holds the sketch's region");
     let name = cx.update(|cx| view.read(cx).studio(cx).unwrap().feature(sketch).expect("the sketch").name.clone());
     cancel(cx, window, &view);
-    cx.update(|cx| view.update(cx, |v, cx| v.set_visibility(&[Reference::Sketch(sketch)], false, cx)));
-    settle(cx, window, &view);
     let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
     let hidden = |cx: &mut TestAppContext| {
         settle(cx, window, &view);
@@ -1388,26 +1386,70 @@ fn y_in_a_reopened_extrude_hides_its_sketch_not_the_part_under_the_pointer(cx: &
         cx.update(|cx| view.update(cx, |v, _| v.hover = Some(Reference::Body(v.display.bodies[0].id.clone()))));
         keys(cx, window, &["y"]);
     };
+    let can = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).draft_history_state());
+
+    for by_its_use in [true, false] {
+        if !by_its_use {
+            cx.update(|cx| view.update(cx, |v, cx| v.set_visibility(&[Reference::Sketch(sketch)], false, cx)));
+        }
+        let before = steps(cx);
+        assert_eq!(hidden(cx), (by_its_use, false), "no dialog");
+        edit(cx, window, &view, "Extrude 1");
+        assert_eq!((hidden(cx), can(cx)), ((false, false), (false, false)), "as opened, hidden by its use {by_its_use}");
+        y(cx);
+        assert_eq!((hidden(cx), steps(cx)), ((true, false), before), "Y: the sketch, not the part");
+        assert!(!cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.read(cx).active_refs().is_empty()), "the field keeps its region");
+        y(cx);
+        assert_eq!(hidden(cx), (true, false), "a second Y");
+        draft_undo(cx, window, &view, false);
+        assert_eq!((hidden(cx), can(cx)), ((false, false), (false, true)), "one Undo");
+        draft_undo(cx, window, &view, true);
+        assert_eq!(hidden(cx), (true, false), "Redo");
+        cancel(cx, window, &view);
+        assert_eq!((hidden(cx), steps(cx)), ((by_its_use, false), before), "cancelled");
+    }
+
     let before = steps(cx);
-
-    edit(cx, window, &view, "Extrude 1");
-    assert_eq!(hidden(cx), (false, false), "as opened");
-    y(cx);
-    assert_eq!((hidden(cx), steps(cx)), ((true, false), before), "Y: the sketch, not the part");
-    assert!(!cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.read(cx).active_refs().is_empty()), "the field keeps its region");
-    draft_undo(cx, window, &view, false);
-    assert_eq!(hidden(cx), (false, false), "Undo");
-    draft_undo(cx, window, &view, true);
-    assert_eq!(hidden(cx), (true, false), "Redo");
-    cancel(cx, window, &view);
-    assert_eq!((hidden(cx), steps(cx)), ((false, false), before), "cancelled");
-
     edit(cx, window, &view, "Extrude 1");
     y(cx);
     accept(cx, window, &view);
     assert_eq!((hidden(cx), steps(cx)), ((true, false), before + 1), "one step with the dialog");
     doc_undo(cx, window, &view, false);
     assert_eq!(hidden(cx), (false, false), "one Undo after it");
+}
+
+/// Live hm0101-ex2yb: in a new, empty Extrude Y hides the part under the pointer as a step of the dialog, but does nothing
+/// with the pointer on the part's row.
+#[gpui::test]
+fn y_in_a_new_extrude_hides_the_part_under_the_pointer_but_not_from_its_row(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "extrude-new-y");
+    cancel(cx, window, &view);
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let hidden = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        cx.update(|cx| (view.read(cx).display.bodies[0].hidden, view.read(cx).draft_history_state()))
+    };
+    let before = steps(cx);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    assert_eq!(hidden(cx), (false, (false, false)), "as opened");
+    let part = cx.update(|cx| view.read(cx).display.bodies[0].id.clone());
+
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("part-row-{part}").leak()).expect("Part 1's row").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(row, None, Modifiers::default());
+    assert_eq!(cx.update(|cx| view.read(cx).hover.clone()), Some(Reference::Body(part.clone())), "the row is pointed at");
+    keys(cx, window, &["y"]);
+    assert_eq!(hidden(cx), (false, (false, false)), "Y over the row");
+
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(gpui_kit::px(1.0), gpui_kit::px(1.0)), None, Modifiers::default());
+    cx.update(|cx| view.update(cx, |v, _| v.hover = Some(Reference::Body(part))));
+    keys(cx, window, &["y"]);
+    assert_eq!(hidden(cx), (true, (true, false)), "Y over the part");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(hidden(cx), (false, (false, true)), "Undo");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(hidden(cx), (true, (true, false)), "Redo");
+    cancel(cx, window, &view);
+    assert_eq!((hidden(cx).0, steps(cx)), (false, before), "cancelled");
 }
 
 /// Live hm1230-hideopen-ex1: P with a feature's dialog open is a step of the dialog, as in an open sketch.
