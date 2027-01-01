@@ -299,7 +299,8 @@ pub fn pane_toggle(button: Stateful<Div>, on: bool) -> Stateful<Div> {
     if on { pane_switch(button, true) } else { pane_push(button, true) }
 }
 
-/// A [`pane_button`] that changes under the pointer while it `answers`: usable, and not lit as a switch that is on. Classic's don't.
+/// A [`pane_button`] that changes under the pointer while it `answers` (can be used); one that is on or off is a
+/// [`pane_toggle`]. Classic's don't.
 pub fn pane_push(button: Stateful<Div>, answers: bool) -> Stateful<Div> {
     let button = pane_button(button);
     if !floating() || !answers {

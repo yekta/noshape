@@ -1714,7 +1714,7 @@ fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: b
         .rounded(px(noshape_ui::t().radius.control))
         .border_1()
         .border_color(noshape_ui::role::border_divider())
-        .map(|d| noshape_ui::pane_push(d, !on))
+        .map(|d| noshape_ui::pane_toggle(d, on))
         .cursor_pointer()
         .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
         .child(crate::assets::icon(icon, 20., cx))
