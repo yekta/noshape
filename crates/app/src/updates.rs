@@ -353,7 +353,7 @@ fn card_content(u: &Updates) -> Option<(os::BubbleKind, AnyElement)> {
         }
         Phase::Failed(e) => {
             let e = e.clone();
-            (os::BubbleKind::Error, div().id("update-failed").min_w_0().truncate().child(format!("Update v{v} not installed: {e}")).tooltip(crate::ui::tooltip(e)).into_any_element())
+            (os::BubbleKind::Error, div().id("update-failed").min_w_0().truncate().child(format!("Update v{v} wasn't installed. Restart Noshape to try again.")).tooltip(crate::ui::tooltip(e)).into_any_element())
         }
     })
 }
