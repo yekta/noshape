@@ -1056,8 +1056,8 @@ impl PartStudioView {
     }
 
     pub(super) fn set_part_hidden(&mut self, body: &BodyId, hidden: bool, cx: &mut Context<Self>) {
-        // In an open sketch a step of its dialog (live hm0101-parteye-open).
-        if self.sketch.is_some() {
+        // With a sketch or feature open a step of its dialog (live hm0101-parteye-open, -other).
+        if self.edit.is_some() {
             self.hide_or_show(&[Reference::Body(body.clone())], hidden, true, cx);
             return;
         }

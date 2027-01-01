@@ -1021,6 +1021,51 @@ fn a_hidden_part_shows_while_its_feature_is_open(cx: &mut TestAppContext) {
     }
 }
 
+/// Live hm0101-parteye-other: a hidden part that the open feature doesn't make, or only changes, stays hidden with its
+/// eye; the eye is a step of the dialog.
+#[gpui::test]
+fn a_hidden_part_of_another_feature_keeps_its_eye(cx: &mut TestAppContext) {
+    let mut start: serde_json::Value = serde_json::from_str(START).unwrap();
+    let fillet = serde_json::json!({ "type": "fillet", "name": "Fillet 1", "params": { "entities": ["edge through [20, 0, 10]"], "radius": "2 mm" } });
+    start["features"].as_array_mut().unwrap().push(fillet);
+    let (window, view) = part_studio_from(cx, "hidden-other-part", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    settle(cx, window, &view);
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 2);
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let hidden = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        cx.update(|cx| {
+            let part = &view.read(cx).display.bodies[0];
+            assert_eq!(part.name, "Part 1");
+            part.hidden
+        })
+    };
+    press_part_eye(cx, window, &view);
+    assert!(hidden(cx));
+    let before = steps(cx);
+    for open in ["Extrude 2", "Fillet 1"] {
+        edit(cx, window, &view, open);
+        assert!(hidden(cx), "{open} open");
+        press_part_eye(cx, window, &view);
+        assert_eq!((hidden(cx), steps(cx)), (false, before), "{open}: its eye, no step of the document's");
+        draft_undo(cx, window, &view, false);
+        assert!(hidden(cx), "{open}: Undo");
+        draft_undo(cx, window, &view, true);
+        assert!(!hidden(cx), "{open}: Redo");
+        cancel(cx, window, &view);
+        assert_eq!((hidden(cx), steps(cx)), (true, before), "{open} cancelled");
+        doc_undo(cx, window, &view, false);
+        assert!(!hidden(cx), "{open}: Undo takes the Hide made before");
+        doc_undo(cx, window, &view, true);
+        assert!(hidden(cx));
+    }
+    edit(cx, window, &view, "Fillet 1");
+    press_part_eye(cx, window, &view);
+    accept(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (false, before + 1), "one step with the dialog");
+}
+
 /// Live hm0101-parteye-open: a part's eye in an open sketch is a step of its dialog.
 #[gpui::test]
 fn a_parts_eye_in_an_open_sketch_is_a_step_of_it(cx: &mut TestAppContext) {

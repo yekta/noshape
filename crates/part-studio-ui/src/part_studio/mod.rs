@@ -6531,9 +6531,9 @@ impl PartStudioView {
         self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).feature.id == b.id.feature)
     }
 
-    /// The parts have no eye while a feature's dialog is open (live hm1230-hideopen-ex2, hm0101-parteye-open).
-    fn part_row_eye(&self) -> bool {
-        self.edit.is_none() || self.sketch.is_some()
+    /// The parts the open dialog's feature makes have no eye, the others keep theirs (live hm0101-parteye-open, -other).
+    fn part_row_eye(&self, b: &noshape_model::display::BodyDisplay, cx: &App) -> bool {
+        !self.part_row_new(b, cx)
     }
 
     /// A part row as a cached view while its state stays (as [`Self::feature_row_cached`]).
@@ -6581,7 +6581,7 @@ impl PartStudioView {
         let mut h = std::hash::DefaultHasher::new();
         // What the row shows of its body (not the display itself: a dialog's preview regenerates without changing it).
         (&b.id, &b.name, b.hidden, format!("{:?}", b.kind), b.composite.is_some(), b.is_mesh, self.display.bodies.len() > 1).hash(&mut h);
-        (self.part_row_flags(b, cx), self.part_row_new(b, cx), self.part_row_eye(), self.show_part_props(cx)).hash(&mut h);
+        (self.part_row_flags(b, cx), self.part_row_new(b, cx), self.part_row_eye(b, cx), self.show_part_props(cx)).hash(&mut h);
         let props = self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).map(|p| format!("{p:?}"));
         props.hash(&mut h);
         if let Some(pn) = self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).and_then(|p| p.part_number.clone()).filter(|p| !p.is_empty()) {
@@ -6712,7 +6712,7 @@ impl PartStudioView {
                     .when_some(props.revision.filter(|t| !t.is_empty()), |d, t| d.child(div().ml(noshape_ui::spaced(4.)).min_w_0().flex_shrink(1.).truncate().text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(format!("({t})")))))
                     .child(div().flex_1())
             })
-            .when(!menu_open && self.part_row_eye(), |row| row.child(
+            .when(!menu_open && self.part_row_eye(b, cx), |row| row.child(
                 div()
                     .id(SharedString::from(format!("part-eye-{}", b.id)))
                     .debug_selector({
