@@ -10,8 +10,8 @@ Studio split with asm (lead 11-15): infento 1dc32b / 74d3d6 and bjr-config 5d8bc
 Before any crates/drawing land: the full `cargo test -p noshape-ops --test all e2e::` (the queue may skip ops).
 
 ## Fast open (lead 11-21 06:50, P1: infento <= 0.5 s shaded)
-Display rows `display:<tag>` in the .noshape meta table (app-core display_cache: key = blake3(document, tag inputs,
-build id)); steps 1-3 landed / queued (STATE). Step 4, B-reps for selection, only when the lead says.
+Display pictures (app-core display_cache: key = blake3(document, tag inputs, build id)); they leave the .noshape for the
+cache folder with psui-slimfile, user 01-01; steps 1-3 landed / queued (STATE). Step 4, B-reps for selection, only when the lead says.
 
 ## LANDED 3b6086ed (11-23 03:39; was 834b5a0a): the user's 4 P0s + SAT edges + qa SPEED-FILE-TAB-IMPORT-MENU
 - Mac association verified on dry run 45087596193's dmg (dx-scratch/mac-assoc.sh): all pass, cleaned.

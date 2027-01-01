@@ -30,7 +30,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-01 05:27 UTC; older history: git log of this file)
+## NOW (01-01 07:55 UTC; older history: git log of this file)
+- **FIRST: the user's P1 of 01-01 (a document grows by being opened and edited; private document: this machine and vibe2 only, mode-700 copies in vibe2 ~/tmp/psui/esp, local psui-scratch/esp32; the brief is in the lead's relay folder
+  of 01-01).** One stack on main 21756340f7, each parked as parked/<branch>, landing one at a time from the bottom:
+  1. **psui-slimfile** 1bb3c9dbfe, lands first and alone: the display picture is kept in the cache folder only; old display rows leave a file when it is next saved, and the room is given back. Lint clean. Waits for esp2 (ymini) and for
+     back82.py with cli2 on vibe2's 82.5 MB copy (the run at 07:47 used a program without the fix: void).
+  2. **psui-quitmark** 40402d9263: closing, Quit, an update's restart or a log-out during a regeneration is no crash; a force quit still is. CLI test with a really running rebuild in esp2. Owed: one run of the real app.
+  3. **psui-older** 9517700832: an edit adds only what it changed (store/src/older.rs; the lead's conditions a to e, no new version number). Waits for esp3 (ymini), the ops test of 200 edits (esp4) and the check with the published
+     0.4.126 (compat126.py on vibe2, /tmp/psui-compat.out); if that one fails, tell the lead before going on. Then Undo and closing times on the private copy. A workspace copy: as live, live2 looks.
+  4. **psui-picture** 111f689c04: equal meshes once, compression that sees far repeats, at most 256 MB of meshes in a kept picture. Tests and must-fails in esp4; sizes and times to be measured.
+  5. **psui-keep** ca4ce7132a, a TRIAL, not to land before the lead has the estimate (size, load time, risk, server and Mac figure): results of documents with custom features are kept, so a reopening doesn't regenerate them. Before it:
+     214 s first, 96 s second run on vibe2 (everything from the first custom feature on ran again). Measure with cli3 (ck6.sh).
+  Ticket rows: psui-scratch/rows-{slim,quit,older,picture}.md (own section on top of TICKETS.md); release lines are in release-lines.md. Delete before landing: ck*.sh in both worktrees, crates/store/examples/convert.rs in psui-older.
+  ymini's order: esp3, esp2, then send esp4 (`SRC=psui-varuser sendfrom.sh ymini psui-fsk9 keep esp4.sh ESP4-DONE`).
+- **Snap mode rule settled 01-01** (behaviours.md 58286): adbfd94ab3 and bc357461f8 may land with the stack.
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
