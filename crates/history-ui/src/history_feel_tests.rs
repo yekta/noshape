@@ -900,3 +900,31 @@ fn a_taller_window_shows_the_compared_lines_that_came_into_view(cx: &mut TestApp
     let rows: Vec<String> = (0..300).map(|i| format!("fs-compare-row {i}")).collect();
     noshape_ui_test_support::assert_a_taller_list_shows_its_rows(&mut VisualTestContext::from_window(window, cx), "fs-compare-rows", &rows, [500., 1500.].map(|h| size(px(1200.), px(h))));
 }
+
+/// The name in "Create version" stands as far from its field as a name in every other window.
+#[gpui::test]
+fn a_versions_name_stands_clear_of_its_field(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_versions_name_stands_clear_of_its_field", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    struct Body(Entity<super::InputState>, Entity<super::TextareaState>);
+    impl Render for Body {
+        fn render(&mut self, _: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+            div().size_full().child(super::version_dialog_body(&self.0, &self.1, None, false, cx))
+        }
+    }
+    cx.update(gpui_kit::init);
+    let window = cx.update(|cx| {
+        let bounds = Bounds { origin: Point::default(), size: size(px(1000.), px(600.)) };
+        let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+        crate::os_menu::open_window(options, cx, |window, cx| {
+            let (name, text) = (cx.new(|cx| super::InputState::new(window, cx)), cx.new(|cx| super::TextareaState::new(window, cx)));
+            cx.new(|_| Body(name, text))
+        })
+        .unwrap()
+        .0
+    });
+    draw(cx, window);
+    let [name, field] = ["version-name-label", "version-name"].map(|id| bounds(cx, window, id));
+    assert_eq!(field.left() - name.right(), noshape_ui::name_gap());
+}
