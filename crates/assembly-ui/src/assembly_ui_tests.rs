@@ -7235,15 +7235,14 @@ fn own_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppContext) 
     let ids = cx.update(|cx| {
         view.update(cx, |v, cx| {
             v.ui.std.custom.take(Some(library));
-            let before = v.assembly(cx).unwrap().instances.len();
-            for own in [true, false] {
-                let pick = crate::assembly_view::panels::ExternalPick { key: item.key.clone(), only: Some(item.part.clone()), config: Default::default(), studio_name: item.name.clone(), library_content: own };
-                v.insert_external_then(pick, |_, _, _| {}, cx);
-            }
-            before
+            v.assembly(cx).unwrap().instances.len()
         })
     });
-    cx.run_until_parked();
+    for own in [true, false] {
+        let pick = crate::assembly_view::panels::ExternalPick { key: item.key.clone(), only: Some(item.part.clone()), config: Default::default(), studio_name: item.name.clone(), library_content: own };
+        cx.update(|cx| view.update(cx, |v, cx| v.insert_external_then(pick, |_, _, _| {}, cx)));
+        cx.run_until_parked();
+    }
     let doc = cx.update(|cx| {
         view.update(cx, |v, cx| {
             v.end_insert_step(cx);
