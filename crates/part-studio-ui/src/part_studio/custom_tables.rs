@@ -517,6 +517,7 @@ impl PartStudioView {
         Some(
             v_flex()
                 .id("cta-panel")
+                .debug_selector(|| "cta-panel".into())
                 // Escape closes it (live fs-tables-add).
                 .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "escape" {
@@ -556,6 +557,7 @@ impl PartStudioView {
                         .child(div().id("cta-learn").ml(noshape_ui::text_inset()).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).map(noshape_ui::link_words).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
                         .child(crate::ui::help_mark_or("Custom tables", div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(noshape_ui::role::border_control()).flex().items_center().justify_center().text_size(noshape_ui::picture_text(9.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).child("?"))),
                 )
+                .map(noshape_ui::form_outline)
                 .into_any_element(),
         )
     }
@@ -573,7 +575,7 @@ impl PartStudioView {
                         .flex_none()
                         .px(noshape_ui::spaced(6.))
                         .gap(noshape_ui::between(4.))
-                        .child(crate::ui::glyph("filter", 20., noshape_ui::role::text_action()))
+                        .child(crate::ui::glyph("filter", 20., if noshape_ui::floating() { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_action() }))
                         .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).when(noshape_ui::floating(), |d| d.flex().items_center()).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::text_line(26.))))),
                 );
                 for (i, (label, icon)) in CATEGORIES.iter().enumerate() {
