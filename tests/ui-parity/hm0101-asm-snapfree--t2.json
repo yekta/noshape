@@ -1,0 +1,433 @@
+{
+ "name": "hm0101-asm-snapfree--t2",
+ "about": "Snap mode on: a part without a mate pulled over empty space and over another part's face away from its snap targets; once more with the mode off",
+ "source": "live2 (psui 01-01), synthetic",
+ "area": "assembly",
+ "start": "held-ell",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Fix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1000,
+     700
+    ]
+   },
+   "dy": 120,
+   "times": 12,
+   "after_ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "mated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js"
+  },
+  {
+   "do": "key",
+   "key": "shift+s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     90,
+     40,
+     20
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "p0-hover"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     90,
+     40,
+     20
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     60,
+     140
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p0-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "p0"
+  },
+  {
+   "do": "shot",
+   "name": "p0-after"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "p0-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     90,
+     40,
+     20
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "p1-hover"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     90,
+     40,
+     20
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -60,
+     -60
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p1-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "p1"
+  },
+  {
+   "do": "shot",
+   "name": "p1-after"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "p1-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "shift+s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     90,
+     40,
+     20
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "p2-hover"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     90,
+     40,
+     20
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     60,
+     140
+    ]
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p2-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "p2"
+  },
+  {
+   "do": "shot",
+   "name": "p2-after"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "p2-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "key",
+   "key": "shift+s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     90,
+     40,
+     20
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "shot",
+   "name": "p3-hover"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     90,
+     40,
+     20
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "face": [
+     10,
+     7.5,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p3-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "p3"
+  },
+  {
+   "do": "shot",
+   "name": "p3-after"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "p3-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  }
+ ]
+}

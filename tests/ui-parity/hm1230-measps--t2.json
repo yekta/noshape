@@ -1,0 +1,234 @@
+{
+ "name": "hm1230-measps--t2",
+ "about": "A Part Studio: where Measure opens when the browser holds no stored place for it, without and with the Configuration panel, and what the panel's splitter does to it",
+ "source": "live2 (psui 12-30 06:22)",
+ "area": "part-studio",
+ "start": "sm-box",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mrm-t2.js",
+   "label": "removed-1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     -1,
+     14.5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "default-no-config"
+  },
+  {
+   "do": "shot",
+   "name": "default-no-config"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-open-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "closed-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mrm-t2.js",
+   "label": "removed-2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "config-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     -1,
+     14.5
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "default-config"
+  },
+  {
+   "do": "shot",
+   "name": "default-config"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-open-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/msp200.js",
+   "label": "splitter-200"
+  },
+  {
+   "do": "shot",
+   "name": "splitter-200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-splitter"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "closed-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-closed-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "again-after-splitter"
+  },
+  {
+   "do": "shot",
+   "name": "again-after-splitter"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mspR300.js",
+   "label": "splitter+300"
+  },
+  {
+   "do": "shot",
+   "name": "splitter+300"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-splitter-right"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "closed-3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "again-after-right"
+  },
+  {
+   "do": "shot",
+   "name": "again-after-right"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-again-right"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-config-closed"
+  },
+  {
+   "do": "shot",
+   "name": "config-closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "closed-4"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "again-config-closed"
+  },
+  {
+   "do": "shot",
+   "name": "again-config-closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "closed-5"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mback-t2.js",
+   "label": "written-back"
+  }
+ ]
+}

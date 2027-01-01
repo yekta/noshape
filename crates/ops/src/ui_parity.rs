@@ -662,7 +662,7 @@ mod tests {
         }
         for name in ["two-blocks-drawing", "chain92", "variant-asm", "variant-drawing", "variant-views", "held-ell", "held-sub",
             "cfgasm-drawing", "config-blocks-drawing", "pins-drawn", "two-studios-drawing", "mass-blocks", "upd-nest9", "upd-nest10",
-            "pins-walls", "pins-ends"] {
+            "pins-walls", "pins-ends", "pins-ends2"] {
             built(name);
         }
         let hole = std::f64::consts::PI * 25.0;

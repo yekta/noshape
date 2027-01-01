@@ -1,0 +1,312 @@
+{
+ "name": "hm0101-asm-matesmenu--t1",
+ "about": "Hide mates and Show mates from the menu of an instance picked in a new Fastened mate, with a Revolute already there: what they hide, the dialog's Undo, and the cross",
+ "source": "live2 (psui 01-01 05:50), synthetic",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "made-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     0
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-picked-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-picked"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide mates"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-hide-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-hide"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show mates"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-show-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-show"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-undo1-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-undo1"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-undo2-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-undo2"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide mates"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-hide2-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-hide2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-cancelled-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-cancelled"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-undo-after-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-undo-after"
+  }
+ ]
+}

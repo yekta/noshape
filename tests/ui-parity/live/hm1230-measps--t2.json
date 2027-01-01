@@ -1,0 +1,10367 @@
+{
+ "scenario": "hm1230-measps--t2",
+ "recorded": "2027-01-01T09:50:14.117Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "81d7949ca5a87abd075f173f",
+  "start": "sm-box",
+  "startElement": "3d84b6d86ff384c9238d8419",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Sheet metal model 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Flange 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Flange 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 3",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Sketch 3"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 39100,
+   "state": null,
+   "quick": true,
+   "t": 40615,
+   "te": 40615
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mrm-t2.js",
+    "label": "removed-1"
+   },
+   "ok": true,
+   "ti": 40615,
+   "js": {
+    "old": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1265,\"top\":641,\"right\":1498,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+    "ok": 1,
+    "ms": 19322,
+    "now": "NO KEY"
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 67227,
+   "te": 67227,
+   "shot": "hm1230-measps--t2-s02.png"
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 67695,
+   "state": null,
+   "quick": true,
+   "t": 70200,
+   "te": 70200
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      60,
+      -1,
+      14.5
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 70200,
+   "tmove": 70249,
+   "moves": 2,
+   "mt": [
+    70249,
+    70263,
+    70272,
+    70305,
+    70345,
+    70376,
+    70403,
+    70435,
+    70616,
+    70641,
+    70651,
+    70667,
+    70699,
+    70708,
+    70718,
+    70733,
+    70750,
+    70766,
+    70794,
+    70803,
+    70816,
+    70833,
+    70849,
+    70866,
+    70883,
+    70899,
+    70916,
+    70944,
+    70956,
+    70966,
+    70983,
+    71014,
+    71024,
+    71033,
+    71049,
+    71066,
+    71083,
+    71099,
+    71116,
+    71134,
+    71150,
+    71173,
+    71183,
+    71199,
+    71216,
+    71233,
+    71250,
+    71266,
+    71283,
+    71300,
+    71317,
+    71333,
+    71350,
+    71367,
+    71383,
+    71399,
+    71418,
+    71434,
+    72766
+   ],
+   "hover": [
+    "Jrd"
+   ],
+   "tdown": 72766,
+   "at": [
+    1269,
+    529
+   ],
+   "atExact": [
+    1269,
+    529
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "60.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "0.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "14.500",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 74913,
+   "te": 74913,
+   "shot": "hm1230-measps--t2-s04.png"
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 75210,
+   "state": null,
+   "quick": true,
+   "t": 76117,
+   "te": 76117
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+    "label": "default-no-config"
+   },
+   "ok": true,
+   "ti": 76117,
+   "tdown": 76126,
+   "tmove": 76126,
+   "moves": 1,
+   "mt": [
+    76126,
+    76161,
+    76180,
+    76191,
+    76202,
+    76217,
+    76242,
+    76251,
+    76268,
+    76291,
+    76301,
+    76316,
+    76334,
+    76360,
+    76374,
+    76385,
+    76400,
+    76432,
+    76446,
+    76455,
+    76469,
+    76490,
+    76500,
+    76517,
+    76544,
+    76556,
+    76566,
+    76584,
+    76607,
+    76626,
+    76636,
+    76649,
+    76675,
+    76692,
+    76704,
+    76827,
+    76836,
+    76855,
+    76872,
+    76883,
+    76900,
+    76918,
+    76943,
+    76954,
+    76967,
+    76990,
+    77008,
+    77019,
+    77038,
+    77067,
+    77100,
+    77113,
+    77122,
+    77135,
+    77156,
+    77171,
+    77197,
+    77208,
+    77217,
+    77236,
+    77263,
+    77285,
+    77298,
+    77315,
+    77326,
+    77337,
+    77353,
+    77370,
+    77421,
+    77442
+   ],
+   "js": {
+    "p": [
+     1829,
+     947
+    ],
+    "at": null,
+    "m": [
+     [
+      "element-measurement-area",
+      [
+       1809,
+       932,
+       110,
+       30
+      ],
+      "2",
+      false,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       1699,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       1699,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       1699,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       1699,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       1699,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       1699,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       1699,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       1699,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1699,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       1699,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1699,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1699,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       1699,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 80985,
+   "te": 80985,
+   "shot": "hm1230-measps--t2-s06.png"
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "shot",
+    "name": "default-no-config"
+   },
+   "ok": true,
+   "ti": 81230,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-default-no-config.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 83294,
+   "te": 83294
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-open-1"
+   },
+   "ok": true,
+   "ti": 83295,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1659,\"top\":563,\"right\":1879,\"bottom\":884},\"snappedEdges\":10,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 85140,
+   "te": 85140,
+   "shot": "hm1230-measps--t2-s08.png"
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+    "label": "closed-1"
+   },
+   "ok": true,
+   "ti": 85403,
+   "tdown": 85413,
+   "tmove": 85413,
+   "moves": 1,
+   "mt": [
+    85413,
+    85422,
+    85451,
+    85465,
+    85562,
+    85603,
+    85703,
+    85796,
+    85816,
+    85827,
+    85848,
+    85889,
+    85902,
+    85926,
+    85949,
+    85989,
+    86026,
+    86066,
+    86087,
+    86121,
+    86135,
+    86158,
+    86179,
+    86191,
+    86215,
+    86289,
+    86335,
+    86354,
+    86407,
+    86461,
+    86598
+   ],
+   "js": {
+    "p": [
+     1905,
+     653
+    ],
+    "at": null,
+    "m": [
+     [
+      "element-measurement-area",
+      [
+       1447.3,
+       932,
+       471.7,
+       30
+      ],
+      "2",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "primary-measurements",
+      [
+       1452.3,
+       934,
+       361.7,
+       26
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1452.3,
+       936,
+       41.4,
+       22
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       1493.7,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1602.8,
+       934,
+       102.1,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1704.9,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "60.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "0.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "14.500",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 89806,
+   "te": 89806,
+   "shot": "hm1230-measps--t2-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mrm-t2.js",
+    "label": "removed-2"
+   },
+   "ok": true,
+   "ti": 90093,
+   "js": {
+    "old": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1659,\"top\":563,\"right\":1879,\"bottom\":884},\"snappedEdges\":10,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+    "ok": 1,
+    "ms": 21160,
+    "now": "NO KEY"
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 118432,
+   "te": 118432,
+   "shot": "hm1230-measps--t2-s10.png"
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 118927,
+   "state": null,
+   "quick": true,
+   "t": 121432,
+   "te": 121432
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Configuration panel"
+    }
+   },
+   "ok": true,
+   "ti": 121432,
+   "tmove": 121494,
+   "moves": 2,
+   "mt": [
+    121494,
+    121528,
+    121614,
+    121629,
+    121641,
+    121661,
+    121701,
+    121719,
+    121738,
+    121782,
+    121818,
+    121842,
+    121894,
+    121932,
+    121974,
+    122042,
+    122087,
+    122124,
+    122229,
+    122266,
+    122641
+   ],
+   "tdown": 122641,
+   "at": [
+    1903,
+    461
+   ],
+   "atExact": [
+    1903,
+    461
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 125118,
+   "te": 125118,
+   "shot": "hm1230-measps--t2-s12.png"
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 125427,
+   "state": null,
+   "quick": true,
+   "t": 127938,
+   "te": 127938
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "shot",
+    "name": "config-open"
+   },
+   "ok": true,
+   "ti": 127939,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-config-open.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 129960,
+   "te": 129960
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      60,
+      -1,
+      14.5
+     ]
+    }
+   },
+   "ok": true,
+   "ti": 129960,
+   "tmove": 130003,
+   "moves": 2,
+   "mt": [
+    130003,
+    130012,
+    130036,
+    130045,
+    130054,
+    130063,
+    130080,
+    130097,
+    130125,
+    130134,
+    130160,
+    130173,
+    130182,
+    130197,
+    130214,
+    130240,
+    130259,
+    130269,
+    130280,
+    130297,
+    130313,
+    130330,
+    130346,
+    130364,
+    130380,
+    130397,
+    130413,
+    130430,
+    130446,
+    130464,
+    130480,
+    130510,
+    130526,
+    130539,
+    130549,
+    130567,
+    130595,
+    130606,
+    130617,
+    130630,
+    130648,
+    130664,
+    130693,
+    130756,
+    130771,
+    130803,
+    130830,
+    130856,
+    130868,
+    130880,
+    130897,
+    130922,
+    130930,
+    130946,
+    130964,
+    130990,
+    130999,
+    131014,
+    131030,
+    131046,
+    131064,
+    131080,
+    131097,
+    131113,
+    131130,
+    131147,
+    131164,
+    131191,
+    131213,
+    131228,
+    131240,
+    131270,
+    131289,
+    131321,
+    131393,
+    131410,
+    131440,
+    131466,
+    131481,
+    131497,
+    131513,
+    131530,
+    131547,
+    131564,
+    131581,
+    131598,
+    131614,
+    131631,
+    131648,
+    131664,
+    131681,
+    131698,
+    131714,
+    131730,
+    131748,
+    131764,
+    131782,
+    131797,
+    131814,
+    131833,
+    133154
+   ],
+   "hover": [
+    "Jrd"
+   ],
+   "tdown": 133154,
+   "at": [
+    910,
+    529
+   ],
+   "atExact": [
+    910,
+    529
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "60.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "0.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "14.500",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 135165,
+   "te": 135166,
+   "shot": "hm1230-measps--t2-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 135388,
+   "state": null,
+   "quick": true,
+   "t": 136293,
+   "te": 136293
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+    "label": "default-config"
+   },
+   "ok": true,
+   "ti": 136293,
+   "tdown": 136300,
+   "tmove": 136300,
+   "moves": 1,
+   "mt": [
+    136300,
+    136326,
+    136467,
+    136594,
+    136787,
+    136829,
+    137048,
+    137201,
+    137270,
+    137292,
+    137323,
+    137378,
+    137387,
+    137397,
+    137421,
+    137431,
+    137447,
+    137464,
+    137480,
+    137498,
+    137513,
+    137531,
+    137559,
+    137570,
+    137580,
+    137598,
+    137615,
+    137631,
+    137648,
+    137665,
+    137681,
+    137699,
+    137723,
+    137732,
+    137747,
+    137765,
+    137781,
+    137797,
+    137814,
+    137856,
+    137866,
+    137881,
+    137910,
+    137924,
+    137933,
+    137947,
+    137972
+   ],
+   "js": {
+    "p": [
+     1111,
+     947
+    ],
+    "at": 1201,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       955,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       1091,
+       932,
+       110,
+       30
+      ],
+      "2",
+      false,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 141676,
+   "te": 141676,
+   "shot": "hm1230-measps--t2-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "shot",
+    "name": "default-config"
+   },
+   "ok": true,
+   "ti": 141994,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-default-config.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 144155,
+   "te": 144155
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-open-2"
+   },
+   "ok": true,
+   "ti": 144155,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":563,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 146004,
+   "te": 146004,
+   "shot": "hm1230-measps--t2-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/msp200.js",
+    "label": "splitter-200"
+   },
+   "ok": true,
+   "ti": 146277,
+   "tmove": 146419,
+   "moves": 2,
+   "mt": [
+    146419,
+    146435,
+    146471,
+    146481,
+    146544,
+    146574,
+    146586,
+    146601,
+    146634,
+    146653,
+    146673,
+    146706,
+    146721,
+    146735,
+    146762,
+    146783,
+    146831,
+    146868,
+    146892,
+    146911,
+    146934,
+    146952,
+    146973,
+    147659,
+    147936,
+    148233,
+    148592,
+    148894,
+    149222,
+    149531,
+    149817,
+    150051,
+    150298,
+    150518,
+    150781
+   ],
+   "tdown": 147413,
+   "tup": 151685,
+   "js": {
+    "from": 1201,
+    "at": 1000,
+    "before": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       955,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       1091,
+       932,
+       110,
+       30
+      ],
+      "2",
+      false,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ],
+    "held": {
+     "at": 1000,
+     "m": [
+      [
+       "canvas-container dialog-drag-container",
+       [
+        246,
+        76,
+        754,
+        886
+       ],
+       "auto",
+       true,
+       " "
+      ],
+      [
+       "element-measurement-area",
+       [
+        890,
+        932,
+        110,
+        30
+       ],
+       "2",
+       true,
+       ""
+      ],
+      [
+       "ns-dialog",
+       [
+        981,
+        639,
+        220,
+        320.6
+       ],
+       "1002",
+       true,
+       "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+      ],
+      [
+       "measure-details dialog info-panel os-col",
+       [
+        981,
+        639,
+        220,
+        320.6
+       ],
+       "10",
+       true,
+       "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+      ],
+      [
+       "ns-dialog-header os-no-shrink",
+       [
+        981,
+        639,
+        220,
+        29
+       ],
+       "auto",
+       true,
+       "Measure"
+      ],
+      [
+       "ns-dialog-title-container",
+       [
+        981,
+        639,
+        192,
+        28
+       ],
+       "auto",
+       true,
+       "Measure"
+      ],
+      [
+       "ns-dialog-fixed-content disable-user-select",
+       [
+        981,
+        668,
+        220,
+        269.6
+       ],
+       "auto",
+       true,
+       "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+      ],
+      [
+       "measure-content",
+       [
+        981,
+        668,
+        220,
+        265.6
+       ],
+       "auto",
+       true,
+       "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+      ],
+      [
+       "measure-type ns-feature-parameter ns-select-control",
+       [
+        981,
+        720.3,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Measure type: Show all Position Center position Min distance Max dista"
+      ],
+      [
+       "measure-items-container",
+       [
+        981,
+        829.6,
+        220,
+        104
+       ],
+       "auto",
+       true,
+       "Point: 60.000mm 0.000mm 14.500mm"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        829.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Point:"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        855.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "60.000mm"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        881.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "0.000mm"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        907.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "14.500mm"
+      ],
+      [
+       "os-dialog-info-panel",
+       [
+        981,
+        937.6,
+        220,
+        22
+       ],
+       "auto",
+       true,
+       ""
+      ]
+     ]
+    },
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       754,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       890,
+       932,
+       110,
+       30
+      ],
+      "2",
+      true,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 286.685,
+     "mmPerPixel": 0.323572,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 154510,
+   "te": 154510,
+   "shot": "hm1230-measps--t2-s20.png"
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "shot",
+    "name": "splitter-200"
+   },
+   "ok": true,
+   "ti": 154739,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-splitter-200.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 286.685,
+     "mmPerPixel": 0.323572,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 156791,
+   "te": 156791
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-splitter"
+   },
+   "ok": true,
+   "ti": 156791,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":563,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 286.685,
+     "mmPerPixel": 0.323572,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 158629,
+   "te": 158629,
+   "shot": "hm1230-measps--t2-s22.png"
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+    "label": "closed-2"
+   },
+   "ok": true,
+   "ti": 158871,
+   "tdown": 158881,
+   "tmove": 158881,
+   "moves": 1,
+   "mt": [
+    158881,
+    158896,
+    158914,
+    158929,
+    158946,
+    158973,
+    158993,
+    159057,
+    159117,
+    159151,
+    159183,
+    159254,
+    159289,
+    159345,
+    159418,
+    159461,
+    159510,
+    159560,
+    159615,
+    159629,
+    159658
+   ],
+   "js": {
+    "p": [
+     1187,
+     653
+    ],
+    "at": 1000,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       754,
+       886
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm "
+     ],
+     [
+      "element-measurement-area",
+      [
+       528.3,
+       932,
+       471.7,
+       30
+      ],
+      "2",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "primary-measurements",
+      [
+       533.3,
+       934,
+       361.7,
+       26
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       533.3,
+       936,
+       41.4,
+       22
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       574.7,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       683.8,
+       934,
+       102.1,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       785.9,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 286.685,
+     "mmPerPixel": 0.323572,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "60.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "0.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "14.500",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 162793,
+   "te": 162793,
+   "shot": "hm1230-measps--t2-s23.png"
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-closed-2"
+   },
+   "ok": true,
+   "ti": 163015,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":563,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 286.685,
+     "mmPerPixel": 0.323572,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "60.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "0.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "14.500",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 164855,
+   "te": 164855,
+   "shot": "hm1230-measps--t2-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+    "label": "again-after-splitter"
+   },
+   "ok": true,
+   "ti": 165094,
+   "tdown": 165098,
+   "tmove": 165098,
+   "moves": 1,
+   "mt": [
+    165098,
+    165115,
+    165134,
+    165146,
+    165163,
+    165179,
+    165195,
+    165212,
+    165228,
+    165246,
+    165262,
+    165279,
+    165296,
+    165312,
+    165330,
+    165346,
+    165371,
+    165380,
+    165395,
+    165412,
+    165429,
+    165445,
+    165461,
+    165479,
+    165496,
+    165516,
+    165530,
+    165554,
+    165562,
+    165592,
+    165601,
+    165613,
+    165630,
+    165647,
+    165665,
+    165683,
+    165703,
+    165715,
+    165739,
+    165758,
+    165786
+   ],
+   "js": {
+    "p": [
+     910,
+     947
+    ],
+    "at": 1000,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       754,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       890,
+       932,
+       110,
+       30
+      ],
+      "2",
+      true,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 286.685,
+     "mmPerPixel": 0.323572,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 169248,
+   "te": 169248,
+   "shot": "hm1230-measps--t2-s25.png"
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "shot",
+    "name": "again-after-splitter"
+   },
+   "ok": true,
+   "ti": 169476,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-again-after-splitter.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 286.685,
+     "mmPerPixel": 0.323572,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 171499,
+   "te": 171499
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-again"
+   },
+   "ok": true,
+   "ti": 171499,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":563,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 286.685,
+     "mmPerPixel": 0.323572,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 173364,
+   "te": 173364,
+   "shot": "hm1230-measps--t2-s27.png"
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mspR300.js",
+    "label": "splitter+300"
+   },
+   "ok": true,
+   "ti": 173603,
+   "tmove": 173723,
+   "moves": 2,
+   "mt": [
+    173723,
+    173732,
+    173755,
+    173782,
+    173825,
+    173843,
+    173865,
+    173883,
+    173905,
+    173931,
+    173974,
+    173998,
+    174008,
+    174018,
+    174030,
+    174047,
+    174064,
+    174088,
+    174106,
+    174119,
+    174132,
+    174147,
+    174164,
+    174179,
+    174196,
+    174213,
+    174229,
+    174245,
+    174263,
+    174279,
+    174296,
+    174313,
+    174330,
+    174348,
+    174363,
+    174381,
+    174397,
+    174414,
+    174430,
+    174447,
+    174469,
+    174485,
+    174523,
+    174544,
+    174580,
+    174615,
+    174669,
+    174696,
+    174719,
+    174748,
+    174798,
+    174832,
+    174874,
+    174986,
+    175065,
+    175109,
+    175138,
+    175159,
+    175214,
+    175341,
+    175376,
+    175460,
+    176118,
+    176413,
+    176818,
+    177124,
+    177431,
+    177775,
+    178196,
+    178535,
+    178898,
+    179361,
+    179968,
+    180377
+   ],
+   "tdown": 175871,
+   "tup": 181468,
+   "js": {
+    "from": 1000,
+    "at": 1299,
+    "before": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       754,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       890,
+       932,
+       110,
+       30
+      ],
+      "2",
+      true,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ],
+    "held": {
+     "at": 1299,
+     "m": [
+      [
+       "canvas-container dialog-drag-container",
+       [
+        246,
+        76,
+        1053,
+        886
+       ],
+       "auto",
+       true,
+       " "
+      ],
+      [
+       "element-measurement-area",
+       [
+        1189,
+        932,
+        110,
+        30
+       ],
+       "2",
+       true,
+       ""
+      ],
+      [
+       "ns-dialog",
+       [
+        981,
+        639,
+        220,
+        320.6
+       ],
+       "1002",
+       true,
+       "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+      ],
+      [
+       "measure-details dialog info-panel os-col",
+       [
+        981,
+        639,
+        220,
+        320.6
+       ],
+       "10",
+       true,
+       "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+      ],
+      [
+       "ns-dialog-header os-no-shrink",
+       [
+        981,
+        639,
+        220,
+        29
+       ],
+       "auto",
+       true,
+       "Measure"
+      ],
+      [
+       "ns-dialog-title-container",
+       [
+        981,
+        639,
+        192,
+        28
+       ],
+       "auto",
+       true,
+       "Measure"
+      ],
+      [
+       "ns-dialog-fixed-content disable-user-select",
+       [
+        981,
+        668,
+        220,
+        269.6
+       ],
+       "auto",
+       true,
+       "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+      ],
+      [
+       "measure-content",
+       [
+        981,
+        668,
+        220,
+        265.6
+       ],
+       "auto",
+       true,
+       "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+      ],
+      [
+       "measure-type ns-feature-parameter ns-select-control",
+       [
+        981,
+        720.3,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Measure type: Show all Position Center position Min distance Max dista"
+      ],
+      [
+       "measure-items-container",
+       [
+        981,
+        829.6,
+        220,
+        104
+       ],
+       "auto",
+       true,
+       "Point: 60.000mm 0.000mm 14.500mm"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        829.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Point:"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        855.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "60.000mm"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        881.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "0.000mm"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        907.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "14.500mm"
+      ],
+      [
+       "os-dialog-info-panel",
+       [
+        981,
+        937.6,
+        220,
+        22
+       ],
+       "auto",
+       true,
+       ""
+      ]
+     ]
+    },
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       1053,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       1189,
+       932,
+       110,
+       30
+      ],
+      "2",
+      true,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 289.959,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 184282,
+   "te": 184282,
+   "shot": "hm1230-measps--t2-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "shot",
+    "name": "splitter+300"
+   },
+   "ok": true,
+   "ti": 184579,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-splitter+300.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 289.959,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 186676,
+   "te": 186676
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-splitter-right"
+   },
+   "ok": true,
+   "ti": 186676,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":563,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 289.959,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 188526,
+   "te": 188526,
+   "shot": "hm1230-measps--t2-s30.png"
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+    "label": "closed-3"
+   },
+   "ok": true,
+   "ti": 188877,
+   "tdown": 188885,
+   "tmove": 188885,
+   "moves": 1,
+   "mt": [
+    188885,
+    188898,
+    188920,
+    188932,
+    188950,
+    188963,
+    188980,
+    189009,
+    189040,
+    189112,
+    189182,
+    189337,
+    189653,
+    189739,
+    189765,
+    189780,
+    189795,
+    189814,
+    189829,
+    189847,
+    189864,
+    189879,
+    189903,
+    189920,
+    189935,
+    189949,
+    189963,
+    189990,
+    190001,
+    190012,
+    190048,
+    190060,
+    190071,
+    190103
+   ],
+   "js": {
+    "p": [
+     1187,
+     653
+    ],
+    "at": 1299,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       1053,
+       886
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm "
+     ],
+     [
+      "element-measurement-area",
+      [
+       827.3,
+       932,
+       471.7,
+       30
+      ],
+      "2",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "primary-measurements",
+      [
+       832.3,
+       934,
+       361.7,
+       26
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       832.3,
+       936,
+       41.4,
+       22
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       873.7,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       982.8,
+       934,
+       102.1,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1084.9,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 289.959,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "60.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "0.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "14.500",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 193264,
+   "te": 193264,
+   "shot": "hm1230-measps--t2-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+    "label": "again-after-right"
+   },
+   "ok": true,
+   "ti": 193572,
+   "tdown": 193576,
+   "tmove": 193576,
+   "moves": 1,
+   "mt": [
+    193576,
+    193596,
+    193612,
+    193629,
+    193655,
+    193670,
+    193679,
+    193695,
+    193712,
+    193729,
+    193746,
+    193762,
+    193780,
+    193796,
+    193812,
+    193830,
+    193846,
+    193862,
+    193881,
+    193896,
+    193913,
+    193930,
+    193945,
+    193963,
+    193980,
+    193996,
+    194014,
+    194028,
+    194045,
+    194069
+   ],
+   "js": {
+    "p": [
+     1209,
+     947
+    ],
+    "at": 1299,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       1053,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       1189,
+       932,
+       110,
+       30
+      ],
+      "2",
+      true,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 289.959,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 197637,
+   "te": 197637,
+   "shot": "hm1230-measps--t2-s32.png"
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "shot",
+    "name": "again-after-right"
+   },
+   "ok": true,
+   "ti": 197961,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-again-after-right.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 289.959,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 200192,
+   "te": 200192
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-again-right"
+   },
+   "ok": true,
+   "ti": 200192,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":563,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 289.959,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 202049,
+   "te": 202049,
+   "shot": "hm1230-measps--t2-s34.png"
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Configuration panel"
+    }
+   },
+   "ok": true,
+   "ti": 202336,
+   "tmove": 202410,
+   "moves": 2,
+   "mt": [
+    202410,
+    202428,
+    202451,
+    202465,
+    202484,
+    202693,
+    202707,
+    202719,
+    202730,
+    202745,
+    202770,
+    202785,
+    202795,
+    202812,
+    202846,
+    202855,
+    202878,
+    202894,
+    202912,
+    202929,
+    202945,
+    202962,
+    202979,
+    202998,
+    203021,
+    203041,
+    203050,
+    203062,
+    203080,
+    203096,
+    203112,
+    203134,
+    203145,
+    203172,
+    203188,
+    203201,
+    203214,
+    203228,
+    203245,
+    203263,
+    203293,
+    203309,
+    203358,
+    203406,
+    203461,
+    203573,
+    203606,
+    203647,
+    203678,
+    203706,
+    204004
+   ],
+   "tdown": 204004,
+   "at": [
+    1283,
+    461
+   ],
+   "atExact": [
+    1283,
+    461
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 206311,
+   "te": 206311,
+   "shot": "hm1230-measps--t2-s35.png"
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 206554,
+   "state": null,
+   "quick": true,
+   "t": 209059,
+   "te": 209059
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-config-closed"
+   },
+   "ok": true,
+   "ti": 209059,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":563,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 211020,
+   "te": 211020,
+   "shot": "hm1230-measps--t2-s37.png"
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "shot",
+    "name": "config-closed"
+   },
+   "ok": true,
+   "ti": 211335,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-config-closed.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 213523,
+   "te": 213523
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+    "label": "closed-4"
+   },
+   "ok": true,
+   "ti": 213524,
+   "tdown": 213532,
+   "tmove": 213532,
+   "moves": 1,
+   "mt": [
+    213532,
+    213551,
+    213570,
+    213589,
+    213601,
+    213620,
+    213632,
+    213648,
+    213666,
+    213678,
+    213699,
+    213719,
+    213739,
+    213751,
+    213770,
+    213785,
+    213797,
+    213811,
+    213832,
+    213850,
+    213865,
+    213891
+   ],
+   "js": {
+    "p": [
+     1187,
+     653
+    ],
+    "at": null,
+    "m": [
+     [
+      "element-measurement-area",
+      [
+       1447.3,
+       932,
+       471.7,
+       30
+      ],
+      "2",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "primary-measurements",
+      [
+       1452.3,
+       934,
+       361.7,
+       26
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1452.3,
+       936,
+       41.4,
+       22
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       1493.7,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1602.8,
+       934,
+       102.1,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1704.9,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "60.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "0.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "14.500",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 217167,
+   "te": 217167,
+   "shot": "hm1230-measps--t2-s39.png"
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+    "label": "again-config-closed"
+   },
+   "ok": true,
+   "ti": 217501,
+   "tdown": 217507,
+   "tmove": 217507,
+   "moves": 1,
+   "mt": [
+    217507,
+    217528,
+    217577,
+    217589,
+    217603,
+    217619,
+    217635,
+    217655,
+    217669,
+    217680,
+    217696,
+    217730,
+    217741,
+    217750,
+    217762,
+    217779,
+    217794,
+    217811,
+    217828,
+    217844,
+    217862,
+    217878,
+    217895,
+    217911,
+    217928,
+    217945,
+    217970,
+    217982,
+    217995,
+    218021,
+    218038,
+    218069,
+    218095,
+    218112,
+    218140,
+    218154,
+    218169,
+    218187,
+    218205,
+    218217,
+    218229,
+    218256,
+    218273,
+    218284,
+    218301,
+    218312,
+    218331,
+    218344,
+    218362,
+    218379,
+    218396,
+    218412,
+    218428,
+    218444,
+    218461,
+    218478,
+    218495,
+    218512,
+    218528,
+    218544,
+    218561,
+    218615,
+    218626,
+    218636,
+    218646,
+    218661,
+    218678,
+    218696,
+    218728,
+    218740,
+    218760
+   ],
+   "js": {
+    "p": [
+     1829,
+     947
+    ],
+    "at": null,
+    "m": [
+     [
+      "element-measurement-area",
+      [
+       1809,
+       932,
+       110,
+       30
+      ],
+      "2",
+      true,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       639,
+       220,
+       320.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Edge point \u00d7 Measure type: Show all"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       639,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       639,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       668,
+       220,
+       269.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       668,
+       220,
+       265.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Edge point \u00d7 Measure type: Show all Positio"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       720.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       829.6,
+       220,
+       104
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 222314,
+   "te": 222314,
+   "shot": "hm1230-measps--t2-s40.png"
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "shot",
+    "name": "again-config-closed"
+   },
+   "ok": true,
+   "ti": 222653,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measps--t2-again-config-closed.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Edge point",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Point:",
+      "60.000",
+      "mm",
+      "0.000",
+      "mm",
+      "14.500",
+      "mm"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Edge point / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Point: / 60.000mm / 0.000mm / 14.500mm",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Point",
+        "value": "",
+        "units": ""
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "60.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "14.500",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 224877,
+   "te": 224877
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+    "label": "closed-5"
+   },
+   "ok": true,
+   "ti": 224877,
+   "tdown": 224894,
+   "tmove": 224894,
+   "moves": 1,
+   "mt": [
+    224894,
+    224914,
+    224945,
+    224981,
+    225203,
+    225214,
+    225233,
+    225245,
+    225263,
+    225282,
+    225294,
+    225311,
+    225327,
+    225344,
+    225361,
+    225378,
+    225394,
+    225411,
+    225428,
+    225445,
+    225460,
+    225478,
+    225495,
+    225511,
+    225539,
+    225555,
+    225567,
+    225580,
+    225598,
+    225615,
+    225632,
+    225647,
+    225674,
+    225684,
+    225701,
+    225722,
+    225738,
+    225748,
+    225763,
+    225786,
+    225799,
+    225815,
+    225828,
+    225846,
+    225862,
+    225881,
+    225897,
+    225911,
+    225930,
+    225945,
+    225961,
+    225983,
+    225997,
+    226014,
+    226034,
+    226044,
+    226061,
+    226077,
+    226095,
+    226116,
+    226133,
+    226147,
+    226167,
+    226177,
+    226195,
+    226210,
+    226228,
+    226245,
+    226270,
+    226289,
+    226313
+   ],
+   "js": {
+    "p": [
+     1187,
+     653
+    ],
+    "at": null,
+    "m": [
+     [
+      "element-measurement-area",
+      [
+       1447.3,
+       932,
+       471.7,
+       30
+      ],
+      "2",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "primary-measurements",
+      [
+       1452.3,
+       934,
+       361.7,
+       26
+      ],
+      "auto",
+      true,
+      "Point: 60.000mm 0.000mm 14.500mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1452.3,
+       936,
+       41.4,
+       22
+      ],
+      "auto",
+      true,
+      "Point:"
+     ],
+     [
+      "measurement-item",
+      [
+       1493.7,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "60.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1602.8,
+       934,
+       102.1,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1704.9,
+       934,
+       109.1,
+       26
+      ],
+      "auto",
+      true,
+      "14.500mm"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "EDGE",
+       "owner": "Part 1",
+       "id": "Jrd"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Point",
+       "value": "",
+       "units": ""
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongX",
+       "value": "60.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongY",
+       "value": "0.000",
+       "units": "mm"
+      },
+      {
+       "name": "svg-icon-XYZ-Icons-AlongZ",
+       "value": "14.500",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 229539,
+   "te": 229539,
+   "shot": "hm1230-measps--t2-s42.png"
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mback-t2.js",
+    "label": "written-back"
+   },
+   "ok": true,
+   "ti": 229845,
+   "js": {
+    "a": "ok",
+    "same": true,
+    "now": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1265,\"top\":641,\"right\":1498,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}"
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Sheet metal model 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Flange 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Sketch 3"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 251435,
+   "te": 251435,
+   "shot": "hm1230-measps--t2-s43.png"
+  }
+ ],
+ "t0_epoch_ms": 1798796975142,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
