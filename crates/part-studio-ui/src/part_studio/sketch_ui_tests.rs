@@ -18084,6 +18084,38 @@ fn a_canceled_sketchs_restore_stays_beside_the_next_sketchs_plane_prompt(cx: &mu
     assert_eq!(message(cx), None, "gone after its 30 s");
 }
 
+/// The messages at the top stand in the middle of the window, as live's; in New they leave an open dialog's ✓ and ✕ free.
+#[gpui::test]
+fn the_messages_at_the_top_cover_no_open_dialog(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_messages_at_the_top_cover_no_open_dialog", crate::theme::set_dark).is_some() {
+        return;
+    }
+    crate::part_studio::behaviors::reset_feature_dialog_pos();
+    let (window, view) = sketch_with(cx, "messages-beside-dialog", Tool::CornerRect);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection.clear();
+        v.message = Some((noshape_model::display::FeatureStatus::Info, "A notice that is longer than the prompt".into()));
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    for width in [1900., 1200.] {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(width), px(800.)));
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let [notice, prompt, dialog] = ["toast-top", "toast-prompt", "feature-dialog"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+        for message in [notice, prompt] {
+            assert!(message.right() <= px(width), "{message:?} leaves the window");
+            if noshape_ui::floating() && width < 1900. {
+                assert!(message.left() >= dialog.right(), "{message:?} over {dialog:?}");
+            } else {
+                assert!((f32::from(message.center().x) - width / 2.).abs() <= 1., "{message:?} in a window {width} wide");
+            }
+        }
+    }
+}
+
 /// Live sketch/200-233: a tool's shortcut while that tool is on turns it off (L, L, L: Line, none, Line); with a line
 /// selected, L clears the selection.
 #[gpui::test]

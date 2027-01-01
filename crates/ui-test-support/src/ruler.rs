@@ -1066,9 +1066,10 @@ impl Ruler {
             if near == "placed-tooltip~0" {
                 continue;
             }
-            // Text that wraps has a free height (docs/DESIGN.md); a note of one line is an item.
+            // Text that wraps has a free height (docs/DESIGN.md); a note of one line is an item, a message of one line stands around one.
             let [.., (one_line, rounded), _] = self.steps;
-            if near.starts_with("note-box-") && near.ends_with("~0") && height > one_line + 1. && is(radius, rounded) {
+            let wraps = |id: &str, corner: f32| near.starts_with(id) && near.ends_with("~0") && height > one_line + 1. && is(radius, corner);
+            if wraps("note-box-", rounded) || wraps("toast-", rounded + self.room) {
                 continue;
             }
             // The toolbar stands around its buttons, whose corner is one of the five sizes'.
