@@ -30,18 +30,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-01 18:00 UTC; older history: git log of this file)
+## NOW (01-01 19:40 UTC; older history: git log of this file)
 - **The lead's order of 01-01 11:50 (verbatim in psui-scratch/next-1145.md), each landing alone; all branches parked as parked/<name>:**
-  1. **psui-keep** 05c3eeac90 (kept results; worktree psui-handoff). First opening +9.4 % (1157 -> 1266 ms, 60 bosses), second 95 ms. A kept shape read back differed in the last digit (OCCT's reader rescales directions and
-     placements): its exact numbers are now stored with it (`ExactNumbers`, kernel/cpp/io.cpp; kernel test green on vibe2). Waits for esp17 (ymini: seven public documents, ten openings in a row, first opening again, old and new version).
-     Then without asking: esp11 (261 public documents), esp12 (suites; a Mac or spark, never vibe2), lint, the private documents ON THIS MACHINE one at a time below 4 GB each after qa is through (~19:30), tk-keep.py, land alone.
+  1. **psui-keep** d3fd2dcf83 (kept results; worktree psui-handoff). First opening +9.4 % (1157 -> 1266 ms, 60 bosses), second 95 ms. A kept shape read back differed in the last digit (OCCT's reader rescales directions and
+     placements): its exact numbers are now stored with it (`ExactNumbers`, kernel/cpp/io.cpp; kernel test green on vibe2). esp17 green for the openings; a moved body now keeps its very place too (d3fd2dcf83). esp18 green: kernel 87, the seven public documents and ten openings 0 differences, both must-fails red. Only OCCT's "free" mark is left out of the bit-for-bit comparison (told the lead).
+     Running: esp11 (261 public documents, ymini), the private documents on this machine (kp/kplocal.sh, logs kp/log). Then esp12a, esp12b (suites, ymini), espfin.sh (ESP32 figures), tk-keep.py, land alone.
      Once the release is out: an app build for the picture / turning check (spark akgo.sh).
-  2. **psui-oldpic** a43a66e830 (the earlier version's picture after an update; worktree psui-oldpic): green but pu3 (ymini, short rerun) and a real old-build / new-build check on spark (two.sh, go.sh) after the release.
+  2. **psui-oldpic** 3c56ff29d9 (the earlier version's picture after an update; worktree psui-oldpic): all its Mac runs green (pu3: 17, must-fail red); still a real old-build / new-build check on spark (two.sh, go.sh) after the release.
   3. **psui-older** dbe832df38 (an edit adds only what it changed), then **psui-copyfresh** 192a1f2640 (Copy workspace starts a fresh history; regenerate AGENT_API.md; worktree psui-older). cp1 green on ymini; the must-fail lostnote
      had no test that could see it (an older release going back to a LOST difference): the test now covers it, cp2.sh proves it.
-  4. **psui-rounds** f60c14e42f (results kept during a rebuild): rebase on psui-keep's tip, lint, esp8.sh, esp9.sh (the 2 % measurement).
-  5. **psui-picture** c388c58f39 (equal meshes once, a size bound): lint clean; pic2.sh on ymini, sizes on the private copy.
-  6. **psui-resultcode** 17b878e06d (the fingerprint, P2): rebase, lint, a release-like build; lands last.
+  4. **psui-rounds** c72a0303ab (results kept during a rebuild): rebased, lint clean; esp8.sh, esp9.sh (the 2 % measurement).
+  5. **psui-picture** 49405fca64 (equal meshes once, a size bound): lint clean; pic2.sh on ymini, sizes on the private copy.
+  6. **psui-resultcode** 5faae02219 (the fingerprint, P2; rebased 18:06): lint, a release-like build; lands last.
   Small: **psui-appstop** 9ccecd81b9 (P3), ap1.sh. Ticket rows psui-scratch/rows-*.md, ticknotes.md, release lines release-lines.md. Private copies: vibe2 ~/tmp/psui/esp, local psui-scratch/esp32; delete when done.
 - **After these:** the stack. Its tip is now psui-asmmenu b3aadced8c (cw58a, b, c prove it on ymini). spark builds its app (/tmp/psui-sparkb.out), then drw7/dr7.sh a b c d.
 - **New, P2, after the ordered work:** WIN-CLOSED-DOCUMENT-FILE-STAYS-IN-USE (qa, Windows only): the probe is parked/psui-winprobe (never to land), run after the release.
