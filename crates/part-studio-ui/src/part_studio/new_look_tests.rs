@@ -2029,7 +2029,7 @@ fn a_rows_name_popup_opens_clear_of_its_panel(cx: &mut TestAppContext) {
         view.update(cx, |v, cx| {
             v.toggle_panel(crate::part_studio::config_panel::RightPanel::Appearance, w, cx);
             let part = v.display.bodies.first().map(|b| b.id.clone()).expect("the block");
-            v.open_folder_prompt_for(super::FolderTarget::Part(part), w, cx);
+            v.open_folder_prompt_for(crate::part_studio::FolderTarget::Part(part), w, cx);
         })
     })
     .unwrap();
