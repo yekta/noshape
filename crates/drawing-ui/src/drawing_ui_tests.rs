@@ -5979,6 +5979,38 @@ fn a_notes_colours_stay_inside_the_window(cx: &mut TestAppContext) {
     assert!(colours.right() <= panel.left(), "over the Note panel's buttons: {panel:?} {colours:?}");
 }
 
+/// A title block field's tooltip is whole where the sheet area ends, at the bottom and on the right.
+#[gpui::test]
+fn a_title_fields_tooltip_is_whole_at_the_edge_of_the_sheet_area(cx: &mut TestAppContext) {
+    use noshape_model::drawing::build::PickTarget;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_title_fields_tooltip_is_whole_at_the_edge_of_the_sheet_area", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "field-tip-room");
+    real_sheet(cx, window, &editor);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    for from_corner in [[400., 300.], [400., 6.], [6., 6.]] {
+        vcx.update(|w, cx| editor.update(cx, |e, _| {
+            let b = e.built.clone().expect("built");
+            let revision = |t: &PickTarget| matches!(t, PickTarget::TitleField(k) if k == "Revision");
+            e.hover = Some(b.picks.iter().position(revision).expect("the revision field") as u32);
+            let [width, height] = e.size_px();
+            e.cursor = e.to_sheet([width - from_corner[0], height - from_corner[1]]);
+            w.refresh();
+        }));
+        draw(&mut vcx, window);
+        let tip = vcx.debug_bounds("dr-field-tip").expect("the tooltip");
+        let (items, size) = vcx.update(|w, _| (w.painted_in_order(), w.viewport_size()));
+        let seen = items.iter().find_map(|i| match i {
+            gpui::PaintedItem::Text { text, seen, .. } if text == "Drawing revision" => Some(*seen),
+            _ => None,
+        });
+        let (seen, room) = (seen.expect("its text").intersect(&tip), noshape_ui::window_room());
+        assert_eq!(seen, tip, "cut off, {from_corner:?} px from the corner");
+        assert!(tip.right() <= size.width - room && tip.bottom() <= size.height - room, "{tip:?} in {size:?}");
+    }
+}
+
 /// The list at the top of Inspection table and of MBD status stands clear of its name, and of the line under it.
 #[gpui::test]
 fn in_the_new_look_a_panels_list_stands_clear_of_its_name(cx: &mut TestAppContext) {
