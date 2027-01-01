@@ -6704,21 +6704,67 @@ fn copies_of_two_reapplied_features_share_a_colour() {
     assert_eq!(part_colours(&mut t), [1, 2, 3, 3, 4, 5]);
 }
 
-/// Two regions in one new Extrude take two colours, and the features after it go on from there (live's studios of 01-01).
-#[test]
-fn two_regions_of_one_extrude_take_two_colours() {
-    let mut t = T::new();
-    extrude_in_row(&mut t, 0);
+/// One new Extrude of two separate regions.
+fn extrude_of_two_regions(t: &mut T) -> FeatureId {
     let mut two = rect(0.03, 0.0, 0.05, 0.01);
     two.corner_rectangle(DVec2::new(0.06, 0.0), DVec2::new(0.07, 0.01));
     let sketch = t.sketch(Reference::Plane(DatumPlane::Top), two);
     let regions = t.regions(sketch);
     assert_eq!(regions.len(), 2);
-    t.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("operationType", en("NEW")), ("defaultScope", b(false))]);
-    keep_part_colours(&mut t);
+    let x = t.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("operationType", en("NEW")), ("defaultScope", b(false))]);
+    keep_part_colours(t);
+    x
+}
+
+/// Two regions in one new Extrude take two colours, and the features after it go on from there (live's studios of 01-01).
+#[test]
+fn two_regions_of_one_extrude_take_two_colours() {
+    let mut t = T::new();
+    extrude_in_row(&mut t, 0);
+    extrude_of_two_regions(&mut t);
     extrude_in_row(&mut t, 1);
     extrude_in_row(&mut t, 2);
     assert_eq!(part_colours(&mut t), [1, 2, 3, 4, 5]);
+}
+
+/// The copies of a re-applied Extrude of two regions take two colours, in the order of its parts (live's studios of 01-01).
+#[test]
+fn copies_of_a_reapplied_two_region_extrude_take_two_colours() {
+    let mut t = T::new();
+    let seed = extrude_of_two_regions(&mut t);
+    let pattern = pattern_of(&mut t, "linearPattern", seed, "70 mm", true);
+    t.set(pattern, "instanceCount", e("2"));
+    extrude_in_row(&mut t, 1);
+    extrude_in_row(&mut t, 2);
+    assert_eq!(part_colours(&mut t), [1, 2, 3, 4, 5, 6]);
+}
+
+/// A deleted last Extrude's colour is free again, a middle one's isn't; one put in between takes the colour after the
+/// one above it, and the others keep theirs (live's studios of 01-01).
+#[test]
+fn a_new_part_takes_the_colour_after_the_highest_above_it() {
+    let three = || {
+        let mut t = T::new();
+        let made = [0, 1, 2].map(|n| extrude_in_row(&mut t, n));
+        (t, made)
+    };
+    for (deleted, colours) in [(2, [1, 2, 3]), (1, [1, 3, 4])] {
+        let (mut t, made) = three();
+        t.ps.features.retain(|f| f.id != made[deleted]);
+        keep_part_colours(&mut t);
+        extrude_in_row(&mut t, 3);
+        assert_eq!(part_colours(&mut t), colours, "Extrude {} deleted", deleted + 1);
+    }
+
+    let (mut t, made) = three();
+    t.block(0.0, 0.09, 0.01, 0.1, "10 mm");
+    let inserted = t.ps.features.split_off(t.ps.features.len() - 2);
+    let after_first = t.ps.features.iter().position(|f| f.id == made[0]).unwrap() + 1;
+    t.ps.features.splice(after_first..after_first, inserted);
+    keep_part_colours(&mut t);
+    assert_eq!(part_colours(&mut t), [1, 2, 2, 3]);
+    extrude_in_row(&mut t, 4);
+    assert_eq!(part_colours(&mut t), [1, 2, 2, 3, 4]);
 }
 
 #[test]
