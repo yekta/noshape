@@ -3943,6 +3943,33 @@ fn import_appearances_off_keeps_the_part_colour() {
     assert_eq!(at("noapp"), at("Part Studio 1") + 1, "{tabs:?}");
 }
 
+/// An imported file's settings change later as they do in Import 1's dialog, and each changes the part.
+#[test]
+fn an_imports_settings_are_edited_afterwards() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "import-edit.noshape");
+    let part = call(&mut ctx, "query_parts", json!({}))["parts"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "part_set_appearance", json!({ "parts": [part], "color": "#e51919" }));
+    let step = scratch("edit-later.step");
+    call(&mut ctx, "export_parts", json!({ "format": "STEP", "file": step.to_str().unwrap() }));
+    call(&mut ctx, "import_files", json!({ "files": [step.to_str().unwrap()] }));
+    let part = |ctx: &mut Ctx| call(ctx, "query_parts", json!({ "tab": "edit-later" }))["parts"][0].clone();
+    let size = |p: &Value| [0, 1, 2].map(|i| (num(&p["bounding_box"]["max"][i]) - num(&p["bounding_box"]["min"][i])).round());
+    let edit = |ctx: &mut Ctx, params: Value| call(ctx, "feature_edit", json!({ "tab": "edit-later", "feature": "Import 1", "params": params }));
+    let before = part(&mut ctx);
+    assert_eq!((size(&before), &before["color"]), ([80., 40., 20.], &json!("#e51919")), "{before}");
+    edit(&mut ctx, json!({ "yAxisIsUp": true }));
+    let turned = part(&mut ctx);
+    assert_eq!((size(&turned), &turned["color"]), ([80., 20., 40.], &json!("#e51919")), "{turned}");
+    edit(&mut ctx, json!({ "yAxisIsUp": false, "importAppearances": false }));
+    let plain = part(&mut ctx);
+    assert_eq!(size(&plain), [80., 40., 20.], "{plain}");
+    assert_ne!(plain["color"], "#e51919", "{plain}");
+    edit(&mut ctx, json!({ "importAppearances": true }));
+    let back = part(&mut ctx);
+    assert_eq!(back["color"], "#e51919", "{back}");
+}
+
 /// STEP-EXPORT-FACE-APPEARANCE (live face-appearance-1125): a face appearance goes out on its face, the face named
 /// "Face appearance 1" and #00ff00 as the predefined 'green'; re-imported, Part 1 is #e51919 with that face green.
 #[test]
