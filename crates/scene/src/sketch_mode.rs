@@ -8826,6 +8826,16 @@ impl SketchEditor {
         on
     }
 
+    /// The offset copies of the curves (`users`) a point is on, and the curves they are copies of: it never comes onto them
+    /// (live2 hm1228-sk-ofstight s71: a spline's point put back beside its copy takes nothing).
+    fn offset_from(sk: &Sketch, users: &[EntityId]) -> Vec<EntityId> {
+        sk.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::OffsetPair { source, copy, .. } if users.contains(&source) => Some(copy),
+            ConstraintKind::OffsetPair { source, copy, .. } if users.contains(&copy) => Some(source),
+            _ => None,
+        }).collect()
+    }
+
     /// How far off a point or a midpoint is for a dragged point, when in reach.
     /// (Live's 15 px square on screen (live/feel/sketch-snaps.json), its distance the larger screen coordinate; without a
     /// view, a circle. To the pointer's left 1.5 px less, as a drawn end's: live2 614f16bf, 4c55fbd4 an end dragged 2.5 mm
@@ -8873,7 +8883,9 @@ impl SketchEditor {
         let Some(pos) = sk.point(id) else { return Vec::new() };
         let reach = self.world_per_px * INFERENCE_PX * noshape_sketch::inference::POINT_REACH;
         // Points of curves using the dragged point would collapse those curves.
-        let siblings: Vec<EntityId> = Self::siblings_of(sk, id).into_iter().chain(left_out.iter().copied()).collect();
+        let copies = Self::offset_from(sk, &sk.users_of_point(id));
+        let of_copies = copies.iter().filter_map(|c| sk.entity(*c)).flat_map(|c| c.point_refs());
+        let siblings: Vec<EntityId> = Self::siblings_of(sk, id).into_iter().chain(left_out.iter().copied()).chain(of_copies).collect();
         // (A point the drag moves comes along, nothing lands on it: live2 ev1213-sketch-drag-line-end-1p5-off-other-line-end,
         // -onto-other-line-middle, hm1219-hooksnap s588, 5 of 5.)
         let metric = self.screen_metric();
@@ -8925,7 +8937,8 @@ impl SketchEditor {
         // 4 px above that line's end, takes no COINCIDENT on the line.)
         // (Nor its own slot's sides and cap, however narrow the slot: live2 hm1230-sk-slotgrabdrag, six of six.)
         let beside = Self::held_beside(sk, id, &users);
-        let curves = || sk.entities().filter(|e| e.kind() != EntityKind::Point && !users.contains(&e.id) && !e.handle_of.is_some_and(|c| users.contains(&c)) && !e.point_refs().contains(&id) && !self.drag_held.contains(&e.id) && !beside.contains(&e.id) && !slot.contains(&e.id) && !e.point_refs().iter().any(|p| plumb(*p)));
+        let apart = Self::offset_from(sk, &users);
+        let curves = || sk.entities().filter(|e| e.kind() != EntityKind::Point && !users.contains(&e.id) && !e.handle_of.is_some_and(|c| users.contains(&c)) && !e.point_refs().contains(&id) && !self.drag_held.contains(&e.id) && !beside.contains(&e.id) && !apart.contains(&e.id) && !slot.contains(&e.id) && !e.point_refs().iter().any(|p| plumb(*p)));
         // Live (audit 1969): by a line's midpoint the drop takes it (MIDPOINT); an arc's too (live2 hms1215-none-g-point
         // s65: dropped 0.2 mm from it, MIDPOINT, not COINCIDENT on the arc).
         let middle = |c: &Curve2| match *c {
@@ -18689,6 +18702,32 @@ mod tests {
         let (ed, d) = circle(7.986);
         close(radii(&d), &[7.986]);
         assert_eq!(ed.message.as_deref(), Some(SLOT_REFUSED));
+    }
+
+    /// Live2 hm1228-sk-ofstight s56 to s71 (Top, 3.6 px/mm): a spline's point, its copy 2 mm off, is dragged into bends too
+    /// tight for the copy and back to where it was. Ours caught it on the copy.
+    #[test]
+    fn a_splines_point_put_back_beside_its_copy_takes_nothing() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Offset);
+        ed.world_per_px = 1e-3 / 3.6;
+        let spline = d.sketch.add_fit_spline(&[mm(-59.754, -19.964), mm(-29.739, 24.095), mm(20.102, -19.964), mm(60.03, 14.181)]).unwrap();
+        ed.offset_distance = 2e-3;
+        ed.start_offset(&d.sketch, vec![spline]);
+        ed.commit_offset(&mut d);
+        ed.set_tool(Tool::Select);
+        let point = d.sketch.entity(spline).unwrap().point_refs()[2];
+        assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::OffsetPair { source, .. } if source == spline)), "a copy");
+        // A bend too tight for the offset splits the copy while the point is away: one more pair, not a snap.
+        let count = |d: &SketchData, pairs: bool| d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::OffsetPair { .. }) == pairs).count();
+        let (pairs, others) = (count(&d, true), count(&d, false));
+        for to in [mm(-14.87, -23.819), mm(-31.942, -23.819), mm(-43.783, -23.819), mm(20.102, -19.964)] {
+            let from = d.sketch.point(point).unwrap();
+            drag(&mut ed, &mut d, from, to);
+            let at = d.sketch.point(point).unwrap();
+            assert!(at.distance(to) < 1e-6 && count(&d, false) == others, "{:.6} for {:.3}", at * 1e3, to * 1e3);
+        }
+        assert_eq!(count(&d, true), pairs, "the copy in one piece again");
     }
 
     /// Live2 hm1219-sktools2-slot s131, s143 (t1 = t2): an arc too tight for the slot is picked, no message; the next
