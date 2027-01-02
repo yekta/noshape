@@ -980,9 +980,10 @@ impl VariableStudioView {
     }
 }
 
-/// How wide the Configurations box left of the table is.
+/// How wide the Configurations box left of the table is; in the new look about as wide as a Part Studio's, so that its
+/// fields are too.
 pub(super) fn config_box_w() -> Pixels {
-    noshape_ui::text_width(205.)
+    if noshape_ui::floating() { noshape_ui::length::popup() } else { noshape_ui::text_width(205.) }
 }
 
 impl VariableStudioView {
