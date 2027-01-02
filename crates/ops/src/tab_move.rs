@@ -8,7 +8,8 @@ use crate::session::Session;
 use crate::tab_refs::Arrived;
 use anyhow::{Context as _, Result, ensure};
 use noshape_model::document::{Document, DocumentSettings, META_BLOB, Tab, TabContent, TabId};
-use noshape_model::drawing::{Drawing, TableKind, ViewKind};
+use noshape_model::drawing::views::{self, SourceKey};
+use noshape_model::drawing::{Drawing, TableKind, ViewKind, occurrences};
 use noshape_store::{Document as Store, MicroversionId};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -194,7 +195,7 @@ fn copy_tabs(src: &Document, path: &Path, other: &mut Document, tabs: &[TabId], 
     let copied = |t: &TabId| ids.iter().any(|(_, new)| new == t);
     for t in other.tabs.iter_mut().filter(|t| copied(&t.id)) {
         if let TabContent::Drawing(d) = &mut t.content {
-            leave_history(d, path)?;
+            leave_history(d, src, path)?;
         }
     }
     let renumbered: Vec<(TabId, TabId)> = ids.iter().filter(|(old, new)| old != new).copied().collect();
@@ -218,7 +219,8 @@ fn version_to_refer_to(session: &mut Session) -> Result<(String, MicroversionId)
 
 /// A moved drawing without the states and versions of the document at `path` it named by id: its views show the moved
 /// tabs as they are, and what is pinned to a version refers to that document's.
-fn leave_history(d: &mut Drawing, path: &Path) -> Result<()> {
+fn leave_history(d: &mut Drawing, src: &Document, path: &Path) -> Result<()> {
+    keep_numbered(d, src, path)?;
     d.made_from(None);
     let mut pins: Vec<(TabId, &mut String, Option<&mut String>)> = Vec::new();
     for sheet in &mut d.sheets {
@@ -244,6 +246,21 @@ fn leave_history(d: &mut Drawing, path: &Path) -> Result<()> {
         *id = ExternalRef { path: path.to_path_buf(), microversion: v.microversion, tab: tab.to_string() }.key();
         if let Some(name) = name {
             *name = format!("{document} {}", v.name);
+        }
+    }
+    Ok(())
+}
+
+/// The numbered part ids of a moved older drawing whose views are out of date count in the state they were made from, in
+/// the document at `path`.
+fn keep_numbered(d: &mut Drawing, src: &Document, path: &Path) -> Result<()> {
+    for n in occurrences::numbered_views(d) {
+        let Some(at) = &n.at else { continue };
+        let microversion: MicroversionId = at.parse()?;
+        let was = Document::from_blobs(&Store::open_read_only(path)?.read_all(microversion)?)?;
+        if views::source_hash(&was, &n.source) != views::source_hash(src, &n.source) {
+            let key = ExternalRef { path: path.to_path_buf(), microversion, tab: n.source.tab.to_string() }.key();
+            occurrences::count_in(d, &n, SourceKey { version: Some(key), ..n.source.clone() });
         }
     }
     Ok(())

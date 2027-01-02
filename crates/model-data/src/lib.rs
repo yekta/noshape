@@ -29,6 +29,7 @@ pub mod quantity_text;
 pub mod reference;
 pub mod sketch_feature;
 pub mod sketch_pattern;
+pub mod stable_hash;
 pub mod tolerance_rules;
 pub mod variable_table;
 pub mod variables;

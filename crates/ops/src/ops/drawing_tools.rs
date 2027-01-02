@@ -86,7 +86,7 @@ pub fn ops() -> Vec<Op> {
                     opt("depth", json!({ "type": "number", "exclusiveMinimum": 0 }), "Section depth (model mm)."),
                     opt("depth_to", point(), "Section depth up to this vertex / circle center (sheet mm)."),
                     opt("depth_offset", json!({ "type": "number" }), "With `depth_to`: Offset (model mm) past that point along the line of sight; negative is Opposite direction, back toward the cut (live: a limit on a face leaves the face out)."),
-                    opt("exclude", json!({ "type": "array", "items": { "type": "string" } }), "Parts excluded from the cut (`body:…`)."),
+                    opt("exclude", json!({ "type": "array", "items": { "type": "string" } }), "Exclude from cut: the parts (\"Screw <2>\", a part's name or `body:…`)."),
                     opt("cut_from_section", json!({ "type": "boolean", "default": true }), "Sectioning a section view: cut from the section."),
                 ],
             ),
@@ -263,7 +263,7 @@ pub fn ops() -> Vec<Op> {
                     opt("depth", json!({ "type": ["string", "number"] }), "Blind depth: a length (\"5 mm\"; a bare number is in workspace units)."),
                     opt("depth_to", point(), "Up to entity: a model point (vertex, circle center...) of a view of the same model (sheet mm)."),
                     opt("offset", json!({ "type": ["string", "number"] }), "Up to entity: the Offset past the point (a length; negative stops short)."),
-                    opt("exclude", json!({ "type": "array", "items": { "type": "string" } }), "Exclude from cut: parts left whole (`body:…`)."),
+                    opt("exclude", json!({ "type": "array", "items": { "type": "string" } }), "Exclude from cut: parts left whole (\"Screw <2>\", a part's name or `body:…`)."),
                     opt("index", json!({ "type": "integer", "minimum": 0 }), "Edit the view's broken-out section number `index` (0-based, drawing_get) instead of adding one."),
                 ],
             ),
@@ -1073,12 +1073,7 @@ fn section_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         return Err(OpError::param("depth_offset", "only with depth_to (Up to entity), as live"));
     }
     if let Some(list) = a.opt_array("exclude")? {
-        for (i, b) in list.iter().enumerate() {
-            match b.as_str().and_then(refs::parse_str) {
-                Some(noshape_model::reference::Reference::Body(b)) => section.exclude.push(b),
-                _ => return Err(OpError::param(&format!("exclude[{i}]"), "a part id (`body:…`)")),
-            }
-        }
+        section.exclude = parts_of(&t, parent, list)?;
     }
     // A partial section has no dialog.
     let opts = ViewOptions { section: (!partial).then_some(section), ..Default::default() };
@@ -1099,6 +1094,26 @@ fn opt_bool(a: &Args, name: &str) -> Result<Option<bool>, OpError> {
     a.get(name).map(|_| a.bool_or(name, false)).transpose()
 }
 
+/// `exclude`: parts that `view` shows, by instance ("Screw <2>"), part name or id.
+fn parts_of(t: &Target, view: ViewId, list: &[Value]) -> Result<Vec<noshape_model::BodyId>, OpError> {
+    let src = noshape_model::drawing::views::view_source(&t.d.sheets[t.sheet], view).and_then(|(k, _)| t.m.sources.get(&k));
+    let bodies = src.map(|s| &*s.context.bodies).unwrap_or_default();
+    let named = |s: &str| {
+        let part = || src?.parts.iter().find(|p| p.name == s)?.body.clone();
+        bodies.iter().find(|b| b.name == s).map(|b| b.id.clone()).or_else(part)
+    };
+    let one = |(i, b): (usize, &Value)| {
+        let s = b.as_str().unwrap_or_default();
+        let body = match refs::parse_str(s) {
+            Some(noshape_model::reference::Reference::Body(b)) => Some(b),
+            _ => named(s),
+        };
+        let names = || bodies.iter().map(|b| b.name.as_str()).collect::<Vec<_>>().join(", ");
+        body.ok_or_else(|| OpError::param(&format!("exclude[{i}]"), &format!("no part `{s}` in the view; its parts: {}", names())))
+    };
+    list.iter().enumerate().map(one).collect()
+}
+
 fn edit_section(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let od = ctx.doc(a.opt_str("doc")?)?;
     let t = target(od, a)?;
@@ -1114,20 +1129,7 @@ fn edit_section(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if !src.is_some_and(|s| s.assembly) && !list.is_empty() {
                 return Err(OpError::param("exclude", "Exclude from cut is for assembly views"));
             }
-            let parts = src.map(|s| s.parts.as_slice()).unwrap_or_default();
-            let mut out = Vec::new();
-            for (i, b) in list.iter().enumerate() {
-                let s = b.as_str().unwrap_or_default();
-                let body = match refs::parse_str(s) {
-                    Some(noshape_model::reference::Reference::Body(b)) => Some(b),
-                    _ => parts.iter().find(|p| p.name == s).and_then(|p| p.body.clone()),
-                };
-                let Some(body) = body else {
-                    return Err(OpError::param(&format!("exclude[{i}]"), &format!("no part `{s}` in the view; its parts: {}", parts.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", "))));
-                };
-                out.push(body);
-            }
-            Some(out)
+            Some(parts_of(&t, parent, list)?)
         }
     };
     let (label, cut_only, flip, depth) = (a.opt_str("label")?.map(str::trim).filter(|l| !l.is_empty()).map(str::to_string), opt_bool(a, "cut_only")?, opt_bool(a, "flip")?, a.opt_f64("depth")?);
@@ -1420,12 +1422,7 @@ fn broken_out_section(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let spline = index.and_then(|i| t.d.sheets[t.sheet].view(view)?.broken_out.get(i).map(|b| b.spline)).unwrap_or(true);
     let mut b = dt::broken_out(pts, spline, depth, depth_ref, offset).ok_or_else(|| OpError::param("depth", "Invalid depth"))?;
     if let Some(list) = a.opt_array("exclude")? {
-        for (i, x) in list.iter().enumerate() {
-            match x.as_str().and_then(refs::parse_str) {
-                Some(noshape_model::reference::Reference::Body(x)) => b.exclude.push(x),
-                _ => return Err(OpError::param(&format!("exclude[{i}]"), "a part id (`body:…`)")),
-            }
-        }
+        b.exclude = parts_of(&t, view, list)?;
     }
     let next = t.d.sheets[t.sheet].next_view_id();
     edit_view(&mut t, view, |v| dt::set_broken_out(v, index, b, next));

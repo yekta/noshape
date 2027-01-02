@@ -6489,13 +6489,19 @@ fn a_feature_moved_in_the_list_leaves_the_parts_order_for_the_hatches() {
         places.sort();
         places
     };
-    let want = vec![(0, made[1]), (1, made[3]), (2, made[5])];
+    let Some(TabContent::Assembly(a)) = doc.tab(asm).map(|t| &t.content) else { panic!("an assembly") };
+    let instance = a.instances[0].id;
+    let want = |source: TabId| {
+        let of = |feature| crate::reference::BodyId { feature, index: 0 };
+        let shown = |f| if source == asm { super::part_refs::occurrence_id(&[instance], &of(f)).feature } else { f };
+        vec![(0, shown(made[1])), (1, shown(made[3])), (2, shown(made[5]))]
+    };
     for source in [tab, asm] {
-        assert_eq!(order(&mut doc, &ps, source), want, "as made");
+        assert_eq!(order(&mut doc, &ps, source), want(source), "as made");
     }
     let moved: Vec<_> = [4, 5, 0, 1, 2, 3].map(|i| made[i]).to_vec();
     crate::interaction::apply_order(&mut ps, &moved);
     for source in [tab, asm] {
-        assert_eq!(order(&mut doc, &ps, source), want, "the third pin moved to the top");
+        assert_eq!(order(&mut doc, &ps, source), want(source), "the third pin moved to the top");
     }
 }

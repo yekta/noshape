@@ -252,6 +252,9 @@ pub(super) fn commit(od: &mut OpenDoc, tab: TabId, sheet: usize, mut d: Drawing,
     if views(&d) > before.map_or(0, views) {
         noshape_model::drawing::mbd::place_model_datums(&mut d, od.doc());
     }
+    if let Some(b) = before {
+        dr::name_parts_of_edit(&od.session, b, &mut d);
+    }
     dr::stamp_sources(&od.session, before, &mut d);
     od.session.edit_tab(tab, description, |c| {
         if let TabContent::Drawing(x) = c {
@@ -461,10 +464,10 @@ fn sheet_json(m: &SheetModel, edges: bool) -> Value {
             }
             if !v.exclude_from_cut.is_empty() {
                 let parts = match &v.kind {
-                    noshape_model::drawing::ViewKind::Section { parent, .. } => noshape_model::drawing::views::view_source(&m.drawing.sheets[m.sheet], *parent).and_then(|(k, _)| m.sources.get(&k)).map(|s| s.parts.clone()).unwrap_or_default(),
+                    noshape_model::drawing::ViewKind::Section { parent, .. } => noshape_model::drawing::views::view_source(&m.drawing.sheets[m.sheet], *parent).and_then(|(k, _)| m.sources.get(&k)).map(|s| s.context.bodies.to_vec()).unwrap_or_default(),
                     _ => Vec::new(),
                 };
-                j["exclude_from_cut"] = v.exclude_from_cut.iter().map(|b| parts.iter().find(|p| p.body.as_ref() == Some(b)).map(|p| json!(p.name)).unwrap_or_else(|| json!(crate::refs::body_id(b)))).collect();
+                j["exclude_from_cut"] = v.exclude_from_cut.iter().map(|b| parts.iter().find(|p| p.id == *b).map_or_else(|| json!(crate::refs::body_id(b)), |p| json!(p.name))).collect();
             }
             // A section line placed on a model point follows it (live 1625).
             if v.cut_anchor.is_some() {
@@ -580,7 +583,12 @@ fn sheet_json(m: &SheetModel, edges: bool) -> Value {
                 j["attached"] = json!(true);
             }
             // Its references that no longer resolve (drawn red-orange, a dot at each lost end).
-            let lost: Vec<usize> = m.built.as_deref().map(|b| b.lost.iter().filter(|(id, _)| *id == a.id).map(|(_, s)| *s as usize).collect()).unwrap_or_default();
+            // A centre mark isn't drawn without its circle.
+            let lost: Vec<usize> = m.built.as_deref().map_or_else(Vec::new, |b| {
+                let undrawn = matches!(a.kind, noshape_model::drawing::AnnotationKind::Centermark { .. }) && !b.resolved.annotations.iter().any(|r| r.id == a.id);
+                let slots = b.lost.iter().filter(|(id, _)| *id == a.id).map(|(_, s)| *s as usize);
+                slots.chain(a.refs.iter().filter(|_| undrawn).map(|r| r.slot as usize)).collect()
+            });
             if !lost.is_empty() {
                 j["lost"] = json!(lost);
             }
@@ -1271,7 +1279,7 @@ fn export(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     use crate::drawing_export::{self as de, DrawingFormat, ExportExtras, ExportSettings};
     let od = ctx.doc(a.opt_str("doc")?)?;
     let tab = drawing_tab(od, a)?;
-    let d = dr::drawing_of(od.doc(), tab).cloned().expect("drawing");
+    let mut d = dr::drawing_of(od.doc(), tab).cloned().expect("drawing");
     let f = a.str("format")?;
     let format = DrawingFormat::ALL.into_iter().find(|x| x.label().eq_ignore_ascii_case(f) || x.ext().eq_ignore_ascii_case(f)).ok_or_else(|| OpError::param("format", "one of the listed formats"))?;
     // The options not given are Export Drawing's remembered ones.
@@ -1327,6 +1335,7 @@ fn export(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     // The sources and views the sheet shows, reused.
     od.prime_drawing_sources(&d);
     let sources = dr::shown_sources(&od.session, &d).0;
+    dr::name_parts(&od.session, &mut d, &sources);
     let name = od.doc().tab(tab).map(|t| t.name.clone()).unwrap_or_else(|| "Drawing".into());
     let info = dr::sheet_info(&od.session, tab);
     let bytes = if format.csv() {
