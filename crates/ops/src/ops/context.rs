@@ -188,7 +188,7 @@ fn context_json(od: &mut OpenDoc, studio: TabId, ps: &PartStudio, c: &AssemblyCo
         "follow_position": "Current assembly position",
         "primary": primary,
         "origin": c.origin.is_some(),
-        "instances": c.bodies.iter().map(|b| json!({ "instance": b.instance, "part": b.part, "hidden": c.hidden.contains(&b.path) })).collect::<Vec<_>>(),
+        "instances": c.parts().map(|(_, b)| json!({ "instance": b.instance, "part": b.part, "hidden": b.hidden || c.hidden.contains(&b.path) })).collect::<Vec<_>>(),
     })
 }
 
