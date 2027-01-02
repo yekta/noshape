@@ -10,7 +10,7 @@ use crate::display::BodyKind;
 use crate::naming::Name;
 use crate::params::{ParamValue, ParamValues};
 use crate::reference::{BodyId, Reference, Role, Source};
-use crate::regen::eval::{EvalCtx, FResult, NamedShape, Profile, SidesBefore, err, kernel_plane, sweep_names};
+use crate::regen::eval::{EvalCtx, FResult, NamedShape, Profile, err, kernel_plane, sweep_names};
 use glam::{DVec2, DVec3};
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
@@ -1338,7 +1338,7 @@ fn loft_sections(ev: &EvalCtx, items: &[ParamValues], query_id: &str, wire: bool
                     Reference::Face(n) => Source::Topo(std::sync::Arc::new(n.clone())),
                     _ => Source::Index(i as u32),
                 };
-                profiles.push(Profile { shape: f, frame, edge_sources, key, from_face: true, was: Default::default() });
+                profiles.push(Profile { shape: f, frame, edge_sources, key, from_face: true });
             }
         }
         // Sheet bodies with a single face.
@@ -1357,7 +1357,7 @@ fn loft_sections(ev: &EvalCtx, items: &[ParamValues], query_id: &str, wire: bool
                     Some(pl) => crate::display::PlaneFrame { origin: pl.origin, x: pl.unit_x(), y: pl.unit_y(), normal: pl.unit_normal() },
                     None => crate::display::PlaneFrame::TOP,
                 };
-                profiles.push(Profile { shape: f, frame, edge_sources, key: Source::Topo(b.faces[0].clone()), from_face: true, was: Default::default() });
+                profiles.push(Profile { shape: f, frame, edge_sources, key: Source::Topo(b.faces[0].clone()), from_face: true });
             }
         }
         // Faces of one profile that make one face together (a ring's region and the disk in its hole: c2-rings-loft's
@@ -1400,8 +1400,7 @@ fn merged_profile(profiles: &[Profile]) -> Option<Profile> {
             sources.iter().find(|(x, _)| k::distance(&mid, x).is_ok_and(|d| d.distance < 1e-7)).map(|(_, s)| s.clone())
         })
         .collect::<Option<Vec<Source>>>()?;
-    let was = SidesBefore::of_all(profiles.iter().map(|p| &p.was));
-    Some(Profile { shape: face, frame: profiles[0].frame, edge_sources, key: profiles[0].key.clone(), from_face: profiles[0].from_face, was })
+    Some(Profile { shape: face, frame: profiles[0].frame, edge_sources, key: profiles[0].key.clone(), from_face: profiles[0].from_face })
 }
 
 /// Two circles in parallel planes whose centres are apart sideways by at least

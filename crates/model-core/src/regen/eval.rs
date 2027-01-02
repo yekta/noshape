@@ -1088,7 +1088,7 @@ impl<'a> EvalCtx<'a> {
                             frame = transform_frame(&frame, m);
                         }
                         let sources = names.iter().map(|n| Source::Topo(n.clone())).collect();
-                        out.push(Profile { shape, frame, edge_sources: sources, key: Source::Topo(Arc::new((*n).clone())), from_face: true, was: SidesBefore::default() });
+                        out.push(Profile { shape, frame, edge_sources: sources, key: Source::Topo(Arc::new((*n).clone())), from_face: true });
                     }
                 }
                 Reference::QueryVariable(name) => out.extend(self.profiles(self.query_variable(name))?),
@@ -1978,61 +1978,6 @@ pub struct Profile {
     /// Identity of the profile (for cap names).
     pub key: Source,
     pub from_face: bool,
-    /// What its sides were named by up to 0.4.127, where that differs.
-    pub was: SidesBefore,
-}
-
-/// The names a region's sides had while an arc its loops run along and back stayed in the profile: a reference saved
-/// then finds the same side, edge or corner.
-#[derive(Clone, Default)]
-pub struct SidesBefore {
-    /// A side that was part of a longer one: its source, and the longer one's.
-    pieces: Vec<(Source, Source)>,
-    /// The sides meeting at a corner of the profile, and the place of its edge among those between the same two: now,
-    /// and then.
-    corners: Vec<[CornerName; 2]>,
-}
-
-type CornerName = (Source, Source, u16);
-
-impl SidesBefore {
-    /// Those of several regions swept as one.
-    pub fn of_all<'a>(all: impl Iterator<Item = &'a SidesBefore>) -> SidesBefore {
-        let mut one = SidesBefore::default();
-        for was in all {
-            one.pieces.extend(was.pieces.iter().cloned());
-            one.corners.extend(was.corners.iter().cloned());
-        }
-        one
-    }
-
-    /// `names` with the pieces of a longer side named as what it was split into, and the edges' and corners' names of
-    /// then leading to those of now.
-    pub fn rename(&self, ev: &EvalCtx, key: &Source, mut names: Vec<Name>) -> Vec<Name> {
-        let feature = ev.feature;
-        let side = |s: &Source| Arc::new(TopoName::Face { feature, role: Role::Side(s.clone()) });
-        let now = |s: &Source| match self.pieces.iter().position(|(p, _)| p == s) {
-            Some(i) => Arc::new(TopoName::Split { parent: side(&self.pieces[i].1), by: feature, ordinal: i as u16 }),
-            None => side(s),
-        };
-        for (piece, _) in &self.pieces {
-            let was = side(piece);
-            names.iter_mut().filter(|n| **n == was).for_each(|n| *n = now(piece));
-        }
-        let caps = [Role::CapStart(Some(key.clone())), Role::CapEnd(Some(key.clone()))].map(|role| Arc::new(TopoName::Face { feature, role }));
-        let mut led = Vec::new();
-        for [to, from] in &self.corners {
-            let (a, b) = (now(&to.0), now(&to.1));
-            let (c, d) = (side(&from.0), side(&from.1));
-            led.push((TopoName::edge(c.clone(), d.clone(), from.2), TopoName::edge(a.clone(), b.clone(), to.2)));
-            for cap in &caps {
-                let corner = |x: &Name, y: &Name, ordinal: u16| TopoName::vertex(vec![cap.clone(), x.clone(), y.clone()], ordinal);
-                led.push((corner(&c, &d, from.2), corner(&a, &b, to.2)));
-            }
-        }
-        ev.aliases.lock().extend(led.into_iter().map(|(from, to)| (Arc::new(from), Arc::new(to))));
-        names
-    }
 }
 
 /// Kernel plane whose local 2D coordinates match `f.to_world`. For a
@@ -2111,33 +2056,6 @@ pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::R
         return Err(FeatureError::new(format!("{KERNEL_FAILURE}a selected region encloses no area")));
     }
     let plane = kernel_plane(&s.frame);
-    let loops = side_loops(s, region, join_arcs, true);
-    let (sources_in, was) = side_sources(s, region, join_arcs, &loops);
-    let mut segments = loops.iter().map(|lp| lp.iter().map(|(sg, _)| to_segment(sg)).collect::<Vec<k::Segment2d>>());
-    let outer = segments.next().unwrap_or_default();
-    let holes: Vec<Vec<k::Segment2d>> = segments.collect();
-    let tracked = k::make_face_2d_tracked(&plane, &outer, &holes)?;
-    let n_edges = tracked.shape.count(ShapeType::Edge);
-    let mut edge_sources = vec![Source::Index(0); n_edges];
-    for (i, &e) in tracked.segment_edges.iter().enumerate() {
-        if let (Some(slot), Some(src)) = (edge_sources.get_mut(e as usize), sources_in.get(i)) {
-            *slot = src.clone();
-        }
-    }
-    for (i, s2) in edge_sources.iter_mut().enumerate() {
-        if matches!(s2, Source::Index(_)) {
-            *s2 = Source::Index(i as u32);
-        }
-    }
-    Ok(Profile { shape: tracked.shape, frame: s.frame, edge_sources, key, from_face: false, was })
-}
-
-/// A loop's sides: each one's curve and sketch entity.
-type SideLoop = Vec<(noshape_sketch::regions::ProfileSegment, u32)>;
-
-/// The sides of a region's loops, the outer one first. `cut`: without the arcs they run along and back (not: as up to
-/// 0.4.127).
-fn side_loops(s: &SketchResult, region: &noshape_sketch::regions::Region, join_arcs: bool, cut: bool) -> Vec<SideLoop> {
     // Merge consecutive arcs of the same circle entity (a full circle split at
     // a seam becomes one edge, so a hole is one cylindrical face).
     let merge = |lp: &noshape_sketch::regions::ProfileLoop| -> Vec<(noshape_sketch::regions::ProfileSegment, u32)> {
@@ -2173,7 +2091,7 @@ fn side_loops(s: &SketchResult, region: &noshape_sketch::regions::Region, join_a
             (b0 - a).length() < 1e-12 && d0.perp_dot(d).abs() < 1e-9 && d0.dot(d) > 0.0 && (e0 == e || alone(a, e0, e) || one_line(a0, b)) && !twice(a)
         };
         // (An arc run along and back stays apart from its neighbours on the circle: [`split_slits`] cuts the loop there.)
-        let slits: std::collections::HashSet<usize> = if cut { lp.slits().into_iter().flat_map(|(i, j)| [i, j]).collect() } else { Default::default() };
+        let slits: std::collections::HashSet<usize> = lp.slits().into_iter().flat_map(|(i, j)| [i, j]).collect();
         for (at, (seg, src)) in lp.segments.iter().zip(lp.sources.iter()).enumerate() {
             let in_slit = slits.contains(&at) || at > 0 && slits.contains(&(at - 1));
             // (Arcs of other entities on one circle too, whatever else of the sketch meets them at the joint: live joins
@@ -2267,8 +2185,8 @@ fn side_loops(s: &SketchResult, region: &noshape_sketch::regions::Region, join_a
     // (A hole of no area, a curve inside the region run along and back, is no hole: live's tool has no slit there
     // (c2-sm-louver's Extrude 3).)
     let bb = region.outer.bbox();
-    let mut holes_m: Vec<_> = region.holes.iter().map(merge).flat_map(|lp| split_slits(lp, cut)).filter(|h| !h.is_empty() && area(h).abs() > 1e-9 * (bb.max - bb.min).length_squared()).collect();
-    let pieces = split_slits(outer_m.clone(), cut);
+    let mut holes_m: Vec<_> = region.holes.iter().map(merge).flat_map(split_slits).filter(|h| !h.is_empty() && area(h).abs() > 1e-9 * (bb.max - bb.min).length_squared()).collect();
+    let pieces = split_slits(outer_m.clone());
     if pieces.len() > 1 || pieces.first().is_some_and(|p| p.len() != outer_m.len()) {
         let mut pieces: Vec<_> = pieces.into_iter().filter(|p| !p.is_empty()).collect();
         pieces.sort_by(|a, b| area(b).abs().total_cmp(&area(a).abs()));
@@ -2278,122 +2196,31 @@ fn side_loops(s: &SketchResult, region: &noshape_sketch::regions::Region, join_a
             holes_m.extend(it);
         }
     }
-    std::iter::once(outer_m).chain(holes_m).collect()
-}
-
-/// Each side's source, in the order of `loops`, and the names of then. The sides are counted per entity; a region an
-/// arc run along and back was cut out of keeps the numbers it had before that.
-fn side_sources(s: &SketchResult, region: &noshape_sketch::regions::Region, join_arcs: bool, loops: &[SideLoop]) -> (Vec<Source>, SidesBefore) {
-    let source = |entity: u32, segment: u16| Source::Sketch { sketch: s.feature, entity, segment };
-    let count = |regions: &[SideLoop]| -> Vec<Source> {
-        let mut count: BTreeMap<u32, u16> = BTreeMap::new();
-        regions.iter().flatten().map(|(_, e)| {
+    let outer: Vec<k::Segment2d> = outer_m.iter().map(|(sg, _)| to_segment(sg)).collect();
+    let holes: Vec<Vec<k::Segment2d>> = holes_m.iter().map(|h| h.iter().map(|(sg, _)| to_segment(sg)).collect()).collect();
+    let tracked = k::make_face_2d_tracked(&plane, &outer, &holes)?;
+    let mut sources_in: Vec<Source> = Vec::new();
+    let mut count: BTreeMap<u32, u16> = BTreeMap::new();
+    for lp in std::iter::once(&outer_m).chain(holes_m.iter()) {
+        for (_, e) in lp {
             let c = count.entry(*e).or_insert(0);
+            sources_in.push(Source::Sketch { sketch: s.feature, entity: *e, segment: *c });
             *c += 1;
-            source(*e, *c - 1)
-        }).collect()
-    };
-    let arc_slit = |r: &noshape_sketch::regions::Region| std::iter::once(&r.outer).chain(&r.holes).any(|lp| lp.slits().iter().any(|&(i, _)| !matches!(lp.segments[i], noshape_sketch::regions::ProfileSegment::Line { .. })));
-    if region.before.is_empty() && !arc_slit(region) {
-        return (count(loops), SidesBefore::default());
-    }
-    let before = if region.before.is_empty() { std::slice::from_ref(region) } else { &region.before };
-    // (Regions not united then were each counted on their own.)
-    let mut old_loops: Vec<SideLoop> = Vec::new();
-    let mut old: Vec<Source> = Vec::new();
-    for r in before {
-        let of = side_loops(s, r, join_arcs, false);
-        old.extend(count(&of));
-        old_loops.extend(of);
-    }
-    let old_sides: Vec<&(noshape_sketch::regions::ProfileSegment, u32)> = old_loops.iter().flatten().collect();
-    let mut next: BTreeMap<u32, u16> = BTreeMap::new();
-    for src in &old {
-        if let Source::Sketch { entity, segment, .. } = src {
-            let n = next.entry(*entity).or_insert(0);
-            *n = (*n).max(segment + 1);
         }
     }
-    let mut was = SidesBefore::default();
-    let mut sources: Vec<Source> = Vec::new();
-    for (sg, e) in loops.iter().flatten() {
-        let same = old_sides.iter().position(|(o, oe)| oe == e && same_piece(sg, o)).map(|i| &old[i]);
-        if let Some(src) = same.filter(|src| !sources.contains(src)) {
-            sources.push(src.clone());
-            continue;
-        }
-        let n = next.entry(*e).or_insert(0);
-        let fresh = source(*e, *n);
-        *n += 1;
-        let longer = (0..old_sides.len()).filter(|&i| lies_on(sg, &old_sides[i].0)).min_by(|&a, &b| run(&old_sides[a].0).total_cmp(&run(&old_sides[b].0)));
-        if let Some(i) = longer {
-            was.pieces.push((fresh.clone(), old[i].clone()));
-        }
-        sources.push(fresh);
-    }
-    let (now, then) = (corners(s, loops, &sources), corners(s, &old_loops, &old));
-    for (p, to) in &now {
-        let Some((_, from)) = then.iter().find(|(q, _)| (*p - *q).length() < 1e-9) else { continue };
-        if to != from {
-            was.corners.push([to.clone(), from.clone()]);
+    let n_edges = tracked.shape.count(ShapeType::Edge);
+    let mut edge_sources = vec![Source::Index(0); n_edges];
+    for (i, &e) in tracked.segment_edges.iter().enumerate() {
+        if let (Some(slot), Some(src)) = (edge_sources.get_mut(e as usize), sources_in.get(i)) {
+            *slot = src.clone();
         }
     }
-    (sources, was)
-}
-
-/// Each corner of the loops, the sources of the two sides meeting there, and its place among the corners between the
-/// same two (ordered as [`crate::naming::name_edges`] orders a sweep's edges).
-fn corners(s: &SketchResult, loops: &[SideLoop], sources: &[Source]) -> Vec<(DVec2, CornerName)> {
-    let mut found: Vec<(DVec2, (Source, Source))> = Vec::new();
-    let mut at = 0;
-    for lp in loops.iter() {
-        let own = &sources[at..at + lp.len()];
-        at += lp.len();
-        for i in (0..lp.len()).filter(|_| lp.len() > 1) {
-            let (a, b) = (own[(i + lp.len() - 1) % lp.len()].clone(), own[i].clone());
-            found.push((lp[i].0.start(), if b < a { (b, a) } else { (a, b) }));
+    for (i, s2) in edge_sources.iter_mut().enumerate() {
+        if matches!(s2, Source::Index(_)) {
+            *s2 = Source::Index(i as u32);
         }
     }
-    let key = |p: DVec2| s.frame.to_world(p).to_array().map(|x| (x * 1e9).round() as i64);
-    found.iter().map(|(p, pair)| {
-        let before = found.iter().filter(|(q, other)| other == pair && key(*q) < key(*p)).count();
-        (*p, (pair.0.clone(), pair.1.clone(), before as u16))
-    }).collect()
-}
-
-/// Whether two curves are one, run either way.
-fn same_piece(a: &noshape_sketch::regions::ProfileSegment, b: &noshape_sketch::regions::ProfileSegment) -> bool {
-    let near = |p: DVec2, q: DVec2| (p - q).length() < 1e-9;
-    near(a.point_at(0.5), b.point_at(0.5)) && (near(a.start(), b.start()) && near(a.end(), b.end()) || near(a.start(), b.end()) && near(a.end(), b.start()))
-}
-
-/// How long a line or arc is.
-fn run(sg: &noshape_sketch::regions::ProfileSegment) -> f64 {
-    use noshape_sketch::regions::ProfileSegment as P;
-    match sg {
-        P::Line { a, b } => (*b - *a).length(),
-        P::Arc { radius, start_angle, end_angle, .. } => radius * (end_angle - start_angle).abs(),
-        _ => f64::INFINITY,
-    }
-}
-
-/// Whether line or arc `a` is a piece of `b`.
-fn lies_on(a: &noshape_sketch::regions::ProfileSegment, b: &noshape_sketch::regions::ProfileSegment) -> bool {
-    use noshape_sketch::regions::ProfileSegment as P;
-    let on = |p: DVec2| match b {
-        P::Line { a: from, b: to } => {
-            let d = *to - *from;
-            let t = (p - *from).dot(d) / d.length_squared();
-            (-1e-9..=1.0 + 1e-9).contains(&t) && (p - *from - d * t).length() < 1e-9
-        }
-        P::Arc { center, radius, start_angle, end_angle, .. } => {
-            let (lo, hi) = (start_angle.min(*end_angle), start_angle.max(*end_angle));
-            let turn = ((p - *center).to_angle() - lo + 1e-7).rem_euclid(std::f64::consts::TAU);
-            ((p - *center).length() - radius).abs() < 1e-9 && turn <= hi - lo + 2e-7
-        }
-        _ => false,
-    };
-    std::mem::discriminant(a) == std::mem::discriminant(b) && [0.0, 0.5, 1.0].into_iter().all(|t| on(a.point_at(t)))
+    Ok(Profile { shape: tracked.shape, frame: s.frame, edge_sources, key, from_face: false })
 }
 
 /// A loop of one entity's two arcs (a circle's or an ellipse's halves) as the one whole curve: one edge, so one side
@@ -2425,15 +2252,15 @@ fn whole_closed(mut out: Vec<(noshape_sketch::regions::ProfileSegment, u32)>) ->
     out
 }
 
-/// A loop cut at each line (`arcs`: and arc) it runs along and back along (a slit): the pieces between, each a loop.
-fn split_slits(lp: SideLoop, arcs: bool) -> Vec<SideLoop> {
+/// A loop cut at each line or arc it runs along and back along (a slit): the pieces between, each a loop.
+fn split_slits(lp: Vec<(noshape_sketch::regions::ProfileSegment, u32)>) -> Vec<Vec<(noshape_sketch::regions::ProfileSegment, u32)>> {
     let n = lp.len();
     for i in 0..n {
         for j in i + 1..n {
-            if lp[i].1 == lp[j].1 && lp[i].0.runs_back(&lp[j].0) && (arcs || matches!(lp[i].0, noshape_sketch::regions::ProfileSegment::Line { .. })) {
+            if lp[i].1 == lp[j].1 && lp[i].0.runs_back(&lp[j].0) {
                 let a: Vec<_> = lp[i + 1..j].to_vec();
                 let b: Vec<_> = lp[j + 1..].iter().chain(lp[..i].iter()).cloned().collect();
-                return split_slits(a, arcs).into_iter().chain(split_slits(b, arcs)).filter(|p| !p.is_empty()).map(whole_closed).collect();
+                return split_slits(a).into_iter().chain(split_slits(b)).filter(|p| !p.is_empty()).map(whole_closed).collect();
             }
         }
     }
@@ -2588,7 +2415,7 @@ pub fn sweep_names(ev: &EvalCtx, profile: &Profile, res: &k::OpResult, start_cap
             }
     }
     let empty = ShapeNames::default();
-    profile.was.rename(ev, &profile.key, ev.name_result(&[&empty], &res.history, &res.shape, &roles, None))
+    ev.name_result(&[&empty], &res.history, &res.shape, &roles, None)
 }
 
 /// Whether a unify merged anything: faces, or edges only (a hole's loop in pieces across a seam made whole; not in a
@@ -2807,7 +2634,7 @@ mod region_area_tests {
     fn region(points: &[DVec2]) -> Region {
         let segments: Vec<ProfileSegment> = points.iter().zip(points.iter().cycle().skip(1)).map(|(&a, &b)| ProfileSegment::Line { a, b }).collect();
         let sources = (0..segments.len()).map(|i| SegmentSource { entity: EntityId(i as u32), forward: true }).collect();
-        Region { id: RegionId { boundary: Vec::new(), ordinal: 0 }, outer: ProfileLoop { segments, sources }, holes: Vec::new(), joined: Vec::new(), before: Vec::new() }
+        Region { id: RegionId { boundary: Vec::new(), ordinal: 0 }, outer: ProfileLoop { segments, sources }, holes: Vec::new(), joined: Vec::new() }
     }
 
     /// A hole of no area (c2-sm-louver's Extrude 3: a text glyph's contour along an arc and back, no slit in live's
