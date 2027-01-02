@@ -9,6 +9,7 @@
 
 pub use noshape_model_data::drawing::rotate2;
 use super::occurrences::{numbered_id, occurrence_id};
+use super::on_lines;
 use super::{BrokenOut, Crop, Drawing, DrawingView, PointRef, Projection, Sheet, Simplification, ViewId, ViewKind, ViewOrientation};
 use crate::assembly::eval::{AssemblyEvaluator, AssemblyResult, SolveOptions};
 use crate::configuration::ConfigValues;
@@ -324,6 +325,15 @@ pub fn referenced_sources(drawing: &Drawing) -> Vec<SourceKey> {
         }
     }
     out
+}
+
+/// Whether a view of `before` may show something else in `after`, wherever it lies on the sheet.
+pub fn show_something_else(before: &Drawing, after: &Drawing) -> bool {
+    if (&before.sources_at, &before.added_sources) != (&after.sources_at, &after.added_sources) {
+        return true;
+    }
+    let same = |v: &DrawingView, w: &DrawingView| v == w || DrawingView { position: w.position, ..v.clone() } == *w;
+    before.sheets.iter().any(|s| after.sheets.iter().filter(|t| t.uid == s.uid).any(|t| s.views.iter().any(|v| t.view(v.id).is_some_and(|w| !same(v, w)))))
 }
 
 /// The source a BOM, cut list or hole table reads: its view's, at a cut
@@ -1465,6 +1475,8 @@ pub struct ViewGeometry {
     pub edges: Vec<ViewEdge>,
     pub model_edges: Vec<ModelEdge>,
     pub snaps: Vec<Snap>,
+    /// The planes that cut the view's parts (model coordinates): a point and the normal of each.
+    pub cut_planes: Vec<(DVec3, DVec3)>,
     /// Closed boundary loops (as segment soups) of section cut faces.
     pub section_segments: Vec<[[f64; 2]; 2]>,
     /// A section through several parts: where each part's `section_segments` end, in the parts' order (live hatches
@@ -2210,6 +2222,8 @@ pub fn resolve_point(ctx: &Context, frame: &ViewFrame, r: &PointRef) -> Option<(
             }
         }
         PointRef::Midpoint { .. } | PointRef::Quadrant { .. } | PointRef::Intersection { .. } | PointRef::Thread { .. } => resolve_point3(ctx, r).map(|(p, _)| (frame.project(p), None)),
+        // (They are of a view with its cut: `resolve_in_view`.)
+        PointRef::Cut { .. } | PointRef::OnLine { .. } => None,
     }
 }
 
@@ -2256,6 +2270,7 @@ fn quadrant_of(c: [f64; 2], radius: f64, k: u8) -> [f64; 2] {
 /// Model position of a point reference (and, for circle centers, the radius).
 pub fn resolve_point3(ctx: &Context, r: &PointRef) -> Option<(DVec3, Option<f64>)> {
     match r {
+        PointRef::Cut { .. } | PointRef::OnLine { .. } => None,
         PointRef::Vertex { body, name } => Some((vertex_point(ctx.body(body)?, name, None)?, None)),
         // Quadrants resolve to the circle (center, radius); views offset them.
         PointRef::Center { body, name } | PointRef::Quadrant { body, name, .. } => {
@@ -2309,6 +2324,9 @@ pub fn resolve_in_view(ctx: &Context, g: &ViewGeometry, r: &PointRef) -> Option<
     if let PointRef::Thread { .. } = r {
         let map = |p: DVec3| g.aligned.as_ref().map_or(p, |m| m.map(p));
         return Some((thread_point(ctx, &frame, r, &map)?, None));
+    }
+    if let PointRef::Cut { .. } | PointRef::OnLine { .. } = r {
+        return Some((on_lines::resolve(ctx, g, r)?, None));
     }
     let (p, radius) = resolve_point3(ctx, r)?;
     let p = match &g.aligned {
@@ -3876,6 +3894,10 @@ fn section_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, frame: &Vi
         drop_closing_lines(&mut g.edges, frame.project(p0), frame.project(p0 + along * length), tol.max(1e-9) * 10.0);
     }
     g.cut_shapes = pbs.iter().map(|p| (p.body.id.clone(), p.shape.clone())).collect();
+    g.cut_planes = cut_legs(parent, &cut.points);
+    if let Some((first, of)) = pre {
+        g.cut_planes.extend(cut_legs(of, &first.points));
+    }
     if g.error.is_none() {
         g.error = error;
     }
@@ -3919,6 +3941,12 @@ fn section_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, frame: &Vi
     g
 }
 
+/// The planes of a cutting line drawn in view `parent`, leg by leg.
+fn cut_legs(parent: &ViewFrame, points: &[[f64; 2]]) -> Vec<(DVec3, DVec3)> {
+    let leg = |w: &[[f64; 2]]| (parent.lift(w[0]), parent.lift([w[1][0] - w[0][0], w[1][1] - w[0][1]]).normalize_or_zero().cross(parent.dir));
+    points.windows(2).map(leg).collect()
+}
+
 /// A base view of a named view with section planes (live 3121-3127): the
 /// bodies cut as the Part Studio's Section view shows them (the material
 /// on the far side of every plane removed), the cut faces facing the
@@ -3953,6 +3981,7 @@ fn named_section_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, fram
     let (pbs, faces, error) = cut_pieces_with(pieces, &tool, &facing);
     // Exact HLR on cut solids (see section_geometry).
     let mut g = project_bodies(id, &pbs, frame, true, &|_, _| true);
+    g.cut_planes = planes.iter().map(|q| (normal(q) * q[3], normal(q))).collect();
     g.cut_shapes = pbs.iter().map(|p| (p.body.id.clone(), p.shape.clone())).collect();
     if g.error.is_none() {
         g.error = error;
@@ -4093,6 +4122,7 @@ fn aligned_section_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, fr
         g.error = error.or(err2);
     }
     g.section_segments = section_segments_of(&faces, frame);
+    g.cut_planes = cut_legs(parent, &cut.points[..3]);
     drop_fold_seam(&mut g, frame.project(axis_origin), frame.project(axis_origin + parent.dir), diag);
     g.center_on(&bodies, frame);
     g.aligned = Some(map);
@@ -4271,6 +4301,7 @@ fn broken_out_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, view: &
     // Exact HLR on cut solids (see `section_geometry`).
     let mut g = project_bodies(id, &pbs, frame, true, &keep);
     g.cut_shapes = pbs.iter().map(|p| (p.body.id.clone(), p.shape.clone())).collect();
+    g.cut_planes = regions.iter().map(|(_, floor, f)| (f.dir * *floor, f.dir)).collect();
     if g.error.is_none() {
         g.error = error.or(err2);
     }
@@ -4397,6 +4428,7 @@ fn detail_geometry(id: ViewId, parent: &ViewGeometry, center: [f64; 2], radius: 
     g.section_segments = parent.section_segments.clone();
     g.section_part_ends = parent.section_part_ends.clone();
     g.section_part_bodies = parent.section_part_bodies.clone();
+    g.cut_planes = parent.cut_planes.clone();
     for a in &parent.axes {
         for piece in clip(&[a[0], a[1]]) {
             if piece.len() >= 2 {

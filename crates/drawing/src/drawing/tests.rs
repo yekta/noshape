@@ -1274,7 +1274,7 @@ fn broken_out_section_exposes_interior() {
     // Its depth point gone after an update (help V29): the profile is drawn
     // red, the stored depth still cuts.
     let mut lost = back;
-    let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut lost;
+    let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut lost else { unreachable!() };
     body.index += 1000;
     drawing.sheets[0].view_mut(ViewId(1)).unwrap().broken_out[0].depth_ref = Some(lost);
     let cache = ViewCache::new();
@@ -1830,7 +1830,7 @@ fn aligned_section_dimensions_are_associative() {
     // Its second end on a body that is gone: dangling, that slot lost (help
     // D40: a red grip there).
     let mut gone = sb.point.clone().unwrap();
-    let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut gone;
+    let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut gone else { unreachable!() };
     body.index += 1000;
     drawing.sheets[0].annotations.iter_mut().find(|a| a.id == aid).unwrap().refs[1].point = gone;
     let built = render_sheet(&drawing, 0, &sources, &cache, false).unwrap();
@@ -2468,7 +2468,7 @@ fn ordinate_group_with_a_lost_point_is_red_as_a_whole() {
     let lost = match snaps[2].point.clone().unwrap() {
         PointRef::Vertex { name, .. } | PointRef::Center { name, .. } | PointRef::Midpoint { name, .. } | PointRef::Quadrant { name, .. } | PointRef::Intersection { name, .. } => PointRef::Vertex { body: crate::BodyId { feature: crate::reference::FeatureId(u64::MAX - 7), index: 0 }, name },
 
-        PointRef::Thread { .. } => unreachable!(),
+        PointRef::Thread { .. } | PointRef::Cut { .. } | PointRef::OnLine { .. } => unreachable!(),
     };
     let id = drawing.sheets[0].next_annotation_id();
     drawing.sheets[0].annotations.push(Annotation {
@@ -3156,7 +3156,7 @@ fn gdt_leader_to_a_lost_point_turns_red() {
     assert!(ok.lost.is_empty() && !red(&ok), "{:?}", ok.lost);
     // A reference to a body that isn't there: lost.
     let mut gone = r;
-    let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut gone;
+    let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut gone else { unreachable!() };
     body.index += 1000;
     drawing.sheets[0].annotations.last_mut().unwrap().refs = vec![AnnotationRef { slot: 100, point: gone }];
     let bad = render_sheet(&drawing, 0, &sources, &cache, false).unwrap();
@@ -3184,7 +3184,7 @@ fn section_line_follows_its_point() {
     assert!(!moved.sheets[0].view(id).unwrap().cut_lost);
     // A point that isn't there: red.
     let mut gone = r;
-    let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut gone;
+    let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut gone else { unreachable!() };
     body.index += 1000;
     drawing.sheets[0].view_mut(id).unwrap().cut_anchor = Some((gone, p));
     let built = render_sheet(&drawing, 0, &sources, &cache, false).unwrap();

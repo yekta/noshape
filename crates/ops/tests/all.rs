@@ -12,6 +12,7 @@ mod crop_fixtures;
 mod deep_names;
 mod derived_mirror;
 mod drawing_drawn_by;
+mod drawing_numbers;
 mod drawing_parts;
 mod drawing_stale;
 mod dx_perf;

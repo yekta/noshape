@@ -3342,7 +3342,7 @@ fn a_lost_diameters_dot_sits_at_the_circles_centre(cx: &mut TestAppContext) {
             let view = e.drawing.sheets[e.sheet].views.iter().find(|v| matches!(v.kind, ViewKind::Base { .. })).map(|v| v.id).expect("a base view");
             let g = e.geoms.get(&view).cloned().expect("geometry");
             let mut gone = g.snaps.iter().find_map(|s| s.point.clone()).expect("a snap point");
-            let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut gone;
+            let (PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. }) = &mut gone else { unreachable!() };
             body.index += 1000;
             let center = [(g.min[0] + g.max[0]) / 2.0, (g.min[1] + g.max[1]) / 2.0];
             let sheet = e.sheet;

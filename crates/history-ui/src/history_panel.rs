@@ -1045,6 +1045,23 @@ pub fn stale_drawings(session: &crate::session::Session) -> Vec<(TabId, String)>
         .collect()
 }
 
+/// The views of drawings `tabs` are made from the document as it is now; `found`: what their numbers hold.
+fn update_drawings(doc: &Entity<DocModel>, tabs: &[TabId], mut found: HashMap<TabId, Vec<noshape_model::drawing::on_lines::Held>>, cx: &mut App) {
+    doc.update(cx, |d, cx| {
+        let Ok(head) = d.session.head() else { return };
+        d.edit_document("Update drawings", cx, |doc| {
+            for t in tabs {
+                if let Some(TabContent::Drawing(dr)) = doc.tab_mut(*t).map(|t| &mut t.content) {
+                    let before = dr.clone();
+                    noshape_model::drawing::on_lines::hold(dr, found.remove(t).unwrap_or_default());
+                    dr.made_from(Some(head.to_string()));
+                    noshape_model::drawing::occurrences::keep_numbered(&before, dr, None);
+                }
+            }
+        });
+    });
+}
+
 /// Live dialog-create-version: the yellow "These drawings should be
 /// updated before creating a version:" box, its drawing-update button
 /// (tooltip "Update drawings.", updating them all) and the drawings' names.
@@ -1085,19 +1102,27 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
         .child(crate::assets::icon("drawing-update", 20., cx))
         .on_click(move |_, window, cx| {
             let tabs: Vec<TabId> = stale.borrow().iter().map(|(t, _)| *t).collect();
-            doc.update(cx, |d, cx| {
-                let Ok(head) = d.session.head() else { return };
-                d.edit_document("Update drawings", cx, |doc| {
-                    for t in &tabs {
-                        if let Some(TabContent::Drawing(dr)) = doc.tab_mut(*t).map(|t| &mut t.content) {
-                            let before = dr.clone();
-                            dr.made_from(Some(head.to_string()));
-                            noshape_model::drawing::occurrences::keep_numbered(&before, dr, None);
-                        }
-                    }
-                });
-            });
-            *stale.borrow_mut() = stale_drawings(&doc.read(cx).session);
+            // Their numbers first get hold of what they were placed on, in the views as they are.
+            let d = doc.read(cx);
+            let to_hold = |t: &TabId| noshape_ops::drawing::numbers_to_hold(&d.session, noshape_ops::drawing::drawing_of(&d.session.doc, *t)?, Default::default());
+            let find: Vec<_> = tabs.iter().filter_map(|t| Some((*t, to_hold(t)?))).collect();
+            if find.is_empty() {
+                update_drawings(&doc, &tabs, HashMap::new(), cx);
+                *stale.borrow_mut() = stale_drawings(&doc.read(cx).session);
+            } else {
+                let (doc, stale, handle) = (doc.clone(), stale.clone(), window.window_handle());
+                cx.spawn(async move |cx| {
+                    let found = cx.background_spawn(async move { find.into_iter().map(|(t, find)| (t, find())).collect() }).await;
+                    handle
+                        .update(cx, |_, window, cx| {
+                            update_drawings(&doc, &tabs, found, cx);
+                            *stale.borrow_mut() = stale_drawings(&doc.read(cx).session);
+                            window.refresh();
+                        })
+                        .ok();
+                })
+                .detach();
+            }
             // Live: the button goes with its box and the focus falls to the page (the Name field is left).
             window.blur(cx);
             crate::ui_script::release_focus_to_page();

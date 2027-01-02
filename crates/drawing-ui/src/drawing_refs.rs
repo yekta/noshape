@@ -291,6 +291,10 @@ impl DrawingEditor {
     /// Update all / Update selected: no message; the panel stays open and
     /// lists what is still behind (live 297, assembly 606–607).
     fn apply_ref_manager(&mut self, cx: &mut Context<Self>) {
+        self.after_holding(cx, Self::move_references);
+    }
+
+    fn move_references(&mut self, cx: &mut Context<Self>) {
         let Some(m) = self.ref_manager.take() else { return };
         for (i, d) in m.docs.iter().enumerate() {
             if m.tab == 1 && !m.checked.contains(&i) {

@@ -254,6 +254,7 @@ pub(super) fn commit(od: &mut OpenDoc, tab: TabId, sheet: usize, mut d: Drawing,
     }
     if let Some(b) = before {
         dr::name_parts_of_edit(&od.session, b, &mut d);
+        dr::hold_numbers_of_edit(&od.session, b, &mut d);
     }
     dr::stamp_sources(&od.session, before, &mut d);
     od.session.edit_tab(tab, description, |c| {
@@ -1336,6 +1337,10 @@ fn export(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     od.prime_drawing_sources(&d);
     let sources = dr::shown_sources(&od.session, &d).0;
     dr::name_parts(&od.session, &mut d, &sources);
+    if !format.csv() {
+        let waiting = noshape_model::drawing::on_lines::sheets_to_hold(&d).into_iter().filter(|i| sheets.contains(i)).collect::<Vec<_>>();
+        dr::hold_numbers(&mut d, &waiting, &sources);
+    }
     let name = od.doc().tab(tab).map(|t| t.name.clone()).unwrap_or_else(|| "Drawing".into());
     let info = dr::sheet_info(&od.session, tab);
     let bytes = if format.csv() {

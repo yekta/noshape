@@ -8,10 +8,11 @@ use super::cad_layers::{CadLayer, CadTextStyle};
 use super::font;
 use super::format::{self, DimText};
 use super::sheet::{Anchor, AnnotationEnv, Fill2, LineStyle, Polyline2, SheetGeometry, Text2};
+use super::on_lines;
 use super::tables::{self, TableLayout};
 use super::views::{self, Sources, ViewCache, ViewGeometry, dist_to_segment, resolve_in_view, rotate2};
 use super::sheet::LayerSpan;
-use super::{Annotation, AnnotationKind, BreakStyle, Drawing, RenderStyle, Sheet, SheetLayer, TableKind, ViewId, ViewKind};
+use super::{Annotation, AnnotationKind, BreakStyle, Drawing, PointRef, RenderStyle, Sheet, SheetLayer, TableKind, ViewId, ViewKind};
 use noshape_kernel::EdgeClass;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -719,6 +720,12 @@ fn measured_part<'a>(sheet: &'a Sheet, callout: &Annotation) -> Option<&'a crate
     dimension.refs.iter().find(|r| r.slot == slot).map(|r| r.point.body())
 }
 
+/// The end of an angle's leg from `v` through `to`, an end of its line whose other end is `near`.
+fn leg_end(v: [f64; 2], near: [f64; 2], to: [f64; 2]) -> [f64; 2] {
+    let d = [to[0] - near[0], to[1] - near[1]];
+    if (to[0] - v[0]) * d[0] + (to[1] - v[1]) * d[1] > 1e-12 { to } else { [v[0] + d[0], v[1] + d[1]] }
+}
+
 /// Resolve associative annotation inputs against current model geometry.
 pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<ViewId, Arc<ViewGeometry>>, sources: &Sources) -> (Sheet, Vec<u64>, Vec<(u64, u8)>) {
     let _ = drawing;
@@ -741,6 +748,16 @@ pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<Vie
         {
             dangling.push(a.id);
             lost.push((a.id, 0));
+        }
+        // A number on a point nothing holds: of a line the view no longer draws there, it is lost.
+        if on_lines::is_unheld(a)
+            && let Some(geo) = a.kind.view().and_then(|v| views.get(&v)).filter(|g| g.frame.is_some())
+        {
+            let adrift = on_lines::adrift(geo, views::view_rotation(sheet, geo.id), a, &sheet.annotations);
+            if !adrift.is_empty() {
+                dangling.push(a.id);
+                lost.extend(adrift.into_iter().map(|slot| (a.id, slot)));
+            }
         }
         if a.refs.is_empty() {
             continue;
@@ -784,7 +801,14 @@ pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<Vie
         let mut ok = true;
         // A max / min dimension's straight edge (slots 2, 3).
         let mut edge: [Option<[f64; 2]>; 2] = [None, None];
+        // The near ends of an angle's legs (slots 3, 4).
+        let mut near: [Option<[f64; 2]>; 2] = [None, None];
+        let ends = |k: &AnnotationKind| if let AnnotationKind::LinearDimension { a, b, .. } = k { Some((*a, *b)) } else { None };
+        let was = ends(&a.kind);
         for r in &a.refs {
+            if matches!(r.point, PointRef::OnLine { at: None, .. }) {
+                continue;
+            }
             let Some((p, radius)) = resolve_in_view(&ctx, geo, &r.point) else {
                 ok = false;
                 lost.push((a.id, r.slot));
@@ -810,6 +834,7 @@ pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<Vie
                 (AnnotationKind::AngularDimension { vertex, .. }, 0) => *vertex = p,
                 (AnnotationKind::AngularDimension { a: pa, .. }, 1) => *pa = p,
                 (AnnotationKind::AngularDimension { b: pb, .. }, 2) => *pb = p,
+                (AnnotationKind::AngularDimension { .. }, k @ (3 | 4)) => near[k as usize - 3] = Some(p),
                 (AnnotationKind::Centermark { center, size, .. }, 0) => {
                     *center = p;
                     if let Some(r) = radius {
@@ -889,7 +914,39 @@ pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<Vie
             *pb = foot_on_line(*pa, e0, e1);
             *b_edge = Some([e0, e1]);
         }
-        if !ok {
+        for r in a.refs.iter().filter(|r| matches!(r.point, PointRef::OnLine { at: None, .. })) {
+            let AnnotationKind::LinearDimension { a: pa, b: pb, .. } = &mut a.kind else { continue };
+            let (end, from) = if r.slot == 0 { (pa, *pb) } else { (pb, *pa) };
+            match on_lines::foot(&ctx, geo, &r.point, from) {
+                Some(p) => *end = p,
+                None => {
+                    ok = false;
+                    lost.push((a.id, r.slot));
+                }
+            }
+        }
+        if let ([Some(n1), Some(n2)], AnnotationKind::AngularDimension { vertex, a: pa, b: pb, .. }) = (near, &mut a.kind) {
+            match AnnotationKind::line_intersection(n1, *pa, n2, *pb) {
+                Some(v) => {
+                    (*pa, *pb) = (leg_end(v, n1, *pa), leg_end(v, n2, *pb));
+                    *vertex = v;
+                }
+                None => {
+                    ok = false;
+                    lost.extend([(a.id, 1), (a.id, 2)]);
+                }
+            }
+        }
+        // Both ends of a dimension on one corner now: what it measured is gone (never a 0).
+        let apart = |(p, q): ([f64; 2], [f64; 2])| (p[0] - q[0]).hypot(p[1] - q[1]) > 1e-9;
+        if ok && was.is_some_and(apart) && !ends(&a.kind).is_some_and(apart) {
+            ok = false;
+            lost.extend([(a.id, 0), (a.id, 1)]);
+            if let (AnnotationKind::LinearDimension { a: p, b: q, .. }, Some(was)) = (&mut a.kind, was) {
+                (*p, *q) = was;
+            }
+        }
+        if !ok && !dangling.contains(&a.id) {
             // A centermark doesn't dangle: it goes with its circle and comes
             // back with it (live request 1625).
             if matches!(a.kind, AnnotationKind::Centermark { .. }) {

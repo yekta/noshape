@@ -323,6 +323,9 @@ struct Computed {
     views: HashMap<ViewId, Arc<noshape_model::drawing::views::ViewGeometry>>,
 }
 
+/// What a [`DrawingEditor`] does once its numbers hold what they were placed on.
+type AfterHold = Box<dyn FnOnce(&mut DrawingEditor, &mut Context<DrawingEditor>)>;
+
 pub struct DrawingEditor {
     pub doc: Entity<DocModel>,
     pub tab: TabId,
@@ -374,6 +377,14 @@ pub struct DrawingEditor {
     old_state: Vec<(noshape_model::Document, Vec<SourceKey>)>,
     /// An older drawing's views that have gone to another source: the ones they were numbered in, asked for.
     numbered_in: Vec<(SourceKey, Option<String>)>,
+    /// The sheet's numbers that held nothing when they were last looked at ([`on_lines`]), and the search for what they
+    /// were placed on.
+    looked_at: Vec<Annotation>,
+    pub(crate) hold_task: Option<Task<()>>,
+    /// What waits for `hold_task` ([`Self::after_holding`]).
+    after_hold: Vec<AfterHold>,
+    /// Numbers placed on a view while it was a draft.
+    on_draft: Vec<u64>,
     pub cache: Arc<ViewCache>,
     /// When the views' pending work started (perf log).
     work_since: Option<std::time::Instant>,
@@ -876,6 +887,10 @@ impl DrawingEditor {
             out_of_date: false,
             old_state: Vec::new(),
             numbered_in: Vec::new(),
+            looked_at: Vec::new(),
+            hold_task: None,
+            after_hold: Vec::new(),
+            on_draft: Vec::new(),
             cache: Arc::new(ViewCache::new()),
             work_since: None,
             geoms: HashMap::new(),
@@ -1194,6 +1209,7 @@ impl DrawingEditor {
         } else if let Some(at) = head {
             views::note_added_sources(&self.drawing, &mut new, &at);
         }
+        self.note_drafts(&new);
         self.preview = None;
         let (tab, shown) = (self.tab, new.clone());
         let taken = self.doc.update(cx, |d, cx| {
@@ -1353,6 +1369,62 @@ impl DrawingEditor {
                 occurrences::name_parts(&mut self.drawing, &n, src);
             }
         }
+    }
+
+    /// The numbers `new` adds to views that are drafts so far.
+    fn note_drafts(&mut self, new: &Drawing) {
+        let (Some(was), Some(now)) = (self.drawing.sheets.get(self.sheet), new.sheets.get(self.sheet)) else { return };
+        let draft = |a: &&Annotation| a.kind.view().and_then(|v| self.geoms.get(&v)).is_some_and(|g| !g.exact);
+        let added = now.annotations.iter().filter(|a| was.annotations.iter().all(|b| b.id != a.id)).filter(draft).map(|a| a.id).collect::<Vec<_>>();
+        self.on_draft.extend(added);
+    }
+
+    /// The numbers of the sheet on screen get hold of what they were placed on ([`on_lines`]), once its views are there
+    /// as they were then. Stored with the drawing's next change.
+    fn hold_numbers(&mut self, cx: &mut Context<Self>) {
+        let Some(sheet) = self.drawing.sheets.get(self.sheet) else { return };
+        let held = |a: &&Annotation| on_lines::is_unheld(a);
+        if self.hold_task.is_some() || sheet.annotations.iter().filter(held).eq(self.looked_at.iter()) {
+            return;
+        }
+        self.looked_at = sheet.annotations.iter().filter(held).cloned().collect();
+        if self.looked_at.is_empty() {
+            return;
+        }
+        let (d, si, sources, geoms, drafts) = (self.drawing.clone(), self.sheet, self.sources.clone(), self.geoms.clone(), self.on_draft.clone());
+        self.hold_task = Some(cx.spawn(async move |this, cx| {
+            let found = cx.background_spawn(async move { on_lines::find_held(&d, si, &sources, &geoms, &drafts) }).await;
+            this.update(cx, |this, cx| {
+                this.hold_task = None;
+                on_lines::hold(&mut this.drawing, found);
+                this.refresh(cx);
+            })
+            .ok();
+        }));
+    }
+
+    /// Does `then`, after which the views show something else, once the numbers of every sheet hold what they were
+    /// placed on.
+    pub(crate) fn after_holding(&mut self, cx: &mut Context<Self>, then: impl FnOnce(&mut Self, &mut Context<Self>) + 'static) {
+        if !self.after_hold.is_empty() {
+            self.after_hold.push(Box::new(then));
+            return;
+        }
+        let Some(find) = noshape_ops::drawing::numbers_to_hold(&self.doc.read(cx).session, &self.drawing, self.sources.clone()) else { return then(self, cx) };
+        self.after_hold.push(Box::new(then));
+        self.status = Some("Updating drawing…".into());
+        cx.notify();
+        self.hold_task = Some(cx.spawn(async move |this, cx| {
+            let found = cx.background_spawn(async move { find() }).await;
+            this.update(cx, |this, cx| {
+                (this.hold_task, this.status) = (None, None);
+                on_lines::hold(&mut this.drawing, found);
+                for then in std::mem::take(&mut this.after_hold) {
+                    then(this, cx);
+                }
+            })
+            .ok();
+        }));
     }
 
     /// Makes the source `n` was numbered in, for [`Self::name_parts`].
@@ -1536,12 +1608,20 @@ impl DrawingEditor {
 
     pub fn update_drawing(&mut self, cx: &mut Context<Self>) {
         self.work_since.get_or_insert_with(std::time::Instant::now);
-        // The views are made from the current document from now on, also
-        // when it is reopened.
         if self.out_of_date || !self.old_state.is_empty() {
-            let head = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
-            self.edit("Update", cx, |d| d.made_from(head));
+            self.after_holding(cx, |this, cx| {
+                // The views are made from the current document from now on, also
+                // when it is reopened.
+                let head = this.doc.read(cx).session.head().ok().map(|m| m.to_string());
+                this.edit("Update", cx, |d| d.made_from(head));
+                this.update_sources(cx);
+            });
+            return;
         }
+        self.update_sources(cx);
+    }
+
+    fn update_sources(&mut self, cx: &mut Context<Self>) {
         self.ensure_sources(true, cx);
         self.status = Some("Updating drawing…".into());
         self.drop_unresolved_images(cx);
@@ -1612,6 +1692,9 @@ impl DrawingEditor {
         let shown = sourced && self.regenerating.is_empty() && !need_fast;
         let complete = shown && !need_exact && !self.computing;
         self.note_open_sheet(shown, complete, cx);
+        if complete && !interactive {
+            self.hold_numbers(cx);
+        }
         // The perf log's "views ready": from the work's start (an Update, views to compute) to every view exact.
         if complete && let Some(t) = self.work_since.take() && noshape_render::perf::enabled() {
             noshape_render::perf::milestone(&format!("drawing: views ready {:.1} ms after the work started", t.elapsed().as_secs_f64() * 1000.0));
@@ -1656,7 +1739,7 @@ impl DrawingEditor {
     /// Work still to show (the parity runner's settle, UIP-DRW-START-FLAKY: the start state read before the views on
     /// a loaded machine): a source regenerating, the views computing, or a view whose source is here not placed yet.
     pub fn ui_busy(&self) -> bool {
-        if self.computing || self.compute_task.is_some() || !self.regenerating.is_empty() || self.launcher_pending() {
+        if self.computing || self.compute_task.is_some() || self.hold_task.is_some() || !self.regenerating.is_empty() || self.launcher_pending() {
             return true;
         }
         let sheet = self.current_sheet();

@@ -8,7 +8,7 @@
 
 use crate::drawing_scene;
 use crate::drawing_view::*;
-use noshape_model::drawing::{AnnotationKind, PointRef, ViewId};
+use noshape_model::drawing::{AnnotationKind, PointRef, ViewId, ViewLine};
 use noshape_model::drawing::build::PickTarget;
 use noshape_model::drawing::views::ModelEdge;
 use noshape_render::{Drawable, Instance, LineData, LineSegment, PointData, PointSprite, Scene, state};
@@ -18,7 +18,9 @@ use noshape_render::{Drawable, Instance, LineData, LineSegment, PointData, Point
 /// (vertices are shown as points instead).
 fn edge_matches(me: &ModelEdge, r: &PointRef) -> bool {
     match r {
-        PointRef::Vertex { .. } | PointRef::Thread { .. } => false,
+        PointRef::Vertex { .. } | PointRef::Thread { .. } | PointRef::Cut { .. } => false,
+        PointRef::OnLine { body, line: ViewLine::Edge(name) | ViewLine::Rim(name), .. } => me.body == *body && *me.name == *name,
+        PointRef::OnLine { .. } => false,
         PointRef::Center { body, name } | PointRef::Midpoint { body, name } | PointRef::Quadrant { body, name, .. } => me.body == *body && *me.name == *name,
         PointRef::Intersection { body, name, body2, name2 } => (me.body == *body && *me.name == *name) || (me.body == *body2 && *me.name == *name2),
     }

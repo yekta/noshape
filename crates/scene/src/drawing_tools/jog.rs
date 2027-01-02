@@ -708,11 +708,7 @@ impl SheetPick<'_> {
                     if *three_point && !in_sweep(pl.to_sheet(*vertex), pl.to_sheet(*pa), pl.to_sheet(*pb), c) {
                         std::mem::swap(pa, pb);
                         for r in &mut a.refs {
-                            r.slot = match r.slot {
-                                1 => 2,
-                                2 => 1,
-                                s => s,
-                            };
+                            r.of_other_leg();
                         }
                     }
                 }
@@ -829,11 +825,7 @@ impl SheetPick<'_> {
                     if swapped {
                         std::mem::swap(pa, pb);
                         for r in &mut out.refs {
-                            r.slot = match r.slot {
-                                1 => 2,
-                                2 => 1,
-                                s => s,
-                            };
+                            r.of_other_leg();
                         }
                     }
                 }

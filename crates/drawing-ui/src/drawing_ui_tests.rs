@@ -492,7 +492,7 @@ fn geometry_in(cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity
             let e = editor.read(cx);
             let s = e.current_sheet();
             let has = |v: &noshape_model::drawing::DrawingView| noshape_model::drawing::views::view_source(s, v.id).is_none_or(|(k, _)| e.sources.contains_key(&k));
-            e.real_sheet_in() && e.regenerating.is_empty() && e.held.is_empty() && s.views.iter().all(|v| has(v) && e.placement(v.id).is_some())
+            e.real_sheet_in() && e.hold_task.is_none() && e.regenerating.is_empty() && e.held.is_empty() && s.views.iter().all(|v| has(v) && e.placement(v.id).is_some())
         });
         quiet = if done { quiet + 1 } else { 0 };
         if quiet == 5 {
@@ -653,6 +653,72 @@ fn an_older_drawings_dimensions_keep_to_their_parts(cx: &mut TestAppContext) {
         });
         assert_eq!(lengths(cx), want, "{assembly} with its Pin deleted");
     }
+}
+
+/// A dimension across a shaft that an older version placed (nothing holds it) shows the shaft's new diameter after
+/// Update, and the old one again when that is undone.
+#[gpui::test]
+fn an_older_versions_dimension_across_a_shaft_follows_it(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::drawing_hooks::register_for_tests();
+    noshape_ops::drawing::drop_cached_views();
+    let dir = noshape_ui_test_support::test_dir("noshape-drawing-ui-shaft");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("shaft.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+    {
+        let mut ctx = Ctx::new();
+        let c = &mut ctx;
+        call(c, "document_create", json!({ "path": path }));
+        call(c, "tab_create", json!({ "kind": "variablestudio", "name": "Sizes" }));
+        call(c, "variable_create", json!({ "tab": "Sizes", "name": "D", "kind": "LENGTH", "value": "20 mm" }));
+        let tab = "Part Studio 1";
+        call(c, "variable_insert_studio", json!({ "tab": tab, "studio": "Sizes" }));
+        let sketch = call(c, "sketch_create", json!({ "tab": tab, "plane": "plane:top" }))["sketch"].clone();
+        let drawn = call(c, "sketch_draw", json!({ "tab": tab, "sketch": sketch, "shapes": [{ "tool": "circle", "points": [[0, 0], [10, 0]] }] }));
+        let got = call(c, "sketch_get", json!({ "tab": tab, "sketch": sketch }));
+        let circle = got["entities"].as_array().unwrap().iter().find(|e| e["type"] == "circle").unwrap()["id"].clone();
+        call(c, "sketch_dimension", json!({ "tab": tab, "sketch": sketch, "entities": [circle], "value": "#D" }));
+        call(c, "feature_add", json!({ "tab": tab, "type": "extrude", "params": { "entities": [drawn["regions"][0]["id"]], "depth": "30 mm" } }));
+        call(c, "drawing_create", json!({ "source": tab, "template": "ISO A3", "name": "D" }));
+        call(c, "drawing_insert_view", json!({ "drawing": "D", "source": tab, "orientation": "front", "position": [110, 200], "scale": 1 }));
+        let bounds = call(c, "drawing_get", json!({ "drawing": "D" }))["views"][0]["bounds"].clone();
+        let at = |side: &str, i: usize| bounds[side][i].as_f64().unwrap();
+        let y = at("min", 1) + 12.0;
+        call(c, "drawing_dimension", json!({ "drawing": "D", "picks": [[at("min", 0), y], [at("max", 0), y]], "place": [110.0, at("max", 1) + 12.0] }));
+        let session = &mut c.doc(None).unwrap().session;
+        let drawing = session.doc.tabs.iter().find(|t| t.name == "D").unwrap().id;
+        session
+            .edit_tab(drawing, "As an older version left it", |c| {
+                let noshape_model::TabContent::Drawing(d) = c else { panic!("a drawing") };
+                d.sheets.iter_mut().flat_map(|s| &mut s.annotations).for_each(|a| a.refs.clear());
+            })
+            .unwrap();
+        call(c, "variable_set", json!({ "tab": "Sizes", "variable": "D", "value": "34 mm" }));
+    }
+    let (window, editor) = open_drawing_named(cx, &path, "D");
+    let shown = |cx: &mut TestAppContext| {
+        geometry_in(cx, window, &editor);
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let b = e.built.clone().expect("built");
+            let a = e.current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).expect("the dimension");
+            let picks = e.picks_of(noshape_scene::drawing_tools::Sel::Annotation(a.id));
+            let text = b.geometry.texts.iter().filter(|t| picks.contains(&t.pick)).map(|t| t.text.as_str()).collect::<String>();
+            (text, b.dangling.contains(&a.id), e.out_of_date)
+        })
+    };
+    let is = |text: &str, out_of_date: bool| (text.to_string(), false, out_of_date);
+    assert_eq!(shown(cx), is("Ø20", true), "as opened");
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    assert_eq!(shown(cx), is("Ø34", false), "updated");
+    let doc = cx.update(|cx| editor.read(cx).doc.clone());
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!(shown(cx), is("Ø20", true), "Update undone");
+    cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
+    assert_eq!(shown(cx), is("Ø34", false), "and done again");
 }
 
 /// A view of another tab placed on an out-of-date drawing updates it (H:updating_a_drawing). One whose tab is replaced shows

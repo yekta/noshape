@@ -9,6 +9,7 @@ use noshape_model::document::{Document, TabContent, TabId};
 use noshape_model::drawing::build::{BuiltSheet, SheetInfo, assemble_sheet};
 use noshape_model::drawing::create::DrawingSource;
 use noshape_model::drawing::occurrences::{self, NumberedView};
+use noshape_model::drawing::on_lines;
 use noshape_model::drawing::templates::DrawingTemplate;
 use noshape_model::drawing::views::{self, SourceKey, Sources, ViewCache, ViewGeometry};
 use noshape_model::drawing::tb_lang::TitleLanguage;
@@ -165,6 +166,52 @@ pub fn name_parts_of_edit(session: &crate::session::Session, before: &Drawing, d
     name_parts(session, drawing, &shown_sources(session, before).0);
 }
 
+/// The numbers of `sheets` get hold of what they were placed on, as the sources their views show have it.
+pub fn hold_numbers(drawing: &mut Drawing, sheets: &[usize], shown: &Sources) {
+    let found = on_lines::find_held_in(drawing, sheets, shown, &view_cache());
+    on_lines::hold(drawing, found);
+}
+
+/// What [`hold_numbers`] finds on every sheet of `drawing`, to be looked for off the session's thread; None: nothing to
+/// look for. `shown`: what is made already of the sources its views show.
+pub fn numbers_to_hold(session: &crate::session::Session, drawing: &Drawing, mut shown: Sources) -> Option<impl FnOnce() -> Vec<on_lines::Held> + Send + use<>> {
+    let sheets = on_lines::sheets_to_hold(drawing);
+    if sheets.is_empty() {
+        return None;
+    }
+    let missing: Vec<SourceKey> = views::referenced_sources(drawing).into_iter().filter(|k| !shown.contains_key(k)).collect();
+    let old = if missing.is_empty() { Vec::new() } else { old_state(session, drawing) };
+    let of = |k: &SourceKey| match &k.version {
+        Some(v) => document_of_version(session, v),
+        None => Some(old.iter().find(|(_, keys)| keys.contains(k)).map_or(&session.doc, |(d, _)| d).clone()),
+    };
+    let missing: Vec<(SourceKey, Document)> = missing.into_iter().filter_map(|k| of(&k).map(|d| (k, d))).collect();
+    let drawing = drawing.clone();
+    Some(move || {
+        let mut assemblies = crate::derived::assembly_evaluator(Default::default());
+        for (k, doc) in missing {
+            if let Some(src) = views::regenerate_source(&doc, &k, &mut noshape_model::regen::Regenerator::new(), &mut assemblies) {
+                shown.insert(k, src);
+            }
+        }
+        on_lines::find_held_in(&drawing, &sheets, &shown, &view_cache())
+    })
+}
+
+/// The numbers of `drawing`, an edit of `before`, get hold of what they were placed on before its views show something
+/// else.
+pub fn hold_numbers_of_edit(session: &crate::session::Session, before: &Drawing, drawing: &mut Drawing) {
+    if !views::show_something_else(before, drawing) || on_lines::sheets_to_hold(before).is_empty() {
+        return;
+    }
+    let mut named = before.clone();
+    let shown = shown_sources(session, before).0;
+    name_parts(session, &mut named, &shown);
+    if let Some(find) = numbers_to_hold(session, &named, shown) {
+        on_lines::hold(drawing, find());
+    }
+}
+
 /// The document a pinned view shows: this one at a version, or another document's version (Insert view › Other
 /// documents: an `ext:` key).
 pub fn document_of_version(session: &crate::session::Session, id: &str) -> Option<Document> {
@@ -206,6 +253,8 @@ impl SheetModel {
                 }
             }
         }
+        let found = on_lines::find_held(&drawing, sheet, &sources, &geoms, &[]);
+        on_lines::hold(&mut drawing, found);
         let mut info = sheet_info(session, tab);
         // Custom tables (the editor evaluates them in the background).
         let fs_at = |v: &str| crate::derived::ExternalRef::parse(v).and_then(|e| crate::derived::external_snapshot(&e.path, e.microversion).ok()).map(|d| (*d).clone());

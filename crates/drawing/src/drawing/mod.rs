@@ -17,6 +17,7 @@ pub mod cad_fit;
 pub mod dwt;
 pub mod mbd;
 pub mod occurrences;
+pub mod on_lines;
 pub mod export;
 pub mod painter;
 pub mod pdf_font;

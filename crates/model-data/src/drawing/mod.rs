@@ -379,12 +379,36 @@ pub enum PointRef {
     /// right), at the entrance (`end` 0) or the tapped depth (1). Two of one
     /// hole dimension as its designation ("M6x1").
     Thread { body: BodyId, feature: crate::reference::FeatureId, index: u32, side: i8, end: u8 },
+    /// Where edge `name` passes through the view's `plane`th cutting plane (`k`: which of its crossings).
+    Cut { body: BodyId, name: TopoName, plane: u8, k: u8 },
+    /// A place on a straight line of the view, 0 to 1 along it. None: square to it from the dimension's other end.
+    OnLine { body: BodyId, line: ViewLine, at: Option<f64> },
+}
+
+/// A straight line of a view.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum ViewLine {
+    /// A straight edge.
+    Edge(TopoName),
+    /// A circular edge seen from its side: as wide as the circle.
+    Rim(TopoName),
+    /// The outline of a cylinder or cone, on one side (+1 / -1) of its axis.
+    Side { face: TopoName, side: i8 },
+    /// Where the view's `plane`th cutting plane passes through a face (`side`: of its axis; 0 for a flat one).
+    Cut { face: TopoName, plane: u8, side: i8 },
+    /// The axis of a cylinder or cone.
+    Axis(TopoName),
 }
 
 impl PointRef {
+    /// A place on a line of a view, or where its cut meets an edge, rather than a point of the model.
+    pub fn is_of_a_line(&self) -> bool {
+        matches!(self, PointRef::Cut { .. } | PointRef::OnLine { .. })
+    }
+
     pub fn body(&self) -> &BodyId {
         match self {
-            PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. } => body,
+            PointRef::Vertex { body, .. } | PointRef::Cut { body, .. } | PointRef::OnLine { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Intersection { body, .. } | PointRef::Thread { body, .. } => body,
         }
     }
 }
@@ -398,6 +422,19 @@ impl PointRef {
 pub struct AnnotationRef {
     pub slot: u8,
     pub point: PointRef,
+}
+
+impl AnnotationRef {
+    /// Its slot with an angle's two legs changed over.
+    pub fn of_other_leg(&mut self) {
+        self.slot = match self.slot {
+            1 => 2,
+            2 => 1,
+            3 => 4,
+            4 => 3,
+            s => s,
+        };
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -2142,6 +2179,10 @@ pub struct Annotation {
     /// its triangle is dragged onto geometry (live C9, request 1581).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub loose: bool,
+    /// Its number was right once without anything that could hold it: where its points lie on nothing any more it is
+    /// lost, never tied to what looks like its place.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unheld: bool,
     /// Linear dimensions: jogged extension lines (right-click an extension
     /// line › Add jog), one per extension line.
     #[serde(default, skip_serializing_if = "no_jogs")]
@@ -2676,7 +2717,7 @@ impl AnnotationKind {
 
 impl Default for Annotation {
     fn default() -> Self {
-        Self { id: 0, kind: AnnotationKind::note(String::new(), 3.5), position: [0.0, 0.0], refs: Vec::new(), format: DimFormat::default(), inspection: None, inspection_shape: None, inspection_chars: None, inspection_height: None, flip_arrows: false, text_along: None, loose: false, jogs: [None; 2], unbroken: false, group: None, layer: SheetLayer::Drawing, view_group: None, ann_group: None, style: None, hole: None, target: None, sketch_dim: None, model: None, title_field: None, one_edge: false }
+        Self { id: 0, kind: AnnotationKind::note(String::new(), 3.5), position: [0.0, 0.0], refs: Vec::new(), format: DimFormat::default(), inspection: None, inspection_shape: None, inspection_chars: None, inspection_height: None, flip_arrows: false, text_along: None, loose: false, unheld: false, jogs: [None; 2], unbroken: false, group: None, layer: SheetLayer::Drawing, view_group: None, ann_group: None, style: None, hole: None, target: None, sketch_dim: None, model: None, title_field: None, one_edge: false }
     }
 }
 

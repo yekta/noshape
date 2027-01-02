@@ -46,7 +46,7 @@ type Visit<'a> = &'a mut dyn FnMut(ViewId, &mut BodyId);
 
 fn in_point(p: &mut PointRef, view: ViewId, f: Visit) {
     match p {
-        PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Thread { body, .. } => f(view, body),
+        PointRef::Vertex { body, .. } | PointRef::Cut { body, .. } | PointRef::OnLine { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Thread { body, .. } => f(view, body),
         PointRef::Intersection { body, body2, .. } => {
             f(view, body);
             f(view, body2);

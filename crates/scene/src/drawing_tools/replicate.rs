@@ -54,9 +54,11 @@ impl SheetPick<'_> {
         // (Callouts aren't replicated: live2 drw-view-replicate-annotations, a view with one callout, answers "No
         // annotation is available for copy".)
         for a in sheet.annotations.iter().filter(|a| a.kind.view() == Some(view) && inside(a) && !matches!(a.kind, AnnotationKind::Balloon { .. })) {
+            // (A place on a line of this view is found anew where it lands.)
+            let a = Annotation { refs: a.refs.iter().filter(|r| !r.point.is_of_a_line()).cloned().collect(), ..a.clone() };
             let pts: Option<Vec<[f64; 2]>> = a.refs.iter().map(|r| views::resolve_in_view(&ctx, &geo, &r.point).map(|(p, _)| p)).collect();
             if let Some(pts) = pts {
-                items.push((a.clone(), pts));
+                items.push((a, pts));
             }
         }
         Some(Replication { items, src, src_box: [geo.min, geo.max], region })
