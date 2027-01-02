@@ -620,7 +620,7 @@ impl DrawingEditor {
             .ordered_tabs()
             .into_iter()
             .filter(|t| matches!(t.content, TabContent::PartStudio(_)))
-            .filter_map(|t| views::source_hash_in(&mut shapes, &doc, &SourceKey::studio(t.id)).map(|h| (t.id, h)))
+            .filter_map(|t| views::shape_hash_in(&mut shapes, &doc, &SourceKey::studio(t.id)).map(|h| (t.id, h)))
             .filter(|(t, h)| self.chooser.made_for.get(&(tag, *t)) != Some(h))
             .collect();
         if todo.is_empty() {

@@ -26,8 +26,8 @@ fn is_numbered(id: &BodyId) -> bool {
     id.feature.0 & OCCURRENCE == 0 && id.index >= 1 << 16 && id.index != u32::MAX
 }
 
-/// The id of no part: what a numbered id becomes when its part isn't there.
-fn lost(id: &BodyId) -> BodyId {
+/// The id of no part: what a part's becomes when it isn't there.
+pub fn lost_part(id: &BodyId) -> BodyId {
     BodyId { feature: FeatureId(OCCURRENCE | id.feature.0), index: id.index }
 }
 
@@ -101,6 +101,26 @@ impl Sheet {
         }
     }
 
+    /// The views something on the sheet refers to a part of.
+    pub fn views_with_parts(&mut self) -> Vec<ViewId> {
+        let mut out = Vec::new();
+        self.part_refs(&mut |v, _| {
+            if !out.contains(&v) {
+                out.push(v);
+            }
+        });
+        out
+    }
+
+    /// The parts of view `of` have other ids now: those in `moves`, the others as they are.
+    pub fn move_parts(&mut self, of: ViewId, moves: &HashMap<BodyId, BodyId>) {
+        self.part_refs(&mut |v, id| {
+            if v == of && let Some(now) = moves.get(id) {
+                *id = now.clone();
+            }
+        });
+    }
+
     /// The views that hold numbered ids (of an assembly; a Part Studio's body can look like one).
     pub fn numbered_views(&mut self) -> Vec<ViewId> {
         let mut out = Vec::new();
@@ -116,7 +136,7 @@ impl Sheet {
     pub fn name_numbered(&mut self, of: ViewId, names: &HashMap<BodyId, BodyId>) {
         self.part_refs(&mut |v, id| {
             if v == of && is_numbered(id) {
-                *id = names.get(id).cloned().unwrap_or_else(|| lost(id));
+                *id = names.get(id).cloned().unwrap_or_else(|| lost_part(id));
             }
         });
     }

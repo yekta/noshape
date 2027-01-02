@@ -18,6 +18,7 @@ pub mod appearance;
 pub mod asm_config;
 pub mod assembly;
 pub mod config;
+pub mod carried_parts;
 pub mod coverage;
 pub mod derived;
 pub mod doc;

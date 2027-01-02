@@ -262,7 +262,7 @@ pub fn repoint_drawing(d: &mut noshape_model::drawing::Drawing, path: &std::path
             n += 1;
         }
     }
-    noshape_model::drawing::occurrences::keep_numbered(&before, d, None);
+    noshape_model::drawing::occurrences::keep_numbered(&before, d, None, true);
     n
 }
 

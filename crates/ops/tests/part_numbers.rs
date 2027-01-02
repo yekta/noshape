@@ -662,3 +662,90 @@ fn a_merge_never_mixes_the_parts_both_sides_added() {
         assert_eq!((b.inserted_in("Main asm"), b.inserted_in("B1 asm")), (0.0, 2800.0), "copies {copies}");
     }
 }
+
+/// The blocks' mirrored copies alone, and a configuration "Short" without the 10 mm one, as an older version saved them:
+/// there the copies are numbered by place, so the 20 mm one has the number the 10 mm one has by default. The
+/// configuration.
+fn saved_with_a_short_configuration(b: &mut Blocks) -> Value {
+    let ids = b.by_extrudes();
+    b.add("mirror", "Many", json!({ "patternType": "PART", "entities": ids, "mirrorPlane": ["plane:right"] }));
+    b.add("deleteBodies", "Del", json!({ "entities": ids }));
+    let input = b.call("config_add_input", json!({ "kind": "checkbox", "name": "Short", "default": false }))["input"].as_str().unwrap().to_string();
+    b.call("config_configure", json!({ "feature": "E0", "param": "suppressed", "input": input }));
+    b.call("config_set_value", json!({ "feature": "E0", "param": "suppressed", "configuration": true, "value": true }));
+    let short = json!({ input: true });
+    call(&mut b.ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "configuration": short }));
+    b.save_by_an_older_version();
+    short
+}
+
+fn deeper(b: &mut Blocks, depth: &str) {
+    b.call("feature_edit", json!({ "feature": "E0", "params": { "depth": depth } }));
+}
+
+/// A drawing of a configuration made before the features noted their parts: its dimensions stay on their parts while it
+/// shows them as made and once it is updated.
+#[test]
+fn a_drawing_of_a_configuration_keeps_to_its_parts() {
+    for source in ["Part Studio 1", "Assembly 1"] {
+        let mut b = Blocks::new(&format!("drawing-of-{}", source.split(' ').next().unwrap()));
+        let short = saved_with_a_short_configuration(&mut b);
+        let drawing = call(&mut b.ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3" }))["drawing"].clone();
+        let mut view = json!({ "drawing": drawing, "source": source, "orientation": "top", "scale": 1, "position": [150, 150] });
+        if source == "Part Studio 1" {
+            view["configuration"] = short;
+        }
+        call(&mut b.ctx, "drawing_insert_view", view);
+        let corner = call(&mut b.ctx, "drawing_get", json!({ "drawing": drawing }))["views"][0]["bounds"]["min"].clone();
+        let at = |x: f64, y: f64| [corner[0].as_f64().unwrap() + x, corner[1].as_f64().unwrap() + y];
+        let dimension = |b: &mut Blocks, pick: [f64; 2], place: [f64; 2]| call(&mut b.ctx, "drawing_dimension", json!({ "drawing": drawing, "picks": [pick], "place": place }));
+        dimension(&mut b, at(18.0, 10.0), at(18.0, 14.0));
+        dimension(&mut b, at(15.0, 30.0), at(15.0, 38.0));
+        let shown = |b: &mut Blocks| {
+            let g = call(&mut b.ctx, "drawing_get", json!({ "drawing": drawing, "edges": false }));
+            let text = |a: &Value| format!("{}{}", a["text"].as_str().unwrap_or("-"), if a["lost"].is_array() { "!" } else { "" });
+            (g["out_of_date"] == true, g["annotations"].as_array().unwrap().iter().map(text).collect::<Vec<_>>())
+        };
+        let is = |stale: bool, texts: &[&str]| (stale, texts.iter().map(|t| t.to_string()).collect::<Vec<_>>());
+        assert_eq!(shown(&mut b), is(false, &["20", "30"]), "{source}: as made");
+        deeper(&mut b, "12 mm");
+        assert_eq!(shown(&mut b), is(true, &["20", "30"]), "{source}: out of date");
+        b.call("history_undo", json!({}));
+        assert_eq!(shown(&mut b), is(false, &["20", "30"]), "{source}: undone");
+        deeper(&mut b, "12 mm");
+        deeper(&mut b, "10 mm");
+        assert_eq!(shown(&mut b), is(false, &["20", "30"]), "{source}: the same shape, its parts noted");
+        b.reopen();
+        dimension(&mut b, at(0.0, 25.0), at(-8.0, 25.0));
+        assert_eq!(shown(&mut b), is(false, &["20", "30", "10"]), "{source}: a dimension added");
+        deeper(&mut b, "14 mm");
+        assert_eq!(shown(&mut b), is(true, &["20", "30", "10"]), "{source}: out of date again");
+        call(&mut b.ctx, "drawing_update", json!({ "drawing": drawing }));
+        assert_eq!(shown(&mut b), is(false, &["20", "30", "10"]), "{source}: updated");
+        b.reopen();
+        assert_eq!(shown(&mut b), is(false, &["20", "30", "10"]), "{source}: opened again");
+    }
+}
+
+/// An assembly context made then: what refers to its parts has them after Update context.
+#[test]
+fn a_context_of_a_configuration_keeps_to_its_parts() {
+    let mut b = Blocks::new("context");
+    saved_with_a_short_configuration(&mut b);
+    let made = call(&mut b.ctx, "assembly_create_part_studio_in_context", json!({ "tab": "Assembly 1" }));
+    let widths = |b: &mut Blocks| {
+        b.call("document_close", json!({}));
+        let doc = Session::open(&b.path).unwrap().doc.clone();
+        let parts: Vec<_> = doc.tabs.iter().filter_map(|t| if let noshape_model::TabContent::PartStudio(ps) = &t.content { Some(&ps.contexts) } else { None }).flatten().flat_map(|c| c.parts()).map(|(i, p)| (i, p.body.clone().unwrap(), p.brep.len())).collect();
+        b.open();
+        parts
+    };
+    let was = widths(&mut b);
+    assert_eq!(was.len(), 2, "{made}");
+    deeper(&mut b, "12 mm");
+    let studio = made["tab"].as_str().or(made["part_studio"].as_str()).unwrap_or_else(|| panic!("{made}")).to_string();
+    call(&mut b.ctx, "context_update", json!({ "tab": studio, "context": "Context 1" }));
+    let now = widths(&mut b);
+    assert_eq!(now.iter().map(|p| (p.0, p.2)).collect::<Vec<_>>(), was.iter().map(|p| (p.0, p.2)).collect::<Vec<_>>(), "{was:?} {now:?}");
+    assert_ne!(now[0].1, was[0].1, "the parts have the numbers noted for them");
+}

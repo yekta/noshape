@@ -389,6 +389,7 @@ pub fn apply(doc: &mut Document, numbers: &PartNumbers) -> Vec<TabId> {
             }
         }
     }
+    changed.extend(crate::carried_parts::carry_contexts(doc, numbers));
     changed.sort();
     changed.dedup();
     changed

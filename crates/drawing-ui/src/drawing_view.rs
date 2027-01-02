@@ -372,8 +372,8 @@ pub struct DrawingEditor {
     /// Opened after its sources changed: the document at the drawing's
     /// `sources_at` and the sources still made from it until Update (qa5 D17).
     old_state: Vec<(noshape_model::Document, Vec<SourceKey>)>,
-    /// An older drawing's views that have gone to another source: the ones they were numbered in, asked for.
-    numbered_in: Vec<(SourceKey, Option<String>)>,
+    /// Views that have gone to another source, whose parts' ids there are asked for.
+    carried: Vec<occurrences::NumberedView>,
     pub cache: Arc<ViewCache>,
     /// When the views' pending work started (perf log).
     work_since: Option<std::time::Instant>,
@@ -875,7 +875,7 @@ impl DrawingEditor {
             info: SheetInfo::default(),
             out_of_date: false,
             old_state: Vec::new(),
-            numbered_in: Vec::new(),
+            carried: Vec::new(),
             cache: Arc::new(ViewCache::new()),
             work_since: None,
             geoms: HashMap::new(),
@@ -1188,9 +1188,10 @@ impl DrawingEditor {
         }
         // Up-to-date views were made from the current document state.
         let head = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
-        occurrences::keep_numbered(&self.drawing, &mut new, head.as_deref());
+        occurrences::keep_numbered(&self.drawing, &mut new, head.as_deref(), noshape_ops::carried_parts::any_noted(&self.doc.read(cx).session.doc));
         if !self.out_of_date && self.old_state.is_empty() {
-            new.made_from(head);
+            let behind = noshape_ops::drawing::states_of_renumbered(&self.drawing, &self.renumbered(cx));
+            occurrences::made_from(&mut new, head, &behind);
         } else if let Some(at) = head {
             views::note_added_sources(&self.drawing, &mut new, &at);
         }
@@ -1298,9 +1299,13 @@ impl DrawingEditor {
     /// The states the views of `keys` are made from changed, or those sources are missing: made again from them.
     fn remake_sources(&mut self, keys: Vec<SourceKey>, cx: &mut Context<Self>) {
         let mut old = self.load_old_state(cx);
+        let renumbered: Vec<SourceKey> = self.renumbered(cx).into_iter().flat_map(|(_, k)| k).filter(|k| keys.contains(k)).collect();
+        self.sources.retain(|k, _| !renumbered.contains(k));
         if old.is_empty() {
             if self.out_of_date || !self.old_state.is_empty() {
                 self.ensure_sources(true, cx);
+            } else if !renumbered.is_empty() {
+                self.ensure_sources(false, cx);
             }
             return;
         }
@@ -1311,7 +1316,7 @@ impl DrawingEditor {
         let mut shapes = ShapeHashes::new(doc);
         for k in &keys {
             let of_old = old.iter().any(|(_, changed)| changed.contains(k));
-            if of_old || self.sources.get(k).is_some_and(|src| views::source_hash_in(&mut shapes, doc, k) != Some(src.hash)) {
+            if of_old || self.sources.get(k).is_some_and(|src| views::shape_hash_in(&mut shapes, doc, k) != Some(src.shape)) {
                 self.sources.remove(k);
             }
         }
@@ -1324,7 +1329,7 @@ impl DrawingEditor {
     fn sources_stale(&self, cx: &App) -> bool {
         let doc = &self.doc.read(cx).session.doc;
         let mut shapes = ShapeHashes::new(doc);
-        views::referenced_sources(&self.drawing).iter().any(|k| k.version.is_none() && self.sources.get(k).is_some_and(|src| views::source_hash_in(&mut shapes, doc, k) != Some(src.hash)))
+        views::referenced_sources(&self.drawing).iter().any(|k| k.version.is_none() && self.sources.get(k).is_some_and(|src| views::shape_hash_in(&mut shapes, doc, k) != Some(src.shape)))
     }
 
     /// The document state the views were last made from, when the sources
@@ -1333,51 +1338,45 @@ impl DrawingEditor {
         noshape_ops::drawing::old_state(&self.doc.read(cx).session, &self.drawing)
     }
 
-    /// An older drawing's parts get their own ids ([`occurrences`]), each view's once the source they are numbered in
-    /// is there. They are stored with the drawing's next change.
+    /// [`Self::load_old_state`] of sources that only number their parts otherwise by now: shown as they were made, not out
+    /// of date.
+    fn renumbered(&self, cx: &App) -> Vec<(noshape_model::Document, Vec<SourceKey>)> {
+        use noshape_ops::carried_parts::{any_noted, is_configured};
+        let session = &self.doc.read(cx).session;
+        if !any_noted(&session.doc) || !views::referenced_sources(&self.drawing).iter().any(|k| is_configured(&session.doc, k)) {
+            return Vec::new();
+        }
+        noshape_ops::drawing::renumbered(session, &self.drawing)
+    }
+
+    /// An older drawing's parts get their own ids ([`occurrences`]), each view's once its source is there; those of a
+    /// view that has gone to another source get their ids there with it. They are stored with the drawing's next change.
     fn name_parts(&mut self, cx: &mut Context<Self>) {
         let (moved_on, shown): (Vec<_>, Vec<_>) = occurrences::numbered_views(&mut self.drawing).into_iter().partition(|n| n.moved_on);
+        let mut asked = false;
         for n in moved_on {
-            self.ask_numbered(n, cx);
+            // (One that is being made asks again when it is there.)
+            let Some(k) = n.shown.clone().filter(|k| !self.carried.contains(&n) && !self.regenerating.contains(k)) else { continue };
+            self.carried.push(n);
+            self.sources.remove(&k);
+            asked = true;
+        }
+        if asked {
+            self.ensure_sources(false, cx);
         }
         // (A Part Studio's parts can look numbered.)
         let here: Vec<_> = shown.into_iter().filter(|n| self.sources.get(&n.source).is_some_and(|s| s.assembly)).collect();
         if here.is_empty() {
             return;
         }
-        let old = self.load_old_state(cx);
+        let old = [self.load_old_state(cx), self.renumbered(cx)].concat();
         for n in here {
             let src = &self.sources[&n.source];
             let made_from = old.iter().find(|(_, keys)| keys.contains(&n.source)).map_or(&self.doc.read(cx).session.doc, |(d, _)| d);
-            if n.source.version.is_some() || views::source_hash(made_from, &n.source) == Some(src.hash) {
+            if n.source.version.is_some() || views::shape_hash_in(&mut ShapeHashes::new(made_from), made_from, &n.source) == Some(src.shape) {
                 occurrences::name_parts(&mut self.drawing, &n, src);
             }
         }
-    }
-
-    /// Makes the source `n` was numbered in, for [`Self::name_parts`].
-    fn ask_numbered(&mut self, n: occurrences::NumberedView, cx: &mut Context<Self>) {
-        let of = (n.source.clone(), n.at.clone());
-        if self.numbered_in.contains(&of) {
-            return;
-        }
-        self.numbered_in.push(of);
-        let Some(doc) = noshape_ops::drawing::numbered_document(&self.doc.read(cx).session, &n) else { return };
-        let assemblies = self.assemblies.clone();
-        cx.spawn(async move |this, cx| {
-            let key = n.source.clone();
-            let src = cx.background_spawn(async move { views::regenerate_source(&doc, &key, &mut Regenerator::new(), &mut assemblies.lock()) }).await;
-            this.update(cx, |this, cx| {
-                let Some(src) = src else { return };
-                for v in occurrences::numbered_views(&mut this.drawing).into_iter().filter(|v| v.moved_on && (&v.source, &v.at) == (&n.source, &n.at)) {
-                    occurrences::name_parts(&mut this.drawing, &v, &src);
-                }
-                this.numbered_in.retain(|of| *of != (n.source.clone(), n.at.clone()));
-                this.refresh(cx);
-            })
-            .ok();
-        })
-        .detach();
     }
 
     /// The document at a version (cached; versions don't change).
@@ -1438,6 +1437,8 @@ impl DrawingEditor {
         if all {
             self.old_state.clear();
         }
+        let renumbered = self.renumbered(cx);
+        let mut carries = noshape_ops::drawing::Carry::all(&self.doc.read(cx).session, &mut self.drawing);
         for key in wanted {
             if self.regenerating.contains(&key) || (!all && (self.sources.contains_key(&key) || self.failed_sources.contains(&key))) {
                 continue;
@@ -1449,6 +1450,7 @@ impl DrawingEditor {
                 keys.remove(i);
                 Some(d.clone())
             });
+            let old = old.or_else(|| renumbered.iter().find(|(_, keys)| keys.contains(&key)).map(|(d, _)| d.clone()));
             let from_old = old.is_some();
             let doc = match (&key.version, old) {
                 (Some(v), _) => match self.version_doc(v, cx) {
@@ -1466,21 +1468,32 @@ impl DrawingEditor {
             let regen = self.regens.entry(key.clone()).or_insert_with(|| Arc::new(Mutex::new(Regenerator::new()))).clone();
             let assemblies = self.assemblies.clone();
             self.regenerating.insert(key.clone());
+            let carried: Vec<_> = carries.extract_if(.., |c| c.view.shown.as_ref() == Some(&key)).collect();
+            let reading = self.doc.read(cx).session.reading.clone();
             cx.spawn(async move |this, cx| {
                 let k2 = key.clone();
-                let src = cx
+                let (src, carried) = cx
                     .background_spawn(async move {
                         static FIRST: std::sync::Once = std::sync::Once::new();
                         FIRST.call_once(|| noshape_render::perf::milestone("open: first regen started"));
-                        match shown {
+                        let src = match shown {
                             Some(context) => views::studio_source(&doc, &k2, context),
                             None => views::regenerate_source(&doc, &k2, &mut regen.lock(), &mut assemblies.lock()),
-                        }
+                        };
+                        let named = |c: noshape_ops::drawing::Carry| {
+                            let names = c.names(&mut Regenerator::new(), &mut assemblies.lock(), &reading);
+                            (c, names)
+                        };
+                        (src, carried.into_iter().map(named).collect::<Vec<_>>())
                     })
                     .await;
                 this.update(cx, |this, cx| {
                     let t_in = std::time::Instant::now();
                     this.regenerating.remove(&key);
+                    for (c, names) in &carried {
+                        c.apply(&mut this.drawing, names);
+                        this.carried.retain(|n| !n.goes_with(&c.view));
+                    }
                     match src {
                         Some(src) => {
                             this.failed_sources.remove(&key);

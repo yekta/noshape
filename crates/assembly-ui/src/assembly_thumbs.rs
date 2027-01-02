@@ -5,7 +5,7 @@
 
 use super::*;
 use noshape_model::custom::shape_hash::ShapeHashes;
-use noshape_model::drawing::views::{SourceKey, source_hash_in};
+use noshape_model::drawing::views::{SourceKey, shape_hash_in};
 
 /// (Part Studio, configuration, part or None for the whole studio).
 type ThumbKey = (TabId, ConfigValues, Option<BodyId>);
@@ -43,7 +43,7 @@ impl AssemblyView {
         self.catalog
             .studios
             .iter()
-            .filter_map(|s| source_hash_in(&mut shapes, doc, &SourceKey::studio(s.tab)).map(|h| (s.tab, self.insert_config_of(s.tab), h)))
+            .filter_map(|s| shape_hash_in(&mut shapes, doc, &SourceKey::studio(s.tab)).map(|h| (s.tab, self.insert_config_of(s.tab), h)))
             .filter(|(t, c, h)| self.ui.thumbs.made_for.get(&(*t, c.clone())) != Some(h))
             .collect()
     }

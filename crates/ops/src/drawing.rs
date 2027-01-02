@@ -4,6 +4,9 @@
 //! (`noshape_scene::drawing_tools`) can pick, preview and place on it, and
 //! the edit commits as the editor's does.
 
+use crate::carried_parts;
+use crate::session::Session;
+use noshape_model::assembly::eval::AssemblyEvaluator;
 use noshape_model::custom::shape_hash::ShapeHashes;
 use noshape_model::document::{Document, TabContent, TabId};
 use noshape_model::drawing::build::{BuiltSheet, SheetInfo, assemble_sheet};
@@ -13,6 +16,8 @@ use noshape_model::drawing::templates::DrawingTemplate;
 use noshape_model::drawing::views::{self, SourceKey, Sources, ViewCache, ViewGeometry};
 use noshape_model::drawing::tb_lang::TitleLanguage;
 use noshape_model::drawing::{AsmPosition, DimUnits, Drawing, Projection, SheetFormat, SheetSize, Simplification, TitleBlockStyle, ViewId, ZoneStart};
+use noshape_model::reference::BodyId;
+use noshape_model::regen::Regenerator;
 use noshape_scene::drawing_tools::{Sel, SheetPick, Tool};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -63,7 +68,7 @@ pub struct SheetModel {
 
 /// Where copied views come from: (document, workspace), for
 /// [`noshape_model::drawing::clipboard::ViewClipboard::refusal`].
-pub fn clip_origin(session: &crate::session::Session) -> (String, String) {
+pub fn clip_origin(session: &Session) -> (String, String) {
     let path = std::fs::canonicalize(&session.path).unwrap_or_else(|_| session.path.clone());
     (path.display().to_string(), session.branch.to_string())
 }
@@ -72,7 +77,30 @@ pub fn clip_origin(session: &crate::session::Session) -> (String, String) {
 /// source changed since (the views keep their geometry until Update): each
 /// document and its changed sources; none: up to date. Pinned sources never
 /// go out of date.
-pub fn old_state(session: &crate::session::Session, drawing: &Drawing) -> Vec<(Document, Vec<SourceKey>)> {
+pub fn old_state(session: &Session, drawing: &Drawing) -> Vec<(Document, Vec<SourceKey>)> {
+    earlier_states(session, drawing).into_iter().filter(|e| !e.changed.is_empty()).map(|e| (Document::clone(&e.doc), e.changed)).collect()
+}
+
+/// The same for sources that are as they were but for the numbers of their parts ([`carried_parts`]): the views show them
+/// as made then, which is not out of date.
+pub fn renumbered(session: &Session, drawing: &Drawing) -> Vec<(Document, Vec<SourceKey>)> {
+    earlier_states(session, drawing).into_iter().filter(|e| !e.renumbered.is_empty()).map(|e| (Document::clone(&e.doc), e.renumbered)).collect()
+}
+
+/// [`renumbered`]'s sources, each with the document state it is made from.
+pub fn states_of_renumbered(drawing: &Drawing, renumbered: &[(Document, Vec<SourceKey>)]) -> Vec<(SourceKey, String)> {
+    views::source_states(drawing).into_iter().filter(|(k, _)| renumbered.iter().any(|(_, keys)| keys.contains(k))).filter_map(|(k, at)| Some((k, at?))).collect()
+}
+
+/// A document state a drawing's views were made from, and which of its sources are others now.
+#[derive(Clone)]
+struct Earlier {
+    doc: Arc<Document>,
+    changed: Vec<SourceKey>,
+    renumbered: Vec<SourceKey>,
+}
+
+fn earlier_states(session: &Session, drawing: &Drawing) -> Vec<Earlier> {
     let mut states: Vec<(String, Vec<SourceKey>)> = Vec::new();
     for (key, at) in views::source_states(drawing) {
         let Some(at) = at else { continue };
@@ -85,7 +113,7 @@ pub fn old_state(session: &crate::session::Session, drawing: &Drawing) -> Vec<(D
 }
 
 /// The document at state `at` and which of `referenced` changed since.
-fn changed_since(session: &crate::session::Session, at: &str, referenced: Vec<SourceKey>) -> Option<(Document, Vec<SourceKey>)> {
+fn changed_since(session: &Session, at: &str, referenced: Vec<SourceKey>) -> Option<Earlier> {
     let mv: noshape_store::MicroversionId = at.parse().ok()?;
     let head = session.head().ok()?;
     if head == mv {
@@ -95,79 +123,140 @@ fn changed_since(session: &crate::session::Session, at: &str, referenced: Vec<So
     // both states of a 1000-part document takes 60 ms).
     let memo = (mv, head, referenced.clone());
     if let Some(known) = OLD_STATES.lock().get(&memo) {
-        return known.as_ref().map(|(d, k)| ((**d).clone(), k.clone()));
+        return known.clone();
     }
     // Both states as stored, so a document never written back from memory
     // (a new or imported one) compares like with like.
     let old = Document::from_blobs(&session.store.read_all(mv).ok()?).ok()?;
     let current = Document::from_blobs(&session.store.read_all(head).ok()?).ok()?;
-    let keys: Vec<SourceKey> = {
+    let (changed, same): (Vec<SourceKey>, Vec<SourceKey>) = {
         let (mut then, mut now) = (ShapeHashes::new(&old), ShapeHashes::new(&current));
-        let changed = |k: &SourceKey| views::source_hash_in(&mut then, &old, k).is_some_and(|h| views::source_hash_in(&mut now, &current, k) != Some(h));
-        referenced.into_iter().filter(changed).collect()
+        referenced.into_iter().partition(|k| views::shape_hash_in(&mut then, &old, k).is_some_and(|h| views::shape_hash_in(&mut now, &current, k) != Some(h)))
     };
-    let found = (!keys.is_empty()).then_some((old, keys));
+    let noted = carried_parts::any_noted(&current);
+    let renumbered: Vec<SourceKey> = same.into_iter().filter(|k| noted && carried_parts::is_configured(&old, k) && carried_parts::can_differ(&old, &current, k)).collect();
+    let found = (!changed.is_empty() || !renumbered.is_empty()).then(|| Earlier { doc: Arc::new(old), changed, renumbered });
     let mut known = OLD_STATES.lock();
     if known.len() > 16 {
         known.clear();
     }
-    known.insert(memo, found.as_ref().map(|(d, k)| (Arc::new(d.clone()), k.clone())));
+    known.insert(memo, found.clone());
     found
 }
 
-/// [`old_state`]'s answers by (the drawing's state, the document's head, the sources it shows).
-type OldStates = HashMap<(noshape_store::MicroversionId, noshape_store::MicroversionId, Vec<SourceKey>), Option<(Arc<Document>, Vec<SourceKey>)>>;
+/// [`earlier_states`]' answers by (the drawing's state, the document's head, the sources it shows).
+type OldStates = HashMap<(noshape_store::MicroversionId, noshape_store::MicroversionId, Vec<SourceKey>), Option<Earlier>>;
 static OLD_STATES: std::sync::LazyLock<parking_lot::Mutex<OldStates>> = std::sync::LazyLock::new(Default::default);
 
 /// Before an edit of `before` is committed as `drawing`: up-to-date views were made from the current document state (an
 /// out-of-date drawing keeps its `sources_at`). A view the edit adds shows the current state: a source it brings in may
-/// have changed since the drawing was last stamped, and has its own state while other views are out of date.
-pub fn stamp_sources(session: &crate::session::Session, before: Option<&Drawing>, drawing: &mut Drawing) {
+/// have changed since the drawing was last stamped, and has its own state while other views are out of date. Views that
+/// show another source or state now get their parts' ids there.
+pub fn stamp_edit(session: &Session, before: Option<&Drawing>, drawing: &mut Drawing) {
+    if let Some(b) = before {
+        name_parts_of_edit(session, b, drawing);
+    }
+    stamp_sources(session, before, drawing);
+    carry_moved(session, drawing);
+}
+
+fn stamp_sources(session: &Session, before: Option<&Drawing>, drawing: &mut Drawing) {
     let head = session.head().ok().map(|m| m.to_string());
-    if before.is_some_and(|b| old_state(session, b).is_empty()) {
-        return drawing.made_from(head);
+    if let Some(b) = before.filter(|b| old_state(session, b).is_empty()) {
+        return occurrences::made_from(drawing, head, &states_of_renumbered(b, &renumbered(session, b)));
     }
     if let (Some(before), Some(at)) = (before, &head) {
         views::note_added_sources(before, drawing, at);
     }
     if old_state(session, drawing).is_empty() {
-        drawing.made_from(head);
+        let behind = states_of_renumbered(drawing, &renumbered(session, drawing));
+        occurrences::made_from(drawing, head, &behind);
     }
 }
 
-/// The document the numbered part ids of an older drawing's view count in ([`occurrences`]).
-pub fn numbered_document(session: &crate::session::Session, n: &NumberedView) -> Option<Document> {
-    match (&n.source.version, &n.at) {
-        (Some(v), _) => document_of_version(session, v),
-        (None, Some(at)) => Document::from_blobs(&session.store.read_all(at.parse().ok()?).ok()?).ok(),
-        (None, None) => Some(session.doc.clone()),
-    }
+/// Carrying over the part ids of views that show another source or state than they count in.
+pub struct Carry {
+    /// Views of one source, gone to one other.
+    pub view: NumberedView,
+    counted: Document,
+    /// The document they show now.
+    now: Document,
+    numbered: bool,
 }
 
-/// The parts an older drawing knows by their place in the assembly get their own ids. `shown`: the sources its views
-/// show.
-pub fn name_parts(session: &crate::session::Session, drawing: &mut Drawing, shown: &Sources) {
-    occurrences::name_shown(drawing, shown);
-    for n in occurrences::numbered_views(drawing).into_iter().filter(|n| n.moved_on) {
-        let counted_in = numbered_document(session, &n).and_then(|doc| views::regenerate_source(&doc, &n.source, &mut noshape_model::regen::Regenerator::new(), &mut crate::derived::assembly_evaluator(Default::default())));
-        if let Some(m) = counted_in {
-            occurrences::name_parts(drawing, &n, &m);
+impl Carry {
+    /// For the views of `drawing` that need it, unless the state they count in is gone.
+    pub fn all(session: &Session, drawing: &mut Drawing) -> Vec<Self> {
+        let mut views: Vec<NumberedView> = Vec::new();
+        for n in occurrences::numbered_views(drawing).into_iter().filter(|n| n.moved_on) {
+            if !views.iter().any(|v| v.goes_with(&n)) {
+                views.push(n);
+            }
+        }
+        views.into_iter().filter_map(|n| Self::of(session, drawing, n)).collect()
+    }
+
+    /// `names`: this one's.
+    pub fn apply(&self, drawing: &mut Drawing, names: &(Option<views::SourceModel>, HashMap<BodyId, BodyId>)) {
+        for v in occurrences::numbered_views(drawing).into_iter().filter(|v| v.moved_on && v.goes_with(&self.view)) {
+            occurrences::carry_parts(drawing, &v, names.0.as_ref(), &names.1);
         }
     }
+
+    fn of(session: &Session, drawing: &mut Drawing, view: NumberedView) -> Option<Self> {
+        let at = |at: &str| Document::from_blobs(&session.store.read_all(at.parse().ok()?).ok()?).ok();
+        let counted = match (&view.source.version, &view.at) {
+            (Some(v), _) => document_of_version(session, v)?,
+            (None, Some(a)) => at(a)?,
+            (None, None) => session.doc.clone(),
+        };
+        let head = session.head().ok().map(|m| m.to_string());
+        let shown = view.shown.as_ref();
+        let state = views::source_states(drawing).into_iter().find(|(k, _)| Some(k) == shown).and_then(|(_, at)| at).filter(|a| Some(a) != head.as_ref());
+        let now = match (shown.and_then(|k| k.version.as_deref()), state) {
+            (Some(v), _) => document_of_version(session, v),
+            (None, Some(a)) => at(&a),
+            (None, None) => None,
+        };
+        let numbered = occurrences::numbered_views(drawing).iter().filter(|v| v.goes_with(&view)).any(|v| occurrences::is_numbered(drawing, v));
+        Some(Self { now: now.unwrap_or_else(|| session.doc.clone()), view, counted, numbered })
+    }
+
+    /// For [`Self::apply`].
+    pub fn names(&self, regen: &mut Regenerator, assemblies: &mut AssemblyEvaluator, by: &crate::part_numbers::Reading) -> (Option<views::SourceModel>, HashMap<BodyId, BodyId>) {
+        let model = if self.numbered { views::regenerate_source(&self.counted, &self.view.source, regen, assemblies) } else { None };
+        (model, carried_parts::moves(&self.counted, &self.now, &self.view.source, by))
+    }
 }
 
-/// [`name_parts`] of `drawing`, an edit of `before` about to be committed.
-pub fn name_parts_of_edit(session: &crate::session::Session, before: &Drawing, drawing: &mut Drawing) {
-    if occurrences::numbered_views(drawing).is_empty() {
+/// The parts an older drawing knows by their place in the assembly get their own ids, and those of a view that has gone
+/// to another source or state the ones they have there. `shown`: the sources its views show.
+pub fn name_parts(session: &Session, drawing: &mut Drawing, shown: &Sources) {
+    occurrences::name_shown(drawing, shown);
+    carry_moved(session, drawing);
+}
+
+fn carry_moved(session: &Session, drawing: &mut Drawing) {
+    for c in Carry::all(session, drawing) {
+        c.apply(drawing, &c.names(&mut Regenerator::new(), &mut crate::derived::assembly_evaluator(Default::default()), &session.reading));
+    }
+}
+
+/// [`name_parts`] of `drawing`, an edit of `before` about to be committed: the views that show what they did.
+fn name_parts_of_edit(session: &Session, before: &Drawing, drawing: &mut Drawing) {
+    let noted = carried_parts::any_noted(&session.doc);
+    if occurrences::part_views(drawing, noted).is_empty() {
         return;
     }
-    occurrences::keep_numbered(before, drawing, session.head().ok().map(|m| m.to_string()).as_deref());
-    name_parts(session, drawing, &shown_sources(session, before).0);
+    occurrences::keep_numbered(before, drawing, session.head().ok().map(|m| m.to_string()).as_deref(), noted);
+    if occurrences::numbered_views(drawing).iter().any(|n| !n.moved_on) {
+        occurrences::name_shown(drawing, &shown_sources(session, before).0);
+    }
 }
 
 /// The document a pinned view shows: this one at a version, or another document's version (Insert view › Other
 /// documents: an `ext:` key).
-pub fn document_of_version(session: &crate::session::Session, id: &str) -> Option<Document> {
+pub fn document_of_version(session: &Session, id: &str) -> Option<Document> {
     match crate::derived::ExternalRef::parse(id) {
         Some(r) => crate::derived::external_snapshot(&r.path, r.microversion).ok().map(|d| (*d).clone()),
         None => session.document_at_version(id).ok().flatten(),
@@ -190,7 +279,7 @@ impl SheetModel {
         let mut assemblies = crate::derived::assembly_evaluator(Default::default());
         let missing: Vec<&SourceKey> = extra.iter().filter(|k| !sources.contains_key(*k)).collect();
         for k in missing {
-            if let Some(src) = views::regenerate_source(doc, k, &mut noshape_model::regen::Regenerator::new(), &mut assemblies) {
+            if let Some(src) = views::regenerate_source(doc, k, &mut Regenerator::new(), &mut assemblies) {
                 sources.insert(k.clone(), src);
             }
         }
@@ -268,15 +357,15 @@ pub(crate) fn view_cache() -> Arc<ViewCache> {
 
 /// The sources as the drawing's views show them (those not updated since a change as they were made), and whether it is
 /// out of date.
-pub(crate) fn shown_sources(session: &crate::session::Session, drawing: &Drawing) -> (Sources, bool) {
+pub(crate) fn shown_sources(session: &Session, drawing: &Drawing) -> (Sources, bool) {
     let mut sources = cached_sources(&session.doc, drawing, &|id: &str| document_of_version(session, id));
-    let old = old_state(session, drawing);
-    let out_of_date = !old.is_empty();
+    let old = earlier_states(session, drawing);
+    let out_of_date = old.iter().any(|e| !e.changed.is_empty());
     let mut assemblies = crate::derived::assembly_evaluator(Default::default());
-    for (doc, keys) in old {
-        for k in keys {
-            if let Some(src) = views::regenerate_source(&doc, &k, &mut noshape_model::regen::Regenerator::new(), &mut assemblies) {
-                sources.insert(k, src);
+    for e in &old {
+        for k in e.changed.iter().chain(&e.renumbered) {
+            if let Some(src) = views::regenerate_source(&e.doc, k, &mut Regenerator::new(), &mut assemblies) {
+                sources.insert(k.clone(), src);
             }
         }
     }
@@ -306,7 +395,7 @@ fn cached_sources(doc: &Document, drawing: &Drawing, versions: &dyn Fn(&str) -> 
             out.insert(key, src.clone());
             continue;
         }
-        if let Some(src) = views::regenerate_source(d, &key, &mut noshape_model::regen::Regenerator::new(), &mut assemblies) {
+        if let Some(src) = views::regenerate_source(d, &key, &mut Regenerator::new(), &mut assemblies) {
             if let Some(h) = hash {
                 cache.insert((key.clone(), h), src.clone());
             }
@@ -317,7 +406,7 @@ fn cached_sources(doc: &Document, drawing: &Drawing, versions: &dyn Fn(&str) -> 
 }
 
 /// The title block's document facts (as the editor's `update_info`).
-pub fn sheet_info(session: &crate::session::Session, tab: TabId) -> SheetInfo {
+pub fn sheet_info(session: &Session, tab: TabId) -> SheetInfo {
     let log: noshape_model::release::ReleaseLog = session.store.get_meta(RELEASES_META_KEY).ok().flatten().map(|b| noshape_model::release::ReleaseLog::from_json(&b)).unwrap_or_default();
     SheetInfo {
         doc_name: session.name(),
