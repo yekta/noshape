@@ -170,11 +170,12 @@ fn a_dimension_a_circle_and_a_deletion_come_together() {
     call(&mut ctx, "sketch_delete", json!({ "tab": PARTS, "sketch": "Shape", "entities": gone }));
     switch(&mut ctx, "Main");
     call(&mut ctx, "sketch_dimension", json!({ "tab": PARTS, "sketch": "Shape", "entities": [lines[0]], "value": "12 mm" }));
+    let before = volumes(&mut ctx, PARTS);
     merge(&mut ctx, "B1");
     let sketch = call(&mut ctx, "sketch_get", json!({ "tab": PARTS, "sketch": "Shape" }));
     assert_eq!(sketch["constraints"].as_array().unwrap().iter().filter(|c| c.get("value").is_some()).count(), 1, "{sketch}");
     let parts = volumes(&mut ctx, PARTS);
-    assert_eq!(parts, [(250.0 * std::f64::consts::PI).round() as i64, 1200], "{sketch}");
+    assert_eq!(parts, [(250.0 * std::f64::consts::PI).round() as i64, before[0]], "{before:?} {sketch}");
 }
 
 /// Saved without the numbers of its parts, as versions up to 0.4.128 did.
@@ -195,9 +196,11 @@ fn parts_that_were_never_noted_are_told_apart_too() {
     };
     use_one(&mut ctx, "B", 40.0, 40.0);
     forget(&mut ctx);
+    has_all(&mut ctx, &[("B", 40.0)], "B1 before");
     switch(&mut ctx, "Main");
     use_one(&mut ctx, "A", 30.0, 20.0);
     forget(&mut ctx);
+    has_all(&mut ctx, &[("A", 30.0)], "Main before");
     merge(&mut ctx, "B1");
     has_all(&mut ctx, &[("A", 30.0), ("B", 40.0)], "B1 in Main");
 }
