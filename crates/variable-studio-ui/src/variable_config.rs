@@ -1000,7 +1000,7 @@ impl VariableStudioView {
         for input in &cfg.inputs {
             let chosen = cfg.value_of(&cfg.active, &input.id).unwrap_or_default();
             let iid = input.id.clone();
-            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_user_name(t));
+            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_user_name(&iid, t));
             let row: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => {
                     let shown = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();

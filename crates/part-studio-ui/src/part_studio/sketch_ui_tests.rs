@@ -16309,6 +16309,62 @@ fn the_configurations_box_labels_take_their_texts_width(cx: &mut TestAppContext)
     assert!((lf.left() - ll.right()).abs() < px(0.5) && (w(ll) + w(lf) - (w(sl) + w(sf))).abs() < 0.5, "the long label takes the rest of the row");
 }
 
+/// A value too long for its field, a switch with a long name and a short row in one Configurations box: in the new look
+/// the fields are equally wide, the value ends in dots, the long name keeps its room to the switch and shows itself whole
+/// under the pointer. Classic's rows have neither dots nor a tooltip.
+#[gpui::test]
+fn the_configurations_box_lines_up_long_values_and_long_switch_names(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_configurations_box_lines_up_long_values_and_long_switch_names", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = studio_with_variables(cx, "cfg-mixed", &[("width", "30 mm")]);
+    let [short, value, switch] = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mut ids = [String::new(), String::new(), String::new()];
+            v.edit_config("Configure", cx, |ps| {
+                ids[0] = noshape_ops::config::add_variable_input(ps, "Size", "LENGTH", "25 mm", None);
+                ids[1] = noshape_ops::config::add_variable_input(ps, "Reach", "LENGTH", "123456.789 mm", None);
+                ids[2] = noshape_ops::config::add_input(ps, "Checkbox");
+                noshape_ops::config::rename_input(ps, &ids[2], "With the two mounting holes along the front edge".into());
+            });
+            v.ui.cfg_box.height = Some(300.);
+            ids
+        })
+    });
+    let new = noshape_ui::floating();
+    if new {
+        let [side, bare] = noshape_ui::typed_sides();
+        cx.update(|cx| cx.set_global(gpui_kit::base::input::TextBoxLook { side, bare }));
+    }
+    draw(cx, window);
+    draw(cx, window);
+    let areas = gpui_kit::VisualTestContext::from_window(window, cx).named_areas();
+    let at = |name: String| areas.iter().find(|(n, _)| *n == name).unwrap_or_else(|| panic!("{name} drawn")).1;
+    let [(size, size_field), (reach, reach_field)] = [&short, &value].map(|id| (at(format!("cfgbox-label-{id}")), at(format!("cfgbox-field-{id}"))));
+    let (name, row) = (at(format!("cfgbox-label-{switch}")), at(format!("cfgbox-cb-{switch}")));
+    let dots: Vec<_> = areas.iter().filter(|(n, _)| n.starts_with("cut-")).map(|(_, b)| *b).collect();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_move(gpui_kit::point(name.left() + px(4.), name.center().y), None, Modifiers::default());
+    vcx.executor().advance_clock(std::time::Duration::from_secs(1));
+    vcx.run_until_parked();
+    draw(cx, window);
+    let areas = gpui_kit::VisualTestContext::from_window(window, cx).named_areas();
+    let tip = areas.iter().any(|(n, b)| matches!(n.as_str(), "kit-tip" | "tip-text") && b.size.width > px(0.));
+    if !new {
+        assert!(dots.is_empty() && !tip, "Classic: dots at {dots:?}, a tooltip: {tip}");
+        assert!((size_field.left() - size.right()).abs() < px(0.5) && (reach_field.left() - reach.right()).abs() < px(0.5), "a field starts at its name's end");
+        assert_eq!(size_field.right(), reach_field.right(), "and ends with the others");
+        return;
+    }
+    assert_eq!((size_field.left(), size_field.right()), (reach_field.left(), reach_field.right()), "the fields start and end in one line");
+    assert!(matches!(dots[..], [at] if reach_field.contains(&at.center())), "only the long value ends in dots: {dots:?} in {reach_field:?}");
+    assert!((row.right() - size_field.right()).abs() < px(0.5), "the switch's row {row:?} ends with the fields {size_field:?}");
+    let end = row.right() - px(noshape_ui::t().size.xs.height * 1.5);
+    assert!((name.left() - size.left()).abs() < px(0.5) && name.right() < end - noshape_ui::name_gap(), "the long name {name:?} keeps its room to the switch in {row:?}");
+    assert!(name.size.height <= size.size.height + px(0.5), "and stays on one line: {name:?}, {size:?}");
+    assert!(tip, "it shows itself whole under the pointer");
+}
+
 /// Live's sketch keys (interaction-feel shortcuts-sk-1118): Ctrl+M does nothing; ` with nothing under the pointer
 /// opens Select other "(No selections found)"; Shift+X opens Section view over the sketch, its Esc leaving the sketch
 /// open; Shift+N makes the sketch dialog's name an edit box, Enter naming the sketch; Shift+V closes the sketch (as
