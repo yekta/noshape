@@ -11689,6 +11689,109 @@ fn step_assembly_export_and_import_round_trip() {
     assert!(block_after["translation"].as_array().unwrap().iter().all(|v| num(v).abs() < 1e-6), "{block_after}");
 }
 
+/// Update… of an imported file finds each part again by what it is, never by its place in the file: B keeps its colour,
+/// material, part number, its instance, its Derived and a fillet on its edge when the file's order changes, a part comes
+/// or goes, or B itself is changed; when B is gone nothing else takes its place. Undone, all is as before.
+#[test]
+fn an_updated_import_keeps_who_each_part_is() {
+    use noshape_kernel as k;
+    type Boxes = [(&'static str, f64, f64)];
+    let write = |file: &str, parts: &Boxes| {
+        let shapes: Vec<k::ExportShape> = parts
+            .iter()
+            .map(|(n, y, w)| {
+                let shape = k::make_box_corners(glam::DVec3::new(0.0, y / 1e3, 0.0), glam::DVec3::new(w / 1e3, (y + 10.0) / 1e3, 0.01)).unwrap();
+                k::ExportShape { shape, name: Some(n.to_string()), color: None }
+            })
+            .collect();
+        let p = scratch(file);
+        k::write_step(&p, &shapes, k::LengthUnit::Meter).unwrap();
+        p
+    };
+    let [a, b, c] = [("A", 0.0, 10.0), ("B", 20.0, 20.0), ("C", 40.0, 30.0)];
+    let first = write("upd-who.step", &[a, b, c]);
+    // The new file's parts, and what B is there: its width, or gone.
+    let cases: [(&str, &Boxes, Option<f64>); 8] = [
+        ("the same file", &[a, b, c], Some(20.0)),
+        ("another order", &[c, a, b], Some(20.0)),
+        ("A gone", &[b, c], Some(20.0)),
+        ("C gone", &[a, b], Some(20.0)),
+        ("a new one between", &[a, ("N", 60.0, 15.0), b, c], Some(20.0)),
+        ("B longer, another order", &[c, ("B", 20.0, 25.0), a], Some(25.0)),
+        ("B called Lid", &[c, ("Lid", 20.0, 20.0), a], Some(20.0)),
+        ("B gone", &[a, c], None),
+    ];
+    for (case, parts, b_wide) in cases {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": scratch("upd-who.noshape").to_str().unwrap() }));
+        call(&mut ctx, "import_files", json!({ "files": [first.to_str().unwrap()] }));
+        let studio = "upd-who";
+        let of_b = call(&mut ctx, "query_parts", json!({ "tab": studio }))["parts"].as_array().unwrap().iter().find(|p| p["name"] == "B").unwrap()["id"].clone();
+        call(&mut ctx, "part_set_appearance", json!({ "tab": studio, "parts": [of_b], "color": "#ff0000" }));
+        call(&mut ctx, "part_set_material", json!({ "tab": studio, "parts": [of_b], "material": "Brass", "density": 8000 }));
+        call(&mut ctx, "part_set_properties", json!({ "tab": studio, "part": of_b, "part_number": "PN-B" }));
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": studio, "part": of_b }));
+        call(&mut ctx, "tab_create", json!({ "kind": "partstudio", "name": "Target" }));
+        call(&mut ctx, "feature_add", json!({ "tab": "Target", "type": "importDerived", "params": { "partStudio": studio, "parts": [of_b] } }));
+        // The edge along the top of B's far end, a 2 mm round: 10 (4 - π) mm³ less.
+        let edge = call(&mut ctx, "query_entities", json!({ "tab": studio, "kind": "edges", "part": of_b }))["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| (0..3).all(|i| (num(&e["midpoint"][i]) - [20.0, 25.0, 10.0][i]).abs() < 1e-6))
+            .unwrap_or_else(|| panic!("B's far top edge"))["id"]
+            .clone();
+        call(&mut ctx, "feature_add", json!({ "tab": studio, "type": "fillet", "params": { "entities": [edge], "radius": "2 mm" } }));
+        let state = |ctx: &mut Ctx| {
+            let parts = |ctx: &mut Ctx, tab: &str| -> Vec<Value> {
+                let l = call(ctx, "query_parts", json!({ "tab": tab }));
+                l["parts"].as_array().unwrap().iter().map(|p| json!([p["name"], (num(&p["volume"]) * 10.0).round(), p["color"], p["material"], p["part_number"]])).collect()
+            };
+            let shown = call(ctx, "assembly_list", json!({ "tab": "Assembly 1" }))["instances"][0].clone();
+            let volume = try_call(ctx, "assembly_mass_properties", json!({ "tab": "Assembly 1" })).ok().map(|m| (num(&m["volume"]) * 10.0).round());
+            json!({ "parts": parts(ctx, studio), "derived": parts(ctx, "Target"), "shown": [shown["name"], shown["error"].is_null(), volume] })
+        };
+        let before = state(&mut ctx);
+        let rounded = |w: f64| ((w * 100.0 - 10.0 * (4.0 - std::f64::consts::PI)) * 10.0).round();
+        let file = write("upd-who-new.step", parts);
+        call(&mut ctx, "import_update", json!({ "tab": "upd-who.step", "file": file.to_str().unwrap() }));
+        let after = state(&mut ctx);
+        let list = after["parts"].as_array().unwrap();
+        assert_eq!(list.len(), parts.len(), "{case}: {after}");
+        for (name, _, w) in parts {
+            // (Its properties were saved, and its name with them.)
+            let name = if *name == "Lid" { "B" } else { name };
+            let p = list.iter().find(|p| p[0] == name).unwrap_or_else(|| panic!("{case}: {name} in {after}"));
+            let is_b = b_wide == Some(*w);
+            assert_eq!(p[1], if is_b { rounded(*w) } else { w * 1000.0 }, "{case}, {name}: {after}");
+            assert_eq!((p[3].as_str() == Some("Brass"), p[4].as_str() == Some("PN-B"), p[2].as_str() == before["parts"].as_array().unwrap().iter().find(|p| p[0] == "B").unwrap()[2].as_str()), (is_b, is_b, is_b), "{case}, {name}: {after}");
+        }
+        match b_wide {
+            Some(w) => {
+                assert_eq!(after["shown"], json!([before["shown"][0], true, rounded(w)]), "{case}");
+                assert_eq!(after["derived"].as_array().unwrap().iter().map(|p| p[1].clone()).collect::<Vec<_>>(), [json!(rounded(w))], "{case}: {after}");
+            }
+            None => {
+                assert_eq!(after["shown"][1], false, "{case}: {after}");
+                assert!(after["derived"].as_array().unwrap().is_empty(), "{case}: {after}");
+                let target = call(&mut ctx, "feature_list", json!({ "tab": "Target" }));
+                assert_eq!(target["features"][0]["status"], "Error", "{case}: {target}");
+                let list = call(&mut ctx, "feature_list", json!({ "tab": studio }));
+                assert_eq!(list["features"][1]["status"], "Error", "{case}: {list}");
+            }
+        }
+        call(&mut ctx, "history_undo", json!({}));
+        assert_eq!(state(&mut ctx), before, "{case}, undone");
+        call(&mut ctx, "history_redo", json!({}));
+        assert_eq!(state(&mut ctx), after, "{case}, redone");
+        // The old file again: B is B, even where it was gone in between.
+        call(&mut ctx, "import_update", json!({ "tab": "upd-who.step", "file": first.to_str().unwrap() }));
+        if b_wide.is_some() {
+            assert_eq!(state(&mut ctx)["shown"], before["shown"], "{case}, and back");
+        }
+    }
+}
+
 /// Update… of an imported assembly file with the very same file changes nothing: its Part Studio keeps each part once at
 /// its own origin, and every instance shows the part it showed (up to 0.4.128 the placed parts came in instead, in the
 /// other order: C showed B, and a part used twice was listed twice). Combined into one Part Studio, the placed parts.

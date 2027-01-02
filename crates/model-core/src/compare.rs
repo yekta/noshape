@@ -190,7 +190,7 @@ fn feature_changes(a: &Feature, b: &Feature) -> Vec<String> {
     let label = |id: &str| -> String {
         b.feature_type().and_then(|t| t.params.iter().find(|s| s.id == id)).map(|s| s.label.to_string()).unwrap_or_else(|| id.to_string())
     };
-    for (id, bv) in &b.params.0 {
+    for (id, bv) in b.params.0.iter().filter(|(id, _)| !crate::features::importing::is_internal(id)) {
         let av = a.params.get(id);
         if av == Some(bv) {
             continue;
@@ -532,6 +532,19 @@ fn inline_change(x: &str, y: &str) -> (std::ops::Range<usize>, std::ops::Range<u
 mod tests {
     use super::*;
     use noshape_units::{ExprValue, UnitPrefs};
+
+    /// Update… of an imported file shows as changed data, not by the numbers the Import keeps of its parts.
+    #[test]
+    fn an_imports_own_numbers_are_no_change_to_show() {
+        let mut a = PartStudio::new();
+        let import = a.new_feature("importForeign", &UnitPrefs::default()).unwrap();
+        a.insert_at_rollback(import);
+        let mut b = a.clone();
+        let params = &mut b.features.last_mut().unwrap().params;
+        params.set("blobData", ParamValue::Text("new".into()));
+        crate::features::importing::ImportNumbers::set(params, Some(&crate::features::importing::ImportNumbers::by_place(&[6], 0)));
+        assert_eq!(compare_studios(&a, &b).into_iter().map(|c| c.text).collect::<Vec<_>>(), ["\"Import 1\": Blob data changed"]);
+    }
 
     #[test]
     fn code_side_by_side() {

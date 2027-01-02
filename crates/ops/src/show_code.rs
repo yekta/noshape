@@ -60,7 +60,7 @@ fn feature(out: &mut String, ps: &PartStudio, f: &Feature) {
         out.push_str(&format!("{IN}{{\n{IN}}}\n"));
         let fields = match noshape_model::custom::std_feature::std_params(&f.type_id) {
             Some(decls) => decls.iter().filter_map(|d| param(&mut queries, ps, f, d, &f.params).map(|v| format!("{} : {v}", quoted(&d.id)))).collect::<Vec<_>>(),
-            None => f.params.0.iter().filter_map(|(k, v)| plain(&mut queries, ps, f, k, v).map(|v| format!("{} : {v}", quoted(k)))).collect(),
+            None => f.params.0.iter().filter(|(k, _)| !noshape_model::features::importing::is_internal(k)).filter_map(|(k, v)| plain(&mut queries, ps, f, k, v).map(|v| format!("{} : {v}", quoted(k)))).collect(),
         };
         out.push_str(&queries);
         let _ = writeln!(out, "{IN}annotation {{ \"Feature Name\" : {} }}", quoted(&f.name));

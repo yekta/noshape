@@ -191,7 +191,7 @@ pub fn name_faces(input: &FaceNamingInput) -> Vec<Name> {
         unnamed.push(j as u32);
     }
     // New faces: ordinal by geometric key.
-    unnamed.sort_by(|a, b| key_cmp(&key(*a as usize), &key(*b as usize)).then(a.cmp(b)));
+    unnamed.sort_by(|a, b| by_key(&key, *a as usize, *b as usize));
     for (ord, j) in unnamed.iter().enumerate() {
         out[*j as usize] = Some(Arc::new(TopoName::face(input.feature, Role::New(ord as u32))));
     }
@@ -199,6 +199,18 @@ pub fn name_faces(input: &FaceNamingInput) -> Vec<Name> {
     // same edge) with split ordinals.
     let names: Vec<Name> = out.into_iter().map(|n| n.expect("all faces named")).collect();
     disambiguate(names, &key, input.feature)
+}
+
+fn by_key(key: &dyn Fn(usize) -> GeoKey, a: usize, b: usize) -> std::cmp::Ordering {
+    key_cmp(&key(a), &key(b)).then(a.cmp(&b))
+}
+
+/// The faces of a new shape in the order [`name_faces`] numbers them.
+pub fn new_face_order(count: usize, key: &dyn Fn(usize) -> GeoKey) -> Vec<usize> {
+    let keys: Vec<GeoKey> = (0..count).map(key).collect();
+    let mut order: Vec<usize> = (0..count).collect();
+    order.sort_by(|a, b| by_key(&|i| keys[i], *a, *b));
+    order
 }
 
 fn disambiguate(mut names: Vec<Name>, key: &dyn Fn(usize) -> GeoKey, feature: FeatureId) -> Vec<Name> {

@@ -8,7 +8,7 @@
 use super::common::*;
 use super::curve::LENGTH_UNIT_NAMES;
 use super::{Category, FeatureType};
-use crate::params::{Hints, NumSpec, ParamSpec, ParamValues, QueryFilter};
+use crate::params::{Hints, NumSpec, ParamSpec, ParamValue, ParamValues, QueryFilter};
 
 pub fn register(out: &mut Vec<FeatureType>) {
     out.push(derived());
@@ -95,6 +95,86 @@ pub fn import_foreign() -> FeatureType {
         hidden(ParamSpec::bool("fixSingleCompositeEmptyName", "Fix single composite empty name", false)),
     ];
     FeatureType::new("importForeign", "Import", Category::Import, p).hidden().describe("Geometry imported from a CAD file")
+}
+
+/// An Import's own numbers for its parts and faces, kept with its parameters from its first Update… on that needs them: a
+/// number belongs to its part (or face) and is never given to another. Without them all are numbered by their place in the
+/// file, as up to 0.4.128.
+const IMPORTED_PARTS: &str = "importedParts";
+
+/// Whether `id` is a parameter that only keeps track of something, for no dialog or list.
+pub fn is_internal(id: &str) -> bool {
+    id == IMPORTED_PARTS
+}
+
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ImportNumbers {
+    /// Per body, in the order the Import makes them.
+    pub parts: Vec<PartNumber>,
+    /// Per open mesh, its composite part's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub meshes: Vec<u32>,
+    /// The first numbers no part, face and composite part ever had.
+    pub next: [u32; 3],
+}
+
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PartNumber {
+    #[serde(rename = "n")]
+    pub number: u32,
+    #[serde(rename = "f")]
+    pub faces: FaceNumbers,
+}
+
+/// A part's faces' numbers: one after the other from the first on, or each its own.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum FaceNumbers {
+    From(u32),
+    Each(Vec<u32>),
+}
+
+impl PartNumber {
+    /// Its `i`-th face's.
+    pub fn face(&self, i: u32) -> u32 {
+        match &self.faces {
+            FaceNumbers::From(first) => first + i,
+            FaceNumbers::Each(own) => own.get(i as usize).copied().unwrap_or(u32::MAX - i),
+        }
+    }
+}
+
+impl ImportNumbers {
+    pub fn of(params: &ParamValues) -> Option<Self> {
+        serde_json::from_str(Some(params.text(IMPORTED_PARTS)).filter(|t| !t.is_empty())?).ok()
+    }
+
+    pub fn set(params: &mut ParamValues, numbers: Option<&Self>) {
+        match numbers.and_then(|n| serde_json::to_string(n).ok()) {
+            Some(t) => params.set(IMPORTED_PARTS, ParamValue::Text(t)),
+            None => drop(params.0.shift_remove(IMPORTED_PARTS)),
+        }
+    }
+
+    /// By their place: `faces` per body, `meshes` open meshes.
+    pub fn by_place(faces: &[u32], meshes: usize) -> Self {
+        let mut first = 0;
+        let parts = faces.iter().enumerate().map(|(i, n)| {
+            first += n;
+            PartNumber { number: i as u32, faces: FaceNumbers::From(first - n) }
+        });
+        Self { parts: parts.collect(), meshes: (0..meshes as u32).collect(), next: [faces.len() as u32, faces.iter().sum(), meshes as u32] }
+    }
+
+    /// The `i`-th body's (one past the list has a number no other has).
+    pub fn part(&self, i: usize) -> PartNumber {
+        let past = i.saturating_sub(self.parts.len()) as u32;
+        self.parts.get(i).cloned().unwrap_or(PartNumber { number: self.next[0] + past, faces: FaceNumbers::From(self.next[1] + past * 100_000) })
+    }
+
+    pub fn mesh(&self, i: usize) -> u32 {
+        self.meshes.get(i).copied().unwrap_or(self.next[2] + i.saturating_sub(self.meshes.len()) as u32)
+    }
 }
 
 /// What an imported file says about one of its parts: its name, its colour

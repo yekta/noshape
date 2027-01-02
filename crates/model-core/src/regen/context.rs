@@ -67,13 +67,18 @@ pub fn vertex_key(shape: &Shape, i: usize) -> GeoKey {
 /// Whether faces `a` and `b` lie on the same surface (analytic ones compared within 0.1 µm and 1e-7 rad; two free-form
 /// ones count as the same, a kind changed as not).
 fn same_surface(a: &Shape, b: &Shape) -> bool {
+    let (Ok(x), Ok(y)) = (a.face_surface(), b.face_surface()) else { return true };
+    same_surfaces(&x, &y)
+}
+
+/// [`same_surface`] of the surfaces themselves.
+pub(crate) fn same_surfaces(x: &noshape_kernel::Surface, y: &noshape_kernel::Surface) -> bool {
     use noshape_kernel::Surface as S;
     const TOL: f64 = 1e-7;
-    let (Ok(x), Ok(y)) = (a.face_surface(), b.face_surface()) else { return true };
     let along = |u: DVec3, v: DVec3| u.cross(v).length() < TOL;
     let on_axis = |o: DVec3, p: DVec3, ax: DVec3| (p - o).cross(ax.normalize()).length() < TOL;
     let near = |p: DVec3, q: DVec3| p.distance(q) < TOL;
-    match (&x, &y) {
+    match (x, y) {
         (S::Plane(p), S::Plane(q)) => along(p.normal, q.normal) && (q.origin - p.origin).dot(p.normal).abs() < TOL,
         (S::Cylinder { origin: o1, axis: a1, radius: r1, .. }, S::Cylinder { origin: o2, axis: a2, radius: r2, .. }) => along(*a1, *a2) && on_axis(*o1, *o2, *a1) && (r1 - r2).abs() < TOL,
         (S::Cone { axis: a1, half_angle: h1, apex: p1, .. }, S::Cone { axis: a2, half_angle: h2, apex: p2, .. }) => along(*a1, *a2) && near(*p1, *p2) && (h1.abs() - h2.abs()).abs() < TOL,
@@ -81,7 +86,7 @@ fn same_surface(a: &Shape, b: &Shape) -> bool {
         (S::Torus { center: c1, axis: a1, major_radius: m1, minor_radius: n1 }, S::Torus { center: c2, axis: a2, major_radius: m2, minor_radius: n2 }) => {
             near(*c1, *c2) && along(*a1, *a2) && (m1 - m2).abs() < TOL && (n1 - n2).abs() < TOL
         }
-        _ => std::mem::discriminant(&x) == std::mem::discriminant(&y),
+        _ => std::mem::discriminant(x) == std::mem::discriminant(y),
     }
 }
 

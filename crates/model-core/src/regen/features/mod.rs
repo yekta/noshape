@@ -25,6 +25,7 @@ pub mod split;
 // --- modules: batch B (reference/curves/surfaces/sheet metal/import) ---
 pub mod bshared;
 pub mod curves;
+pub mod import_parts;
 pub mod importing;
 pub mod refgeom;
 pub mod sheetmetal;

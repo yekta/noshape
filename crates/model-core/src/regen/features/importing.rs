@@ -227,10 +227,41 @@ pub fn derived_mirror(ev: &mut EvalCtx) -> FResult<()> {
     Ok(())
 }
 
-/// Import of a CAD file. `blobData` holds either inline BRep text or an
+/// What an Import reads from its file, before its bodies are numbered.
+pub(super) struct FileBodies {
+    parts: Vec<Tool>,
+    /// Curves, each with the number of parts before it in the file (a native assembly's thread curves come before
+    /// their part, live G41).
+    wires: Vec<(usize, k::Shape, Look)>,
+    /// Open meshes' pieces, and whether they make a composite part.
+    open_meshes: Vec<(Vec<k::Shape>, bool)>,
+    points: Vec<k::Shape>,
+}
+
+impl FileBodies {
+    /// The bodies as [`import_foreign`] makes them, each with its name and the open mesh it is a piece of.
+    pub(super) fn in_order(&self) -> Vec<(&k::Shape, Option<&str>, Option<usize>)> {
+        fn named<'a>(s: &'a k::Shape, l: &'a Look) -> (&'a k::Shape, Option<&'a str>, Option<usize>) {
+            (s, l.name.as_deref().filter(|n| !n.trim().is_empty()), None)
+        }
+        let mut wires = self.wires.iter().peekable();
+        let mut all = Vec::new();
+        for (i, (s, l)) in self.parts.iter().enumerate() {
+            while let Some((_, w, wl)) = wires.next_if(|(at, ..)| *at <= i) {
+                all.push(named(w, wl));
+            }
+            all.push(named(s, l));
+        }
+        all.extend(wires.map(|(_, w, wl)| named(w, wl)));
+        all.extend(self.open_meshes.iter().enumerate().flat_map(|(m, (pieces, _))| pieces.iter().map(move |p| (p, None, Some(m)))));
+        all
+    }
+}
+
+/// Reads an Import's file. `blobData` holds either inline BRep text or an
 /// absolute path to a `.step/.stp/.iges/.igs/.brep` file stored with the document.
-pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
-    let data = ev.params.text("blobData").trim().to_string();
+pub(super) fn file_bodies(params: &crate::params::ParamValues) -> FResult<FileBodies> {
+    let data = params.text("blobData").trim().to_string();
     if data.is_empty() {
         // Live dlg-1121: an Import with no data.
         return err("Parasolid data import failed.");
@@ -252,24 +283,21 @@ pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
         }
     };
     // The file's parts with what it says about each (names, colours).
-    let info: Vec<crate::features::importing::ImportPartInfo> = serde_json::from_str(ev.params.text("partInfo")).unwrap_or_default();
+    let info: Vec<crate::features::importing::ImportPartInfo> = serde_json::from_str(params.text("partInfo")).unwrap_or_default();
     let shapes: Vec<(k::Shape, Option<crate::features::importing::ImportPartInfo>)> = match shapes.as_slice() {
         [s] if !info.is_empty() && s.shape_type() == ShapeType::Compound && s.children().len() == info.len() => s.children().into_iter().zip(info.into_iter().map(Some)).collect(),
         _ => shapes.into_iter().map(|s| (s, None)).collect(),
     };
-    let appearances = ev.bool("importAppearances");
     // An OBJ export's zip: its parts' colours are its materials' (ops' read_obj_zip).
-    let obj_zip = ev.params.text("foreignId").to_ascii_lowercase().ends_with(".zip");
-    let up = ev.bool("yAxisIsUp");
+    let obj_zip = params.text("foreignId").to_ascii_lowercase().ends_with(".zip");
+    let up = params.bool("yAxisIsUp");
     let mut tools = Vec::new();
     // Per tool: its name, colour and faces' colours (sub-shapes of it).
     let mut looks: Vec<Look> = Vec::new();
-    // Wire bodies, each with the number of tools before it in the file (a
-    // native assembly's thread curves come before their part, live G41).
     let mut wires: Vec<(usize, k::Shape, Look)> = Vec::new();
     // An in-context entity's points (Onshape's frozen copy of an assembly's vertex: a point body, asm-keyboard-pattern
     // studio 2bb133's Plane 1 through one).
-    let in_context = ev.bool("isInContext");
+    let in_context = params.bool("isInContext");
     let mut points: Vec<k::Shape> = Vec::new();
     // Mesh imports (STL, OBJ, PVZ; Onshape G22/G27): per part, its closed
     // pieces make a mesh part; the open pieces of a file's part whose mesh doesn't
@@ -329,7 +357,7 @@ pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
     }
     // "Join adjacent surfaces": sew the surface bodies along shared edges
     // (closed results become solids).
-    if ev.bool("joinAdjacentSurfaces") {
+    if params.bool("joinAdjacentSurfaces") {
         let (solids, surfaces): (Vec<Tool>, Vec<Tool>) = tools.into_iter().zip(std::mem::take(&mut looks)).partition(|t| t.0.count(ShapeType::Solid) > 0);
         (tools, looks) = solids.into_iter().unzip();
         let surfaces: Vec<k::Shape> = surfaces.into_iter().map(|t| t.0).collect();
@@ -343,6 +371,15 @@ pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
             tools.extend(surfaces);
         }
     }
+    Ok(FileBodies { parts: tools.into_iter().zip(looks).collect(), wires, open_meshes: open_groups, points })
+}
+
+/// Import of a CAD file ([`file_bodies`]).
+pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
+    let FileBodies { parts: tools, wires, open_meshes, points } = file_bodies(ev.params)?;
+    let appearances = ev.bool("importAppearances");
+    // After an Update… the parts' and faces' own numbers; without them, by their place in the file.
+    let numbers = crate::features::importing::ImportNumbers::of(ev.params);
     // Separate bodies even if they touch (imports are never merged), each
     // with its own body index.
     let mut next = 0u32;
@@ -350,10 +387,11 @@ pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
     // has its own id), so two parts never share a face name (qa4 IMP1).
     let mut face_base = 0u32;
     let mut add = |ev: &mut EvalCtx, p: k::Shape, kind: BodyKind| -> FResult<()> {
-        let names = new_face_names(ev, &p).into_iter().map(|n| offset_new_name(n, face_base)).collect();
+        let own = numbers.as_ref().map(|n| n.part(next as usize));
+        let names = new_face_names(ev, &p).into_iter().map(|n| renumbered_face(n, |i| own.as_ref().map_or(face_base + i, |o| o.face(i)))).collect();
         face_base += p.count(ShapeType::Face) as u32;
         let before = ev.ctx.bodies.len();
-        ev.add_new_bodies(NamedShape::new(p, names), kind, next)?;
+        ev.add_new_bodies(NamedShape::new(p, names), kind, own.as_ref().map_or(next, |o| o.number))?;
         next += 1;
         if ev.ctx.bodies.len() == before {
             return Err(FeatureError::new("Part import failed."));
@@ -363,7 +401,7 @@ pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
     // In the file's order: each wire before the tool that followed it.
     let mut wires = wires.into_iter().peekable();
     let mut parts = Vec::new();
-    for (ti, (p, look)) in tools.into_iter().zip(looks).enumerate() {
+    for (ti, (p, look)) in tools.into_iter().enumerate() {
         while let Some((_, w, wl)) = wires.next_if(|(at, _, _)| *at <= ti) {
             let before = ev.ctx.bodies.len();
             add(ev, w, BodyKind::Wire)?;
@@ -394,7 +432,8 @@ pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
             apply_look(ev, bi, &look, appearances);
         }
     }
-    for (gi, (group, composite)) in open_groups.into_iter().enumerate() {
+    for (gi, (group, composite)) in open_meshes.into_iter().enumerate() {
+        let number = numbers.as_ref().map_or(gi as u32, |n| n.mesh(gi));
         let before = ev.ctx.bodies.len();
         for p in group {
             add(ev, p, BodyKind::Surface)?;
@@ -404,7 +443,7 @@ pub fn import_foreign(ev: &mut EvalCtx) -> FResult<()> {
             return Err(FeatureError::new("Part import failed."));
         }
         if composite {
-            super::refgeom::make_composite(ev, &idx, true, 30_000 + gi as u32)?;
+            super::refgeom::make_composite(ev, &idx, true, 30_000 + number)?;
         }
     }
     for v in points {
@@ -746,10 +785,12 @@ fn in_plane_perpendicular_to_z(n: DVec3) -> DVec3 {
     }
 }
 
-/// A `Role::New` face name moved on by `base` (other names as they are).
-fn offset_new_name(n: crate::naming::Name, base: u32) -> crate::naming::Name {
+/// A `Role::New` face name with the number `number` gives its own (other names as they are).
+fn renumbered_face(n: crate::naming::Name, number: impl Fn(u32) -> u32) -> crate::naming::Name {
     match &*n {
-        crate::reference::TopoName::Face { feature, role: crate::reference::Role::New(i) } if base > 0 => std::sync::Arc::new(crate::reference::TopoName::Face { feature: *feature, role: crate::reference::Role::New(i + base) }),
+        crate::reference::TopoName::Face { feature, role: crate::reference::Role::New(i) } if number(*i) != *i => {
+            std::sync::Arc::new(crate::reference::TopoName::Face { feature: *feature, role: crate::reference::Role::New(number(*i)) })
+        }
         _ => n,
     }
 }

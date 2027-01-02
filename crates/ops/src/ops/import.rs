@@ -59,7 +59,7 @@ fn update(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let was = import::imports_of(od.doc(), tab).ok_or_else(|| OpError::param("tab", "a file tab (Update… is on file tabs)"))?;
     let update = import::read_update(&path, &units, &was).ok_or_else(|| OpError::param("file", &format!("could not read {}", path.display())))?;
     let (name, cad) = (update.file.file_name.clone(), update.file.kind() == noshape_model::file_tab::FileKind::Cad);
-    if cad && !update.is_translated() {
+    if cad && !update.is_translated {
         return Err(OpError::param("file", &import::failed_to_translate(&name)));
     }
     let mut updated = od.session.edit_document(&format!("Update {name}"), |d| import::update_file(d, tab, update))?;
