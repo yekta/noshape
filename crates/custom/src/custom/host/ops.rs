@@ -1249,6 +1249,9 @@ fn op_pattern(i: &mut Interp, a: Vec<Value>) -> R<Value> {
     }
     let only_edges = !refs.is_empty() && refs.iter().all(|r| matches!(r, Reference::Edge(_)));
     let only_faces = !refs.is_empty() && refs.iter().all(|r| matches!(r, Reference::Face(_)));
+    if only_edges && super::sheetmetal::copies_reach_a_bend(&cx.state.lock(), &refs, &transforms) {
+        return Err(raise_error(i, "PATTERN_BODY_FAILED", None));
+    }
     let (made, sketches) = run_op(i, &cx, &id, "PATTERN_BODY_FAILED", |ev| {
         // A sheet's hole loops (std sheet metal's edge pattern: a Fill pattern of holes): the holes cut again
         // where each instance puts them, in the sheet itself.
@@ -1356,21 +1359,27 @@ fn pattern_sheet_holes(ev: &mut EvalCtx, refs: &[Reference], transforms: &[DMat4
         }
     }
     let cut = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&body.shape), &tools, &k::BooleanOptions::default()).map_err(fe)?.shape;
-    // Faces by their planes (a cut leaves each face where it was), edges by where they lie.
+    // Faces by their planes (a cut leaves each face where it was; a curved one, a hem's, is left alone), edges by where
+    // they lie.
     let plane_of = |f: &Shape| f.face_plane().ok().flatten().map(|p| (p.normal.normalize(), p.origin.dot(p.normal.normalize())));
     let old_planes: Vec<_> = faces.iter().map(plane_of).collect();
-    let mut used = vec![false; faces.len()];
-    let mut names = Vec::new();
-    for f in cut.faces() {
-        let pl = plane_of(&f);
-        let j = (0..faces.len()).find(|&j| !used[j] && match (pl, old_planes[j]) {
+    let cut_faces = cut.faces();
+    let mut from: Vec<Option<usize>> = cut_faces.iter().map(|f| faces.iter().position(|o| o.is_same(f))).collect();
+    let boxed = |f: &Shape| f.bounding_box(false).ok().map(|b| (b.min, b.max));
+    for (i, f) in cut_faces.iter().enumerate() {
+        if from[i].is_some() {
+            continue;
+        }
+        let pl = plane_of(f);
+        let j = (0..faces.len()).find(|&j| !from.contains(&Some(j)) && match (pl, old_planes[j]) {
             (Some((n, d)), Some((m, e))) => n.dot(m).abs() > 1.0 - 1e-9 && (d - e * n.dot(m).signum()).abs() < 1e-7,
+            (None, None) => boxed(f).zip(boxed(&faces[j])).is_some_and(|(a, b)| a.0.distance(b.0) + a.1.distance(b.1) < 1e-6),
             _ => false,
         });
         let Some(j) = j else { return err("Could not pattern selected parts.") };
-        used[j] = true;
-        names.push(body.faces[j].clone());
+        from[i] = Some(j);
     }
+    let names = from.iter().flatten().map(|j| body.faces[*j].clone()).collect();
     let mid = |e: &Shape| e.edge_info().ok().and_then(|i| e.point_at((i.first_param + i.last_param) * 0.5).ok());
     let old_mids: Vec<Option<DVec3>> = all.iter().map(mid).collect();
     let edge_from: Vec<Option<usize>> = cut.edges().iter().map(|e| {

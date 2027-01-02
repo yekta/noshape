@@ -2824,6 +2824,215 @@ fn a_pattern_or_mirror_of_sheet_metal_carries_its_form_and_hole() {
     }
 }
 
+/// How a hole through a sheet metal plate is copied in the tests below.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Copies {
+    Feature,
+    Reapplied,
+    Face,
+    Mirror,
+    MirrorFace,
+}
+
+/// An 80 x 60 plate of 2 mm with a Ø6 hole (Extrude, Remove) at (15, 15), copied twice along X 20 mm apart (or mirrored
+/// about the plate's middle); then what `later` adds. The holes the part and its flat must have are returned with it.
+fn plate_of_copied_holes(copies: Copies, later: &str) -> (Studio, usize) {
+    let mut s = Studio::new();
+    let region = s.rectangle(80.0, 60.0);
+    s.add("sheetMetalStart", move |p| {
+        p.set("process", en("THICKEN"));
+        p.set("regions", ParamValue::Query(vec![region]));
+        p.set("thickness", expr("2 mm"));
+    });
+    let hole = plate_hole(&mut s, 15.0, 15.0);
+    let picked = if matches!(copies, Copies::Face | Copies::MirrorFace) {
+        let r = s.ok();
+        let faces = r.context.bodies[part(&r)].faces.iter().filter(|n| n.creator() == Some(hole)).map(|n| Reference::Face((**n).clone())).collect();
+        [("patternType", en("FACE")), ("faces", ParamValue::Query(faces))]
+    } else {
+        [("patternType", en("FEATURE")), ("instanceFunction", ParamValue::Query(vec![Reference::Feature(hole)]))]
+    };
+    let mut holes = if matches!(copies, Copies::Mirror | Copies::MirrorFace) {
+        s.add("cPlane", |p| {
+            p.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+            p.set("cplaneType", en("OFFSET"));
+            p.set("offset", expr("40 mm"));
+        });
+        let middle = s.ps.features.last().unwrap().id;
+        s.add("mirror", |p| {
+            picked.into_iter().for_each(|(k, v)| p.set(k, v));
+            p.set("mirrorPlane", ParamValue::Query(vec![Reference::FeaturePlane(middle)]));
+        });
+        2
+    } else {
+        s.add("linearPattern", |p| {
+            picked.into_iter().for_each(|(k, v)| p.set(k, v));
+            p.set("fullFeaturePattern", ParamValue::Bool(copies == Copies::Reapplied));
+            p.set("directionOne", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+            p.set("distance", expr("20 mm"));
+            p.set("instanceCount", expr("3"));
+        });
+        3
+    };
+    let copied = s.ps.features.len() - 1;
+    for what in later.split(", ") {
+        match what {
+            "a hole" => {
+                plate_hole(&mut s, 15.0, 45.0);
+                holes += 1;
+            }
+            "a second pattern" => {
+                let second = plate_hole(&mut s, 15.0, 45.0);
+                s.add("linearPattern", |p| {
+                    p.set("patternType", en("FEATURE"));
+                    p.set("instanceFunction", ParamValue::Query(vec![Reference::Feature(second)]));
+                    p.set("directionOne", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+                    p.set("distance", expr("25 mm"));
+                    p.set("instanceCount", expr("2"));
+                });
+                holes += 2;
+            }
+            "a flange" => {
+                let r = s.ok();
+                let edge = edge_at(&r, DVec3::new(80.0, 30.0, 2.0));
+                s.add("sheetMetalFlange", |p| {
+                    p.set("edges", ParamValue::Query(vec![edge]));
+                    p.set("distance", expr("20 mm"));
+                });
+            }
+            "the copies last" => {
+                let f = s.ps.features.remove(copied);
+                s.ps.features.push(f);
+            }
+            "3 mm thick" => s.ps.features.iter_mut().find(|f| f.type_id == "sheetMetalStart").unwrap().params.set("thickness", expr("3 mm")),
+            _ => {}
+        }
+    }
+    (s, holes)
+}
+
+/// A Ø6 hole through a plate on Top (Extrude, Remove, Through all both ways).
+fn plate_hole(s: &mut Studio, x: f64, y: f64) -> FeatureId {
+    let r = s.ok();
+    let body = r.context.bodies[part(&r)].id.clone();
+    let mut sk = noshape_sketch::Sketch::new();
+    sk.add_circle(glam::DVec2::new(mm(x), mm(y)), mm(3.0));
+    let sketch = s.add("sketch", |pv| {
+        pv.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+        pv.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+    });
+    let r = s.ok();
+    let key = r.display.sketches.iter().find(|k| k.feature == sketch).expect("sketch").regions[0].key.clone();
+    s.add("extrude", |p| {
+        p.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch, key }]));
+        p.set("operationType", en("REMOVE"));
+        p.set("endBound", en("THROUGH_ALL"));
+        p.set("symmetric", ParamValue::Bool(true));
+        p.set("defaultScope", ParamValue::Bool(false));
+        p.set("booleanScope", ParamValue::Query(vec![Reference::Body(body)]));
+    })
+}
+
+/// The part's Ø6 holes, those of its flat and its volume.
+fn holes_of(s: &mut Studio) -> (usize, usize, f64) {
+    let r = s.ok();
+    let b = &r.context.bodies[part(&r)];
+    let round = b.shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Cylinder { radius, .. }) if (radius - 3e-3).abs() < 1e-9)).count();
+    let flat = noshape_model::sheetmetal::flat_pattern_for(&r.context, &b.id).expect("flat");
+    (round, flat.loops.len() - 1, volume_mm3(&r))
+}
+
+/// The holes copied on sheet metal stay through a later feature, in the part and in its flat (they were cut in the built
+/// part only, and its next feature built it again without them).
+fn copied_holes_stay(copies: &[Copies], later: &[&str]) {
+    for &later in later {
+        // (The same plate with no hole at all: what the flange and the thickness make of it.)
+        let (mut plain, _) = plate_of_copied_holes(Copies::Feature, later);
+        plain.ps.features.retain(|f| !matches!(f.type_id.as_str(), "extrude" | "linearPattern" | "cPlane"));
+        let whole = holes_of(&mut plain).2;
+        let t = if later.contains("3 mm") { 3.0 } else { 2.0 };
+        for &c in copies {
+            let (mut s, holes) = plate_of_copied_holes(c, later);
+            let (round, flat, volume) = holes_of(&mut s);
+            assert_eq!((round, flat), (holes, holes), "{c:?}, then {later}: holes in the part and in its flat");
+            let expected = whole - holes as f64 * std::f64::consts::PI * 9.0 * t;
+            assert!((volume - expected).abs() < 1e-3, "{c:?}, then {later}: {volume} mm³, not {expected}");
+        }
+    }
+}
+
+#[test]
+fn holes_copied_on_sheet_metal_stay_when_a_hole_follows() {
+    copied_holes_stay(&[Copies::Feature, Copies::Reapplied, Copies::Mirror], &["a hole"]);
+}
+
+#[test]
+#[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
+fn holes_copied_on_sheet_metal_stay_through_later_features() {
+    let all = [Copies::Feature, Copies::Reapplied, Copies::Face, Copies::Mirror, Copies::MirrorFace];
+    copied_holes_stay(&all, &["nothing", "a hole", "a flange", "a second pattern", "a hole, 3 mm thick", "a flange, 3 mm thick", "a hole, the copies last", "a flange, the copies last"]);
+}
+
+/// A copied hole that would reach into a bend is left out with all the pattern's others (live 2027-01-02, 14 mm x 3: the
+/// bend's round faces start 2 mm before the flange); up to the bend they are all made.
+#[test]
+fn a_hole_copied_into_a_bend_takes_the_others_with_it() {
+    let pattern = |distance: &str| {
+        let mut s = Studio::new();
+        let region = s.rectangle(80.0, 60.0);
+        s.add("sheetMetalStart", move |p| {
+            p.set("process", en("THICKEN"));
+            p.set("regions", ParamValue::Query(vec![region]));
+            p.set("thickness", expr("2 mm"));
+            p.set("radius", expr("2 mm"));
+        });
+        let r = s.ok();
+        let edge = edge_at(&r, DVec3::new(80.0, 30.0, 2.0));
+        s.add("sheetMetalFlange", |p| {
+            p.set("edges", ParamValue::Query(vec![edge]));
+            p.set("distance", expr("20 mm"));
+        });
+        let hole = plate_hole(&mut s, 44.0, 15.0);
+        let sketch = s.ps.features[s.ps.features.len() - 2].id;
+        s.add("linearPattern", |p| {
+            p.set("patternType", en("FEATURE"));
+            p.set("instanceFunction", ParamValue::Query(vec![Reference::Feature(sketch), Reference::Feature(hole)]));
+            p.set("directionOne", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+            p.set("distance", expr(distance));
+            p.set("instanceCount", expr("3"));
+        });
+        holes_of(&mut s).0
+    };
+    assert_eq!([pattern("15.4 mm"), pattern("15.6 mm")], [3, 1]);
+}
+
+/// A hole is copied on a plate with a hem too (the hem's round face in the definition kept the copies out).
+#[test]
+fn a_hole_is_copied_on_a_hemmed_plate() {
+    let mut s = Studio::new();
+    let region = s.rectangle(80.0, 60.0);
+    s.add("sheetMetalStart", move |p| {
+        p.set("process", en("THICKEN"));
+        p.set("regions", ParamValue::Query(vec![region]));
+        p.set("thickness", expr("2 mm"));
+    });
+    let r = s.ok();
+    let edge = edge_at(&r, DVec3::new(0.0, 30.0, 2.0));
+    s.add("sheetMetalHem", |p| p.set("edges", ParamValue::Query(vec![edge])));
+    let whole = holes_of(&mut s).2;
+    let hole = plate_hole(&mut s, 30.0, 30.0);
+    s.add("linearPattern", |p| {
+        p.set("patternType", en("FEATURE"));
+        p.set("instanceFunction", ParamValue::Query(vec![Reference::Feature(hole)]));
+        p.set("directionOne", ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+        p.set("distance", expr("15 mm"));
+        p.set("instanceCount", expr("3"));
+    });
+    let (round, flat, volume) = holes_of(&mut s);
+    assert_eq!((round, flat), (3, 3));
+    assert!((whole - volume - 3.0 * std::f64::consts::PI * 9.0 * 2.0).abs() < 1e-3, "{volume} of {whole} mm³");
+}
+
 /// An 80 × 60 × 2 plate, picks taken from it, then the rectangle cut out through all.
 fn plate_cut_after_picks<const N: usize>(corners: [(f64, f64); 2], pick: impl Fn(&RegenResult) -> [Reference; N]) -> (Studio, RegenResult, [Reference; N]) {
     let mut s = Studio::new();
