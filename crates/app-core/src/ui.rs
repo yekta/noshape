@@ -1250,8 +1250,8 @@ const ERROR_WITHIN_LOW: f32 = -6.;
 
 /// The yellow triangle over a list icon whose feature has a warning. Classic: live's place (part-studio 2071, 2458).
 pub fn warning_mark(cx: &App) -> Div {
-    let left = if noshape_ui::floating() { 6. } else { 9. };
-    div().absolute().left(px(left)).top(noshape_ui::spaced(8.)).child(assets::icon("list-warning-overlay", 12., cx))
+    let (left, top, size) = if noshape_ui::floating() { (8., 10., noshape_ui::mark_size()) } else { (9., 8., 12.) };
+    div().absolute().left(px(left)).top(px(top)).child(assets::icon("list-warning-overlay", size, cx))
 }
 
 /// [`warning_mark`] over a custom feature's initials box. The new look sets it on the box's corner, clear of the letters.
@@ -1259,7 +1259,7 @@ pub fn initials_warning_mark(cx: &App) -> Div {
     if !noshape_ui::floating() {
         return warning_mark(cx);
     }
-    div().absolute().right(px(INITIALS_MARK_OUT)).bottom(px(INITIALS_MARK_LOW)).child(assets::icon("list-warning-overlay", 12., cx))
+    div().absolute().right(px(INITIALS_MARK_OUT)).bottom(px(INITIALS_MARK_LOW)).child(assets::icon("list-warning-overlay", noshape_ui::mark_size(), cx))
 }
 
 /// The initials box is wider than an icon and its letters fill it: the mark ends past its slot, still before the name.
