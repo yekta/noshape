@@ -380,6 +380,41 @@ fn a_curved_prism_drafted_about_its_base_has_steiners_volume() {
     }
 }
 
+/// An extrude drafted past the height where its walls meet ends in a ridge, as Onshape's: a bar is a hipped roof at any
+/// depth from there on, an L's arms end in one ridge, a tab ends before the block it stands on does, and a hole drafted
+/// outwards closes up. Volumes by hand: 45°, so the outline moves as far as it rises.
+#[test]
+fn a_draft_past_the_ridge_ends_there() {
+    setup();
+    let plane = Plane::from_normal(DVec3::ZERO, DVec3::Z);
+    let wire = |p: &[(f64, f64)]| {
+        let at = |i: usize| DVec2::new(p[i % p.len()].0, p[i % p.len()].1) * MM;
+        make_wire_2d(&plane, &(0..p.len()).map(|i| Segment2d::Line { a: at(i), b: at(i + 1) }).collect::<Vec<_>>()).unwrap()
+    };
+    let bar = make_face_from_wire(&wire(&[(0.0, 0.0), (24.0, 0.0), (24.0, 1.4), (0.0, 1.4)]), true).unwrap();
+    let ell = make_face_from_wire(&wire(&[(0.0, 0.0), (10.0, 0.0), (10.0, 2.0), (2.0, 2.0), (2.0, 10.0), (0.0, 10.0)]), true).unwrap();
+    let tab = make_face_from_wire(&wire(&[(0.0, 0.0), (10.0, 0.0), (10.0, 6.0), (6.0, 6.0), (6.0, 10.0), (4.0, 10.0), (4.0, 6.0), (0.0, 6.0)]), true).unwrap();
+    let ring = make_face(&plane, &wire(&[(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]), &[wire(&[(4.0, 4.0), (6.0, 4.0), (6.0, 6.0), (4.0, 6.0)])]).unwrap();
+    for (name, face, depth, deg, want, faces, top) in [
+        ("bar at its ridge", &bar, 0.7, 45.0, 34.594 / 3.0, 5, 0.7),
+        ("bar", &bar, 0.701, 45.0, 34.594 / 3.0, 5, 0.7),
+        ("bar", &bar, 5.0, 45.0, 34.594 / 3.0, 5, 0.7),
+        ("L", &ell, 3.0, 45.0, 52.0 / 3.0, 7, 1.0),
+        ("tab", &tab, 2.0, 45.0, 212.0 / 3.0, 9, 2.0),
+        ("ring", &ring, 2.0, -45.0, 868.0 / 3.0, 10, 2.0),
+    ] {
+        let r = extrude_between(face, DVec3::ZERO, DVec3::Z * depth * MM, f64::to_radians(deg)).unwrap_or_else(|e| panic!("{name} {depth}: {e}"));
+        assert!(r.shape.is_valid(), "{name} {depth}");
+        assert!((vol_mm3(&r.shape) - want).abs() < 1e-6 * want, "{name} {depth}: {} vs {want}", vol_mm3(&r.shape));
+        assert_eq!(r.shape.count(ShapeType::Face), faces, "{name} {depth}");
+        assert!((r.shape.bounding_box(true).unwrap().max.z / MM - top).abs() < 2e-4, "{name} {depth}: the top");
+        let mut sides: Vec<u32> = r.history.records.iter().filter(|h| h.input_kind == ShapeType::Edge && h.relation == Relation::Generated && h.output_kind == ShapeType::Face).map(|h| h.output_index).collect();
+        sides.sort_unstable();
+        sides.dedup();
+        assert_eq!(sides.len(), faces - 1 - r.history.last_faces().len(), "{name} {depth}: every wall named by its edge");
+    }
+}
+
 /// An extrude with draft of a closed spline (OCCT's draft fails on it, as on a gear's involutes): built directly, its
 /// sides drafted about the sketch plane, its volume Steiner's for the convex profile; the caps keep their history.
 #[test]

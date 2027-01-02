@@ -14584,6 +14584,10 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Split 3 takes the sketch's six lines, Direction, the sketch's plane. perf shows sincos, sinh and cosh, so one curve is probably a hyperbola (the cone cut by a plane of the hexagon); not proven. Wanted: an answer in normal time, live's result or its error. What live does at 3.1 mm isn't checked.
   Replay: /root/qa-scratch/rel127/screws/onesym.py (the lead's machine; `<name> 127 <dimension number>=<value>`, stops itself after about a minute).
 - [ ] P1 **LOFT-SMALL-JOINT-FAILS-AT-SOME-TURNS (core)** (side: ours; qa 01-01, made up; the same in 0.4.127 and in the 0.4.128 candidate, so old; live not measured) A small loft in a custom
+- [x] P1 **EXTRUDE-DRAFT-ENDS-AT-THE-RIDGE (core)** (side: ours; from a user's box, lead 01-01; the same in 0.4.127) An Extrude with a draft that narrows failed as soon as it was deeper than the height where
+  its sides meet; Onshape stops at that ridge. A 24 x 1.4 mm rectangle at 45 degrees: built to 0.7 mm, an error from 0.701 mm on. Now a hipped roof at any depth past it (11.5313 mm3), added or removed; an L's arms, a tab
+  on a wider block and a hole that closes up end in their own ridges. Tests: a_drafted_extrude_ends_where_its_sides_meet (model), a_draft_past_the_ridge_ends_there (kernel).
+- [ ] P1 **LOFT-SMALL-JOINT-FAILS-AT-SOME-TURNS (core)** (side: ours; qa 01-02, made up; the same in 0.4.127 and in the 0.4.128 candidate, so old; live not measured) A small loft in a custom
   feature is Ok at one turn about Z and "Error regenerating." at another, with nothing else changed. Found as a solder joint: 6 of 11 made-up boards end with no board at all, because one joint fails.
   Smallest case, one joint and nothing else: opLoft through three rounded rectangles in planes at z 0, 0.105 and 0.3 mm; lengths 0.24, 0.144, 0.048 mm from x 0; half widths 0.12, 0.1128, 0.1056 mm;
   corner radius a quarter of the length. At (0,0): Ok at 0°, Error at 270° (also at (3,15.5) and (9,9.5) mm, so the turn decides, hardly the place). Corner radius 0.15 of the length: Ok at 0°, Error at 90°.

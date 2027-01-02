@@ -17461,6 +17461,65 @@ TopoDS_Shape draft_prism_directly(const TopoDS_Shape& prism, const ShapeIMap& si
   return r;
 }
 
+// The direction from `e` into `f`, which it bounds, square to `e`.
+static gp_Vec into_face(const TopoDS_Face& f, const TopoDS_Edge& e)
+{
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    if (x.Current().IsSame(e))
+    {
+      BRepAdaptor_Curve c(e);
+      gp_Pnt            p;
+      gp_Vec            d;
+      c.D1((c.FirstParameter() + c.LastParameter()) / 2, p, d);
+      if (x.Current().Orientation() == TopAbs_REVERSED)
+        d.Reverse();
+      return gp_Vec(normal_at(f, p)).Crossed(d).Normalized();
+    }
+  fail_op("draft fallback: degenerate face");
+}
+
+// The corners of a prism standing on the plane through `O` where the wedges of two flat walls part as they widen (an
+// inner corner drafted inwards, an outer one outwards): the piece between the two drafted planes, which neither holds.
+static void mitre_wedges(const TopoDS_Shape& prism, const ShapeIMap& drafted, const gp_Dir& P, const gp_Pnt& O, double ta,
+                         double size, ShapeList& removal, ShapeList& addition, SourceMap& sources)
+{
+  const double ca = 1 / std::sqrt(1 + ta * ta), sa = ta * ca, side = ta > 0 ? 1 : -1;
+  ShapeAncMap  e2f;
+  TopExp::MapShapesAndAncestors(prism, TopAbs_EDGE, TopAbs_FACE, e2f);
+  for (int i = 1; i <= e2f.Extent(); ++i)
+  {
+    const ShapeList& fs = e2f(i);
+    if (fs.Extent() != 2 || fs.First().IsSame(fs.Last()) || !drafted.Contains(fs.First()) || !drafted.Contains(fs.Last()))
+      continue;
+    const TopoDS_Edge e = TopoDS::Edge(e2f.FindKey(i));
+    const TopoDS_Face a = TopoDS::Face(fs.First()), b = TopoDS::Face(fs.Last());
+    BRepAdaptor_Curve c(e);
+    const gp_Pnt      p0 = c.Value(c.FirstParameter()), p1 = c.Value(c.LastParameter());
+    const gp_Dir      na = normal_at(a, p0), nb = normal_at(b, p0);
+    if (na.IsEqual(nb, 1e-6))
+      continue;
+    const gp_Vec into_a = into_face(a, e), into_b = into_face(b, e);
+    const bool   inner = into_a.Dot(gp_Vec(nb)) > 0;
+    if (inner != (ta > 0))
+      continue;
+    if (BRepAdaptor_Surface(a).GetType() != GeomAbs_Plane || BRepAdaptor_Surface(b).GetType() != GeomAbs_Plane ||
+        c.GetType() != GeomAbs_Line || na.Dot(nb) < -0.999)
+      fail_op("draft fallback: unsupported corner");
+    const double h0 = gp_Vec(O, p0).Dot(gp_Vec(P)), h1 = gp_Vec(O, p1).Dot(gp_Vec(P));
+    const gp_Pnt foot = p0.Translated(gp_Vec(P) * -h0), top = p0.Translated(gp_Vec(P) * (std::max(h0, h1) - h0));
+    const gp_Dir da(gp_Vec(na) * ca + gp_Vec(P) * sa), db(gp_Vec(nb) * ca + gp_Vec(P) * sa);
+    std::vector<TopoDS_Shape> made;
+    const TopoDS_Shape        w = polytope({{foot, gp_Dir(gp_Vec(da) * -side)}, {foot, gp_Dir(gp_Vec(db) * -side)},
+                                            {foot, gp_Dir(into_a)}, {foot, gp_Dir(into_b)}, {top, P}}, size, made);
+    if (w.IsNull() || solid_count(w) != 1)
+      fail_op("draft fallback: a corner's piece failed");
+    bind_wedge(w, a, foot, da, 1e-9 * size, sources);
+    if (!made[1].IsNull())
+      sources.Bind(made[1], Source{b, (uint8_t)REL_MODIFIED});
+    (ta > 0 ? removal : addition).Append(w);
+  }
+}
+
 // Draft by booleans, for when BRepOffsetAPI_DraftAngle fails or builds an
 // invalid solid (faces whose drafted surface vanishes: an R3 fillet drafted
 // 30° over 10 mm becomes a cone that ends below the top). Parasolid's
@@ -17469,22 +17528,13 @@ TopoDS_Shape draft_prism_directly(const TopoDS_Shape& prism, const ShapeIMap& si
 // faces that vanish disappear and their neighbours meet. Per face, the wedge
 // between it and its drafted surface is cut away (or added below the neutral
 // plane). Planar faces and cylinder bands (fillets) parallel to the pull.
-OpOut op_draft_wedges(const OcShape& solid_in, const OcShapeList& faces_in, P3 pull, const PlaneF& neutral,
-                      double angle)
+static TopoDS_Shape draft_by_wedges(const TopoDS_Shape& solid, const ShapeList& faces, const gp_Dir& P, const gp_Pnt& O,
+                                    double angle, bool mitred, HHist& history)
 {
-  // On its own copy: its Booleans change their input (GUARD-SEGV-MALLOC-DEADLOCK).
-  const OwnCopy     own(solid_in);
-  const OcShape&    solid = own.shape();
-  const OcShapeList faces = own.subs(faces_in);
-  require_non_null(solid.shape, "solid");
-  if (!(std::abs(angle) < M_PI / 2.0))
-    fail_invalid("draft angle must be less than 90 degrees");
-  const gp_Dir P = to_dir(pull, "pull direction");
-  const gp_Pnt O = to_pln(neutral).Location();
-  ShapeIMap    all;
-  TopExp::MapShapes(solid.shape, TopAbs_FACE, all);
+  ShapeIMap all;
+  TopExp::MapShapes(solid, TopAbs_FACE, all);
   Bnd_Box box;
-  BRepBndLib::Add(solid.shape, box);
+  BRepBndLib::Add(solid, box);
   const double size = std::sqrt(box.SquareExtent()) * 4 + 1;
   const double tol  = 1e-7 * size;
   const double ta = std::tan(angle), ca = std::cos(angle), sa = std::sin(angle);
@@ -17493,22 +17543,24 @@ OpOut op_draft_wedges(const OcShape& solid_in, const OcShapeList& faces_in, P3 p
   SourceMap    sources;
   {
     ShapeIMap drafted;
-    for (const TopoDS_Shape& fx : faces.items)
+    for (const TopoDS_Shape& fx : faces)
     {
       const int i = all.FindIndex(fx);
       if (i <= 0)
         fail_invalid("face to draft is not a face of the solid");
       drafted.Add(all(i));
     }
-    const TopoDS_Shape r = tapered_prism(solid.shape, drafted, P, O, ta, tol, sources);
+    const TopoDS_Shape r = tapered_prism(solid, drafted, P, O, ta, tol, sources);
     if (!r.IsNull())
     {
-      HHist h = shell_history(solid.shape, r, {}, {}, sources, {});
-      return make_result({solid.shape}, r, h.get());
+      history = shell_history(solid, r, {}, {}, sources, {});
+      return r;
     }
     sources.Clear();
+    if (mitred)
+      mitre_wedges(solid, drafted, P, O, ta, size, removal, addition, sources);
   }
-  for (const TopoDS_Shape& fx : faces.items)
+  for (const TopoDS_Shape& fx : faces)
   {
     fail_if_cancelled();
     const int i = all.FindIndex(fx);
@@ -17672,7 +17724,7 @@ OpOut op_draft_wedges(const OcShape& solid_in, const OcShapeList& faces_in, P3 p
     }
   }
   fail_if_cancelled();
-  TopoDS_Shape       r = solid.shape;
+  TopoDS_Shape       r = solid;
   std::vector<HHist> chain;
   if (!removal.IsEmpty())
   {
@@ -17704,8 +17756,61 @@ OpOut op_draft_wedges(const OcShape& solid_in, const OcShapeList& faces_in, P3 p
   r = single_solid(usd.Shape());
   if (!valid_solid(r))
     fail_op("draft fallback gave an invalid solid");
-  HHist h = shell_history(solid.shape, r, chain, chain, sources, {});
+  history = shell_history(solid, r, chain, chain, sources, {});
+  return r;
+}
+
+OpOut op_draft_wedges(const OcShape& solid_in, const OcShapeList& faces_in, P3 pull, const PlaneF& neutral,
+                      double angle)
+{
+  // On its own copy: its Booleans change their input (GUARD-SEGV-MALLOC-DEADLOCK).
+  const OwnCopy     own(solid_in);
+  const OcShape&    solid = own.shape();
+  const OcShapeList faces = own.subs(faces_in);
+  require_non_null(solid.shape, "solid");
+  if (!(std::abs(angle) < M_PI / 2.0))
+    fail_invalid("draft angle must be less than 90 degrees");
+  ShapeList list;
+  for (const TopoDS_Shape& f : faces.items)
+    list.Append(f);
+  HHist              h;
+  const TopoDS_Shape r = draft_by_wedges(solid.shape, list, to_dir(pull, "pull direction"), to_pln(neutral).Location(), angle, false, h);
   return make_result({solid.shape}, r, h.get());
+}
+
+TopoDS_Shape draft_prism_to_its_ridge(const TopoDS_Shape& prism, const ShapeIMap& sides, const gp_Dir& pull,
+                                      const gp_Pnt& origin, double angle, HHist& history)
+{
+  if (solid_count(prism) != 1)
+    return TopoDS_Shape();
+  ShapeList faces;
+  for (int i = 1; i <= sides.Extent(); ++i)
+    faces.Append(sides(i));
+  try
+  {
+    return draft_by_wedges(prism, faces, pull, origin, angle, true, history);
+  }
+  catch (const Standard_Failure&)
+  {
+    return TopoDS_Shape();
+  }
+  catch (const std::runtime_error&)
+  {
+    return TopoDS_Shape();
+  }
+}
+
+bool drafted_prism_holds(const TopoDS_Shape& drafted, const ShapeList& caps)
+{
+  for (const TopoDS_Shape& c : caps)
+  {
+    GProp_GProps area, rim;
+    BRepGProp::SurfaceProperties(c, area);
+    BRepGProp::LinearProperties(c, rim);
+    if (area.Mass() < 1e-7 * rim.Mass())
+      return false;
+  }
+  return solid_count(drafted) != 1 || valid_solid(single_solid(drafted));
 }
 
 

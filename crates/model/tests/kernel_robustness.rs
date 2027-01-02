@@ -5036,6 +5036,40 @@ fn a_boss_on_a_drafted_blocks_top_adds_to_it() {
     }
 }
 
+/// EXTRUDE-DRAFT-ENDS-AT-THE-RIDGE (a user's box): a rectangle on a block's back, drafted inwards at 45° and deeper than
+/// its sides take to meet, ends at their ridge as live, added and removed alike (was an error).
+#[test]
+fn a_drafted_extrude_ends_where_its_sides_meet() {
+    let mut t = T::new();
+    let (_, regions) = t.sketch(&[&[(-38.0, -44.0), (38.0, -44.0), (38.0, 0.0), (-38.0, 0.0)]], &[]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("22 mm")), ("operationType", en("NEW"))]);
+    let back = t.edges_where(|i| (i.start.x - i.end.x).abs() < 1e-6 && (i.start.z - i.end.z).abs() > 1e-3 && i.start.y > -1e-6);
+    assert_eq!(back.len(), 2);
+    let rounds = t.fillet(back, "9 mm");
+    let v0 = volume(&t.ok(rounds));
+    let mut sk = noshape_sketch::Sketch::new();
+    let p = [(-12.0, 11.0), (12.0, 11.0), (12.0, 12.4), (-12.0, 12.4)].map(|(x, z)| sk.add_point(DVec2::new(x * 1e-3, z * 1e-3)));
+    for i in 0..4 {
+        sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+    }
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let region: Vec<Reference> = t.regen().display.sketches.iter().find(|g| g.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+    assert_eq!(region.len(), 1);
+    // A hip roof 24 × 1.4, 0.7 high.
+    let roof = 1.4 * 0.7 / 6.0 * (3.0 * 24.0 - 1.4);
+    let x = t.add("extrude", &[("entities", q(region)), ("depth", e("0.7 mm")), ("operationType", en("ADD")), ("oppositeDirection", ParamValue::Bool(true)), ("defaultScope", ParamValue::Bool(true)), ("hasDraft", ParamValue::Bool(true)), ("draftAngle", e("45 deg")), ("draftPullDirection", ParamValue::Bool(true))]);
+    for (op, out, want) in [("ADD", true, v0 + roof), ("REMOVE", false, v0 - roof)] {
+        t.set(x, "operationType", en(op));
+        t.set(x, "oppositeDirection", ParamValue::Bool(out));
+        for depth in ["0.7 mm", "0.701 mm", "1 mm", "5 mm"] {
+            t.set(x, "depth", e(depth));
+            let r = t.ok(x);
+            assert!((volume(&r) - want).abs() < 1e-5, "{op} {depth}: {} for {want}", volume(&r));
+            assert_eq!(r.context.bodies[0].shape.faces().len(), 12, "{op} {depth}");
+        }
+    }
+}
+
 /// SKETCH-COLLINEAR-EDGES-MERGE (dx's parity suite, learning-center-frank, exercise-martinl, clamp-guillem): two
 /// collinear lines meeting end to end, where no other curve of the sketch ends but a construction one, are one side
 /// face of the extrude (live 18/48/32); so too with a stub ending there that bounds no region (c2-sm-louver's Sheet

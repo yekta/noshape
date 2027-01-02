@@ -693,21 +693,27 @@ OpOut op_prism(const OcShape& profile, P3 start, P3 end, double draft_angle)
     }
     if (added)
       draft.Build();
+    HHist        made;
+    TopoDS_Shape drafted;
     if (added && draft.IsDone())
     {
-      post = modifier_history(result, draft);
-      merge_into(hist, post);
-      result = draft.Shape();
+      made    = modifier_history(result, draft);
+      drafted = draft.Shape();
     }
-    else
+    else // OCCT's draft fails on curved sides (an involute gear, a spline): the drafted prism built directly.
+      drafted = draft_prism_directly(result, sides, pull, pln.Location(), draft_angle, made);
+    if (!sheet && (drafted.IsNull() || !drafted_prism_holds(drafted, images_of(made, prism.LastShape(base)))))
     {
-      // OCCT's draft fails on curved sides (an involute gear, a spline): the drafted prism built directly.
-      const TopoDS_Shape drafted = draft_prism_directly(result, sides, pull, pln.Location(), draft_angle, post);
-      if (drafted.IsNull())
-        fail_op(added ? "draft extrude failed" : "draft could not be applied to a side face");
-      merge_into(hist, post);
-      result = drafted;
+      HHist              ridged;
+      const TopoDS_Shape ridge = draft_prism_to_its_ridge(result, sides, pull, pln.Location(), draft_angle, ridged);
+      if (!ridge.IsNull())
+        made = ridged, drafted = ridge;
     }
+    if (drafted.IsNull())
+      fail_op(added ? "draft extrude failed" : "draft could not be applied to a side face");
+    post = made;
+    merge_into(hist, post);
+    result = drafted;
   }
 
   HistoryBuilder hb(args, result);

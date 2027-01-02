@@ -382,6 +382,11 @@ void circles_on_revolutions(const TopoDS_Shape& s, const ShapeIMap& keep);
 // built directly (shell.cpp; for profiles OCCT's draft fails on: involutes, splines). Null when it isn't such a prism.
 TopoDS_Shape draft_prism_directly(const TopoDS_Shape& prism, const ShapeIMap& sides, const gp_Dir& pull,
                                   const gp_Pnt& origin, double angle, occ::handle<BRepTools_History>& history);
+// The same where the walls meet before the far end: a ridge, and no cap there. Null when it can't be built.
+TopoDS_Shape draft_prism_to_its_ridge(const TopoDS_Shape& prism, const ShapeIMap& sides, const gp_Dir& pull,
+                                      const gp_Pnt& origin, double angle, occ::handle<BRepTools_History>& history);
+// Whether a drafted prism is a valid solid whose far `caps` haven't shrunk to a line or a point.
+bool drafted_prism_holds(const TopoDS_Shape& drafted, const ShapeList& caps);
 
 // Message of a failed BRepAlgoAPI / BOPAlgo algorithm (DumpErrors).
 template <class Algo>
