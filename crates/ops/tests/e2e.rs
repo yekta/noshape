@@ -1398,7 +1398,7 @@ fn copies_hidden_by_a_smaller_count_come_back_with_what_was_on_them() {
 }
 
 /// What no count comes of is refused by name (live's label stays open, marked invalid: `2.5`, `0`, `-1`, an unknown
-/// variable, letters, a length, more than 100), and the pattern stays.
+/// variable, letters, a length) and so are more than 2500 or a grid of more than 10000; the pattern stays. Live's own cap isn't ours: 200 are made.
 #[test]
 fn sketch_pattern_counts_refuse_what_is_no_count() {
     let mut ctx = Ctx::new();
@@ -1407,7 +1407,7 @@ fn sketch_pattern_counts_refuse_what_is_no_count() {
     let c = id_of(created(&c, "circle")[0]);
     let lp = call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "entities": [c], "count": 3, "distance": "10 mm" }));
     let cp = call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "entities": [c], "count": 3, "center": [0, 60] }));
-    for bad in [json!(2.5), json!("0"), json!(-1), json!("#nope"), json!("abc"), json!("1 in"), json!("200")] {
+    for bad in [json!(2.5), json!("0"), json!(-1), json!("#nope"), json!("abc"), json!("1 in"), json!("2501")] {
         for name in ["count", "second_count"] {
             let e = try_call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": lp["pattern"], name: bad })).unwrap_err();
             assert_eq!(e.param.as_deref(), Some(name), "{bad}: {e:?}");
@@ -1415,7 +1415,11 @@ fn sketch_pattern_counts_refuse_what_is_no_count() {
         let e = try_call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "pattern": cp["pattern"], "count": bad })).unwrap_err();
         assert_eq!(e.param.as_deref(), Some("count"), "{bad}: {e:?}");
     }
+    let e = try_call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": lp["pattern"], "count": 101, "second_count": 100 })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("second_count"), "{e:?}");
     assert_eq!(entities(&mut ctx, &sk, "circle").len(), 5);
+    call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": lp["pattern"], "count": "2 * 100" }));
+    assert_eq!(entities(&mut ctx, &sk, "circle").len(), 202);
 }
 
 /// A polygon's sides by an expression, drawn so and retyped so: kept with it and followed.

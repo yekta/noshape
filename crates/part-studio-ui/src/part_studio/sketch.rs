@@ -23,7 +23,7 @@ use noshape_model::display::{FeatureStatus, PlaneFrame};
 use noshape_model::reference::{DatumPlane, FeatureId, Reference};
 use noshape_model::regen::RegenOptions;
 use noshape_model::sketch_feature::{DimTolerance, SketchData, ToleranceKind};
-use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, LINEAR_COUNTS, whole_count};
+use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, linear_counts, whole_count};
 use noshape_render::{Drawable, Ink, Instance, LineData, PointData};
 use noshape_scene::dimension_labels::{LabelPlaces, carrying_labels};
 use noshape_scene::view_look;
@@ -5314,7 +5314,7 @@ impl PartStudioView {
                 noshape_units::evaluate_as(text.trim().trim_start_matches('='), dim, &units, &vars).map(|q| q.value).map_err(|e| e.to_string())
             }
             None => {
-                let counts = self.sketch_data(cx).and_then(|d| d.patterns.iter().find(|p| p.id == id).map(|p| p.counts()));
+                let counts = self.sketch_data(cx).and_then(|d| d.patterns.iter().find(|p| p.id == id).map(|p| p.counts(h == crate::sketch_mode::PatternHandle::LinearSecondCount)));
                 let Some(n) = counts.and_then(|counts| self.typed_count(text, &counts, cx)) else {
                     self.refuse_count(Some(id), cx);
                     return;
@@ -5350,7 +5350,7 @@ impl PartStudioView {
         whole_count(q.value, counts)
     }
 
-    /// A count that is none (live hm0101: "2.5", "0", "#nope", "200"): the box stays open with its text, no message.
+    /// A count that is none (live hm0101: "2.5", "0", "#nope"): the box stays open with its text, no message.
     fn refuse_count(&mut self, finished: Option<u32>, cx: &mut Context<Self>) {
         if let Some(ui) = self.ui_mut() {
             ui.count_invalid = true;
@@ -5393,7 +5393,11 @@ impl PartStudioView {
                             }
                         }
                     } else {
-                        let counts = if h == crate::sketch_mode::PatternHandle::CircularCount { CIRCULAR_COUNTS } else { LINEAR_COUNTS };
+                        let counts = match (h, &this.sketch) {
+                            (crate::sketch_mode::PatternHandle::LinearCount, Some(ed)) => linear_counts(ed.pattern_second_count),
+                            (crate::sketch_mode::PatternHandle::LinearSecondCount, Some(ed)) => linear_counts(ed.pattern_count),
+                            _ => CIRCULAR_COUNTS,
+                        };
                         let Some(n) = this.typed_count(&text, &counts, cx) else {
                             this.refuse_count(None, cx);
                             return;

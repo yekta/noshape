@@ -10,7 +10,7 @@ use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, refs, sketch_use};
 use glam::DVec2;
-use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, LINEAR_COUNTS, POLYGON_SIDES, whole_count};
+use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, LINEAR_COUNTS, POLYGON_SIDES, linear_counts, whole_count};
 use noshape_scene::sketch_mode::{self as sm, PatternHandle, SketchEditor, Tool};
 use noshape_sketch::{EntityId, EntityKind};
 use noshape_units::{Dim, Quantity, UnitPrefs};
@@ -114,10 +114,10 @@ pub fn ops() -> Vec<Op> {
             "Copies the entities `count` times (the seed included) `distance` apart along `angle`, optionally in a second direction (`second_count`, `second_distance`, `second_angle`, default 90 deg). Counts are 1 to 100. Give `pattern` (an id from the reply or sketch_get) to edit an existing pattern instead.",
             vec![
                 opt("entities", ids(), "Seed entities (not needed when editing)."),
-                opt("count", value(), "Instances in the first direction, 1 to 100: a number or an expression, e.g. `max(#rows - 1, 1)`, kept with the pattern and followed (default 3)."),
+                opt("count", value(), "Instances in the first direction, 1 to 2500: a number or an expression, e.g. `max(#rows - 1, 1)`, kept with the pattern and followed (default 3)."),
                 opt("distance", value(), "Spacing (default 25 mm / 1 in)."),
                 opt("angle", value(), "First direction (default 0 deg: +x)."),
-                opt("second_count", value(), "Instances in the second direction, 1 to 100: a number or an expression (default 1)."),
+                opt("second_count", value(), "Instances in the second direction, 1 to 2500: a number or an expression (default 1)."),
                 opt("second_distance", value(), "Second spacing."),
                 opt("second_angle", value(), "Second direction (default 90 deg)."),
                 opt("pattern", json!({ "type": "integer" }), "Pattern id to edit."),
@@ -127,11 +127,11 @@ pub fn ops() -> Vec<Op> {
         op(
             "circular_pattern",
             "Pattern sketch entities around a center (the sketch Circular pattern tool)",
-            "Copies the entities around `center`: `count` instances (the seed included, 2 to 100) over `angle` (default 360 deg, spread evenly; a partial angle puts the last instance at the angle). Give `pattern` to edit an existing pattern; a polygon's (kind `polygon` in `sketch_get`) takes only `count`, its number of sides (3 or more), as its count label does.",
+            "Copies the entities around `center`: `count` instances (the seed included, 2 to 2500) over `angle` (default 360 deg, spread evenly; a partial angle puts the last instance at the angle). Give `pattern` to edit an existing pattern; a polygon's (kind `polygon` in `sketch_get`) takes only `count`, its number of sides (3 or more), as its count label does.",
             vec![
                 opt("entities", ids(), "Seed entities (not needed when editing)."),
                 opt("center", json!({ "type": ["array", "string"] }), "Center: [x, y], a point entity id or `origin` (default: the origin)."),
-                opt("count", value(), "Instances, 2 to 100: a number or an expression, e.g. `#holes`, kept with the pattern and followed (default 3). A polygon's: its sides, 3 to 1000."),
+                opt("count", value(), "Instances, 2 to 2500: a number or an expression, e.g. `#holes`, kept with the pattern and followed (default 3). A polygon's: its sides, 3 to 1000."),
                 opt("angle", value(), "Total angle, clockwise from the seed as Onshape's (default 360 deg; a negative angle runs counter-clockwise)."),
                 opt("pattern", json!({ "type": "integer" }), "Pattern id to edit."),
             ],
@@ -576,6 +576,10 @@ fn linear_pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if let Some((n, text)) = count_value(a, name, LINEAR_COUNTS, t, vars)? {
                 ed.type_pattern_value(h, n, &text);
             }
+        }
+        if !linear_counts(ed.pattern_second_count).contains(&ed.pattern_count) {
+            let name = if a.get("second_count").is_some() { "second_count" } else { "count" };
+            return Err(OpError::param(name, &format!("{} x {} instances: a pattern takes at most 10000", ed.pattern_count, ed.pattern_second_count)));
         }
         for (name, h) in [("distance", PatternHandle::LinearStep), ("second_distance", PatternHandle::LinearSecondStep)] {
             if let Some(v) = a.get(name) {

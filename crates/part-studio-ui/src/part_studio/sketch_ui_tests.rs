@@ -962,7 +962,7 @@ fn a_patterns_count_label_takes_an_expression(cx: &mut TestAppContext) {
 
     open(cx, "sk-count-LinearCount");
     assert_eq!(edited(cx), shown("3", false), "while it is placed");
-    for text in ["2.5", "0", "#nope", "200", "1 in"] {
+    for text in ["2.5", "0", "#nope", "2501", "1 in"] {
         typed(cx, text, "enter");
         assert_eq!(edited(cx), shown(text, true), "no count: the box stays open");
     }

@@ -10,9 +10,16 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
 
 /// The counts a pattern's label and the agent API take.
-pub const LINEAR_COUNTS: std::ops::RangeInclusive<usize> = 1..=100;
-pub const CIRCULAR_COUNTS: std::ops::RangeInclusive<usize> = 2..=100;
+pub const LINEAR_COUNTS: std::ops::RangeInclusive<usize> = 1..=2500;
+pub const CIRCULAR_COUNTS: std::ops::RangeInclusive<usize> = 2..=2500;
 pub const POLYGON_SIDES: std::ops::RangeInclusive<usize> = 3..=1000;
+/// The most instances a linear pattern's two directions make together.
+const GRID_INSTANCES: usize = 10_000;
+
+/// The counts a linear pattern takes along one direction beside `other` along the other.
+pub fn linear_counts(other: usize) -> std::ops::RangeInclusive<usize> {
+    1..=(GRID_INSTANCES / other.max(1)).clamp(1, *LINEAR_COUNTS.end())
+}
 
 /// The count a value stands for, a whole number in its range.
 pub fn whole_count(v: f64, range: &std::ops::RangeInclusive<usize>) -> Option<usize> {
@@ -109,11 +116,19 @@ fn turn_of(total: f64, count: usize) -> f64 {
 
 impl SketchPattern {
     /// The count's range along a direction (`second`: a linear pattern's other one).
-    pub fn counts(&self) -> std::ops::RangeInclusive<usize> {
+    pub fn counts(&self, second: bool) -> std::ops::RangeInclusive<usize> {
         match (self.polygon, self.circular) {
             (true, _) => POLYGON_SIDES,
             (_, true) => CIRCULAR_COUNTS,
-            _ => LINEAR_COUNTS,
+            _ => linear_counts(if second { self.count } else { self.second_count }),
+        }
+    }
+
+    fn takes(&self, first: usize, second: usize) -> bool {
+        match (self.polygon, self.circular) {
+            (true, _) => POLYGON_SIDES.contains(&first),
+            (_, true) => CIRCULAR_COUNTS.contains(&first),
+            _ => LINEAR_COUNTS.contains(&second) && linear_counts(second).contains(&first),
         }
     }
 
@@ -151,8 +166,7 @@ impl SketchData {
     /// solves.
     pub fn set_pattern_counts(&mut self, id: u32, first: usize, second: usize, gap: f64) -> bool {
         let Some(p) = self.patterns.iter().find(|p| p.id == id) else { return false };
-        let takes = p.counts().contains(&first) && LINEAR_COUNTS.contains(&second);
-        if !takes || (p.count, p.second_count) == (first, if p.circular { p.second_count } else { second }) {
+        if !p.takes(first, second) || (p.count, p.second_count) == (first, if p.circular { p.second_count } else { second }) {
             return false;
         }
         let before = p.hidden.is_some().then(|| self.clone());
@@ -247,13 +261,13 @@ impl SketchData {
     pub fn counts_to_follow(&self, value: impl Fn(&ExprValue) -> Option<f64>) -> (Vec<(u32, usize, usize)>, bool) {
         let (mut out, mut failed) = (Vec::new(), false);
         for p in &self.patterns {
-            let count = |text: &Option<ExprValue>, now: usize, range: &std::ops::RangeInclusive<usize>| match text {
-                Some(text) => value(text).and_then(|v| whole_count(v, range)),
+            let count = |text: &Option<ExprValue>, now: usize| match text {
+                Some(text) => value(text).and_then(|v| whole_count(v, &LINEAR_COUNTS)),
                 None => Some(now),
             };
-            match (count(&p.texts.count, p.count, &p.counts()), count(&p.texts.second_count, p.second_count, &LINEAR_COUNTS)) {
-                (Some(first), Some(second)) if (first, second) != (p.count, p.second_count) => out.push((p.id, first, second)),
-                (Some(_), Some(_)) => {}
+            match (count(&p.texts.count, p.count), count(&p.texts.second_count, p.second_count)) {
+                (Some(first), Some(second)) if (first, second) == (p.count, p.second_count) => {}
+                (Some(first), Some(second)) if p.takes(first, second) => out.push((p.id, first, second)),
                 _ => failed = true,
             }
         }

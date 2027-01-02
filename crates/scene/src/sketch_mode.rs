@@ -15,7 +15,7 @@ use glam::{DVec2, DVec3};
 use noshape_model::display::PlaneFrame;
 use noshape_model::reference::FeatureId;
 use noshape_model::sketch_feature::{PatternTexts, SketchData, SketchPattern};
-use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, LINEAR_COUNTS, count_text, leading_point, spacing_side};
+use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, LINEAR_COUNTS, count_text, leading_point, linear_counts, spacing_side};
 use noshape_render::{LineData, LineSegment, PointData, PointSprite};
 use noshape_sketch::{AutoConstraint, ConstraintId, ConstraintKind, Curve2, DistanceMode, DragHandle, EntityId, EntityKind, Inference, InferenceContext, InferenceKind, Sketch, SketchTool, Transform};
 use noshape_units::{Dim, ExprValue, Quantity, UnitPrefs};
@@ -598,6 +598,12 @@ pub fn input_now() -> std::time::Instant {
 /// How many crossed things a drawing tool remembers (live hm1217-dimreach-c1 s73: a circle made three circles ago gives
 /// nothing any more; with three kept, ev1213-sketch-hover-two-points-then-end-above-the-first loses its VERTICAL).
 const WOKEN_KEPT: usize = 5;
+/// The instances a count's arrow is dragged up to; more are typed.
+const DRAGGED_COUNT: usize = 100;
+
+fn dragged_most(from: usize, other: usize) -> i64 {
+    from.max(DRAGGED_COUNT).min(*linear_counts(other).end()).max(2) as i64
+}
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
 /// ([`SketchEditor::link_woken_edge`]).
 pub const WOKEN_EDGE: EntityId = EntityId(u32::MAX - 1);
@@ -5334,6 +5340,7 @@ impl SketchEditor {
             self.pattern_grab = self.linear_anchor(&data.sketch).and_then(|c| match h {
                 PatternHandle::LinearCount => Some((self.pattern_count, (p - c).dot(DVec2::from_angle(self.pattern_angle)))),
                 PatternHandle::LinearSecondCount => Some((self.pattern_second_count, (p - c).dot(DVec2::from_angle(self.pattern_second_angle)))),
+                PatternHandle::CircularCount => Some((self.circular_count, 0.0)),
                 _ => None,
             });
             self.pattern_offset = self.pattern_handles(&data.sketch).into_iter().find(|x| x.0 == h).map_or(DVec2::ZERO, |x| x.1 - p);
@@ -9816,7 +9823,7 @@ impl SketchEditor {
     /// apart (the tool makes the pattern again).
     fn set_finished_count(&mut self, data: &mut SketchData, id: u32, second: bool, v: f64, typed: Option<&str>) -> Option<EditOutcome> {
         let p = data.patterns.iter().find(|p| p.id == id)?;
-        let range = p.counts();
+        let range = p.counts(second);
         let n = (v.round().max(0.0) as usize).clamp(*range.start(), *range.end());
         let (first, other) = if second { (p.count, n) } else { (n, p.second_count) };
         let same = (first, other) == (p.count, p.second_count);
@@ -10325,7 +10332,7 @@ impl SketchEditor {
                 if let (Some(c), Some((n0, a0))) = (self.linear_anchor(sk), self.pattern_grab) {
                     let along = (p - c).dot(DVec2::from_angle(self.pattern_angle));
                     let k = ((along - a0) / self.pattern_distance.max(1e-12)).round() as i64;
-                    self.pattern_count = (n0 as i64 + k).clamp(2, 100) as usize;
+                    self.pattern_count = (n0 as i64 + k).clamp(2, dragged_most(n0, self.pattern_second_count)) as usize;
                 }
             }
             PatternHandle::LinearSecondStep => {
@@ -10341,7 +10348,7 @@ impl SketchEditor {
                 if let (Some(c), Some((n0, a0))) = (self.linear_anchor(sk), self.pattern_grab) {
                     let along = (p - c).dot(DVec2::from_angle(self.pattern_second_angle));
                     let k = ((along - a0) / self.pattern_second_distance.max(1e-12)).round() as i64;
-                    self.pattern_second_count = (n0 as i64 + k).clamp(1, 100) as usize;
+                    self.pattern_second_count = (n0 as i64 + k).clamp(1, dragged_most(n0, self.pattern_count)) as usize;
                 }
             }
             PatternHandle::Center => {
@@ -10368,7 +10375,8 @@ impl SketchEditor {
                     let a = self.sweep_from_seed(a0, p).max(1f64.to_radians());
                     let (_, full) = self.circular_step();
                     let n = (self.circular_angle.abs() / a).round().max(1.0) as usize;
-                    self.circular_count = if full { n } else { n + 1 }.clamp(2, 100);
+                    let most = self.pattern_grab.map_or(0, |g| g.0).max(DRAGGED_COUNT);
+                    self.circular_count = if full { n } else { n + 1 }.clamp(2, most);
                 }
             }
             PatternHandle::Move => {
