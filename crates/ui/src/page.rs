@@ -1,6 +1,6 @@
 use crate::{badge, floating, list_item, paint, room, select_box, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, App, Bounds, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, PathBuilder, Pixels, Stateful, Styled, Window, canvas, div, point, px};
+use gpui_kit::{AnyElement, App, Bounds, Div, FontWeight, InteractiveElement, IntoElement, ParentElement as _, PathBuilder, Pixels, Stateful, Styled, Window, canvas, div, point, px};
 use noshape_theme::Color;
 
 // A page of settings ("My account"): Classic gets each part back as it was.
@@ -48,7 +48,8 @@ pub fn page_alone<E: Styled>(sheet: E) -> E {
 }
 
 /// The line of a section's name.
-pub fn page_section<E: Styled>(line: E) -> E {
+pub fn page_section<E: Styled + InteractiveElement>(line: E) -> E {
+    let line = line.row_break();
     if floating() { line.border_b(px(0.)) } else { line }
 }
 

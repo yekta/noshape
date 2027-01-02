@@ -1338,6 +1338,7 @@ impl PopupMenu {
                 .mx(side)
                 .border_b(px(1.))
                 .border_color(line)
+                .child(divider_mark())
                 .disabled(true),
             PopupMenuItem::Separator => this
                 .h_auto()
@@ -1346,6 +1347,7 @@ impl PopupMenu {
                 .mx_neg_1()
                 .border_b(px(2.))
                 .border_color(cx.theme().border)
+                .child(divider_mark())
                 .disabled(true),
             PopupMenuItem::Label(label) => this.disabled(true).cursor_default().child(
                 h_flex()
@@ -1649,6 +1651,11 @@ impl Render for PopupMenu {
                 cx.notify();
             }))
     }
+}
+
+/// NOSHAPE PATCH (agent design): says that a divider lies here, whose space neither entry beside it takes.
+fn divider_mark() -> gpui::Div {
+    div().row_break().absolute().top_0().left_0().w_full().h(px(1.))
 }
 
 /// NOSHAPE PATCH: Chrome's native vertical scrollbar (Linux, light; live

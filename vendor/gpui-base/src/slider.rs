@@ -665,6 +665,7 @@ impl RenderOnce for SliderTrack {
         });
         self.base
             .id("slider-bar-container")
+            .row_control()
             .test_support()
             .children(self.children)
             .children(touch_layer)

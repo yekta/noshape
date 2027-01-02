@@ -194,6 +194,26 @@ fn every_menu_starts_its_names_in_one_place(cx: &mut TestAppContext) {
     }
 }
 
+/// The library's menus, which Linux and Windows show for a text field: their entries meet, only the space around a divider
+/// is no entry's.
+#[cfg(debug_assertions)]
+#[gpui::test]
+fn only_a_divider_parts_the_entries_of_the_librarys_menus(cx: &mut TestAppContext) {
+    use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
+    cx.update(gpui_kit::init);
+    for theme in ["light", "classic-light"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(popup_menu_look()));
+            let name = |name: &'static str| PopupMenuItem::element(move |_, _| div().child(name)).on_click(|_, _, _| {});
+            let window = cx.add_window(|window, cx| Menus(PopupMenu::build(window, cx, |menu, _, _| menu.item(name("Cut")).item(name("Copy")).separator().item(name("Paste")))));
+            let mut cx = VisualTestContext::from_window(window.into(), cx);
+            cx.run_until_parked();
+            let gaps = cx.update(|window, _| window.dead_gaps());
+            assert!(gaps.is_empty(), "{theme}: {gaps:?}");
+        });
+    }
+}
+
 /// A switch whose own fill is grey still shows that it is on, and Classic's keeps the fill it came with.
 #[test]
 fn a_switch_that_is_on_looks_pressed() {

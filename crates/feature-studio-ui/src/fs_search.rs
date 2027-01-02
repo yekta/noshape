@@ -526,9 +526,7 @@ impl Render for FsSearchPane {
             .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
             // (Under the whole window, so its margin on every side but the tabs'.)
             .when(noshape_ui::floating(), |d| noshape_ui::studio_sheet(d.border_t_0()).p(px(0.)).mx(px(noshape_ui::t().shell.side)).mb(px(noshape_ui::t().shell.side)))
-            .child(row1)
-            .children(row2)
-            .children(summary)
+            .child(v_flex().shares_rows().flex_none().child(row1).children(row2).children(summary))
             .child(v_flex().id("fss-results").flex_1().min_h_0().overflow_y_scroll().children(results))
     }
 }
