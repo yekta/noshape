@@ -4,20 +4,17 @@
 use super::{AddedSource, Annotation, AnnotationKind, DrawingView, PointRef, Sheet, TableKind, ViewId, ViewKind};
 use crate::assembly::InstanceId;
 use crate::reference::{BodyId, FeatureId};
+use crate::stable_hash::stable_hash;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::hash::{Hash, Hasher};
 
 const OCCURRENCE: u64 = 1 << 63;
 
 /// The id of part `body` of the instance at `path`: the same whatever comes before it in the list, in every
 /// configuration and version of the assembly.
 pub fn occurrence_id(path: &[InstanceId], body: &BodyId) -> BodyId {
-    // (Written in files: a hash that stays the same in every version of the program.)
-    let mut h = Fnv(0xcbf2_9ce4_8422_2325);
-    path.hash(&mut h);
-    (body.feature.0, body.index).hash(&mut h);
-    BodyId { feature: FeatureId(OCCURRENCE | h.finish()), index: body.index & 0xFFFF }
+    let id = stable_hash(&(path, body.feature.0, body.index));
+    BodyId { feature: FeatureId(OCCURRENCE | id), index: body.index & 0xFFFF }
 }
 
 /// The id a part had in drawings made before it was the instance's own: its place among the assembly's parts.
@@ -32,33 +29,6 @@ fn is_numbered(id: &BodyId) -> bool {
 /// The id of no part: what a numbered id becomes when its part isn't there.
 fn lost(id: &BodyId) -> BodyId {
     BodyId { feature: FeatureId(OCCURRENCE | id.feature.0), index: id.index }
-}
-
-struct Fnv(u64);
-
-impl Hasher for Fnv {
-    fn finish(&self) -> u64 {
-        // (Mixed, so that ids that differ in one bit don't end close to each other.)
-        let mut x = self.0;
-        for m in [0xff51_afd7_ed55_8ccd_u64, 0xc4ce_b9fe_1a85_ec53] {
-            x = (x ^ (x >> 33)).wrapping_mul(m);
-        }
-        x ^ (x >> 33)
-    }
-    fn write(&mut self, bytes: &[u8]) {
-        for b in bytes {
-            self.0 = (self.0 ^ u64::from(*b)).wrapping_mul(0x100_0000_01b3);
-        }
-    }
-    fn write_u32(&mut self, n: u32) {
-        self.write(&n.to_le_bytes());
-    }
-    fn write_u64(&mut self, n: u64) {
-        self.write(&n.to_le_bytes());
-    }
-    fn write_usize(&mut self, n: usize) {
-        self.write(&(n as u64).to_le_bytes());
-    }
 }
 
 /// What the numbered ids of a view that has since gone to another source or state still count in
