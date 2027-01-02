@@ -336,7 +336,7 @@ impl Params {
         // A line a sketch fillet consumed: the direction it keeps.
         for e in sk.entities() {
             let zero = sk.zero_line(e.id);
-            let Some(dir) = zero.or_else(|| sk.held_line(e.id).map(|(_, dir)| dir)) else { continue };
+            let Some(dir) = zero.or_else(|| sk.held_line(e.id).map(|(_, dir)| dir)).or_else(|| sk.cache.directions.get(&e.id).copied()) else { continue };
             if zero.is_some() {
                 p.zeroed.insert(e.id);
             }
@@ -2735,6 +2735,7 @@ impl Sketch {
         let rep = if rep.is_solved() { self.keep_free_arcs(&snapshot, opts).unwrap_or(rep) } else { rep };
         let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { rep } else { self.caps_made_whole(&snapshot, opts).unwrap_or(rep) };
+        let rep = if rep.is_solved() { rep } else { self.by_directions(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() && opts.constructive { self.sized_lines_unturned(&snapshot, opts).unwrap_or(rep) } else { rep };
         let rep = if opts.constructive { self.lines_unfolded(&snapshot, rep, opts) } else { rep };
         if rep.is_solved() && opts.constructive {
@@ -2965,6 +2966,42 @@ impl Sketch {
         }
         *self = failed;
         None
+    }
+
+    /// Solved with the lines of its Parallels, Perpendiculars and Angles given directions of their own, then as it is: the
+    /// angle between two lines says nothing of how far off a point is once it lies further away than they are long (a
+    /// 60 x 45 rectangle whose projected corner goes to 450). None (and self as it was) when that doesn't solve.
+    fn by_directions(&mut self, before: &Sketch, opts: &SolveOptions) -> Option<SolveReport> {
+        // (One more solve of a broken sketch: not in a drag, nor in the edits of a slow one.)
+        if self.cache.quick || !opts.light.is_empty() {
+            return None;
+        }
+        let line = |e: EntityId| before.entity(e).is_some_and(|x| !x.external && x.kind() == EntityKind::Line && x.held_direction.is_none());
+        let along = |e: EntityId| before.end_places(e).and_then(|(s, t)| (t - s).try_normalize());
+        let directions: HashMap<EntityId, DVec2> = before
+            .constraints()
+            .filter(|c| c.driving && matches!(c.kind, ConstraintKind::Parallel { .. } | ConstraintKind::Perpendicular { .. } | ConstraintKind::Angle { .. }))
+            .flat_map(|c| c.kind.entities())
+            .filter(|e| line(*e))
+            .filter_map(|e| Some((e, along(e)?)))
+            .collect();
+        if directions.is_empty() {
+            return None;
+        }
+        let mut sk = before.clone();
+        sk.cache.directions = directions;
+        if !sk.solve_inner(&SolveOptions { analyze: false, ..opts.clone() }).is_solved() {
+            return None;
+        }
+        for (l, _) in std::mem::take(&mut sk.cache.directions) {
+            sk.entity_mut_silent(l)?.held_direction = None;
+        }
+        let rep = sk.solve_inner(opts);
+        if !rep.is_solved() || sk.moved_projected(before) || !sk.collapsed_curves(before).is_empty() {
+            return None;
+        }
+        *self = sk;
+        Some(rep)
     }
 
     /// The offset a pair's DISTANCE asks for: a line's to its left, an arc's added to its radius.
