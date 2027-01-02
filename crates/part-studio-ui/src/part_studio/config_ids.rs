@@ -72,14 +72,11 @@ impl PartStudioView {
         window.open_dialog(cx, move |d, _, _| d.w(noshape_ui::text_width(598.)).margin_top(noshape_ui::modal_from_top(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).map(noshape_ui::modal_frame).child(dialog.clone()));
     }
 
-    /// Apply new ids: the configuration and the chosen values follow.
-    fn change_config_ids(&mut self, old: &str, new_id: &str, renames: &[(String, String)], cx: &mut Context<Self>) {
+    /// Apply new ids: the configuration follows, a chosen value gives way to the default (live 01-02).
+    pub(super) fn change_config_ids(&mut self, old: &str, new_id: &str, renames: &[(String, String)], cx: &mut Context<Self>) {
         let (o, n, r) = (old.to_string(), new_id.to_string(), renames.to_vec());
         self.edit_config(noshape_ops::config::EDIT_IDS, cx, |ps| ps.configuration.change_ids(&o, &n, &r));
-        if let Some(v) = self.config_values.0.remove(old) {
-            let v = renames.iter().find(|(a, _)| *a == v).map(|(_, b)| b.clone()).unwrap_or(v);
-            self.config_values.0.insert(new_id.to_string(), v);
-        }
+        self.refit_config(cx);
         self.config_dirty(cx);
     }
 }

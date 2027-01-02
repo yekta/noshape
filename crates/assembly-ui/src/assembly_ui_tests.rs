@@ -10016,13 +10016,14 @@ fn the_words_of_the_empty_panels_wrap_inside_a_narrow_panel(cx: &mut TestAppCont
 fn the_configurations_box_takes_a_typed_variable(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "cfg-variable");
     cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("escape", gpui_kit::component::input::Escape, Some("Input"))]));
-    let (id, list) = cx.update(|cx| view.update(cx, |v, cx| v.edit("Configure", cx, |a| {
+    let ((id, list), other) = cx.update(|cx| view.update(cx, |v, cx| v.edit("Configure", cx, |a| {
         let list = noshape_ops::asm_config::add_input(a, "List", Some("Finish"));
+        let other = noshape_ops::asm_config::add_option(a, &list, "Other").unwrap();
         let id = noshape_ops::asm_config::add_input(a, "Variable", Some("Height"));
         let input = a.configuration.inputs.iter_mut().find(|i| i.id == id).unwrap();
         let noshape_model::configuration::ConfigInputKind::Variable { min, max, .. } = &mut input.kind else { panic!("a variable") };
         (*min, *max) = (Some(noshape_units::ExprValue::new("5 mm")), Some(noshape_units::ExprValue::new("100 mm")));
-        (id, list)
+        ((id, list), other)
     }).unwrap()));
     cx.update_window(window, |_, w, cx| {
         w.activate_window();
@@ -10083,11 +10084,11 @@ fn the_configurations_box_takes_a_typed_variable(cx: &mut TestAppContext) {
     assert_eq!(read(cx), is("60 mm", 60.), "Redo brings both back");
     let picked = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.config_values.0.get(&list).cloned());
     let before = picked(cx);
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_active_config(&list, "picked".into(), w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_active_config(&list, other.clone(), w, cx))).unwrap();
     step(cx, true);
     assert_eq!((picked(cx), read(cx)), (before, is("60 mm", 60.)), "a list's pick is a step too (hm1230-asm-cfgvarbox4)");
     step(cx, false);
-    assert_eq!(picked(cx).as_deref(), Some("picked"), "and Redo picks it again");
+    assert_eq!(picked(cx).as_deref(), Some(other.as_str()), "and Redo picks it again");
     step(cx, true);
     for (text, stays) in [("500", "500 mm"), ("abc", "abc")] {
         typed(cx, text);
@@ -10374,4 +10375,44 @@ fn arrows_and_tab_go_through_the_named_positions_cells(cx: &mut TestAppContext) 
     cx.simulate_keystrokes("escape");
     draw(&mut cx, window);
     assert!(cx.debug_bounds("np-selected").is_none(), "Escape leaves the cell");
+}
+
+/// As in a Part Studio (`a_chosen_configuration_stays_when_the_document_opens_again`): an assembly opens with the values
+/// chosen in it, its first picture made with them, and a deleted option gives way to the default for good.
+#[gpui::test]
+fn an_assemblys_chosen_configuration_stays_when_the_document_opens_again(cx: &mut TestAppContext) {
+    use noshape_model::assembly::config::{ConfigTarget, param};
+    let (window, view) = pattern_assembly(cx, "cfg-kept");
+    let all = cx.update(|cx| view.read(cx).result.occurrences.len());
+    let (variant, lite, pin) = cx.update(|cx| view.update(cx, |v, cx| {
+        let block = v.assembly(cx).unwrap().instances[0].id;
+        v.edit("Configure", cx, |a| {
+            let variant = noshape_ops::asm_config::add_input(a, "List", Some("Variant"));
+            let lite = noshape_ops::asm_config::add_option(a, &variant, "Lite").unwrap();
+            assert!(noshape_ops::asm_config::configure(a, &variant, ConfigTarget::Instance(block), param::UNSUPPRESSED));
+            a.configuration.configured[0].values.insert(lite.clone(), noshape_model::ParamValue::Bool(false));
+            (variant, lite, noshape_ops::asm_config::add_input(a, "Checkbox", Some("Pin")))
+        }).unwrap()
+    }));
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let head = cx.update(|cx| doc.read(cx).session.head().unwrap());
+    for (input, value) in [(&variant, lite.clone()), (&pin, "true".to_string())] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_active_config(input, value, w, cx))).unwrap();
+    }
+    let chosen = noshape_model::configuration::ConfigValues([(variant.clone(), lite.clone()), (pin, "true".to_string())].into());
+    assert_eq!(cx.update(|cx| doc.read(cx).session.head().unwrap()), head, "the document has no new microversion");
+    let path = cx.update(|cx| doc.read(cx).session.path.clone());
+
+    let reopened = open_assembly(cx, &path).1;
+    assert_eq!(cx.update(|cx| reopened.read(cx).ui.config_values.clone()), chosen);
+    cx.update(|cx| {
+        let r = &reopened.read(cx).result.occurrences;
+        assert!(!r.is_empty() && r.len() < all, "{} of {all}: without the block that Lite leaves out", r.len());
+    });
+
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Delete", cx, |a| noshape_ops::asm_config::delete_option(a, &variant, &lite))));
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.config_values.0.clone());
+    assert_eq!(shown(cx).keys().collect::<Vec<_>>(), chosen.0.keys().filter(|k| **k != variant).collect::<Vec<_>>(), "only Variant shows its default");
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!(shown(cx).keys().collect::<Vec<_>>(), chosen.0.keys().filter(|k| **k != variant).collect::<Vec<_>>(), "also after an Undo");
 }

@@ -48,10 +48,6 @@ pub struct Hooks {
     pub open_release_candidate: fn(Entity<DocModel>, Vec<ReleaseItem>, &mut Window, &mut App),
     /// A part number's Revision history dialog.
     pub open_revision_history: fn(Entity<DocModel>, String, &mut Window, &mut App),
-    /// Remember the configuration a Part Studio shows (Insert › Last viewed configuration).
-    pub note_viewed_config: fn(TabId, &ConfigValues),
-    /// The configuration last viewed in a Part Studio.
-    pub last_viewed_config: fn(TabId) -> Option<ConfigValues>,
     /// The Create version dialog of a document.
     pub create_version: fn(Entity<DocModel>, &mut Window, &mut App),
     /// The Export dialogs' "View export rules" link.
@@ -159,14 +155,6 @@ pub fn open_release_candidate(doc: Entity<DocModel>, items: Vec<ReleaseItem>, wi
 
 pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window: &mut Window, cx: &mut App) {
     (hooks().open_revision_history)(doc, part_number, window, cx)
-}
-
-pub fn note_viewed_config(tab: TabId, values: &ConfigValues) {
-    (hooks().note_viewed_config)(tab, values)
-}
-
-pub fn last_viewed_config(tab: TabId) -> Option<ConfigValues> {
-    (hooks().last_viewed_config)(tab)
 }
 
 pub fn create_version(doc: Entity<DocModel>, window: &mut Window, cx: &mut App) {
@@ -279,8 +267,6 @@ pub fn register_for_tests() {
         release_part_items: |_, _, _, _, _| Vec::new(),
         open_release_candidate: |_, _, _, _| {},
         open_revision_history: |_, _, _, _| {},
-        note_viewed_config: |_, _| {},
-        last_viewed_config: |_| None,
         create_version: |_, _, _| {},
         export_rules_link: |id| div().id(id),
         parts_list_properties: || false,

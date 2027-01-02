@@ -582,6 +582,17 @@ impl SelectItemPanel {
         [&self.url, &self.search].into_iter().find(|i| i.read(cx).focus_handle(cx).is_focused(window)).cloned()
     }
 
+    /// The configuration last viewed in the Part Studio `key`, of this document or of another one.
+    fn last_viewed_config(&self, key: &str, inputs: &[noshape_model::configuration::ConfigInput]) -> Option<ConfigValues> {
+        let (path, tab) = match crate::derived::ExternalRef::parse(key) {
+            Some(r) => (r.path, r.tab),
+            None => (self.doc_path.clone()?, key.to_string()),
+        };
+        let tab = noshape_model::TabId(u64::from_str_radix(&tab, 16).ok()?);
+        let chosen = noshape_ops::last_viewed::config(&path, None, tab)?;
+        Some(noshape_ops::config::fitting(inputs, &chosen, &noshape_units::UnitPrefs::default()))
+    }
+
     /// The chosen version's name in the document shown (Add custom features' "from version V1").
     pub fn version_label(&self) -> Option<String> {
         let d = if self.other_documents { self.other.as_ref() } else { self.current.as_ref() }?;
@@ -848,7 +859,7 @@ impl SelectItemPanel {
             let mut r = row(SharedString::from(format!("sel-src-{}", s.tab)), 0., expander, &s.tab, icon, s.name.clone(), current == s.tab, cx);
             // Configured studios: "Set to last viewed configuration" ▾ on the row.
             if s.configuration.is_some() {
-                let k2 = s.tab.clone();
+                let (k2, inputs) = (s.tab.clone(), s.configuration.iter().flat_map(|c| c.inputs.clone()).collect::<Vec<_>>());
                 r = r.child(
                     h_flex()
                         .mr(noshape_ui::spaced(10.))
@@ -874,7 +885,7 @@ impl SelectItemPanel {
                                 .child(crate::assets::icon("configuration", 20., cx))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
-                                    if let Some(v) = k2.parse::<u64>().ok().or_else(|| u64::from_str_radix(&k2, 16).ok()).and_then(|t| crate::part_studio_hooks::last_viewed_config(noshape_model::TabId(t))) {
+                                    if let Some(v) = this.last_viewed_config(&k2, &inputs) {
                                         this.cfg_edit.insert(k2.clone(), v);
                                         this.expanded.insert(k2.clone());
                                     }

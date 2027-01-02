@@ -441,7 +441,7 @@ fn insert(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     // The Insert dialog's configuration menu: Reset to default / Set to last viewed (the source's chosen one).
     let config = match a.get("configuration") {
         Some(Value::String(s)) if s == "default" => Default::default(),
-        Some(Value::String(s)) if s == "last_viewed" => od.active_config.get(&src).cloned().unwrap_or_default(),
+        Some(Value::String(s)) if s == "last_viewed" => od.last_viewed_config(src).unwrap_or_default(),
         Some(Value::String(_)) => return Err(OpError::param("configuration", "{input id: value}, \"default\" or \"last_viewed\"")),
         _ => super::source_config_arg(od, src, a)?,
     };

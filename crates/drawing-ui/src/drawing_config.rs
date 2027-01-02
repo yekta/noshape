@@ -242,7 +242,7 @@ impl DrawingEditor {
         // are now (live cfgtbl-1121 d1-d3).
         let set = move |this: &mut Self, last: bool, window: &mut Window, cx: &mut Context<Self>| {
             // (A version's tab isn't one that was viewed here.)
-            let values = if last { version.is_none().then(|| crate::drawing_hooks::last_viewed_config(tab)).flatten() } else { Some(this.frozen_config(tab, version.as_deref(), &ConfigValues::default(), cx)) };
+            let values = if last { version.is_none().then(|| this.doc.read(cx).last_viewed_config(tab)).flatten() } else { Some(this.frozen_config(tab, version.as_deref(), &ConfigValues::default(), cx)) };
             let (Some(values), Some(d)) = (values, this.change_config.as_mut()) else { return };
             d.values = values.clone();
             for (id, st) in d.fields.clone() {

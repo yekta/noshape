@@ -153,7 +153,7 @@ pub fn open_document_window_at(path: PathBuf, create_with: Option<noshape_model:
         anyhow::bail!("{} is no longer in {}", path.file_name().unwrap_or_default().to_string_lossy(), path.parent().unwrap_or(&path).display());
     }
     noshape_render::perf::milestone("opening document");
-    noshape_app_core::display_cache::prefetch(&path, crate::last_viewed::get(&path).tab);
+    noshape_app_core::display_cache::prefetch(&path, noshape_ops::last_viewed::get(&path).tab);
     // The store opens off the UI thread while the window already shows (live2 documentLoad's steps).
     let prefetched = take_prefetched(&path);
     let p = path.clone();
@@ -164,7 +164,7 @@ pub fn open_document_window_at(path: PathBuf, create_with: Option<noshape_model:
             None => return session::Session::create(&p, create_with.ok_or_else(|| anyhow::anyhow!("the file is gone"))?),
         };
         // On the workspace last viewed (live ws-open-1119), unless it is gone.
-        if let Some(b) = crate::last_viewed::get(&p).branch.filter(|b| *b != s.branch) {
+        if let Some(b) = noshape_ops::last_viewed::get(&p).branch.filter(|b| *b != s.branch) {
             let _ = s.switch_branch(b);
         }
         Ok(s)

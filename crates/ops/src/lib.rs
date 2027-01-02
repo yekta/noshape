@@ -38,6 +38,7 @@ pub mod import;
 pub mod import_documents;
 pub mod in_context;
 pub mod install;
+pub mod last_viewed;
 pub mod live;
 pub mod material_data;
 pub mod merge_plan;

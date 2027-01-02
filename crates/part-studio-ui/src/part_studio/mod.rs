@@ -684,7 +684,9 @@ pub struct PartStudioView {
     /// leaves it (GPUI does not deliver blur events for these inputs).
     panel_focused: Option<String>,
     panel_commits: std::collections::HashMap<String, config_panel::CellCommit>,
+    /// The configuration shown: the chosen values the inputs take.
     config_values: noshape_model::configuration::ConfigValues,
+    chosen: crate::chosen_config::ChosenConfig,
     needs_regen: bool,
     palette: Option<(Entity<gpui_kit::component::input::InputState>, Subscription)>,
     palette_query: String,
@@ -758,6 +760,9 @@ impl PartStudioView {
         subs.push(cx.subscribe_in(&doc, window, |this: &mut Self, _, ev: &DocEvent, window, cx| {
             // Any document change may change what the list's caches hold.
             *this.list_cache.get_mut() = ListCache::default();
+            if matches!(ev, DocEvent::TabChanged(_) | DocEvent::Reloaded | DocEvent::UnitsChanged { .. }) {
+                this.refit_config(cx);
+            }
             match ev {
                 DocEvent::TabChanged(t) if *t == this.tab => {
                     if this.edited_is_gone(cx) {
@@ -829,6 +834,11 @@ impl PartStudioView {
             }
         }));
         // What a Derived feature already regenerated of this studio (its source) isn't regenerated again.
+        let chosen = crate::chosen_config::ChosenConfig::last_viewed(doc.read(cx), tab);
+        let config_values = {
+            let d = &doc.read(cx).session.doc;
+            d.tab(tab).map(|t| chosen.shown(&noshape_model::assembly::config::inputs_of(&t.content).inputs, &d.settings.units)).unwrap_or_default()
+        };
         let regen = doc.read(cx).studio_cache.lock().get(&tab.to_string()).map(Regenerator::snapshot).unwrap_or_default();
         let mut this = Self {
             tab,
@@ -893,7 +903,8 @@ impl PartStudioView {
             panel_subs: Vec::new(),
             panel_focused: None,
             panel_commits: Default::default(),
-            config_values: Default::default(),
+            config_values,
+            chosen,
             needs_regen: false,
             palette: None,
             palette_query: String::new(),

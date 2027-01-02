@@ -61,8 +61,6 @@ pub struct Hooks {
     pub open_part_revision_history: fn(Entity<DocModel>, TabId, BodyId, &mut Window, &mut App),
     /// Revision history… of a tab (the top-level assembly row's).
     pub open_tab_revision_history: fn(Entity<DocModel>, TabId, &mut Window, &mut App),
-    /// The configuration last viewed in a Part Studio (Insert › Last viewed configuration).
-    pub last_viewed_config: fn(TabId) -> Option<ConfigValues>,
     /// The Create version dialog of a document.
     pub create_version: fn(Entity<DocModel>, &mut Window, &mut App),
     /// A tab's Properties dialog.
@@ -137,10 +135,6 @@ pub fn open_tab_revision_history(doc: Entity<DocModel>, tab: TabId, window: &mut
     (hooks().open_tab_revision_history)(doc, tab, window, cx)
 }
 
-pub fn last_viewed_config(tab: TabId) -> Option<ConfigValues> {
-    (hooks().last_viewed_config)(tab)
-}
-
 pub fn create_version(doc: Entity<DocModel>, window: &mut Window, cx: &mut App) {
     (hooks().create_version)(doc, window, cx)
 }
@@ -193,7 +187,6 @@ pub fn register_for_tests() {
         open_release_candidate: |_, _, _, _| {},
         open_part_revision_history: |_, _, _, _, _| {},
         open_tab_revision_history: |_, _, _, _| {},
-        last_viewed_config: |_| None,
         create_version: |_, _, _| {},
         tab_properties: |_, _, _, _| {},
         instance_list_properties: || false,

@@ -172,7 +172,7 @@ impl Workspace {
         // The tab last viewed (live ws-open-1119), else the first.
         let active = {
             let s = &doc.read(cx).session;
-            let last = crate::last_viewed::get(&s.path).tab.filter(|t| s.doc.tab(*t).is_some());
+            let last = noshape_ops::last_viewed::get(&s.path).tab.filter(|t| s.doc.tab(*t).is_some());
             last.or_else(|| s.doc.ordered_tabs().first().map(|t| t.id))
         };
         noshape_render::perf::milestone("workspace: subscribed");
@@ -463,7 +463,7 @@ impl Workspace {
         if s.viewing.is_some() || !crate::files::is_document_open(&s.path, cx) {
             return;
         }
-        crate::last_viewed::note(&s.path, s.branch, self.active);
+        noshape_ops::last_viewed::note(&s.path, s.branch, self.active);
     }
 
     /// The page reloaded (a scenario's `reload`): the document opened again in this window from its file, on the same

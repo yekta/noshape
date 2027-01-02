@@ -38,7 +38,7 @@ fn asm(od: &OpenDoc, tab: TabId) -> &Assembly {
 pub(crate) fn values(od: &OpenDoc, tab: TabId, a: &Assembly) -> ConfigValues {
     let mut v = a.configuration.defaults();
     if let Some(chosen) = od.active_config.get(&tab) {
-        v.0.extend(chosen.0.clone());
+        v.0.extend(config::fitting(&a.configuration.inputs, chosen, &od.doc().settings.units).0);
     }
     v
 }
@@ -186,6 +186,9 @@ pub(super) fn activate(ctx: &mut Ctx, args: &Args) -> Result<crate::registry::Op
         chosen.0.insert(id, value);
     }
     od.active_config.insert(tab, chosen);
+    if args.bool_or("remember", false)? {
+        od.remember_config(tab);
+    }
     let x = asm(od, tab);
     let mut v = json!({ "active": values(od, tab, x).0 });
     super::one_shot_note(ctx, &mut v);

@@ -59,7 +59,6 @@ mod import_dialog;
 mod material_library_view;
 mod ref_manager;
 mod files;
-mod last_viewed;
 mod workspace_protection;
 mod doc_panels;
 mod shortcuts;
@@ -277,7 +276,6 @@ fn register_drawing_hooks() {
         export_rules_link: preferences_window::export_rules_link,
         light_model_space: || preferences_window::ListPrefs::load().drawing_light_model_space,
         studio_context: part_studio::committed_context,
-        last_viewed_config: release_dialog::last_viewed_config,
     });
 }
 
@@ -297,7 +295,6 @@ fn register_assembly_hooks() {
         open_release_candidate: release_dialog::open_release_candidate,
         open_part_revision_history: release_dialog::open_part_revision_history,
         open_tab_revision_history: release_dialog::open_tab_revision_history,
-        last_viewed_config: release_dialog::last_viewed_config,
         create_version: history_panel::open_create_version,
         tab_properties: |doc, tab, window, cx| doc_dialogs::tab_properties(doc, tab, None, window, cx),
         instance_list_properties: || preferences_window::ListPrefs::load().instance_list_properties,
@@ -323,8 +320,6 @@ fn register_part_studio_hooks() {
         release_part_items: release_dialog::part_items,
         open_release_candidate: release_dialog::open_release_candidate,
         open_revision_history: release_dialog::open_revision_history,
-        note_viewed_config: release_dialog::note_viewed_config,
-        last_viewed_config: release_dialog::last_viewed_config,
         create_version: history_panel::open_create_version_in,
         export_rules_link: preferences_window::export_rules_link,
         parts_list_properties: preferences_window::parts_list_properties,

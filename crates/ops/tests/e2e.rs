@@ -2423,6 +2423,93 @@ fn a_variable_studio_uses_an_inserted_studios_variables() {
     assert_eq!((l["visible_at_end"]["#w"].as_str(), l["visible_at_end"]["#h"].as_str()), (Some("12.7 mm"), Some("25.4 mm")), "{l}");
 }
 
+/// The app's choices are written beside it: made faster than they are written, each is read back at once, and the file
+/// has the last one without anything being closed.
+#[test]
+fn quick_configuration_choices_are_saved_with_the_last_one() {
+    use noshape_ops::last_viewed::{config, note_config_soon};
+    let (path, tab) = (scratch("quick-choices.noshape"), noshape_model::document::TabId(1));
+    let value = |n: usize| noshape_model::configuration::ConfigValues([("d".to_string(), format!("{n} mm"))].into());
+    for n in 0..200 {
+        note_config_soon(&path, "main", tab, &value(n));
+        assert_eq!(config(&path, Some("main"), tab), Some(value(n)));
+    }
+    let file = noshape_scene::config_dir().join("last-viewed.json");
+    let saved = || std::fs::read_to_string(&file).is_ok_and(|t| serde_json::from_str::<Value>(&t).unwrap().to_string().contains("199 mm"));
+    let start = std::time::Instant::now();
+    while !saved() && start.elapsed().as_secs() < 30 {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(saved(), "in the file");
+    noshape_ops::last_viewed::flush();
+    assert_eq!(config(&path, Some("main"), tab), Some(value(199)));
+}
+
+/// config_activate's `remember` keeps the values as a choice in the app's Configurations box does (user 2027-01-02): for
+/// the next time the document is opened, per tab, without a change in the document. Insert's "last_viewed" takes them.
+#[test]
+fn a_remembered_configuration_is_what_the_document_opens_with() {
+    let path = scratch("remembered-configuration.noshape");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    call(&mut ctx, "config_add_input", json!({ "kind": "variable", "name": "w", "value": "40 mm", "range": ["10 mm", "100 mm"] }));
+    let size = call(&mut ctx, "config_add_input", json!({ "kind": "list", "name": "Size" }))["input"].as_str().unwrap().to_string();
+    call(&mut ctx, "config_add_option", json!({ "input": "Size", "name": "Large" }));
+    let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    let drawn = call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [drawn["regions"][0]["id"]], "depth": "#w" } }));
+    let session = noshape_ops::session::Session::open(&path).unwrap();
+    let (place, tab) = (session.place(), session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id);
+    drop(session);
+    let kept = || noshape_ops::last_viewed::config(&path, Some(&place), tab);
+    let history = |ctx: &mut Ctx| call(ctx, "history_list", json!({}))["history"].as_array().unwrap().len();
+    let before = history(&mut ctx);
+    call(&mut ctx, "config_activate", json!({ "values": { "w": "50 mm" } }));
+    assert_eq!(kept(), None, "a session's own configuration isn't the app's");
+    call(&mut ctx, "config_activate", json!({ "values": { "Size": "Large" }, "remember": true }));
+    let kept_now = kept().expect("kept");
+    assert_eq!((kept_now.0["w"].as_str(), kept_now.0.contains_key(&size)), ("50 mm", true));
+    assert_eq!(history(&mut ctx), before, "the document is as it was");
+
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    assert_eq!(call(&mut ctx, "config_list", json!({}))["active"]["w"], "40 mm", "a new session starts from the defaults");
+    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "configuration": "last_viewed" }));
+    let listed = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    assert_eq!(listed["instances"][0]["configuration"]["w"], "50 mm", "{listed}");
+}
+
+/// Values chosen in a Part Studio change neither an assembly holding its part nor a drawing of it: an instance has its
+/// own configuration, a view the one it was made with (user 2027-01-02).
+#[test]
+fn a_chosen_configuration_leaves_assemblies_and_drawings_alone() {
+    let path = scratch("chosen-beside-assembly.noshape");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    call(&mut ctx, "config_add_input", json!({ "kind": "variable", "name": "w", "value": "40 mm", "range": ["10 mm", "100 mm"] }));
+    let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    let drawn = call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [drawn["regions"][0]["id"]], "depth": "#w" } }));
+    for configuration in [json!({}), json!({ "w": "30 mm" })] {
+        call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1", "configuration": configuration }));
+    }
+    call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true }));
+    let seen = |ctx: &mut Ctx| {
+        let assembly = call(ctx, "assembly_list", json!({ "tab": "Assembly 1" }))["instances"].clone();
+        let drawing = call(ctx, "drawing_get", json!({ "drawing": "Part Studio 1 Drawing 1" }))["views"].clone();
+        let faces = ["inst:1", "inst:2"].map(|i| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": i, "kind": "faces" })));
+        assert_ne!(faces[0]["faces"], faces[1]["faces"], "40 mm and 30 mm high");
+        (assembly, drawing, faces)
+    };
+    let before = seen(&mut ctx);
+    call(&mut ctx, "config_activate", json!({ "tab": "Part Studio 1", "values": { "w": "50 mm" }, "remember": true }));
+    assert_eq!(seen(&mut ctx), before);
+
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    assert_eq!(seen(&mut ctx), before, "opened again");
+}
+
 /// A configured Variable Studio (live dm batch 2, "Cfg"): its configuration variable t (5 mm by default) is passed as
 /// 7 mm by the Part Studio inserting it, where th = #t * 2 is 14 mm; "#t * 2" is refused until t exists.
 #[test]

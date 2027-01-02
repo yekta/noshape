@@ -2621,6 +2621,7 @@ Examples:
 | `tab` | string |  | Part Studio, Assembly or Variable Studio tab, by name or id. Default: the first Part Studio. |
 | `values` | object |  | Input -> value. |
 | `reset` | boolean |  | Start from the default configuration. |
+| `remember` | boolean |  | Part Studio, assembly: the app shows these values too, now if it has the document open and each time it opens it (as a choice in its Configurations box; not written into the document). |
 
 #### config_copy_inputs
 
