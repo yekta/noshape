@@ -75,6 +75,8 @@ fn matrix(cx: &mut TestAppContext, name: &str) -> Matrix {
 /// A start in a test window, seen through `camera` (given the viewport's height in px).
 fn matrix_of(cx: &mut TestAppContext, name: &str, start: &serde_json::Value, camera: impl Fn(f64) -> noshape_render::Camera) -> Matrix {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-matrix-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
