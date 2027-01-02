@@ -59,6 +59,15 @@ impl InputLine {
             }
         }
     }
+    /// NOSHAPE PATCH (agent design): where the last letter ends that fits in `room`.
+    pub(crate) fn end_within(&self, room: Pixels) -> Pixels {
+        self.text
+            .char_indices()
+            .map(|(ix, _)| self.x_for_index(ix))
+            .take_while(|x| *x <= room)
+            .last()
+            .unwrap_or_default()
+    }
     pub(crate) fn closest_index_for_x(&self, x: Pixels) -> usize {
         match &self.content {
             Content::Text(line) => line.closest_index_for_x(x),
