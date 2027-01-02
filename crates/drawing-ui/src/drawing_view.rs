@@ -1333,17 +1333,18 @@ impl DrawingEditor {
     /// An older drawing's parts get their own ids ([`occurrences`]), each view's once the source they are numbered in
     /// is there. They are stored with the drawing's next change.
     fn name_parts(&mut self, cx: &mut Context<Self>) {
-        let numbered = occurrences::numbered_views(&mut self.drawing);
-        if numbered.is_empty() {
+        let (moved_on, shown): (Vec<_>, Vec<_>) = occurrences::numbered_views(&mut self.drawing).into_iter().partition(|n| n.moved_on);
+        for n in moved_on {
+            self.ask_numbered(n, cx);
+        }
+        // (A Part Studio's parts can look numbered.)
+        let here: Vec<_> = shown.into_iter().filter(|n| self.sources.get(&n.source).is_some_and(|s| s.assembly)).collect();
+        if here.is_empty() {
             return;
         }
         let old = self.load_old_state(cx);
-        for n in numbered {
-            if n.moved_on {
-                self.ask_numbered(n, cx);
-                continue;
-            }
-            let Some(src) = self.sources.get(&n.source) else { continue };
+        for n in here {
+            let src = &self.sources[&n.source];
             let made_from = old.iter().find(|(_, keys)| keys.contains(&n.source)).map_or(&self.doc.read(cx).session.doc, |(d, _)| d);
             if n.source.version.is_some() || views::source_hash(made_from, &n.source) == Some(src.hash) {
                 occurrences::name_parts(&mut self.drawing, &n, src);
