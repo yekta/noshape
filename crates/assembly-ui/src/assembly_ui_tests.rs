@@ -4050,7 +4050,8 @@ fn section_views_plane_popup_is_moved_by_its_handle(cx: &mut TestAppContext) {
     if !noshape_ui_test_support::run_in_both_looks(module_path!(), "section_views_plane_popup_is_moved_by_its_handle", crate::theme::set_dark) {
         return;
     }
-    let (window, view) = pattern_assembly(cx, "section-popup-handle");
+    let path = pattern_document(cx, "section-popup-handle");
+    let (window, view) = open_assembly_with_front(cx, &path);
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             v.hover = None;

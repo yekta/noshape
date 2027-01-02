@@ -5730,6 +5730,7 @@ fn the_hole_tables_origins_take_clicks(cx: &mut TestAppContext) {
     if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_hole_tables_origins_take_clicks", crate::theme::set_dark) {
         return;
     }
+    SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "hole-table-origins");
     real_sheet(cx, window, &editor);
     let (first, second) = cx.update(|cx| editor.update(cx, |e, cx| {
