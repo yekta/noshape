@@ -2751,8 +2751,6 @@ impl PartStudioView {
     /// hm1231-hideopen-show).
     pub(super) fn show_all_sketches(&mut self, cx: &mut Context<Self>) {
         let mut all: Vec<FeatureId> = self.display.sketches.iter().filter(|s| s.hidden).map(|s| s.feature).collect();
-        // (The open one that only its use hides is among them: its row reads shown, and it stays so after ✓, s85.)
-        all.extend(self.sketch.as_ref().filter(|ed| ed.hidden_here).map(|ed| ed.feature));
         all.extend(self.sketches_below_the_edit(true, cx));
         all.sort();
         all.dedup();
