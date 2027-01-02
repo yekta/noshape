@@ -67,7 +67,7 @@ fn label(input: &ConfigInput) -> Div {
         .min_w_0()
         .text_size(noshape_ui::text_step(12.))
         .text_color(noshape_ui::role::text_secondary())
-        .child(crate::ui::user_text(input.name.clone()))
+        .child(noshape_ui::cut_user_name(input.name.clone()))
 }
 
 /// Live cfglabel-1120: no label column: the label is its text + 5 px each side, cut with an ellipsis (no wrap, no

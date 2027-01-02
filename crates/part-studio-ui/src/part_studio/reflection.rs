@@ -174,8 +174,8 @@ impl PartStudioView {
                 .h(noshape_ui::item_height(28.))
                 .gap(noshape_ui::after_name(7.))
                 .text_size(noshape_ui::text_step(13.))
-                .child(noshape_ui::library_name(48.).text_size(noshape_ui::typed_label(13.)).text_color(noshape_ui::role::text_secondary()).child(label))
-                .child(h_flex().flex_1().map(|d| noshape_ui::library_value(d, 0.)).border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(noshape_ui::role::text_primary()).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary())))
+                .child(noshape_ui::library_name(48.).text_size(noshape_ui::typed_label(13.)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::cut_name(label)))
+                .child(noshape_ui::setting_field(h_flex().flex_1()).map(|d| noshape_ui::library_value(d, 0.)).border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(noshape_ui::role::text_primary()).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary())))
         };
         let mut under = None;
         let mut body = v_flex().id("envp-body").flex_1().when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).p(px(noshape_ui::side_room(6.))).gap(px(noshape_ui::row_gap(6.))).child(noshape_ui::stiff_field(crate::os_ui::search_field(&search, gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())), cx)));
@@ -183,7 +183,7 @@ impl PartStudioView {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(noshape_ui::item_height(28.)).gap(noshape_ui::after_name(7.)).text_size(noshape_ui::text_step(13.)).child(noshape_ui::library_name(48.).text_size(noshape_ui::typed_label(13.)).text_color(noshape_ui::role::text_secondary()).child("Image")).child(div().flex_1().border_b_1().border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle())).child(crate::os_ui::choice_button(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(noshape_ui::role::text_primary()).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))).map(noshape_ui::choice_value).when(noshape_ui::floating(), |b| b.pr(px(noshape_ui::t().select.right))).map(noshape_ui::line_box), move |mut m, _, _| {
+                let image_row = h_flex().h(noshape_ui::item_height(28.)).gap(noshape_ui::after_name(7.)).text_size(noshape_ui::text_step(13.)).child(noshape_ui::library_name(48.).text_size(noshape_ui::typed_label(13.)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::cut_name("Image"))).child(noshape_ui::setting_field(div().flex_1()).border_b_1().border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle())).child(crate::os_ui::choice_button(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(noshape_ui::role::text_primary()).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))).map(noshape_ui::choice_value).when(noshape_ui::floating(), |b| b.pr(px(noshape_ui::t().select.right))).map(noshape_ui::line_box), move |mut m, _, _| {
                     for n in names.clone() {
                         let v = view.clone();
                         m = m.item(OsMenuItem::new(n).checked(n == choice).on_click(move |_, _, cx| {

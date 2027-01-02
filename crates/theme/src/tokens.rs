@@ -430,6 +430,8 @@ tokens! {
         selection_gap: f32,
         /// The least room between a name and the field, dropdown, button or switch beside it.
         name_gap: f32,
+        /// The share of a row that the field or list beside a name takes.
+        field_share: f32,
         /// Kept free at the right of a setting that has no button there.
         aside: f32,
         /// Right of a checkbox or switch.

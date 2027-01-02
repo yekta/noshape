@@ -1052,8 +1052,8 @@ impl SelectItemPanel {
             .h(noshape_ui::library_row(32.))
             .px(noshape_ui::spaced(6.))
             .gap(noshape_ui::after_name(6.))
-            .child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
-            .child(div().flex_1().min_w_0().overflow_hidden().child(select))
+            .child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::cut_name(label)))
+            .child(div().flex_1().min_w_0().overflow_hidden().map(noshape_ui::setting_field).child(select))
             .into_any_element()
     }
 
@@ -1474,7 +1474,7 @@ impl SelectItemPanel {
             self.lib_image_thumb = Some((chosen, render_image(buf)));
         }
         let row = |label: &'static str, control: AnyElement| {
-            h_flex().h(noshape_ui::library_row(30.)).when(noshape_ui::floating(), |d| d.flex_none()).px(noshape_ui::spaced(6.)).gap(noshape_ui::after_name(6.)).child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
+            h_flex().h(noshape_ui::library_row(30.)).when(noshape_ui::floating(), |d| d.flex_none()).px(noshape_ui::spaced(6.)).gap(noshape_ui::after_name(6.)).child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::cut_name(label))).child(noshape_ui::setting_field(div().flex_1()).child(control))
         };
         let fixed = |value: &'static str| {
             h_flex()
@@ -1882,8 +1882,8 @@ impl SelectItemPanel {
             .h(noshape_ui::library_row(30.))
             .px(noshape_ui::spaced(6.))
             .gap(noshape_ui::after_name(6.))
-            .child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Form"))
-            .child(div().flex_1().min_w_0().overflow_hidden().child(select));
+            .child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::cut_name("Form")))
+            .child(div().flex_1().min_w_0().overflow_hidden().map(noshape_ui::setting_field).child(select));
         let mut col = v_flex().id("sel-library-form").flex_1().min_h_0().overflow_y_scroll().pt(noshape_ui::spaced(6.)).gap(noshape_ui::inset(2.)).children(rows).child(form_row);
         let Some(cfg) = sources.iter().find(|s| s.tab == key).and_then(|s| s.configuration.clone()) else { return col.into_any_element() };
         col = col.child(self.config_editor(&key, &cfg, Vec::new(), true, window, cx));
@@ -2549,11 +2549,11 @@ fn library_footer(select: Stateful<Div>) -> Div {
 /// A Libraries tab row: its label and select; a value too long beside the label puts the label above (live 2497 16:
 /// "‹name› sheet metal forms").
 fn level_row(label: &'static str, shown: &str, select: Entity<crate::os_select::OsSelect>) -> AnyElement {
-    let label = noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label);
+    let label = noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::cut_name(label));
     if shown.chars().count() as f32 * 7.2 + 30. > 226. {
         return v_flex().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).child(label).child(div().w_full().child(select)).into_any_element();
     }
-    h_flex().h(noshape_ui::library_row(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::after_name(6.)).child(label).child(div().flex_1().min_w_0().child(select)).into_any_element()
+    h_flex().h(noshape_ui::library_row(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::after_name(6.)).child(label).child(noshape_ui::setting_field(div().flex_1().min_w_0()).child(select)).into_any_element()
 }
 
 /// Whether `body` of the studio `tab` is among the parts the panel's value picks.

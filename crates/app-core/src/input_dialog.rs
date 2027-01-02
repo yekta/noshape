@@ -266,7 +266,7 @@ impl Render for InputDialog {
                 .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_name(label)))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
@@ -274,6 +274,7 @@ impl Render for InputDialog {
                         .border_b_1()
                         .border_color(if err.is_some() { noshape_ui::role::danger_fill() } else { noshape_ui::role::border_subtle() })
                         .when(err.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
+                        .map(noshape_ui::setting_field)
                         .map(noshape_ui::setting_box)
                         .child(Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33))),
                 ))
