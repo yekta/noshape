@@ -1092,6 +1092,11 @@ A pattern of holes in active sheet metal with "Reapply features" on: live gives 
 59339, twice). Ours makes the copies as it does without Reapply: where Onshape refuses and we can do the work, we do it.
 The copies must be real holes in the flat pattern too, and a file made this way opens the same in every later version.
 
+## INFENTO-CHANGED-SIZES-ACCEPTED holds for the saved size too (lead, 2027-01-02, 0.4.129)
+infento-1dc32b-1230 as saved: Extrude 51 goes Error to Ok (core's a574662aba). Its new part is right by hand (ends
+12,181.1784 mm2 each, times 3 mm), the other 96 parts keep shape and volume (Part 17 and Composite part 7 lose two walls
+inside the solid), and 61 parts get a default number one higher because the new part comes before them.
+
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
 - `python3 -I -W ignore /root/lead-scratch/bin/declined.py <your session file>` says for each such result whether a message came with it. If one did, you may run the command again.
