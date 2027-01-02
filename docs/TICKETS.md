@@ -117,6 +117,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   from either corner. Against a wall instead of the Origin too: outline 60 x 40, a 2 x 2 rectangle 8 from its right and top sides; outline 50 x 32, 14 and 14, 1 x 2.5: it jumps to the far side of the outline's corner
   (1 of 224 such changes, `near.py n1 1 line`). Replay: `/root/qa-scratch/encl/flip2.py <tag> <program>` (ten cases) and `flip3.py <tag> <seed>` (the sweep). Done when: both say 0 wrong, and the 42 files and the older sweeps
   (SKETCH-WIDTH-CHANGE-TURNS-OVER, SKETCH-ANSWER-CHANGES-BETWEEN-RUNS) stay right.
+  **Live (live2 01-02, T1 to T3, behaviours.md, last entry):** never jumps; all at once x 30 to 41, y 16 to 18; one by one the same; then 43 / 26 / 28 at once x 30 to 43, y 26 to 28. OK at every step. Ours on e1efffe652 (the new solver) gives the same places.
 - [ ] P1 **DRILL-TIP-OF-A-COPY-TURNED-INSIDE-OUT (core)** (side: ours; not new, 0.4.126 does the same; a wrong body with Ok) A drilled hole's 118° tip that was moved or turned after it was made breaks the next Move face or Shell.
   Block 80 x 50 x 20 on Top, its four uprights rounded R 9, a blind hole d 3.2 x 10 with a drilled tip from the underside at (20, 10).
   (a) Circular pattern of the hole, 2 about Z (3 and 4 the same), Reapply off; Move face, Offset 0.15 in, all sides and rounds: Ok, +1144.846 mm³ instead of -735.061. One round alone: -322.446 instead of -732.232. The copy's tip, which
@@ -14677,7 +14678,6 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [x] VERIFIED (qa 01-02, green e1efffe652: 6 of 6 on volume, 12 faces, nothing sticks out) P1 **FILLET-PAST-A-LOW-WALL-BY-A-ROUNDED-CORNER (core)** (side: ours; from a user's box, lead 01-01; live 01-01 with sizes of our own; the same in 0.4.127) A pocket in a block's side ends beside the block's
   rounded corner, and the round of its end wall is larger than that wall is high: the Fillet was Ok but left a fin standing out of the corner. Now the round ends on the corner, as in Onshape (72,657.6695 mm3, 12 faces;
   72,656.1941 with Allow edge overflow off). Test: a_round_past_a_low_wall_ends_at_the_rounded_corner_beside_it (model).
-- [ ] P1 **LOFT-SMALL-JOINT-FAILS-AT-SOME-TURNS (core)** (side: ours; qa 01-01, made up; the same in 0.4.127 and in the 0.4.128 candidate, so old; live not measured) A small loft in a custom
 - [x] P1 **EXTRUDE-DRAFT-ENDS-AT-THE-RIDGE (core)** (side: ours; from a user's box, lead 01-01; the same in 0.4.127) An Extrude with a draft that narrows failed as soon as it was deeper than the height where
   its sides meet; Onshape stops at that ridge. A 24 x 1.4 mm rectangle at 45 degrees: built to 0.7 mm, an error from 0.701 mm on. Now a hipped roof at any depth past it (11.5313 mm3), added or removed; an L's arms, a tab
   on a wider block and a hole that closes up end in their own ridges. Tests: a_drafted_extrude_ends_where_its_sides_meet (model), a_draft_past_the_ridge_ends_there (kernel).
