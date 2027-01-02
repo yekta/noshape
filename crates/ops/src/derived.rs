@@ -84,8 +84,13 @@ impl DocStudios {
     fn version_within(&self, tab: &str, active: &mut HashSet<String>) -> u64 {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         if tab.starts_with("ext:") || tab.contains('/') {
-            // Pinned: the key fully identifies the content.
+            // Pinned: the key identifies the geometry; a version's part properties can still be edited.
             tab.hash(&mut h);
+            self.of_studio(tab, |ps| {
+                let names = ps.part_properties.iter().map(|(b, p)| (b, &p.name, p.appearance.map(|a| a.color)));
+                serde_json::to_string(&names.collect::<Vec<_>>()).ok()
+            })
+            .hash(&mut h);
             return h.finish();
         }
         if let Some(ps) = self.studio(tab) {
@@ -119,6 +124,16 @@ impl DocStudios {
             TabContent::PartStudio(ps) => Some(ps),
             _ => None,
         })
+    }
+
+    /// Something of a source: a Part Studio here, or another document's at its version.
+    fn of_studio<T>(&self, tab: &str, get: impl FnOnce(&noshape_model::PartStudio) -> Option<T>) -> Option<T> {
+        let Some(r) = import_ref(tab) else { return self.studio(tab).and_then(get) };
+        let doc = external_snapshot(&r.path, r.microversion).ok()?;
+        match &doc.tabs.iter().find(|t| t.id.to_string() == r.tab)?.content {
+            TabContent::PartStudio(ps) => get(ps),
+            _ => None,
+        }
     }
 
     /// Part Studios available as Derived sources: (tab id, name).
@@ -415,34 +430,19 @@ impl DerivedProvider for DocStudios {
     }
 
     fn feature_type(&self, tab: &str, feature: noshape_model::reference::FeatureId) -> Option<String> {
-        let find = |ps: &noshape_model::PartStudio| ps.features.iter().find(|f| f.id == feature).map(|f| f.type_id.clone());
-        if let Some(r) = import_ref(tab) {
-            let doc = external_snapshot(&r.path, r.microversion).ok()?;
-            return match &doc.tabs.iter().find(|t| t.id.to_string() == r.tab)?.content {
-                TabContent::PartStudio(ps) => find(ps),
-                _ => None,
-            };
-        }
-        self.studio(tab).and_then(find)
+        self.of_studio(tab, |ps| ps.features.iter().find(|f| f.id == feature).map(|f| f.type_id.clone()))
     }
 
     fn part_name(&self, tab: &str, part: &noshape_model::reference::BodyId) -> Option<String> {
-        self.studio(tab)?.part_properties.get(part)?.name.clone()
+        self.of_studio(tab, |ps| ps.part_properties.get(part)?.name.clone())
     }
 
     fn part_appearance(&self, tab: &str, part: &noshape_model::reference::BodyId) -> Option<[f32; 4]> {
-        self.studio(tab)?.part_properties.get(part)?.appearance.map(|a| a.color)
+        self.of_studio(tab, |ps| ps.part_properties.get(part)?.appearance.map(|a| a.color))
     }
 
     fn configuration(&self, tab: &str) -> Option<noshape_model::configuration::Configuration> {
-        if let Some(r) = import_ref(tab) {
-            let doc = external_snapshot(&r.path, r.microversion).ok()?;
-            return match &doc.tabs.iter().find(|t| t.id.to_string() == r.tab)?.content {
-                TabContent::PartStudio(ps) => Some(ps.configuration.clone()),
-                _ => None,
-            };
-        }
-        self.studio(tab).map(|ps| ps.configuration.clone())
+        self.of_studio(tab, |ps| Some(ps.configuration.clone()))
     }
 
     fn context(&self, tab: &str) -> Option<Arc<Context>> {
