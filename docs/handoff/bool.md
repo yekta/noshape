@@ -2,23 +2,25 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 01-01 23:25 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 01-02 07:00 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (01-01 23:25 UTC)
+## RESUME HERE (01-02 07:00 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-NOW. THE SHELL STACK'S CANDIDATE: **bool-cand7 40f7e052b6** (base main 9a6c3bda00), WITHOUT core-second. It replaces 1b6ccc63fc and everything between.
-   PROVEN so far: on the Mac shell:: 153 passed, the T2 test, the whole kernel crate 870; its new tests fail on the old sources. 305 made-up corners against hand volumes AND sample points, 254 inward and 164 outward corpus Shells against main.
-   GATE: NOT STARTED: vibe2's slot is look's gate and qa's documents' until about 23:45, ours comes right after. Kit c2/ss6/g4/bn: `build.sh bq 40f7e052b6…` builds cli-bq and so starts the waiting parts (walk, pout); pin by a runner made from runbp.sh; judge in bn/jbp with NEW=bq. "N of m parts without a result" is red. Run bn/corners/check.sh `<driver>` for every later Shell change (305 rows, "CORNERS PASS").
-   THE LEAD'S CONDITIONS: half_rounds_and_hems_shell passes; no wrong body says Ok; none of the 796 inward and 788 outward picks without a result; a refusal where main is right is a fault; prism 2 at 2 mm 9719.8788 on the final commit. Anything not in c2/own/named-list.md (copy for the lead: relay/bool-shell-list-0101.md) goes to the lead by name.
-   SIX PICKS were replaced (both lists, with reasons, in the named list); the counts stay.
-   LANDING: cl/rehearse.sh (unit; passes) lays it on a fresh main, then bool-soon on its LAST; Shell tests, prism 2 and ten named bodies again; syntax check; land.sh. The message names main's accepted inward Shells the new check turns down, and that ribbed-block-input.brep is from a made-up document (DECISIONS 898).
-   LIVE'S FIRST ANSWERS (01-01, second takes after 00:20): it keeps the chamfer's slope beside rounded edges (ours and main level it, 16 to 21 mm3: SHELL-CHAMFER-SLOPE-BESIDE-ROUNDED-EDGES, cured in a driver, its own land after this one) and refuses the turned ring at 2 and 1.8 mm, which ours builds right (DECISIONS 512: keep building).
-AFTER IT, each its own land and gate:
-   (1) P1 IMPELLER-LOFT-1-DIFFERS-X86-ARM: branch bool-closed (on bool-cand7): with it all eight variations of its Shell give one body; not built or tested yet. Two faults: the Shell took a false corner (a foot not square below it, or a crossing on the loft's run-on part), and OCCT's union was "valid" with a face no mesh covers. Every way a Boolean is made is now checked for closedness.
-   (2) P1 SPLIT-FACE-HEX-OUTSIDE-THE-HEAD-HANGS: branch bool-hexsplit 05efe6d8d9, its split tests pass on the Mac; to do: the real document at 3.1, 3.3, 3.5, 4 mm, then its gate.
-   (3) bool-shell2 f7ac566de4 (rooms, one work limit = SHELL-REFUSAL-SOONER, countersink): one slow refusal open; its next commit's script must name the newest shell.cpp.
-   (4) the knurl thread fix 9505bc590d: full program with and without it. (5) knurl corpora k25-25, k25-71-12 again into ~/keep/bool. (6) FUSE-SLABS bool-ownfirst 0d7bfa8404, (7) SMALL-OVERLAP bool-thinoverlap f07d881815, (8) LARGE-PART-UNIFY bool-unifysame 65ccb1aa1e, (9) the rest of the lettering time.
+ORDER ON VIBE2 (lead 01-02 06:28 and 06:48): B7 or core-tip, whoever is ready; then look's grooved face, psui's whole bodies, the Shell check, nested patterns. One land check beside a gate; 15 GB free before any build.
+(1) B7, WALL-NAME-FOLLOWS-THE-PATTERN-COUNT. First gate (cf2dabacd3, 06:21) RED by two saved documents, each 4 of 4 runs: a part whose four holes fell on one spot, and a sketch that lost an outside reference.
+   CAUSE: a fillet's face is named after its walls; B7 gave a rejoined wall its own name back, but the old piece's name was only looked up for the wall itself, not inside the fillet's name. A connector then fell back to the face's middle, silently.
+   CURE: `renamed_throughout` (reference.rs), `Bodies::other_name` (context.rs). Branches: bool-savedtool 6104f11083 (the gate fails on a changed part of a saved document and compares sketches' references; lands first, alone),
+   bool-b7land (on it: B7, the cure, its test; squash with /tmp/bool-b7.msg). Saved documents on both first (b7gate/opsbuild.sh, vibe2 ~/tmp/bool/b7sv.sh: 0 lost, 0 parts changed), then b7gate2/go.sh <sha>, then land alone.
+(2) CORE-TIP 1b9e38c96e (drill tip; wanted in the 16:57 release): tipgate/build.sh, then tipgate/go.sh ONLY after core says its tests are green. Left out: the Boolean replays and two timings (no Boolean file changed). Any Ok to Error goes to core and the lead.
+(3) PSUI: gate 1 on the sha it sends after core-tip is on main; then my saved-documents comparison and kept_documents.rs over all 943. After it: `touch c2/ss6/g4/bn/b7-gate-done` (two waiting runs start on it).
+(4) NESTED PATTERNS and a pattern of one: branches bool-nested, bool-patone, together with B7's cure on bool-stack. 12 chains at every Reapply mask right in place and volume; live2's W1 to W4 asked. Then qa's list: c2/cl/pattern-faults-qa-0102.md.
+(5) THE SHELL: **bool-cand9 969445cfb0** (base main 9a6c3bda00). cand7's gate passed (796 inward and 788 outward picks, none lost); the lead wants these cured first: the eight sheet metal picks and the refusals (at most a tenth longer than main's). Both are in cand9.
+   TO DO: its kernel tests, the real programs, cand9 over the gate's picks against the stored results (same body, same status), the 48 slow picks in turns with main, memory on the five sprockets. Corner kit and hand volumes: c2/ss6/g4/bn/corners (PASS for s316 = cand9).
+   CHAIN ON IT, each its own land: bool-closed9 (a Boolean that isn't closed never says Ok; the impeller), bool-after9 (hexagon split, missed split), bool-slope9 (chamfer slope), bool-shell39 (countersinks, rooms, webs). Not tested yet on cand9.
+   OPEN: bool-slope's whole kernel run on the Mac ended without a result (c2/own/c28.out); it runs again on bool-shell39 with full output ("C28B END"). NAMED LIST for the landing: c2/own/named-list.md.
+(6) B1, PATTERN-DROPS-THE-CHAMFER: bool-patternedge, bool-patternsplit, bool-patternwall (not compiled). EDGE-PIECE-PICK-JUMPS is core's.
+(7) THEN: the knurl thread fix 9505bc590d; FUSE-SLABS bool-ownfirst 0d7bfa8404; SMALL-OVERLAP bool-thinoverlap f07d881815; LARGE-PART-UNIFY bool-unifysame 65ccb1aa1e; bool-interference b7ed60ab98; bool-known 001be76271.
 LANDED: gate.sh's memory score bcd313c416, the audit 4b090d73a4. QUEUED ON VIBE2: the weekly knurl run 6ee28087cc, t2.sh in parts of 90 minutes 35ece1b872 (then tell the lead to switch the nightly to tools/tiers/t2-night.sh). `bool-known` 001be76271 (the corpus's four known differences with live's numbers) lands once its runs on the Mac and on the real corpus are through.
 THE WEEKLY KNURL RUN: Sundays 00:30 UTC (bool-knurl-week.timer); at every session start read `tools/bool/knurl-week.sh --status`. Missing or incomplete is red; only red ones go to the lead.
 LEARNED 01-01: OCCT's distance search misses points in the middle of a B-spline face: ask by feet of one's own (`lies_on`, `proj`). BRepCheck calls a solid valid whose face takes no mesh: c2/ovl `chk`, `mvol`, `tols` tell. Rough volumes of broken pieces come out negative. An agent's message within a second of a "declined" result is an interruption: run it again; otherwise it's a no.
