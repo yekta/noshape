@@ -307,6 +307,7 @@ impl PerformancePanel {
     fn section(&self, key: &'static str, icon: &'static str, title: &'static str, state: Option<&'static str>, body: Vec<AnyElement>, cx: &mut Context<Self>) -> AnyElement {
         let open = !self.folded.contains(key);
         v_flex()
+            .shares_rows()
             .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_control()))
             .child(
                 h_flex()

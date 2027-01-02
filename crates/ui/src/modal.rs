@@ -41,7 +41,7 @@ const MODAL_MARGIN: f32 = 16.;
 pub fn modal_header() -> Div {
     let t = t();
     let look = &t.modal;
-    div().flex().items_center().w_full().h(px(look.header)).pt(crate::header_top()).pl(px(look.left)).pr(px(look.right)).border_b(px(t.size.border)).border_color(paint(look.rule))
+    div().row_break().flex().items_center().w_full().h(px(look.header)).pt(crate::header_top()).pl(px(look.left)).pr(px(look.right)).border_b(px(t.size.border)).border_color(paint(look.rule))
 }
 
 /// Its title, cut with … before the ✕ when it is too long; `page` on the Documents page.
@@ -60,6 +60,7 @@ pub fn long_name<E: Styled>(name: E) -> E {
 /// The title row of a dialog that draws it itself.
 pub fn modal_top(row: Div) -> Div {
     let look = &t().modal;
+    let row = row.row_break();
     if floating() { row.h(px(look.header) - crate::header_top()).pt(crate::header_top()).pl(px(look.left)).pr(px(look.right)) } else { row }
 }
 
@@ -138,7 +139,7 @@ pub fn modal_close(cell: Stateful<Div>) -> Stateful<Div> {
 pub fn modal_body() -> Div {
     let t = t();
     let look = &t.modal;
-    div().flex().flex_col().px(px(look.pad)).pt(px(look.top)).pb(px(look.bottom)).gap(px(look.gap)).text_size(px(look.text)).text_color(paint(t.text.primary))
+    div().shares_rows().flex().flex_col().px(px(look.pad)).pt(px(look.top)).pb(px(look.bottom)).gap(px(look.gap)).text_size(px(look.text)).text_color(paint(t.text.primary))
 }
 
 /// [`modal_body`] of a dialog that only says something: its text starts under the title.
