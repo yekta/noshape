@@ -458,14 +458,14 @@ impl Session {
         Ok(r)
     }
 
-    /// Change the workspace units (one microversion). Sketch dimensions
+    /// Change the workspace units (one microversion). Lengths and angles
     /// stored without a unit are pinned to the old one first, so the
-    /// geometry doesn't change (`quantity_text::pin_sketch_units`).
+    /// geometry doesn't change (`quantity_text::pin_units`).
     pub fn set_units(&mut self, units: noshape_units::UnitPrefs, description: &str) -> Result<()> {
         anyhow::ensure!(!self.read_only(), "{READ_ONLY_MESSAGE}");
         self.ensure_unprotected()?;
         let old = self.doc.settings.units;
-        let tabs = if old.length != units.length || old.angle != units.angle { noshape_model::quantity_text::pin_sketch_units(&mut self.doc, &old) } else { Vec::new() };
+        let tabs = if old.length != units.length || old.angle != units.angle { noshape_model::quantity_text::pin_units(&mut self.doc, &old) } else { Vec::new() };
         self.doc.settings.units = units;
         // Not an undo step (live doc-units-*: Undo stays off after the panel's ✓).
         self.commit_tabs(&tabs, true, description, Undo::No)?;

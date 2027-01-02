@@ -12,6 +12,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::assembly::eval::{limit_keys, offset_axes};
 use noshape_model::assembly::{InstanceId, Limits, Mate, MateConnectorRef, MateId, MateType, Placement};
+use noshape_model::quantity_text::limit_dim;
 use noshape_model::reference::Reference;
 use noshape_units::ExprValue;
 use std::collections::HashMap;
@@ -211,12 +212,6 @@ pub const SAME_INSTANCE: &str = "Mate connectors are on same instance.";
 /// A limit field's tooltip while its minimum is above its maximum (live2 errors-1119 a5).
 const CROSSED_LIMITS: &str = "Minimum mate limit should be smaller than maximum limit.";
 const NO_LIMIT: [&str; 2] = ["No minimum", "No maximum"];
-
-/// The unit kind of a mate limit: rotations (`rz`, the ball's `cone`) are
-/// angles, translations lengths.
-fn limit_dim(key: &str) -> noshape_units::Dim {
-    if matches!(key, "rz" | "cone") { noshape_units::Dim::ANGLE } else { noshape_units::Dim::LENGTH }
-}
 
 /// A limit field's text after a commit as Onshape's number field writes it
 /// ("50" → "50 mm", "1+1" → "(1+1) mm"); None when it stays as it is (empty,
@@ -789,7 +784,7 @@ impl MateDialog {
             .iter()
             .copied()
             .filter(|key| {
-                let dim = if matches!(*key, "rz" | "cone") { noshape_units::Dim::ANGLE } else { noshape_units::Dim::LENGTH };
+                let dim = limit_dim(key);
                 let (lo, hi) = &self.limits[key];
                 // As applied (Enter or leaving the box), not as typed (live pl134-limits-inverted s21).
                 let v = |st: &Entity<InputState>| {

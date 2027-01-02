@@ -759,8 +759,9 @@ fn add(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     feature_picks(ps, ty, &mut params)?;
     let mut feature = ps.new_feature(ty.id, &units).ok_or_else(|| OpError::param("type", "unknown feature type"))?;
     let mut params = derived_source(od.doc(), ty.id, params)?;
-    in_feature_connectors(&mut feature, &mut params, &units, od.doc())?;
-    values::apply(&ty.params, &mut feature.params, &params, &units, od.doc()).map_err(|e| e.under("params"))?;
+    let vars = named_variables(od, tab, &params)?;
+    in_feature_connectors(&mut feature, &mut params, &units, od.doc(), &vars)?;
+    values::apply(&ty.params, &mut feature.params, &params, &units, od.doc(), &vars).map_err(|e| e.under("params"))?;
     // Plane: the type follows the selection when none is given (cPlaneLogic).
     if ty.id == "cPlane" && !params.contains_key("cplaneType") && !feature.params.query("entities").is_empty() {
         let r = od.regenerate(tab, None)?;
@@ -895,9 +896,10 @@ fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         scope_picks_parts(ty, &mut params);
         feature_picks(doc::studio(od.doc(), tab)?, ty, &mut params)?;
         let mut params = derived_source(od.doc(), ty.id, params)?;
-        in_feature_connectors(&mut feature, &mut params, &units, od.doc())?;
+        let vars = named_variables(od, tab, &params)?;
+        in_feature_connectors(&mut feature, &mut params, &units, od.doc(), &vars)?;
         let before = feature.params.clone();
-        values::apply(&ty.params, &mut feature.params, &params, &units, od.doc()).map_err(|e| e.under("params"))?;
+        values::apply(&ty.params, &mut feature.params, &params, &units, od.doc(), &vars).map_err(|e| e.under("params"))?;
         feature.drop_unused_sub_features();
         if feature.type_id == "hole" {
             // An edit's values: the ones it changes (feature_get's own values passed back change nothing).
@@ -934,12 +936,28 @@ fn edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     Ok(out.into())
 }
 
+/// The variables of a Part Studio, by name.
+type Variables = std::collections::BTreeMap<String, noshape_units::Quantity>;
+
+/// The variables that the expressions in `params` can name: none where they name none.
+pub(super) fn named_variables(od: &mut crate::OpenDoc, tab: noshape_model::document::TabId, params: &serde_json::Map<String, Value>) -> Result<Variables, OpError> {
+    fn names_one(v: &Value) -> bool {
+        match v {
+            Value::String(t) => t.contains('#'),
+            Value::Array(list) => list.iter().any(names_one),
+            Value::Object(fields) => fields.values().any(names_one),
+            _ => false,
+        }
+    }
+    if params.values().any(names_one) { super::sketch::variables_at(od, tab) } else { Ok(Variables::new()) }
+}
+
 /// In-feature mate connectors: a selection item `{"mate_connector": {its parameters}}` makes a mate connector inside
 /// the feature (Onshape's subFeatures, made from a field's "Select mate connectors" button) and the item names it.
 /// It starts as Onshape's: no owner part, Move ticked (live 1851). `{"point": {cPoint parameters}}` makes an
 /// in-feature construction point the same way (Onshape's "Edge point" / "Mesh point" sub-features, live 2422) and
 /// names its vertex.
-pub(super) fn in_feature_connectors(feature: &mut noshape_model::partstudio::Feature, params: &mut serde_json::Map<String, Value>, units: &noshape_units::UnitPrefs, doc: &noshape_model::Document) -> Result<(), OpError> {
+pub(super) fn in_feature_connectors(feature: &mut noshape_model::partstudio::Feature, params: &mut serde_json::Map<String, Value>, units: &noshape_units::UnitPrefs, doc: &noshape_model::Document, vars: &Variables) -> Result<(), OpError> {
     type Make<'a> = dyn FnMut(&str, &serde_json::Map<String, Value>, &str) -> Result<String, OpError> + 'a;
     fn walk(v: &mut Value, path: &str, make: &mut Make) -> Result<(), OpError> {
         match v {
@@ -967,14 +985,14 @@ pub(super) fn in_feature_connectors(feature: &mut noshape_model::partstudio::Fea
         if kind == "point" {
             let pty = noshape_model::features::get("cPoint").ok_or_else(|| OpError::invalid("points are not available"))?;
             let mut sub = noshape_model::partstudio::Feature::in_feature_point(units).ok_or_else(|| OpError::invalid("points are not available"))?;
-            values::apply(&pty.params, &mut sub.params, p, units, doc).map_err(|e| e.under(&format!("{path}.point")))?;
+            values::apply(&pty.params, &mut sub.params, p, units, doc, vars).map_err(|e| e.under(&format!("{path}.point")))?;
             let id = sub.id;
             feature.sub_features.push(sub);
             return Ok(crate::refs::to_id(&noshape_model::partstudio::Feature::point_vertex(id)));
         }
         let mut sub = noshape_model::partstudio::Feature::in_feature_connector(&noshape_model::partstudio::ConnectorOrigin::plain(noshape_model::reference::Reference::Origin), units).ok_or_else(|| OpError::invalid("mate connectors are not available"))?;
         sub.params.set("originQuery", ParamValue::Query(Vec::new()));
-        values::apply(&ty.params, &mut sub.params, p, units, doc).map_err(|e| e.under(&format!("{path}.mate_connector")))?;
+        values::apply(&ty.params, &mut sub.params, p, units, doc, vars).map_err(|e| e.under(&format!("{path}.mate_connector")))?;
         let id = sub.id;
         feature.sub_features.push(sub);
         Ok(format!("mc:{id}.0"))

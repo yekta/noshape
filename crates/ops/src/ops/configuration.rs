@@ -8,6 +8,7 @@ use noshape_model::configuration::{ConfigInputKind, SUPPRESSED_PARAM};
 use noshape_model::document::TabId;
 use noshape_model::params::ParamValue;
 use noshape_model::partstudio::PartStudio;
+use noshape_model::quantity_text::{commit_text, param_dim};
 use serde_json::{Value, json};
 
 pub(crate) mod asm;
@@ -416,7 +417,7 @@ pub(crate) fn studio_values(ps: &noshape_model::partstudio::PartStudio, units: &
                 if let Some(msg) = config::value_error(input, &t, units) {
                     return Err(OpError::param(&field, &msg));
                 }
-                t
+                config::typed_value(input, &t, units)
             }
             (ConfigInputKind::Text { .. }, v) => text(v, &field)?,
             (ConfigInputKind::List { .. }, _) => return Err(OpError::param(&field, "a configuration id or name")),
@@ -457,7 +458,12 @@ fn add_input(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 None => "10 mm".to_string(),
             };
             let range = range_arg(a)?.map(|(lo, hi)| (lo.text, hi.text));
-            edit(od, tab, config::ADD_VARIABLE_INPUT, |ps| Ok(json!({ "input": config::add_variable_input(ps, name.trim_start_matches('#'), &vk, &value, range) })))
+            let units = od.doc().settings.units;
+            edit(od, tab, config::ADD_VARIABLE_INPUT, |ps| {
+                let id = config::add_variable_input(ps, name.trim_start_matches('#'), &vk, &value, range);
+                config::complete_units(&mut ps.configuration.inputs, &id, &units);
+                Ok(json!({ "input": id }))
+            })
         }
         "checkbox" => {
             let name = name.filter(|n| !n.trim().is_empty()).ok_or_else(|| OpError::param("name", "a checkbox needs a name (its FeatureScript id is made from it)"))?;
@@ -504,12 +510,14 @@ fn edit_input(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if let Some(v) = a.get("value") {
         let v = text(v, "value")?;
         let range = range_arg(a)?;
+        let units = od.doc().settings.units;
         out = Some(edit(od, tab, config::EDIT_VARIABLE_INPUT, |ps| {
             // The panel's default cell, or the Variable dialog with a range.
             match range {
                 Some(r) => config::edit_variable_input(&mut ps.configuration.inputs, &id, noshape_units::ExprValue::new(v), Some(r)),
                 None => config::set_variable_default(ps, &id, v),
             }
+            config::complete_units(&mut ps.configuration.inputs, &id, &units);
             Ok(json!({ "input": id }))
         })?);
     } else if a.get("range").is_some() {
@@ -632,7 +640,6 @@ fn configure(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
     })
 }
-
 fn set_value(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if vs::is_vs(ctx, a)? {
         return vs::set_value(ctx, a);
@@ -645,6 +652,8 @@ fn set_value(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let (od, tab) = studio_target(ctx, a)?;
     let units = od.doc().settings.units;
+    let given = a.get("value").map(|v| ("value".to_string(), v.clone()));
+    let vars = super::feature::named_variables(od, tab, &given.into_iter().collect())?;
     let ps = doc::studio(od.doc(), tab)?;
     let feature = feature_arg(ps, a, "feature")?;
     let param = param_id(a.str("param")?).to_string();
@@ -664,10 +673,11 @@ fn set_value(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         ParamValue::Bool(raw.as_bool().ok_or_else(|| OpError::param("value", "true or false"))?)
     } else if param.starts_with(noshape_model::regen::features::sketch::CONFIGURED_DIMENSION_PREFIX) {
         // A configured sketch dimension (sketch_dimension_options `configure`).
-        ParamValue::Expr(noshape_units::ExprValue::new(text(raw, "value")?))
+        let dim = ps.feature(feature).and_then(|f| param_dim(f, &param)).ok_or_else(|| OpError::param("param", "the sketch has no such dimension"))?;
+        ParamValue::Expr(noshape_units::ExprValue::new(commit_text(&text(raw, "value")?, dim, &units, &vars)))
     } else {
         let spec = ps.feature(feature).and_then(|f| f.feature_type()).and_then(|t| t.param(&param)).ok_or_else(|| OpError::param("param", "unknown parameter"))?;
-        values::from_json(spec, raw, &units, od.doc()).map_err(|e| e.with_param("value"))?
+        values::from_json(spec, raw, &units, od.doc(), &vars).map_err(|e| e.with_param("value"))?
     };
     edit(od, tab, config::EDIT_CONFIGURED_VALUE, |ps| {
         config::set_configured_value(ps, index, &key, value);

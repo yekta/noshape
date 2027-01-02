@@ -14,7 +14,7 @@ use noshape_model::assembly::{Assembly, INSTANCE_COUNTS, InstanceId, InstancePat
 use noshape_model::configured_properties::{configured_value, properties_in};
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::sketch_pattern::count_text;
-use noshape_units::{ExprValue, Quantity, UnitPrefs};
+use noshape_units::{Dim, ExprValue, Quantity, UnitPrefs};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -422,8 +422,10 @@ fn pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let same_kind = old.as_ref().is_some_and(|p| kind_id(&p.kind) == kind);
     let keep = |o: bool| same_kind && o;
     let (d_dist, d_count) = sa::pattern_defaults(kind == "circular");
-    let distance = ExprValue::new(text_arg(a, "distance")?.or(if same_kind { o_dist } else { None }).unwrap_or_else(|| d_dist.into()));
     let vars = noshape_model::assembly::eval::assembly_variables(od.doc(), &configured_assembly(od, tab)?);
+    let given = |text: String, dim| noshape_model::quantity_text::commit_text(&text, dim, &units, &vars);
+    let distance = text_arg(a, "distance")?.map(|t| given(t, if kind == "circular" { Dim::ANGLE } else { Dim::LENGTH }));
+    let distance = ExprValue::new(distance.or(if same_kind { o_dist } else { None }).unwrap_or_else(|| d_dist.into()));
     let was = old.as_ref().filter(|_| same_kind).map(|p| p.typed.clone()).unwrap_or_default();
     let d_count = || (d_count.parse().unwrap_or(2), None);
     let (count, first) = count_arg(a.get("count"), "count", &units, &vars)?.or(if same_kind { o_count.map(|n| (n, was.first.clone())) } else { None }).unwrap_or_else(d_count);
@@ -457,8 +459,8 @@ fn pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 let d = o.get("direction").ok_or_else(|| OpError::param(&format!("{key}.direction"), "Select a direction (edge, face or mate connector)"))?;
                 let direction = resolve_entity(&before, parse_connector(&asm, od, tab, d, &format!("{key}.direction"))?, &units);
                 let distance = match o.get("distance") {
-                    Some(Value::String(t)) => t.clone(),
-                    Some(Value::Number(n)) => n.to_string(),
+                    Some(Value::String(t)) => given(t.clone(), Dim::LENGTH),
+                    Some(Value::Number(n)) => given(n.to_string(), Dim::LENGTH),
                     _ => d_dist.to_string(),
                 };
                 let flag = |k: &str| o.get(k).and_then(Value::as_bool).unwrap_or(false);

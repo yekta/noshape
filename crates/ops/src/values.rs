@@ -12,7 +12,8 @@ use crate::error::OpError;
 use crate::refs;
 use noshape_model::document::Document;
 use noshape_model::params::{Hints, NumKind, ParamKind, ParamSpec, ParamValue, ParamValues, QueryFilter, fill_defaults};
-use noshape_units::{ExprValue, UnitPrefs};
+use noshape_model::quantity_text::commit_text;
+use noshape_units::{ExprValue, UnitPrefs, VariableScope};
 use serde_json::{Value, json};
 
 /// Find a spec (top level only) by id.
@@ -20,8 +21,8 @@ fn spec<'a>(specs: &'a [ParamSpec], id: &str) -> Option<&'a ParamSpec> {
     specs.iter().find(|s| s.id == id)
 }
 
-/// Apply JSON `params` onto `values` (only the given keys change).
-pub fn apply(specs: &[ParamSpec], values: &mut ParamValues, params: &serde_json::Map<String, Value>, units: &UnitPrefs, doc: &Document) -> Result<(), OpError> {
+/// Apply JSON `params` onto `values` (only the given keys change). `vars`: what their expressions are read with.
+pub fn apply(specs: &[ParamSpec], values: &mut ParamValues, params: &serde_json::Map<String, Value>, units: &UnitPrefs, doc: &Document, vars: &dyn VariableScope) -> Result<(), OpError> {
     for (k, v) in params {
         // A tolerant quantity's Tolerance options (the dialog's ± by the field): `<param>__tolerance`.
         if let Some(param) = k.strip_suffix("__tolerance")
@@ -51,14 +52,14 @@ pub fn apply(specs: &[ParamSpec], values: &mut ParamValues, params: &serde_json:
             let hint = crate::error::did_you_mean(k, known.iter().copied());
             return Err(OpError::param(k, &format!("unknown parameter `{k}`{hint}; this feature's parameters are: {}", known.join(", "))));
         };
-        let pv = from_json(s, v, units, doc).map_err(|e| e.under(k).with_param_if_none(k))?;
+        let pv = from_json(s, v, units, doc, vars).map_err(|e| e.under(k).with_param_if_none(k))?;
         // Changing a legacy parameter the dialog never shows, beside the one
         // it does (Hole `style` / `styleV2`), would be ignored: say which to
         // use (its current value, as feature_get lists it, passes).
         let same = match (values.get(s.id), &pv) {
             (Some(ParamValue::Expr(a)), ParamValue::Expr(b)) => a.text == b.text,
             (cur, new) => cur == Some(new),
-        };
+        } || values.get(s.id).is_some_and(|cur| to_json(None, cur) == *v);
         if !same
             && s.hints.has(Hints::ALWAYS_HIDDEN)
             && let Some(o) = specs.iter().find(|o| o.id != s.id && o.label == s.label && !o.hints.has(Hints::ALWAYS_HIDDEN))
@@ -103,7 +104,7 @@ fn kind_name(s: &ParamSpec) -> &'static str {
 }
 
 /// One parameter value from JSON.
-pub fn from_json(s: &ParamSpec, v: &Value, units: &UnitPrefs, doc: &Document) -> Result<ParamValue, OpError> {
+pub fn from_json(s: &ParamSpec, v: &Value, units: &UnitPrefs, doc: &Document, vars: &dyn VariableScope) -> Result<ParamValue, OpError> {
     let bad = || OpError::invalid(format!("`{}` ({}) expects a {}; got {v}", s.id, s.label, kind_name(s)));
     Ok(match &s.kind {
         ParamKind::Bool { .. } => ParamValue::Bool(v.as_bool().ok_or_else(bad)?),
@@ -142,7 +143,7 @@ pub fn from_json(s: &ParamSpec, v: &Value, units: &UnitPrefs, doc: &Document) ->
                     Err(err) => return Err(OpError::invalid(format!("`{text}`: {err}"))),
                 }
             }
-            ParamValue::Expr(e)
+            ParamValue::Expr(ExprValue::new(commit_text(&e.text, n.kind.dim(), units, vars)))
         }
         ParamKind::Text { .. } => ParamValue::Text(v.as_str().ok_or_else(bad)?.to_string()),
         ParamKind::Query { max_picks, .. } => {
@@ -166,7 +167,7 @@ pub fn from_json(s: &ParamSpec, v: &Value, units: &UnitPrefs, doc: &Document) ->
                 let obj = it.as_object().ok_or_else(|| OpError::invalid("array items are objects of item parameters").with_param(format!("[{i}]")))?;
                 let mut pv = ParamValues::default();
                 fill_defaults(item, &mut pv, units);
-                apply(item, &mut pv, obj, units, doc).map_err(|e| e.under(&format!("[{i}]")))?;
+                apply(item, &mut pv, obj, units, doc, vars).map_err(|e| e.under(&format!("[{i}]")))?;
                 out.push(pv);
             }
             ParamValue::Array(out)

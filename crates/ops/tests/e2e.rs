@@ -1784,6 +1784,97 @@ fn workspace_units_are_not_an_undo_step() {
     assert_eq!(call(&mut ctx, "document_info", json!({}))["units"]["length"], "in", "the units stay");
 }
 
+/// A bare number by op is kept with the document's unit, as the dialogs keep it, and one that a document holds without a
+/// unit gets it when the units change: another length unit leaves every size as it is.
+#[test]
+fn another_length_unit_leaves_every_size_as_it_is() {
+    use noshape_model::TabContent;
+    use noshape_model::params::ParamValue;
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "units-kept.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [20, 10]] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "name": "Slab", "params": { "entities": [format!("sketch:{sk}")], "depth": 25, "operationType": "NEW" } }));
+    call(&mut ctx, "config_add_input", json!({ "kind": "variable", "name": "Gap", "value": 4, "range": [1, 9] }));
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "A" }));
+    let one = call(&mut ctx, "assembly_insert", json!({ "tab": "A", "source": "Part Studio 1", "part": "Part 1" }));
+    let one = one["instance"].clone();
+    let top = call(&mut ctx, "assembly_entities", json!({ "tab": "A", "instance": one, "kind": "faces", "normal": [0, 0, 1] }))["entities"][0]["id"].clone();
+    call(&mut ctx, "assembly_pattern", json!({ "tab": "A", "kind": "linear", "seeds": [one], "direction": { "instance": one, "entity": top }, "distance": 30, "count": 2 }));
+    call(&mut ctx, "assembly_mate", json!({ "tab": "A", "type": "slider", "a": { "instance": one, "entity": top }, "b": { "origin": true }, "limits": { "z": { "min": 3, "max": "2+5" } } }));
+
+    let texts = |ctx: &mut Ctx| {
+        let doc = ctx.doc(None).unwrap().doc();
+        let (mut ps, mut asm) = (None, None);
+        for t in &doc.tabs {
+            match &t.content {
+                TabContent::PartStudio(p) => ps = ps.or(Some(p)),
+                TabContent::Assembly(a) => asm = Some(a),
+                _ => {}
+            }
+        }
+        let (ps, asm) = (ps.unwrap(), asm.unwrap());
+        let slab = ps.features.iter().find(|f| f.name == "Slab").unwrap();
+        let depth = slab.params.get("depth").cloned();
+        let noshape_model::configuration::ConfigInputKind::Variable { default, min, max, .. } = &ps.configuration.inputs[0].kind else { panic!("no variable") };
+        let noshape_model::assembly::PatternKind::Linear { distance, .. } = &asm.patterns[0].kind else { panic!("no linear pattern") };
+        let limits = &asm.mates[0].limits[0].1;
+        let of = |e: &Option<noshape_units::ExprValue>| e.as_ref().unwrap().text.clone();
+        let Some(ParamValue::Expr(depth)) = depth else { panic!("no depth") };
+        vec![depth.text, default.text.clone(), of(min), of(max), distance.text.clone(), of(&limits.min), of(&limits.max)]
+    };
+    let kept = ["25 mm", "4 mm", "1 mm", "9 mm", "30 mm", "3 mm", "(2+5) mm"];
+    assert_eq!(texts(&mut ctx), kept);
+
+    // As documents before hold them.
+    let session = &mut ctx.doc(None).unwrap().session;
+    let bare = |e: &mut noshape_units::ExprValue| *e = noshape_units::ExprValue::new(e.text.replace(" mm", ""));
+    for tab in session.doc.tabs.iter().map(|t| t.id).collect::<Vec<_>>() {
+        let older = |c: &mut TabContent| match c {
+            TabContent::PartStudio(ps) => {
+                for f in &mut ps.features {
+                    if let Some(ParamValue::Expr(e)) = f.params.0.get_mut("depth") {
+                        bare(e);
+                    }
+                }
+                for i in &mut ps.configuration.inputs {
+                    if let noshape_model::configuration::ConfigInputKind::Variable { default, min, max, .. } = &mut i.kind {
+                        std::iter::once(default).chain(min).chain(max).for_each(bare);
+                    }
+                }
+            }
+            TabContent::Assembly(a) => {
+                for p in &mut a.patterns {
+                    if let noshape_model::assembly::PatternKind::Linear { distance, .. } = &mut p.kind {
+                        bare(distance);
+                    }
+                }
+                a.mates.iter_mut().flat_map(|m| &mut m.limits).flat_map(|(_, l)| l.min.iter_mut().chain(&mut l.max)).for_each(bare);
+            }
+            _ => {}
+        };
+        session.edit_tab(tab, "Older", older).unwrap();
+    }
+    assert_eq!(texts(&mut ctx)[0], "25");
+    call(&mut ctx, "document_set_units", json!({ "length_unit": "in" }));
+    assert_eq!(texts(&mut ctx), kept);
+    let volume = call(&mut ctx, "query_parts", json!({ "tab": "Part Studio 1" }))["parts"][0]["volume"].as_f64().unwrap();
+    assert!((volume * 25.4f64.powi(3) - 5000.0).abs() < 0.01, "{volume}");
+}
+
+/// A bare number times a variable without a unit is a length in the document's unit, as in the dialog.
+#[test]
+fn a_bare_expression_with_a_variable_gets_the_unit() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "units-variable.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [20, 10]] }));
+    call(&mut ctx, "variable_create", json!({ "name": "two", "kind": "NUMBER", "value": "2" }));
+    for (given, kept) in [("#two*5", "(#two*5) mm"), ("#two*5 mm", "#two*5 mm")] {
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "name": given, "params": { "entities": [format!("sketch:{sk}")], "depth": given, "operationType": "NEW" } }));
+        let feature = call(&mut ctx, "feature_get", json!({ "feature": given }));
+        assert_eq!(feature["params"]["depth"], kept, "{feature}");
+    }
+}
+
 /// Workspace units' other rows (Mechanical › Pressure, Density): a unit Onshape offers is set; an unknown row or unit
 /// names what it takes.
 #[test]

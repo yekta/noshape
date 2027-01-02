@@ -762,10 +762,12 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let ps = doc::studio(od.doc(), tab)?;
     let mut plane = named_plane(ps, plane)?;
     let mut f = ps.new_feature("sketch", &units).expect("sketch type");
+    let index = ps.rollback_index();
     // A mate connector made in the Sketch plane field (Onshape's in-feature one): the sketch's sub-feature.
     if plane.get("mate_connector").is_some() {
         let mut params = serde_json::Map::from_iter([("plane".to_string(), plane)]);
-        super::feature::in_feature_connectors(&mut f, &mut params, &units, od.doc()).map_err(|mut e| {
+        let vars = super::feature::named_variables(od, tab, &params)?;
+        super::feature::in_feature_connectors(&mut f, &mut params, &units, od.doc(), &vars).map_err(|mut e| {
             e.param = e.param.map(|p| p.trim_start_matches("params.").to_string());
             e
         })?;
@@ -784,7 +786,6 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         f.params.set("disableImprinting", ParamValue::Bool(b));
     }
     let (id, name) = (f.id, f.name.clone());
-    let index = ps.rollback_index();
     edit_studio(od, tab, &studio::insert_description(&name), |ps| Ok(studio::insert_feature(ps, f, index)))?;
     let mut v = sketch_state(od, tab, id, None)?;
     v["name"] = json!(name);

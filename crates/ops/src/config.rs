@@ -310,6 +310,15 @@ pub fn typed_value(input: &ConfigInput, text: &str, units: &noshape_units::UnitP
     }
 }
 
+/// A configuration variable's default and range as its dialog keeps them: bare numbers with the document's unit.
+pub fn complete_units(inputs: &mut [ConfigInput], input: &str, units: &noshape_units::UnitPrefs) {
+    let Some(ConfigInputKind::Variable { kind, default, min, max }) = inputs.iter_mut().find(|i| i.id == input).map(|i| &mut i.kind) else { return };
+    let Some(dim) = kind_dim(*kind) else { return };
+    for e in std::iter::once(default).chain(min).chain(max) {
+        *e = ExprValue::new(noshape_model::quantity_text::commit_text(&e.text, dim, units, &noshape_units::EmptyScope));
+    }
+}
+
 /// The tooltip of the Configurations box's field: "Height: (Default: 40 mm)", or what is wrong with a value out of range.
 pub fn value_tip(input: &ConfigInput, text: &str, units: &noshape_units::UnitPrefs) -> String {
     value_error(input, text, units).unwrap_or_else(|| format!("{}: (Default: {})", input.name, typed_value(input, &input.default_text(), units)))
