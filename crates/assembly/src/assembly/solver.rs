@@ -328,6 +328,60 @@ impl Follow {
     }
 }
 
+impl Follow {
+    /// [`Follow::expected`] the other way: where the seed (at `seed` now, `m`'s first body) stands for its copy at `copy`.
+    fn seed_of(&self, bodies: &[Frame], m: &SolverMate, copy: &Frame) -> Frame {
+        let seed = bodies[m.a].mul(&m.a_local);
+        // (The direction on the seed itself turns with it.)
+        if self.axis_body == m.a {
+            return copy.mul(&self.expected(bodies, &seed).inverse()).mul(&seed);
+        }
+        match self.xform {
+            FollowXform::Rigid(x) => Follow { xform: FollowXform::Rigid(x.inverse()), ..*self }.expected(bodies, copy),
+            FollowXform::Mirror { .. } => self.expected(bodies, copy),
+        }
+    }
+}
+
+/// The patterns' and mirrors' copies of a solve: where a copy is placed by its seed, moving it is moving the seed.
+struct Copies(std::collections::BTreeMap<usize, usize>);
+
+impl Copies {
+    fn new(bodies: &[SolverBody], mates: &[SolverMate]) -> Self {
+        let mut by_copy = std::collections::BTreeMap::new();
+        for (i, m) in mates.iter().enumerate().filter(|(_, m)| m.follow.is_some() && m.a != m.b && !bodies[m.b].fixed) {
+            by_copy.entry(m.b).or_insert(i);
+        }
+        Self(by_copy)
+    }
+
+    /// The body that `b` moves with: itself, or a copy's seed.
+    fn seed(&self, mates: &[SolverMate], b: usize) -> usize {
+        let mut at = b;
+        for _ in 0..=self.0.len() {
+            let Some(&i) = self.0.get(&at) else { break };
+            at = mates[i].a;
+        }
+        at
+    }
+
+    fn place_all(&self, bodies: &mut [SolverBody], poses: &mut [Frame], mates: &[SolverMate]) {
+        if self.0.is_empty() {
+            return;
+        }
+        for _ in 0..2 {
+            for m in mates {
+                let Some(f) = &m.follow else { continue };
+                if bodies[m.b].fixed {
+                    continue;
+                }
+                bodies[m.b].pose = f.expected(poses, &poses[m.a].mul(&m.a_local)).mul(&m.b_local.inverse());
+                poses[m.b] = bodies[m.b].pose;
+            }
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RelationKind {
     /// value_b = -ratio * value_a (gears turn opposite unless reversed)
@@ -1371,18 +1425,7 @@ fn solve_oriented(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[
     // drag step once a flexible copy's children follow too).
     if mates.iter().any(|m| m.follow.is_some()) {
         let mut poses: Vec<Frame> = bodies.iter().map(|b| b.pose).collect();
-        for _ in 0..2 {
-            for m in mates {
-                let Some(f) = &m.follow else { continue };
-                if bodies[m.b].fixed {
-                    continue;
-                }
-                let seed = poses[m.a].mul(&m.a_local);
-                let e = f.expected(&poses, &seed);
-                bodies[m.b].pose = e.mul(&m.b_local.inverse());
-                poses[m.b] = bodies[m.b].pose;
-            }
-        }
+        Copies::new(bodies, mates).place_all(bodies, &mut poses, mates);
     }
     if drags.is_empty() {
         lay_tangent_pins(bodies, mates);
@@ -1678,10 +1721,16 @@ fn orient_axial_mates(bodies: &mut [SolverBody], mates: &[SolverMate]) -> Vec<us
     // The bodies' poses, kept in step with the turns below (a copy per mate
     // was 5 ms of every a1000 drag step).
     let mut poses: Vec<Frame> = bodies.iter().map(|b| b.pose).collect();
+    let copies = Copies::new(bodies, mates);
     for m in mates {
         if m.follow.is_some() || !matches!(m.kind, MateType::Revolute | MateType::Cylindrical | MateType::PinSlot | MateType::Planar | MateType::Parallel | MateType::Slider) {
             continue;
         }
+        // (Two copies of one seed keep their turn to each other.)
+        if copies.seed(mates, m.a) == copies.seed(mates, m.b) {
+            continue;
+        }
+        let fixed = |bodies: &[SolverBody], b: usize| bodies[copies.seed(mates, b)].fixed;
         // A Slider started turned: one turn onto its alignment about an
         // axis through a point of the slide axis, the point chosen so the
         // connector lands on that axis; no slide after (live probes 1786
@@ -1691,9 +1740,9 @@ fn orient_axial_mates(bodies: &mut [SolverBody], mates: &[SolverMate]) -> Vec<us
             if log_rot(relative(&poses, m).rotation).length() > 1e-9 {
                 let (fa, fb) = (poses[m.a].mul(&m.a_local), poses[m.b].mul(&m.b_local));
                 let r0 = base_rotation(m.flip_primary, m.reorient);
-                let (moving, c, o, axis, turn) = if !bodies[m.a].fixed {
+                let (moving, c, o, axis, turn) = if !fixed(bodies, m.a) {
                     (m.a, fa.origin, fb.origin, fb.z(), fb.rotation * r0.inverse() * fa.rotation.inverse())
-                } else if !bodies[m.b].fixed {
+                } else if !fixed(bodies, m.b) {
                     (m.b, fb.origin, fa.origin, fa.z(), fa.rotation * r0 * fb.rotation.inverse())
                 } else {
                     continue;
@@ -1706,7 +1755,7 @@ fn orient_axial_mates(bodies: &mut [SolverBody], mates: &[SolverMate]) -> Vec<us
                 let p = if w1.length_squared() > 1e-18 { -w0.dot(w1) / w1.length_squared() } else { (c - o).dot(axis) };
                 let pivot = o + axis * p;
                 let other = if moving == m.a { m.b } else { m.a };
-                turn_carrying(bodies, &mut poses, mates, moving, other, pivot, turn);
+                turn_carrying(bodies, &mut poses, mates, &copies, moving, other, pivot, turn);
             }
             continue;
         }
@@ -1730,9 +1779,9 @@ fn orient_axial_mates(bodies: &mut [SolverBody], mates: &[SolverMate]) -> Vec<us
         if z_rel > -1.0 + 1e-9 {
             let (fa, fb) = (poses[m.a].mul(&m.a_local), poses[m.b].mul(&m.b_local));
             let (za, zb) = (fa.rotation * DVec3::Z, fb.rotation * (base_rotation(m.flip_primary, m.reorient).inverse() * DVec3::Z));
-            let (moving, c, turn) = if !bodies[m.a].fixed {
+            let (moving, c, turn) = if !fixed(bodies, m.a) {
                 (m.a, fa.origin, DQuat::from_rotation_arc(za, zb))
-            } else if !bodies[m.b].fixed {
+            } else if !fixed(bodies, m.b) {
                 (m.b, fb.origin, DQuat::from_rotation_arc(zb, za))
             } else {
                 continue;
@@ -1749,7 +1798,7 @@ fn orient_axial_mates(bodies: &mut [SolverBody], mates: &[SolverMate]) -> Vec<us
                 c
             };
             let other = if moving == m.a { m.b } else { m.a };
-            turn_carrying(bodies, &mut poses, mates, moving, other, c, turn);
+            turn_carrying(bodies, &mut poses, mates, &copies, moving, other, c, turn);
             continue;
         }
         let exact = z_rel < -1.0 + 1e-9;
@@ -1775,24 +1824,28 @@ fn orient_axial_mates(bodies: &mut [SolverBody], mates: &[SolverMate]) -> Vec<us
             }
             true
         };
-        let others = |b: usize| mates.iter().filter(|o| !std::ptr::eq(*o, m) && o.follow.is_none() && mate_bodies(o).any(|x| x == b) && holds_turn(o, b)).count();
+        // (A copy is held by what holds its seed or another copy.)
+        let others = |b: usize| {
+            let seed = copies.seed(mates, b);
+            mates.iter().filter(|o| !std::ptr::eq(*o, m) && o.follow.is_none() && mate_bodies(o).any(|x| copies.seed(mates, x) == seed && holds_turn(o, x))).count()
+        };
         let (held_a, held_b) = (others(m.a) > 0, others(m.b) > 0);
         let first_turns = if exact && held_a != held_b { held_b } else { !exact || first_nonzero(bodies[m.a].pose.mul(&m.a_local).rotation * DVec3::Z) < 0.0 };
-        let (moving, local) = if !bodies[m.a].fixed && (first_turns || bodies[m.b].fixed) {
+        let (moving, local) = if !fixed(bodies, m.a) && (first_turns || fixed(bodies, m.b)) {
             (m.a, m.a_local)
-        } else if !bodies[m.b].fixed {
+        } else if !fixed(bodies, m.b) {
             (m.b, m.b_local)
         } else {
             continue;
         };
         let other = if moving == m.a { m.b } else { m.a };
-        if exact && !bodies[other].fixed {
+        if exact && !fixed(bodies, other) {
             stays.push(other);
         }
         let c = bodies[moving].pose.mul(&local);
         let axis = exact.then(|| (c.rotation * DVec3::Z).cross(HALF_TURN_W).try_normalize()).flatten().unwrap_or(c.rotation * DVec3::X);
         let turn = DQuat::from_axis_angle(axis, std::f64::consts::PI);
-        turn_carrying(bodies, &mut poses, mates, moving, other, c.origin, turn);
+        turn_carrying(bodies, &mut poses, mates, &copies, moving, other, c.origin, turn);
     }
     stays
 }
@@ -1800,29 +1853,47 @@ fn orient_axial_mates(bodies: &mut [SolverBody], mates: &[SolverMate]) -> Vec<us
 /// Turns body `moving` by `turn` about `pivot`, and with it every free body
 /// Fastened to it (directly or through others), not `other` (live asm batch
 /// 3 f80: a plate turned onto its Slider takes the block Fastened to it; the
-/// block left behind read the Fastened as failing).
-fn turn_carrying(bodies: &mut [SolverBody], poses: &mut [Frame], mates: &[SolverMate], moving: usize, other: usize, pivot: DVec3, turn: DQuat) {
-    let mut group = vec![moving];
-    {
-        let mut todo = vec![moving];
-        while let Some(b) = todo.pop() {
-            for q in mates.iter().filter(|q| q.kind == MateType::Fastened && q.follow.is_none()) {
-                let next = if q.a == b { q.b } else if q.b == b { q.a } else { continue };
-                if next != other && !bodies[next].fixed && !group.contains(&next) {
-                    group.push(next);
-                    todo.push(next);
-                }
+/// block left behind read the Fastened as failing). A copy turns by its seed, and the seed's other copies with it.
+fn turn_carrying(bodies: &mut [SolverBody], poses: &mut [Frame], mates: &[SolverMate], copies: &Copies, moving: usize, other: usize, pivot: DVec3, turn: DQuat) {
+    let motion = Frame::new(pivot - turn * pivot, turn.normalize());
+    let moved = carried(bodies, poses, mates, copies, moving, motion, Some(other)).or_else(|| carried(bodies, poses, mates, copies, moving, motion, None));
+    for (b, pose) in moved.into_iter().flatten() {
+        bodies[b].pose = pose;
+        poses[b] = pose;
+    }
+}
+
+/// Where `moving` and all it takes along by Fastened mates stand after `motion`; None: `other` is among them. Without
+/// `other`: what moves with it as its seed or copies alone.
+fn carried(bodies: &[SolverBody], poses: &[Frame], mates: &[SolverMate], copies: &Copies, moving: usize, motion: Frame, other: Option<usize>) -> Option<Vec<(usize, Frame)>> {
+    let mut at = poses.to_vec();
+    let mut done = vec![moving];
+    let mut todo = vec![(moving, motion)];
+    while let Some((b, motion)) = todo.pop() {
+        at[b] = motion.mul(&poses[b]);
+        at[b].rotation = at[b].rotation.normalize();
+        if let Some(m) = copies.0.get(&b).map(|&i| &mates[i])
+            && let Some(f) = m.follow.as_ref().filter(|_| !done.contains(&m.a))
+        {
+            let seed = f.seed_of(poses, m, &at[b].mul(&m.b_local)).mul(&m.a_local.inverse());
+            done.push(m.a);
+            todo.push((m.a, seed.mul(&poses[m.a].inverse())));
+        }
+        for (&copy, &i) in copies.0.iter().filter(|(_, i)| mates[**i].a == b) {
+            let Some(f) = mates[i].follow.filter(|_| !done.contains(&copy)) else { continue };
+            let pose = f.expected(&at, &at[b].mul(&mates[i].a_local)).mul(&mates[i].b_local.inverse());
+            done.push(copy);
+            todo.push((copy, pose.mul(&poses[copy].inverse())));
+        }
+        let fastened = mates.iter().filter(|q| other.is_some() && q.kind == MateType::Fastened && q.follow.is_none());
+        for next in fastened.filter_map(|q| if q.a == b { Some(q.b) } else if q.b == b { Some(q.a) } else { None }) {
+            if Some(next) != other && !bodies[copies.seed(mates, next)].fixed && !done.contains(&next) {
+                done.push(next);
+                todo.push((next, motion));
             }
         }
-        if group.contains(&other) {
-            group = vec![moving];
-        }
     }
-    for b in group {
-        let p = bodies[b].pose;
-        bodies[b].pose = Frame { origin: pivot + turn * (p.origin - pivot), rotation: (turn * p.rotation).normalize() };
-        poses[b] = bodies[b].pose;
-    }
+    (other.is_none() || !done.iter().any(|b| Some(*b) == other)).then(|| done.into_iter().map(|b| (b, at[b])).collect())
 }
 
 /// Whether an axial mate's connectors' Z axes point the other way from its
@@ -3282,6 +3353,60 @@ mod tests {
                     let want = follow.expected(&[Frame::default()], &bodies[3].pose);
                     assert!((want.origin - bodies[2].pose.origin).length() < 1e-9 && want.rotation.angle_between(bodies[2].pose.rotation) < 1e-7, "{kind:?} {xform:?}: the copy left its seed");
                 }
+            }
+        }
+    }
+
+    /// A mate that has to turn a copy over (Flip primary axis) turns its seed and the seed's other copies with it: to a
+    /// fixed and to a free part, and what is Fastened to the seed comes along.
+    #[test]
+    fn a_flipped_mate_turns_a_copy_over_by_its_seed() {
+        let turn = Frame::new(DVec3::ZERO, glam::DQuat::from_rotation_z(1.1));
+        let along = Frame::from_axes(DVec3::new(0.01, 0.0, 0.0), DVec3::X, DVec3::Y);
+        let about = Frame::from_axes(DVec3::new(0.01, 0.0, 0.0), DVec3::Z, DVec3::X);
+        let slide = |d: f64| FollowXform::Rigid(Frame::new(DVec3::new(0.0, 0.0, d), glam::DQuat::IDENTITY));
+        let kinds = [
+            (along, slide(0.03), slide(0.06)),
+            (about, FollowXform::Rigid(turn), FollowXform::Rigid(turn.mul(&turn))),
+            (along, FollowXform::Mirror { local_point: DVec3::new(0.005, 0.002, 0.0), local_normal: DVec3::X }, slide(0.03)),
+        ];
+        let (la, lb) = (Frame::from_axes(DVec3::new(0.004, 0.0, 0.01), DVec3::Z, DVec3::X), Frame::from_axes(DVec3::new(0.0, 0.05, 0.0), DVec3::NEG_Z, DVec3::X));
+        for kind in [MateType::Revolute, MateType::Cylindrical, MateType::PinSlot, MateType::Planar, MateType::Parallel, MateType::Slider, MateType::Fastened] {
+            for (fixed, flip_primary) in [(true, true), (true, false), (false, true), (false, false)] {
+                for (axis_local, first, second) in kinds {
+                    let what = format!("{kind:?} {first:?} fixed {fixed} flip {flip_primary}");
+                    let follow = |xform| Follow { axis_body: 0, axis_local, xform };
+                    let copied = |b: usize, xform| SolverMate { follow: Some(follow(xform)), ..mate(MateType::Fastened, 3, Frame::default(), b, Frame::default()) };
+                    let on_seed = Frame::from_axes(DVec3::new(0.0, 0.0, 0.01), DVec3::Z, DVec3::X);
+                    let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, fixed), body(DVec3::ZERO, false), body(DVec3::ZERO, false), body(DVec3::ZERO, false), body(DVec3::ZERO, false)];
+                    bodies[2].pose = follow(first).expected(&[Frame::default()], &Frame::default());
+                    bodies[4].pose = follow(second).expected(&[Frame::default()], &Frame::default());
+                    let flipped = SolverMate { flip_primary, ..mate(kind, 2, la, 1, lb) };
+                    let r = solve(&mut bodies, &[copied(2, first), copied(4, second), mate(MateType::Fastened, 5, on_seed, 3, on_seed), flipped], &[], &[]);
+                    assert!(r.converged && r.mate_ok.iter().all(|ok| *ok), "{what}: {:?}", r.mate_ok);
+                    for (b, xform) in [(2, first), (4, second)] {
+                        let want = follow(xform).expected(&[Frame::default()], &bodies[3].pose);
+                        assert!((want.origin - bodies[b].pose.origin).length() < 1e-9 && want.rotation.angle_between(bodies[b].pose.rotation) < 1e-7, "{what}: copy {b} left its seed");
+                    }
+                }
+            }
+        }
+    }
+
+    /// A copy whose seed is held stays, and the free part turns over.
+    #[test]
+    fn a_flipped_mate_turns_the_free_part_when_the_copys_seed_is_held() {
+        let (la, lb) = (Frame::from_axes(DVec3::ZERO, DVec3::Z, DVec3::X), Frame::from_axes(DVec3::new(0.0, 0.05, 0.0), DVec3::NEG_Z, DVec3::X));
+        let step = DVec3::new(0.03, 0.0, 0.0);
+        let follow = Follow { axis_body: 0, axis_local: Frame::default(), xform: FollowXform::Rigid(Frame::new(step, glam::DQuat::IDENTITY)) };
+        for (first, second) in [((1, la), (3, lb)), ((3, lb), (1, la))] {
+            for flip_primary in [true, false] {
+                // The seed 2 is Fastened to the fixed part; 1 is its copy.
+                let mut bodies = vec![body(DVec3::ZERO, true), body(step, false), body(DVec3::ZERO, false), body(DVec3::ZERO, false)];
+                let copied = SolverMate { follow: Some(follow), ..mate(MateType::Fastened, 2, Frame::default(), 1, Frame::default()) };
+                let held = mate(MateType::Fastened, 2, la, 0, Frame::from_axes(DVec3::ZERO, DVec3::NEG_Z, DVec3::X));
+                let r = solve(&mut bodies, &[copied, held, SolverMate { flip_primary, ..mate(MateType::Revolute, first.0, first.1, second.0, second.1) }], &[], &[]);
+                assert!(r.converged && r.mate_ok.iter().all(|ok| *ok), "{first:?} flip {flip_primary}: {:?}", r.mate_ok);
             }
         }
     }

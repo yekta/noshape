@@ -8053,9 +8053,12 @@ fn a_patterned_flexible_subassembly_follows_its_seed() {
     c.mates.push(mate(50, MateType::Planar, MateConnectorRef::on(copies[1], vec![InstanceId(1)], centroid(&top)), conn(9, top.clone(), Inference::Centroid)));
     let res_c = ev.evaluate(&f.doc, &c, &SolveOptions::default(), None);
     for id in [InstanceId(5), copies[0], copies[1]] {
-        assert_eq!(res_c.solved.placement(id), res.solved.placement(id), "{id:?} didn't move");
+        let [now, was] = [&res_c, &res].map(|r| r.solved.placement(id).unwrap());
+        let moved = now.translation.iter().zip(&was.translation).chain(now.rotation.iter().zip(&was.rotation)).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+        assert!(moved < 1e-12, "{id:?} moved: {now:?}, not {was:?}");
     }
-    assert_eq!(all(&res_c.solved), all(&res.solved));
+    let turned = all(&res_c.solved).iter().zip(all(&res.solved)).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+    assert!(turned < 1e-12, "a block turned by {turned}");
     let msg = |id: u64| res_c.mates.iter().find(|m| m.id == MateId(id)).map(|m| (m.ok, m.message.clone()));
     let over = Some((false, Some("Mate overdefines the assembly.".to_string())));
     assert_eq!((msg(50), msg(20)), (over.clone(), over), "{:?}", res_c.mates);
