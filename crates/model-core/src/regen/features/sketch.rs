@@ -178,6 +178,9 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     } else if !data.dropped_refs.is_empty() {
         ev.warnings.push("A constraint has missing references.".into());
     }
+    if !data.external_refs.is_empty() {
+        sk.carry_with_projected(&data.sketch);
+    }
     // Expression-driven dimensions. The ones whose value changes are kept:
     // a single changed dimension solves like an edit in the sketch (only its
     // geometry moves, live SK5), not as a fresh solve of everything.
@@ -1565,6 +1568,56 @@ mod text_expression_tests {
         let after = at(&ps);
         assert!((after[0] - glam::DVec2::new(4.0, 2.02)).length() < 1e-3, "the arc's start slid: {after:?}");
         assert!((after[1].y - 1.3069).abs() < 1e-3 && (after[1].x - 75.0).abs() < 0.01, "{after:?}");
+    }
+
+    /// Live snaph-madeup: a shape without a place of its own goes along with the two points of a sketch below that it
+    /// hangs on. With only one of them moved it stays by the other.
+    #[test]
+    fn a_shape_goes_along_with_the_points_of_a_sketch_below() {
+        use crate::configuration::ConfigValues;
+        use crate::partstudio::PartStudio;
+        use crate::reference::{DatumPlane, Reference};
+        use crate::regen::{RegenOptions, Regenerator};
+        use crate::sketch_feature::SketchData;
+        let units = noshape_units::UnitPrefs::default();
+        let m = |x: f64, y: f64| glam::DVec2::new(x * 1e-3, y * 1e-3);
+        let mut ps = PartStudio::new();
+        let sketch = |ps: &mut PartStudio, data: SketchData| {
+            let mut f = ps.new_feature("sketch", &units).unwrap();
+            let id = f.id;
+            f.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+            f.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+            ps.features.push(f);
+            id
+        };
+        let below = |a: f64, b: f64| {
+            let mut sk = noshape_sketch::Sketch::new();
+            let ids = [(a, 0.0), (b, 0.0)].map(|(x, y)| sk.add_point(m(x, y)).0);
+            (SketchData { sketch: sk, ..Default::default() }, ids)
+        };
+        let (data, points) = below(9.0, 6.0);
+        let sid = sketch(&mut ps, data);
+        let mut sk = noshape_sketch::Sketch::new();
+        let p = [(9.0, 0.0), (6.0, 0.0), (9.0, -3.0), (6.0, -3.5), (7.5, -8.0)].map(|(x, y)| sk.add_point(m(x, y)));
+        for e in &p[..2] {
+            sk.set_external(*e, true).unwrap();
+        }
+        for (a, b) in [(0, 2), (1, 3), (2, 3), (2, 4), (4, 3)] {
+            sk.add_line_between(p[a], p[b]).unwrap();
+        }
+        let external_refs = [0, 1].map(|i| (p[i].0, Reference::SketchEntity { sketch: sid, entity: points[i] }));
+        sketch(&mut ps, SketchData { sketch: sk, external_refs: external_refs.into(), ..Default::default() });
+        for (a, b, by) in [(9.0, 6.0, 0.0), (11.4, 8.4, 2.4), (4.0, 1.0, -5.0), (11.4, 6.0, 0.0)] {
+            ps.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(below(a, b).0)));
+            let r = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+            let res = &r.context.sketches[1];
+            assert!(res.report.is_solved(), "{:?}", res.report.status);
+            let now = p.map(|e| res.sketch.point(e).unwrap() * 1e3);
+            let want = [(a, 0.0), (b, 0.0), (9.0 + by, -3.0), (6.0 + by, -3.5), (7.5 + by, -8.0)];
+            for (q, (x, y)) in now.iter().zip(want) {
+                assert!(q.distance(glam::DVec2::new(x, y)) < 1e-6, "points at {a} and {b}: {q} instead of ({x}, {y})");
+            }
+        }
     }
 
     /// Live errors-1118: a triangle with two 100 mm sides and the third typed 300 can't be solved: the row says so

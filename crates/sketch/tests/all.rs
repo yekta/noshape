@@ -2,6 +2,7 @@
 //! instead of one per file. Run one file's tests with `cargo test -p <crate> --test all <file>::`.
 
 mod bench;
+mod carried_with_projected;
 mod constraints_more;
 mod corners;
 mod drag_over_split_copy;
