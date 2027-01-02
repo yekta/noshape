@@ -1073,6 +1073,14 @@ part. 0.4.128 took one of two other edges and turned the line by 116 degrees. Ac
 saved size must stay as it is. A used edge that is gone stays gone (A-PART-IS-NEVER-SWAPPED-SILENTLY). qa's six patterns
 with a round on a piece of a cut-up edge (count 4 to 3) keep 0.4.128's result until live's answer (request EP).
 
+## 0.4.129: Ok to Error at changed sizes accepted by name (lead, 2027-01-02)
+No saved document goes Ok to Error against 0.4.128. At a changed size these do, because the new solver gives their sketch
+another, right answer (most warned before) and a later feature can't use it: bottle-split-3 Shell 1 and Split 1,
+impeller-loft-4 (corpus and compat) Fillet 1 (live fails too, or the pick is gone); wave-washer-2 Loft 1, rings-loft-1
+Chamfer 2, lora-enclosure-ribs-3 OLED Hole Slope Chamfer and both Main Fillet Internal Trim, extension-spring-2 and -3
+Plane 1 and Mirror 1, loft-guide-curves-driven-pattern-2 Sweep 1 (live not asked or reason not traced). The second group
+is accepted for 0.4.129 only: each gets a reason or a cure, skasm traces them, a kernel cause goes to core.
+
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
 - `python3 -I -W ignore /root/lead-scratch/bin/declined.py <your session file>` says for each such result whether a message came with it. If one did, you may run the command again.
