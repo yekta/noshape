@@ -464,10 +464,10 @@ fn sheet_json(m: &SheetModel, edges: bool) -> Value {
             }
             if !v.exclude_from_cut.is_empty() {
                 let parts = match &v.kind {
-                    noshape_model::drawing::ViewKind::Section { parent, .. } => noshape_model::drawing::views::view_source(&m.drawing.sheets[m.sheet], *parent).and_then(|(k, _)| m.sources.get(&k)).map(|s| s.parts.clone()).unwrap_or_default(),
+                    noshape_model::drawing::ViewKind::Section { parent, .. } => noshape_model::drawing::views::view_source(&m.drawing.sheets[m.sheet], *parent).and_then(|(k, _)| m.sources.get(&k)).map(|s| s.context.bodies.clone()).unwrap_or_default(),
                     _ => Vec::new(),
                 };
-                j["exclude_from_cut"] = v.exclude_from_cut.iter().map(|b| parts.iter().find(|p| p.body.as_ref() == Some(b)).map(|p| json!(p.name)).unwrap_or_else(|| json!(crate::refs::body_id(b)))).collect();
+                j["exclude_from_cut"] = v.exclude_from_cut.iter().map(|b| parts.iter().find(|p| p.id == *b).map_or_else(|| json!(crate::refs::body_id(b)), |p| json!(p.name))).collect();
             }
             // A section line placed on a model point follows it (live 1625).
             if v.cut_anchor.is_some() {

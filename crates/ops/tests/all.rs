@@ -11,6 +11,7 @@ mod crop_fixtures;
 mod deep_names;
 mod derived_mirror;
 mod drawing_drawn_by;
+mod drawing_parts;
 mod dx_perf;
 mod e2e;
 mod frame_gpu_perf;

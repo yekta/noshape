@@ -151,3 +151,77 @@ impl Sheet {
         });
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::drawing::{AnnotationRef, BrokenOut, DatumTargetOpts, HoleView, StackedCallout, Table};
+    use crate::reference::{Role, TopoName};
+
+    /// The part ids in `v`, written as a file has them.
+    fn written(v: &serde_json::Value, out: &mut Vec<u64>) {
+        match v {
+            serde_json::Value::Array(a) => a.iter().for_each(|v| written(v, out)),
+            serde_json::Value::Object(o) => {
+                if let (2, Some(_), Some(i)) = (o.len(), o.get("feature"), o.get("index").and_then(|i| i.as_u64())) {
+                    out.push(i);
+                }
+                o.values().for_each(|v| written(v, out));
+            }
+            _ => {}
+        }
+    }
+
+    #[test]
+    fn every_part_id_of_a_sheet_is_reached() {
+        let view = ViewId(1);
+        let mut n = 0;
+        let mut body = || {
+            n += 1;
+            numbered_id(n, &BodyId { feature: FeatureId(7), index: 0 })
+        };
+        let name = TopoName::Face { feature: FeatureId(7), role: Role::CapStart(None) };
+        let mut at = || PointRef::Vertex { body: body(), name: name.clone() };
+        let mut v = DrawingView { id: view, cut_anchor: Some((at(), [0.0; 2])), section_depth_ref: Some(at()), ..Default::default() };
+        v.broken_out.push(BrokenOut { profile: Vec::new(), spline: false, depth: 0.0, depth_ref: Some(at()), offset: 0.0, exclude: Vec::new(), created_before: 0 });
+        let refs = vec![AnnotationRef { slot: 0, point: at() }];
+        let target = Some(DatumTargetOpts { origin_ref: Some(at()), ..Default::default() });
+        let mut kind = AnnotationKind::balloon(view, [0.0; 2], "");
+        let mut table = Table::new(1, serde_json::from_str(r#"{"Hole":{"view":1,"origin":[0.0,0.0]}}"#).unwrap(), [0.0; 2]);
+        let TableKind::Hole { origin_ref, more, .. } = &mut table.kind else { unreachable!() };
+        *origin_ref = Some(at());
+        more.push(HoleView { view, origin: [0.0; 2], origin_ref: Some(at()), flip_x: false, flip_y: false, exclude: Vec::new(), x_dir: None });
+        let two = PointRef::Intersection { body: body(), name: name.clone(), body2: body(), name2: name.clone() };
+        v.broken_out[0].exclude.push(body());
+        v.exclude_from_cut.push(body());
+        v.hidden_parts.push(body());
+        v.hidden_edges.push((body(), name.clone()));
+        if let AnnotationKind::Balloon { callout, .. } = &mut kind {
+            callout.part = Some(body());
+            callout.stacked.push(StackedCallout { text: String::new(), body: Some(body()) });
+        }
+        let mut sheet = Sheet { views: vec![v], tables: vec![table], ..Default::default() };
+        let more_refs = vec![AnnotationRef { slot: 1, point: two }];
+        sheet.annotations = vec![Annotation { id: 1, kind: kind.clone(), refs, target, ..Default::default() }, Annotation { id: 2, kind: AnnotationKind::balloon(view, [0.0; 2], ""), refs: more_refs, ..Default::default() }];
+        let ids = |s: &Sheet| {
+            let mut out = Vec::new();
+            written(&serde_json::to_value(s).unwrap(), &mut out);
+            out
+        };
+        assert_eq!(ids(&sheet).len(), n, "{:?}", ids(&sheet));
+        assert_eq!(sheet.numbered_views(), [view]);
+        let to = BodyId { feature: FeatureId(OCCURRENCE), index: 0 };
+        let names = (1..=n).map(|i| (numbered_id(i, &BodyId { feature: FeatureId(7), index: 0 }), to.clone())).collect();
+        sheet.name_numbered(view, &names);
+        assert!(ids(&sheet).iter().all(|i| *i == 0), "{:?}", ids(&sheet));
+        assert!(sheet.numbered_views().is_empty());
+    }
+
+    /// Files hold these: they must never change.
+    #[test]
+    fn an_instances_part_id_is_the_same_in_every_version() {
+        let body = BodyId { feature: FeatureId(0x1234_5678_9abc), index: 3 };
+        let id = occurrence_id(&[InstanceId(1), InstanceId(2)], &body);
+        assert_eq!((format!("{:x}", id.feature.0), id.index), ("aa8e6e6ae3bb2aec".to_string(), 3));
+    }
+}
