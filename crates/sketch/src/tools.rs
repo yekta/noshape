@@ -1588,6 +1588,11 @@ impl Sketch {
         }
     }
 
+    /// `ids` by the paths they make together: curves joined end to end, a closed one by itself.
+    pub fn paths(&self, ids: &[EntityId]) -> Vec<Vec<EntityId>> {
+        self.chains(ids).into_iter().map(|(items, _)| items.into_iter().map(|(id, _)| id).collect()).collect()
+    }
+
     /// Groups curves into chains: (items (id, forward), closed).
     fn chains(&self, ids: &[EntityId]) -> Vec<(Vec<(EntityId, bool)>, bool)> {
         let tol = self.tool_tol() * 4.0;

@@ -1421,6 +1421,8 @@ pub struct SketchEditor {
     /// Slot preview (live Onshape: light blue until the next click, Enter or
     /// leaving the tool commits it): the previewed data and the new curves.
     pending_slot: Option<(SketchData, Vec<EntityId>)>,
+    /// Some of the curves picked for the pending slot can't have one.
+    slot_partly: bool,
     pub chamfer_distance: f64,
     pub chamfer_distance_b: f64,
     pub slot_width: f64,
@@ -2194,6 +2196,8 @@ pub const NO_COPY: &str = "Offset failed. No corresponding offset for reference 
 pub const NOT_AT_DISTANCE: &str = "Offset could not be created at this distance.";
 /// Slot on a curve too tight for its width (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
+/// Slot on several curves, some too tight for its width (live2 hm0101-sk-slotapart s87): the others get theirs.
+pub const SLOTS_PARTLY: &str = "Some slots could not be created for the selected curves.";
 pub const CIRCLE_REFUSED: &str = "The circle could not be created with selected points.";
 pub const ELLIPSE_REFUSED: &str = "The ellipse could not be created with selected points.";
 pub const DIM_NOT_NEGATIVE: &str = "This dimension can't be negative";
@@ -2581,6 +2585,7 @@ impl SketchEditor {
             chamfer_session: None,
             invalid_corner: None,
             pending_slot: None,
+            slot_partly: false,
             chamfer_distance: 0.005,
             chamfer_distance_b: 0.005,
             slot_width: 0.005,
@@ -2806,7 +2811,7 @@ impl SketchEditor {
             Tool::Mirror => Some(MIRROR_LINE_PROMPT.into()),
             // Live sketch-slot-on-circle s10: Esc leaves the slot refusal's toast up; a fillet's, chamfer's or 3 point circle's too,
             // and an Intersection's miss (pi160-int-parallel).
-            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, FILLET_REFUSED, FILLET_INVALID, CHAMFER_REFUSED, CIRCLE_REFUSED, ELLIPSE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
+            _ => self.message.take().filter(|m| [USE_FACE_PARTLY, USE_NOT_PROJECTED, SLOT_REFUSED, SLOTS_PARTLY, FILLET_REFUSED, FILLET_INVALID, CHAMFER_REFUSED, CIRCLE_REFUSED, ELLIPSE_REFUSED, INTERSECT_MISSES].contains(&m.as_str())),
         };
     }
 
@@ -6786,28 +6791,34 @@ impl SketchEditor {
         if curves.is_empty() {
             return if committed { EditOutcome::changed() } else { EditOutcome::redraw() };
         }
+        self.slot_partly = false;
         // An ellipse, or a circle with no room for the inner outline, is picked with no preview; the next click refuses it
         // (live sketch-slot-on-circle r 9.9; live2 hm1228-sk-slotcirc r 8 refused, r 20 and 30 made).
         let no_room = |c: &EntityId| match data.sketch.curve(*c) {
             Some(Curve2::Circle { radius, .. }) => radius <= self.slot_width * 0.5,
             _ => data.sketch.kind(*c) == Some(EntityKind::Ellipse),
         };
-        if curves.iter().any(no_room) {
-            self.pending_slot = Some((data.clone(), Vec::new()));
-            self.selection = curves;
-            return if committed { EditOutcome::changed() } else { EditOutcome::redraw() };
-        }
-        let mut preview = data.clone();
         let message = self.message.clone();
+        let (mut fit, mut made) = (curves.iter().copied().filter(|c| !no_room(c)).collect::<Vec<_>>(), None);
+        if !fit.is_empty() {
+            let mut preview = data.clone();
+            made = self.make_slots_in(&mut preview, &fit).map(|created| (preview, created));
+        }
+        // One path that can't have a slot keeps none of the others from theirs.
+        if made.is_none() && !fit.is_empty() {
+            let paths = data.sketch.paths(&fit);
+            let can: Vec<EntityId> = paths.iter().filter(|path| paths.len() > 1 && self.make_slots_in(&mut data.clone(), path).is_some()).flatten().copied().collect();
+            fit.retain(|c| can.contains(c));
+            if !fit.is_empty() {
+                let mut preview = data.clone();
+                made = self.make_slots_in(&mut preview, &fit).map(|created| (preview, created));
+            }
+        }
+        self.message = message;
+        self.slot_partly = made.is_some() && fit.len() < curves.len();
         // Live (ui-parity sketch-slot-on-line): the picked curves stay selected until the slot commits; a slot that
         // can't be made is refused by the next click (live2 hm1219-sktools2-slot s131, s143: an arc too tight for it).
-        self.pending_slot = Some(match self.make_slots_in(&mut preview, &curves) {
-            Some(created) => (preview, created),
-            None => {
-                self.message = message;
-                (data.clone(), Vec::new())
-            }
-        });
+        self.pending_slot = Some(made.unwrap_or_else(|| (data.clone(), Vec::new())));
         self.selection = curves;
         if committed { EditOutcome::changed() } else { EditOutcome::redraw() }
     }
@@ -6837,8 +6848,11 @@ impl SketchEditor {
         *data = preview;
         self.finish_create(data, &created);
         // (A refusal's message goes with the next slot made: live2 hm1219-sktools2-slot s162.)
-        if self.message.as_deref() == Some(SLOT_REFUSED) {
+        if matches!(self.message.as_deref(), Some(SLOT_REFUSED | SLOTS_PARTLY)) {
             self.message = None;
+        }
+        if std::mem::take(&mut self.slot_partly) {
+            self.message = Some(SLOTS_PARTLY.into());
         }
         EditOutcome::changed()
     }
@@ -18666,6 +18680,44 @@ mod tests {
         ed.cancel();
         assert_eq!(ed.tool, Tool::Select);
         assert_eq!(ed.message.as_deref(), Some(SLOT_REFUSED));
+    }
+
+    /// Live2 hm0101-sk-slotapart s78 to s99 (t1 = t2): a circle of radius 8 and a line apart from it picked, 20 mm wide:
+    /// the line gets its slot with its own width and three OFFSETs, the circle none. So do a tight arc and a line.
+    #[test]
+    fn a_curve_too_tight_for_its_slot_keeps_no_other_from_its_own() {
+        let n = |d: &SketchData, f: fn(&ConstraintKind) -> bool| d.sketch.constraints().filter(|c| f(&c.kind)).count();
+        for tight_arc in [false, true] {
+            for line_first in [false, true] {
+                let (mut ed, mut d) = editor(Tool::Slot);
+                ed.slot_width = 0.02;
+                let c = d.sketch.add_point(v(0.074, 0.005));
+                if tight_arc {
+                    let (a, b) = (d.sketch.add_point(v(0.082, 0.005)), d.sketch.add_point(v(0.066, 0.005)));
+                    d.sketch.add_arc_between(c, a, b).unwrap();
+                } else {
+                    d.sketch.add_entity(noshape_sketch::Geometry::Circle { center: c, radius: 0.008 }, false, false).unwrap();
+                }
+                d.sketch.add_line(v(-0.02, 0.04), v(0.03, 0.04));
+                let before = d.sketch.entities().filter(|e| e.kind() != EntityKind::Point).count();
+                let mut picks = [v(0.074, 0.013), v(0.006, 0.04)];
+                if line_first {
+                    picks.reverse();
+                }
+                for p in picks {
+                    click(&mut ed, &mut d, p);
+                }
+                assert!(ed.selection.len() == 2 && ed.message.is_none(), "both picked: {:?}", ed.message);
+                assert!(ed.commit_slot(&mut d).changed);
+                assert_eq!(d.sketch.entities().filter(|e| e.kind() != EntityKind::Point).count(), before + 4, "two sides and two caps");
+                assert_eq!([n(&d, |k| matches!(k, ConstraintKind::Diameter { .. })), n(&d, |k| matches!(k, ConstraintKind::Offset { .. } | ConstraintKind::OffsetPair { .. }))], [1, 3]);
+                assert_eq!(ed.message.as_deref(), Some(SLOTS_PARTLY));
+                click(&mut ed, &mut d, v(0.006, 0.04));
+                assert_eq!((ed.selection.len(), ed.pending_slot.is_some()), (1, true), "the line alone");
+                click(&mut ed, &mut d, v(0.15, 0.15));
+                assert_eq!(ed.message, None, "gone with the next slot");
+            }
+        }
     }
 
     /// Live2 hm1228-sk-slotcirc (t1 = t2): 20 mm wide, a circle with room for the inner outline takes a slot of two circles,
