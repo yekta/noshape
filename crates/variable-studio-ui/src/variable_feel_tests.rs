@@ -40,6 +40,8 @@ fn studio(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Varia
 /// A studio of `rows` (name, kind, value).
 fn studio_with(cx: &mut TestAppContext, name: &str, rows: &[(&str, &str, &str)]) -> (AnyWindowHandle, Entity<VariableStudioView>) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-variables-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("variables.noshape");
