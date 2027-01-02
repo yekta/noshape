@@ -118,7 +118,7 @@ pub fn narrow_popup<E: Styled + InteractiveElement>(frame: E, width: f32) -> E {
 
 /// The [`narrow_popup`] of a configuration's input: room for the five kinds of a variable, and as much under the last
 /// field as beside it.
-pub fn input_popup<E: Styled>(frame: E) -> E {
+pub fn input_popup<E: Styled + InteractiveElement>(frame: E) -> E {
     if !floating() {
         return narrow_popup(frame, 220.);
     }
