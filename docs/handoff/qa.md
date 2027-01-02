@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-02 09:53)
+# QA handoff (agent qa; current state only, updated 2027-01-02 11:35)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and edits code only for player fixes the lead orders. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -6,17 +6,18 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-docs (detached at origin/main):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-02 10:25 UTC)
+## START HERE (2027-01-02 11:35 UTC)
 
 - **Next release 0.4.129, 16:57 UTC. GO or HOLD by about 16:30** on the commit the lead names after the last landing at 14:00. Notes' known problems: /root/lead-scratch/notes/v0.4.129.draft.md.
   To check: the 72 box cases, Infento fix and STL export (Part 17 back to about 0.2 s), draft fix, gap walk, enclosures A to D, Group fix, saved documents (statuses AND bodies AND positions; solids not closed by name),
   chosen configuration values (done on 761d54a28f), a mate on a pattern's copy. Then the 3-OS install and update check.
-- **Lead's order of the morning:** (1) DONE on 9d23e77f5e: the 72 box comparisons 41 right (24 before; 17 chamfers turned right, none worse; `bash boxchk/run2.sh <program> <tag>`, then compare with g3-box2.txt); `document_check` right (`asm/dcheck.py <program> <older program>`:
-  458 saved documents and six made-up ones); family.sh the same as before the batch (baseline asm/family/today-g3.txt); enclosures A, B, C and their size changes the same (rest in encl/ng/g3e). (2) the Group fix (a4b88f80 in the queue; waiter on waitwords.sh):
-  `for f in walk2 walk3 moved: PROG=<program> $PY $f.py`, `$PY moved2.py check <program>`, by hand in the app with group-walks.noshape, then take its line out of the notes. (3) the gaps. (4) silent faults.
-- **Dead gaps between form rows (P1, design):** in the queue as 985709de (gaps, slide) and d1c03bcc (handles, Hole table Origin). Lead: walk on green once it has both; the Spark build is called off (unit qa-gapbuild stopped; remove worktree noshape-wt/qa-gaps and Spark ~/agents/qa-gaps after the walk).
-  On Spark ~/keep/qa/formgap: `gapwalk.sh <program>` (all cases, 4 apps, in one slot ticket) or `bash run.sh <441-444> <light|dark|classic> <take> <walk|plain|open|typed|drag>` for qaw-config, -extrude, -fillet, -insert, -prefs (Classic: qaw-config). Before: formgap/gaps-main.md, main/.
-  Names and sentences of one control belong to its row; headings, dividers, group sentences dead; greyed controls keep their area; an open list only closes. A wrong switch flipped: lead and design at once.
+- **Done on green 651ae05e9b (program asm/g4; 9d23e77f5e = asm/g3):** the Group fix (walk2, walk3, moved, moved2, family.sh, by mouse; the leftover is skasm's P2 ASM-OLD-GROUPED-SUB-JUMPS-ONCE: `moved3.py`, `moved5.py <program>`, docs/moved/copy.noshape); the form rows
+  (formgap/gaps-new.md; again: `formgap/gapwalk-l.sh <program>` about 25 minutes, Classic's click cases `formgap/classic2.sh`, `dead.py`, `report.py`; the player worktree noshape-wt/qa-player must be as new as the program); the release change (gui/mkrel.py, by mouse);
+  hands.sh 0 BAD. On 9d23e77f5e: the 72 box comparisons 41 right, names of the 31 wrong in boxchk/wrong31-names.txt (core has them); `dcheck.py`; enclosures A, B, C.
+- **Still to do for 0.4.129:** look's 0b22a009 (`twice.py`, `impsep.py`, samename.py; then the line "Don't use Update..." in the notes becomes asm/note-after-0b22a009.txt) and 11e4944b (the user's board in both looks: gui/boardroll.py makes a private copy rolled back to the board;
+  delete gui/priv after; then the 72 comparisons again: `bash boxchk/run2.sh <program> <tag>` against g3-box2.txt): waiter bin/waitcode.sh on green. Box 1's remaining picks come from core by 15:00: worse = box 1 out and the 72 again. Then on the lead's commit: dcheck.py, family.sh, hands.sh,
+  encl/newgreen.sh, and the install and update check on the three systems.
+- **Waiting for an answer:** design or live2: what a click beside an open list does in Onshape (ours flips the switch in New's Extrude and Classic's Configurations, as before; a ticket if live only closes the list).
 - **0.4.130 (03 Jan 04:57), verdict by 04:00: `bash /root/qa-scratch/asm/family.sh <program> [core look psui skasm]`**, one run at a time, every agent runs its part before it queues, I run all once everything is on main. Rule: DECISIONS
   A-PART-IS-NEVER-SWAPPED-SILENTLY. Owners: core ids of parts one feature makes (also Sweep, Frame) and derived parts; look STEP Update… (assembly first, then parts, then derived of an import); psui drawings and contexts; skasm Group, patterned holes
   in sheet metal, edge lost. Expected to stay BAD there: "pieces of a divided face / edge" (core, the release after) and "one picked line deleted" (owner open). Mirror, then Flange, Hem or Corner break on skasm's holes build first (smo.py, pairs.py,
