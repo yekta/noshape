@@ -3866,6 +3866,48 @@ fn a_variable_studios_default_tolerances_are_edited(cx: &mut TestAppContext) {
     assert_eq!(titles, ["Linear tolerances", "Press fit"]);
 }
 
+/// Design 01-02: a dialog slid down for a quarter of a second, and a click on it in that time was lost when its button had
+/// moved on by the release. Dialogs and menus stand in their place from the first frame on, and what closes is gone at once.
+#[gpui::test]
+fn a_quick_click_on_a_dialog_that_just_opened_counts(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_quick_click_on_a_dialog_that_just_opened_counts", crate::theme::set_dark) {
+        return;
+    }
+    let l = studio(cx, "quick-click", 1.0);
+    cx.update(|cx| cx.set_reduce_motion(false));
+    draw(cx, l.window);
+    let areas = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(l.window, cx).pointer_areas();
+    let below = areas(cx);
+    let pause = |cx: &mut TestAppContext, ms: u64| {
+        std::thread::sleep(std::time::Duration::from_millis(ms));
+        draw(cx, l.window);
+    };
+    let feature = l.view.read_with(cx, |v, cx| v.studio(cx).unwrap().features[0].id);
+    cx.update_window(l.window, |_, w, cx| {
+        let (inputs, rows) = (vec![("size".into(), "Size".into())], vec![(feature, "Derived 1".into(), vec![Some(false)])]);
+        crate::part_studio::input_propagation::open_propagation_dialog("Part Studio 1".into(), inputs, rows, vec![vec![false]], std::rc::Rc::new(|_, _, _| {}), w, cx);
+    })
+    .unwrap();
+    let close = l.bounds(cx, "prop-close").expect("the dialog's X");
+    let first = areas(cx);
+    assert!(first.len() > below.len(), "the dialog takes the pointer on its first frame");
+    let at = close.center();
+    l.event(cx, MouseMoveEvent { position: at, pressed_button: None, modifiers: NONE });
+    l.event(cx, MouseDownEvent { button: MouseButton::Left, position: at, modifiers: NONE, click_count: 1, first_mouse: false });
+    pause(cx, 90);
+    assert_eq!(l.bounds(cx, "prop-close"), Some(close), "90 ms later it is where it was");
+    l.event(cx, MouseUpEvent { button: MouseButton::Left, position: at, modifiers: NONE, click_count: 1 });
+    draw(cx, l.window);
+    assert!(l.bounds(cx, "prop-close").is_none(), "the click closed it");
+    let left: Vec<_> = areas(cx).into_iter().filter(|a| first.contains(a) && !below.contains(a)).collect();
+    assert!(left.is_empty(), "nothing of it is left to catch the next click: {left:?}");
+    l.graphics_menu(cx);
+    let first = areas(cx);
+    assert!(first.len() > below.len(), "the menu takes the pointer on its first frame");
+    pause(cx, 300);
+    assert_eq!(areas(cx), first, "a menu doesn't move while it opens");
+}
+
 /// The "?" at the foot of a panel opens our own guide at the panel's section, once per click.
 #[gpui::test]
 fn a_panels_question_mark_opens_the_guide_at_its_section(cx: &mut TestAppContext) {
@@ -3909,9 +3951,7 @@ fn a_panels_question_mark_opens_the_guide_at_its_section(cx: &mut TestAppContext
     let link = l.bounds(cx, "cfg-excluded-learn").expect("the note's link");
     l.press(cx, link.center(), MouseButton::Left, NONE, 1);
     assert_eq!(std::mem::take(&mut *OPENED.lock()), ["Configurations"]);
-    // Input propagation's, in its dialog: in its place at once. (It slides in by the real clock: on a busy host its "?"
-    // moved away between the press and the release.)
-    cx.update(|cx| cx.set_reduce_motion(true));
+    // Input propagation's, in its dialog.
     cx.update_window(l.window, |_, w, cx| {
         l.view.update(cx, |v, cx| {
             v.right_panel = None;
