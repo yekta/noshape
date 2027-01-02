@@ -351,7 +351,7 @@ impl TabManager {
 
     /// Dragged rows over row `id`: the zone under the pointer (a folder's thirds, a tab's halves).
     fn drag_over_row(&mut self, id: TabId, folder: bool, e: &DragMoveEvent<TmDrag>, cx: &mut Context<Self>) {
-        if !e.bounds.contains(&e.event.position) {
+        if !e.over() {
             return;
         }
         let at = Some((id, tm_zone(folder, f32::from(e.event.position.y - e.bounds.top()), f32::from(e.bounds.size.height))));
