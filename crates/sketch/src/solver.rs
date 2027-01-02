@@ -3032,7 +3032,12 @@ impl Sketch {
         let bulges = |sk: &Sketch| -> Vec<bool> {
             arcs.iter().filter_map(|a| match &sk.entity(*a)?.geometry { Geometry::Arc { center, start, end } => Some((sk.point(*start)? - sk.point(*center)?).perp_dot(sk.point(*end)? - sk.point(*center)?) < 0.0), _ => None }).collect()
         };
-        let (loose, bulged) = (self.unheld_constraints(1e-9), bulges(self));
+        let turned = |sk: &Sketch| -> HashSet<EntityId> {
+            let along = |sk: &Sketch, l: EntityId| sk.end_places(l).map(|(p, q)| q - p);
+            let back = |l: &EntityId| along(before, *l).zip(along(sk, *l)).is_some_and(|(was, now)| was.dot(now) < 0.0);
+            before.entities().filter(|e| !e.external && e.kind() == EntityKind::Line).map(|e| e.id).filter(back).collect()
+        };
+        let (loose, bulged, over) = (self.unheld_constraints(1e-9), bulges(self), turned(self));
         let mut kept_all = self.clone();
         for &(s, f) in &ends {
             for (kept, free) in [(s, f), (f, s)] {
@@ -3042,7 +3047,7 @@ impl Sketch {
                     let _ = sk.set_point(p, a + arm);
                 }
                 let held = sk.unheld_constraints(1e-9).is_subset(&loose) || sk.solve_inner(&quick).is_solved();
-                if held && lost(&sk, kept, free).is_none() && bulges(&sk) == bulged && sk.collapsed_curves(before).is_empty() && !sk.slot_side_crossed(before) {
+                if held && lost(&sk, kept, free).is_none() && bulges(&sk) == bulged && turned(&sk).is_subset(&over) && sk.collapsed_curves(before).is_empty() && !sk.slot_side_crossed(before) {
                     kept_all = sk;
                     break;
                 }

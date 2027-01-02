@@ -1338,6 +1338,49 @@ fn an_offset_chain_with_one_size_too_many_is_refused() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// A rectangle symmetric about an upright through a used edge's middle, its width not given: where the edge grows and the
+/// rectangle gets higher at once, its free corner stays and its sides never change places.
+#[test]
+fn a_rectangle_about_a_used_edges_middle_does_not_turn_over() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for s in [1.0, -1.0] {
+        for (edge, height, y) in [(260.0, 47.0, 14.0), (260.0, 47.0, 55.0), (260.0, 26.0, 36.0), (70.0, 26.0, 36.0), (58.0, 40.0, 36.0)] {
+            let mut sk = Sketch::new();
+            let mut used = |x: f64, y: f64| sk.add_entity(Geometry::Point { pos: v(x * s, y) * mm }, false, true).unwrap();
+            let (origin, end, far) = (used(0.0, 0.0), used(0.0, 36.0), used(-50.0, 36.0));
+            let top = sk.add_entity(Geometry::Line { start: end, end: far }, true, true).unwrap();
+            let once_used = sk.add_point(v(-18.0 * s, 0.0) * mm);
+            let [a, b, c, d, low, high] = [(-18.0, 0.0), (-32.0, 0.0), (-18.0, 26.0), (-32.0, 26.0), (-25.0, 0.0), (-25.0, 36.0)].map(|(x, y)| sk.add_point(v(x * s, y) * mm));
+            let [under, over, near, side, axis] = [(a, b), (c, d), (a, c), (b, d), (low, high)].map(|(p, q)| sk.add_line_between(p, q).unwrap());
+            let mut add = |kind| sk.add_constraint(kind).unwrap();
+            add(ConstraintKind::Horizontal { a, b: Some(origin) });
+            add(ConstraintKind::Horizontal { a: under, b: None });
+            add(ConstraintKind::Horizontal { a: over, b: None });
+            add(ConstraintKind::Midpoint { point: low, curve: under });
+            add(ConstraintKind::Perpendicular { a: axis, b: under });
+            add(ConstraintKind::Perpendicular { a: over, b: near });
+            add(ConstraintKind::Parallel { a: under, b: over });
+            add(ConstraintKind::Parallel { a: near, b: side });
+            add(ConstraintKind::Midpoint { point: high, curve: top });
+            add(ConstraintKind::Symmetric { a: side, b: near, axis });
+            add(ConstraintKind::Coincident { a, b: once_used });
+            let size = add(ConstraintKind::Length { curve: side, value: 26.0 * mm });
+            sk.set_point(end, v(0.0, y) * mm).unwrap();
+            sk.set_point(far, v(-edge * s, y) * mm).unwrap();
+            sk.set_dimension_value(size, height * mm).unwrap();
+            let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+            let [a, b, c, d] = [a, b, c, d].map(|p| sk.point(p).unwrap() / mm);
+            let about = [a + b, c + d].iter().all(|m| (m.x * 0.5 + edge * s * 0.5).abs() < 1e-4);
+            let upright = (c - a - v(0.0, height)).length() < 1e-4 && (d - b - v(0.0, height)).length() < 1e-4;
+            if !report.is_solved() || !about || !upright || (a.x - b.x) * s <= 0.0 {
+                wrong.push(format!("side {s}, edge {edge}, height {height}, y {y}: {:?}, {a} {b} {c} {d}", report.status));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// A rectangle with one corner on a projected vertex that moves past the rectangle's free side: it goes along whole and
 /// never turns over, whichever corner it was drawn from and whether its sides are Perpendicular and Parallel or upright.
 #[test]
