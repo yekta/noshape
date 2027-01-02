@@ -170,7 +170,7 @@ impl DrawingEditor {
     pub fn hole_more_click(&mut self, c: [f64; 2], cx: &mut Context<Self>) -> bool {
         let Tool::Table { kind: TableTool::Hole, view: Some(first), .. } = self.tool else { return false };
         let (adding, pending) = match &self.hole_dlg {
-            Some(d) => (d.adding_view, d.more.iter().position(|m| m.1.is_none())),
+            Some(d) => (d.adding_view, d.more.iter().any(|m| m.1.is_none())),
             None => return false,
         };
         if adding {
@@ -185,15 +185,38 @@ impl DrawingEditor {
             cx.notify();
             return true;
         }
-        if let Some(i) = pending {
-            let want = self.hole_dlg.as_ref().map(|d| d.more[i].0);
-            if let (Some(p), Some(d)) = (self.snap_at(c).filter(|p| Some(p.view) == want), &mut self.hole_dlg) {
-                d.more[i].1 = Some(p);
+        if pending {
+            let snap = self.snap_at(c);
+            if self.hole_needs_origin() && snap.as_ref().is_some_and(|p| p.view == first) {
+                return false;
+            }
+            if let (Some(p), Some(d)) = (snap, &mut self.hole_dlg) {
+                if let Some(m) = d.more.iter_mut().find(|m| m.0 == p.view && m.1.is_none()) {
+                    m.1 = Some(p);
+                }
             }
             cx.notify();
             return true;
         }
         false
+    }
+
+    /// A click on a view's Origin (`None`: the first view's, else a further one's): a set one is dropped, and the next
+    /// click on the sheet picks it.
+    fn hole_origin_pressed(&mut self, further: Option<usize>, cx: &mut Context<Self>) {
+        let Some(d) = &mut self.hole_dlg else { return };
+        (d.picking, d.x_picking, d.y_picking, d.adding_view) = (false, false, false, false);
+        match (further, &mut self.tool) {
+            (Some(i), _) => {
+                if let Some(m) = d.more.get_mut(i) {
+                    m.1 = None;
+                }
+            }
+            (None, Tool::Table { origin, .. }) => *origin = None,
+            _ => {}
+        }
+        self.update_preview(cx);
+        cx.notify();
     }
 
     /// ✓ while inserting: the panel closes, the table follows the pointer (live 2131).
@@ -529,8 +552,10 @@ impl DrawingEditor {
         let busy = d.picking || d.x_picking || d.y_picking || d.adding_view;
         // A field inside the box: 25 px, `#d3d7d9`, blue while it takes the next pick.
         let field = |id: SharedString, caption: Option<&'static str>, text: String, active: bool, filled: bool| {
+            let selector = id.to_string();
             div()
                 .id(id)
+                .debug_selector(move || selector)
                 .ml(noshape_ui::spaced(20.))
                 .mr(noshape_ui::spaced(6.))
                 .mb(noshape_ui::spaced(4.))
@@ -599,7 +624,7 @@ impl DrawingEditor {
                 } else {
                     field("hole-table-origin".into(), None, "Origin".into(), !busy, false)
                 };
-                group = group.child(origin);
+                group = group.child(origin.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.hole_origin_pressed(None, cx))));
                 // Live 1985 / 1682: X direction and Y direction, each a straight edge of the view; setting one hides
                 // the other (the other axis is square to it); a click on a set one clears it.
                 for (id, label, y) in [("hole-table-x-dir", "X direction", false), ("hole-table-y-dir", "Y direction", true)] {
@@ -678,7 +703,11 @@ impl DrawingEditor {
                             cx.notify();
                         }))),
                 )
-                .when(show, |g| g.child(if set { field(SharedString::from(format!("hole-table-more-origin-{i}")), Some("Origin"), "Point".into(), false, true) } else { field(SharedString::from(format!("hole-table-more-origin-{i}")), None, "Origin".into(), true, false) }));
+                .when(show, |g| {
+                    let id = SharedString::from(format!("hole-table-more-origin-{i}"));
+                    let origin = if set { field(id, Some("Origin"), "Point".into(), false, true) } else { field(id, None, "Origin".into(), !busy, false) };
+                    g.child(origin.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.hole_origin_pressed(Some(i), cx))))
+                });
         }
         group.into_any_element()
     }
