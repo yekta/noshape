@@ -19,18 +19,11 @@ pub use gpui_base::PopoverState;
 
 pub(crate) fn init(_: &mut App) {}
 
-/// How long a dropdown takes to settle into place after it opens.
+/// How long a dropdown takes to fade in after it opens.
 ///
 /// This is shadcn/ui's figure: its popup surfaces carry `animate-in`, whose
 /// duration is 150ms.
 const DROPDOWN_ENTER_DURATION: Duration = Duration::from_millis(150);
-
-/// Where a dropdown starts out, relative to where it comes to rest.
-///
-/// Negative is above, so the surface slides *down* out of the trigger's edge —
-/// what shadcn/ui expresses as `data-[side=bottom]:slide-in-from-top-2`. Its
-/// `2` is `0.5rem`, which is 8px at the default root size.
-const DROPDOWN_ENTER_OFFSET: Pixels = px(-8.);
 
 fn dropdown_positioner(bounds: Bounds<Pixels>) -> gpui_base::Positioner {
     gpui_base::Positioner::side(bounds)
@@ -43,9 +36,11 @@ fn dropdown_positioner(bounds: Bounds<Pixels>) -> gpui_base::Positioner {
 /// Positions a dropdown surface under its trigger and animates it in.
 ///
 /// This is the shared open motion for Select, Combobox and DatePicker, modelled
-/// on shadcn/ui: over 150ms the surface fades up from nothing while sliding the
-/// last 8px out of the trigger's edge, on an ease-out curve so it decelerates
-/// into place.
+/// on shadcn/ui: over 150ms the surface fades up from nothing.
+///
+/// NOSHAPE PATCH (agent design): it stands in its place from the first frame. A
+/// click counts only when the item is under the pointer both as it goes down and
+/// as it comes up, so one on a list still on its way was lost.
 ///
 /// `surface` must be the panel itself — the element carrying
 /// [`ThemeStyled::popover_style`] — and not a wrapper around it. GPUI takes a
@@ -67,17 +62,12 @@ fn dropdown_positioner(bounds: Bounds<Pixels>) -> gpui_base::Positioner {
 ///
 /// - shadcn also scales the surface up from 95% (`zoom-in-95`). GPUI has no
 ///   element transform — only images and SVGs take a `TransformationMatrix` —
-///   so there is nothing to scale a subtree with, and the fade and slide carry
-///   the motion on their own.
+///   so there is nothing to scale a subtree with, and the fade carries the
+///   motion on its own.
 /// - There is no exit motion. A closing dropdown stops being rendered in the
 ///   same frame its state flips, so playing one would mean keeping the surface
 ///   mounted past the close, which is a change to how each of these components
 ///   tracks `open`.
-/// - The slide always comes from above. [`gpui_base::Positioner`] resolves the
-///   side the surface actually lands on during layout and does not report it
-///   back, so a dropdown that flips above its trigger for want of room below
-///   slides the opposite way — 8px over 150ms, in the rare case where it
-///   happens.
 ///
 /// Reduced motion needs no handling here: GPUI's animation element adopts the
 /// final value on the first frame when the system asks for it.
@@ -87,7 +77,6 @@ pub(crate) fn dropdown_popup(
     surface: impl IntoElement + Styled + 'static,
     cx: &App,
 ) -> gpui_base::Positioner {
-    let travel: f32 = DROPDOWN_ENTER_OFFSET.into();
     // Read out here: the animation runs long after `cx` is gone.
     let ring = popover_ring(cx);
 
@@ -96,7 +85,6 @@ pub(crate) fn dropdown_popup(
         Animation::new(DROPDOWN_ENTER_DURATION).with_easing(ease_out_cubic),
         move |surface, delta| {
             surface
-                .top(px(travel * (1. - delta)))
                 .opacity(delta)
                 .shadow(popover_shadow(ring, delta * delta * delta))
         },
@@ -962,45 +950,16 @@ mod tests {
         }
     }
 
-    /// A dropdown that reused one animation key across opens would play its
-    /// enter motion the first time and then appear already settled on every
-    /// open after that. That is invisible in any single frame and easy to
-    /// reintroduce by giving the animation a constant id, so it is pinned here.
+    /// It fades in where it stays.
     #[gpui::test]
-    fn the_enter_motion_starts_over_every_time_the_dropdown_opens(cx: &mut gpui::TestAppContext) {
+    fn a_dropdown_stands_in_its_place_from_the_first_frame(cx: &mut gpui::TestAppContext) {
         cx.update(crate::init);
-        let (view, window) = cx.add_window_view(|_, _| Harness { open: true });
+        let (_, window) = cx.add_window_view(|_, _| Harness { open: true });
 
         window.update(|window, cx| window.draw(cx).clear(cx));
-        let opening = window.debug_bounds("surface").unwrap().origin;
-
-        // The animation runs off the wall clock, so settling is waited out
-        // rather than stepped. Several times the duration leaves room for a
-        // loaded machine.
+        let opening = window.debug_bounds("surface").unwrap();
         std::thread::sleep(DROPDOWN_ENTER_DURATION * 4);
         window.update(|window, cx| window.draw(cx).clear(cx));
-        let settled = window.debug_bounds("surface").unwrap().origin;
-
-        assert!(
-            opening.y < settled.y,
-            "the surface should slide down into place, from {opening:?} to {settled:?}",
-        );
-
-        for open in [false, true] {
-            window.update(|window, cx| {
-                view.update(cx, |this, cx| {
-                    this.open = open;
-                    cx.notify();
-                });
-                window.draw(cx).clear(cx);
-            });
-        }
-
-        let reopening = window.debug_bounds("surface").unwrap().origin;
-        assert!(
-            reopening.y < settled.y,
-            "reopening should start the motion over at {opening:?} rather than showing a \
-             settled surface, but the first frame was already at {reopening:?}",
-        );
+        assert_eq!(window.debug_bounds("surface").unwrap(), opening);
     }
 }
