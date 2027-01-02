@@ -877,6 +877,12 @@ impl Sketch {
                 Some(u) => (s.size(u) - self.size(u)).abs(),
                 None => points.values().flatten().filter_map(|p| Some(s.point(*p)?.distance(at.point(*p)?))).sum(),
             };
+            // (Before that, the side on which it meets its neighbours: as they come nearer its radius runs on through zero, from
+            // touching outside to touching inside, and never jumps to the large circle around them: live2 ringm, ringb.)
+            let crossed = |s: &Sketch| of.is_some_and(|u| {
+                let side = |s: &Sketch, v: EntityId, p: EntityId| Some((s.point(center(u)?)? - s.point(center(v)?)?).dot(s.point(p)? - s.point(center(v)?)?) < 0.0);
+                rounds.iter().filter(|v| **v != u).any(|v| points[v].iter().any(|p| self.coincident_class(*p).iter().any(|q| points[&u].contains(q)) && side(s, *v, *p) != side(self, *v, *p)))
+            });
             let found = starts.iter().chain([&at]).chain(done).filter_map(|start| {
                 let mut with = at.clone();
                 with.take_places(start, comp);
@@ -889,7 +895,7 @@ impl Sketch {
                 let mut sub = with.sub_sketch(comp, cons, &|_| true, &fixed)?;
                 (sized.iter().all(|u| self.hold_size(&mut sub, *u)) && sub.solve_trial(&opts) && !sub.far_beyond(self)).then_some(sub)
             });
-            found.min_by(|a, b| off(a).total_cmp(&off(b)))
+            found.min_by(|a, b| crossed(a).cmp(&crossed(b)).then(off(a).total_cmp(&off(b))))
         };
         let Some(mut done) = solve(&[], &came, &still, &sized, None, None) else { return false; };
         for &u in &rounds {
