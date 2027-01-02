@@ -251,6 +251,10 @@ documents). A document can have the same geometry and every feature Ok and still
 FILLET-FACES-RENAMED-MATES-LOST). Over all saved documents and their changed sizes: list the faces and edges whose id is gone although one is in the same place,
 then put a mate, and where the part has a drawing a dimension, on each in the last release and open it in the candidate. None may be lost.
 
+**Directions: two readings, run both** (core and skasm, 01-02). `query_entities`, and so dirs.py, gives an edge's ends and direction as its face uses it; a mate connector takes
+the direction of the edge's own curve (`edge_way`). When curve and use flip together, dirs.py sees nothing and the mated part turns by 180 degrees with its mate Ok: only real
+connectors show it (skasm's rz.py and rzcmp.py: place and Z of every connector offered on every edge; qa's turn.py: three small documents that must say "ok").
+
 **Patches: `tools/parity/patches.py`** (core, 12-23). Every change to a surface builder (Boundary surface, Fill, Loft and what
 they call; DECISIONS 56d09ae12a) compares each patch's own area in the last release and in the change with live's, over the parity models saved now AND their older saves (they hold other edges):
 `patches.py <CLI A> <CLI B> <parity models> <docs new> <docs old>`, 47 s on ymini for 88 documents. No row may be WORSE, CHANGED or NOT
