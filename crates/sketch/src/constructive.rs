@@ -2037,14 +2037,19 @@ impl Sketch {
                 // unless the pass kept one of its curves as it was.
                 let ring = self.ring_of(u, cons);
                 let ring_first = all_neighbours.iter().any(|x| placed.contains(x) && !ring.contains(x)) && self.closed(&ring) && ring.iter().all(|x| !kept.contains(x));
-                for release in 0..4 {
+                // (Last without those the pass kept, where one of them left its line: live2 chainarca, a free plate's base stays
+                // while its height and a corner radius change.)
+                for release in 0..5 {
+                    if release == 4 && done.is_none() {
+                        break;
+                    }
                     if release == 1 && !ring_first {
                         continue;
                     }
                     let mut g: BTreeSet<EntityId> = if release == 1 {
                         ring.iter().copied().filter(|x| comp.contains(x)).collect()
                     } else {
-                        all_neighbours.iter().copied().filter(|x| !placed.contains(x) || release == 3 || (release == 2 && !own(*x))).collect()
+                        all_neighbours.iter().copied().filter(|x| !placed.contains(x) || release == 3 || (release == 2 && !own(*x)) || (release == 4 && !kept.contains(x))).collect()
                     };
                     if (release == 1 || release == 2) && g.iter().all(|x| !placed.contains(x)) {
                         continue;
@@ -2064,9 +2069,12 @@ impl Sketch {
                     };
                     let opts = SolveOptions { light: g.iter().copied().collect(), still, analyze: false, constructive: false, ..Default::default() };
                     if sub.solve_trial(&opts) {
+                        let left = release == 3 && g.iter().any(|x| kept.contains(x) && self.off_its_line(&sub, *x));
                         done = Some(sub);
                         group = g.into_iter().collect();
-                        break;
+                        if !left {
+                            break;
+                        }
                     }
                 }
             }
@@ -2115,6 +2123,13 @@ impl Sketch {
         }
         self.touch();
         true
+    }
+
+    /// Whether line `u` lies beside its place here in `solved` (one that only grows along itself doesn't).
+    fn off_its_line(&self, solved: &Sketch, u: EntityId) -> bool {
+        let Some((a, b)) = self.end_places(u).filter(|_| self.kind(u) == Some(EntityKind::Line)) else { return false };
+        let along = (b - a).normalize_or_zero();
+        solved.end_places(u).is_some_and(|(p, q)| [p, q].iter().any(|x| along.perp_dot(*x - a).abs() > 1e-9))
     }
 
     /// Whether constraint `c` only reads as not holding because a point of
