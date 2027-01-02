@@ -1,4 +1,4 @@
-# design: current state (2 Jan 2027, 01:35 UTC)
+# design: current state (2 Jan 2027, 02:11 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -12,7 +12,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| **Stronger selected rows + rest-next** | - | 047941f1df on main | landed 1 Jan 23:15; old remote branches deleted | - | - |
+| **design-gaps**: FORM-ROWS-DEAD-GAPS (P1, the user, wanted in the 16:57 release): rows of a form share the space between them, both looks; in the shared frames (form, dialog, page, palette), not panel by panel; `Window::dead_gaps()` + the ruler list "dead space between neighbours" in every `every_box_*` test | design-states | agent/design-gaps (WIP commits, base 770b10ef32) | gap1 (01:5x): compile faults cured, its lists of finds come now; then gap2 (clippy, tests), breaks, whole crates, land by ~11:00 | one/gap1-mac.log, one/gap2-mac.log | ymini (folder design-states goes first until 11:00) |
 | **design-both**: 53 fixes (one/notes-20.txt, one/notes-unseen.txt) | design-states | d1cafa7118 (62 commits) | first landing (6c851f17) failed 01:01: three tests measured a kit dialog while it slid in on the real clock (a fast host is quicker than the slide; the dialogs are right). Cured: the set-ups of start-ui, release-ui and preferences-ui open dialogs at once (`set_reduce_motion`), `assert_lies_over` reads the list in the frame it checks. **Queued again 01:06**; proof with a slide 20 times slower: unit design-still | one/land-both.log, one/still-mac.log (ymini) | then: user lines, messages in one/msg-after-both.txt |
 | **design-titles**: a dialog's long title takes a second line; cut_texts() | - | inside design-pops | - | - | lands with design-pops |
 | **design-pops** (with design-titles): menus, messages, hover states, STEP import editor, shortcuts sheet, Variable Studio cells, MBD status, Classic's dark texts, Compare, Measure's ground; **an open list affects only its own window** (four tests in drawing_ui_tests/two_windows.rs); the Configurations box's test | design-callout | 9e9b5ed767 (agent/design-pops, 31 commits on d1cafa7118) | pops6 (01:31): clippy 0, drawing whole 367 ok, messages ok, broken ones red. The Configurations box's jump of 8 px in New was a real fault: a drag measured the larger hit area; cured for every drag (DragMoveEvent.bounds is the element, over() the drop area) | the slowed-slide run (design-slow), then **pops7**: clippy and every app crate whole (design-pops7) | one/slow-mac.log, one/pops7-mac.log | ymini2, one ticket each; green = it may queue after design-both |
