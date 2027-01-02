@@ -146,7 +146,8 @@ fn the_space_around_a_row_looks_pointed_at_as_the_row(cx: &mut TestAppContext) {
     }
 }
 
-/// A press in the space around a field that becomes a drag does what a click there does: it selects no part of the text.
+/// A press in the space around a field with the keyboard that becomes a drag does what a click there does: it places the
+/// caret and selects nothing.
 #[gpui::test]
 fn a_drag_from_the_space_around_a_field_is_a_click(cx: &mut TestAppContext) {
     if !both_looks("a_drag_from_the_space_around_a_field_is_a_click") {
@@ -155,23 +156,33 @@ fn a_drag_from_the_space_around_a_field_is_a_click(cx: &mut TestAppContext) {
     let (window, view, ids, rows, x) = configurations(cx, "row-space-drag");
     for i in [3, 6] {
         let (row, id) = (rows[i], &ids[i]);
-        for y in [row.first, row.last].into_iter().filter(|y| *y < row.place.top() || *y > row.place.bottom()) {
-            let mut selected = |drag: &[f32]| {
-                let mut vcx = VisualTestContext::from_window(window, cx);
-                vcx.simulate_mouse_down(point(x, y), MouseButton::Left, Modifiers::default());
-                for left in drag {
-                    vcx.simulate_mouse_move(point(x + px(*left), y), Some(MouseButton::Left), Modifiers::default());
-                }
-                vcx.simulate_mouse_up(point(x + px(drag.last().copied().unwrap_or(0.)), y), MouseButton::Left, Modifiers::default());
-                draw(cx, window);
-                assert!(answer(cx, window, &view, KINDS[i], id), "the field has the keyboard");
-                let range = cx.update(|cx| view.read(cx).ui.cfg_fields.state(id, cx).unwrap().read(cx).selected_range());
-                cx.update_window(window, |_, w, cx| w.blur(cx)).unwrap();
-                draw(cx, window);
-                range
-            };
-            let (click, drag) = (selected(&[]), selected(&[-20., -60., 30.]));
-            assert_eq!(drag, click, "from {y:?}, {KINDS:?} {i}");
+        // To the left of the text.
+        let over = [-20., f32::from(row.place.left() - x) + 2.];
+        let mut selected = |y: Pixels, drag: &[f32]| {
+            let mut vcx = VisualTestContext::from_window(window, cx);
+            // The first press selects the whole text: only in a field with the keyboard does a drag select.
+            vcx.simulate_click(row.place.center(), Modifiers::default());
+            draw(cx, window);
+            let mut vcx = VisualTestContext::from_window(window, cx);
+            vcx.simulate_mouse_down(point(x, y), MouseButton::Left, Modifiers::default());
+            for left in drag {
+                vcx.simulate_mouse_move(point(x + px(*left), y), Some(MouseButton::Left), Modifiers::default());
+            }
+            vcx.simulate_mouse_up(point(x + px(drag.last().copied().unwrap_or(0.)), y), MouseButton::Left, Modifiers::default());
+            draw(cx, window);
+            assert!(answer(cx, window, &view, KINDS[i], id), "the field has the keyboard");
+            let range = cx.update(|cx| view.read(cx).ui.cfg_fields.state(id, cx).unwrap().read(cx).selected_range());
+            cx.update_window(window, |_, w, cx| w.blur(cx)).unwrap();
+            draw(cx, window);
+            range
+        };
+        let inside = selected(row.place.center().y, &over);
+        assert!(!inside.is_empty(), "a drag in {KINDS:?} {i} itself selects: {inside:?}");
+        let around: Vec<Pixels> = [row.first, row.last].into_iter().filter(|y| *y < row.place.top() || *y > row.place.bottom()).collect();
+        assert!(!around.is_empty(), "no space around {row:?}");
+        for y in around {
+            let (click, drag) = (selected(y, &[]), selected(y, &over));
+            assert!(click.is_empty() && drag == click, "from {y:?}, {KINDS:?} {i}: {drag:?}, a click {click:?}");
         }
     }
 }
