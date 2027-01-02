@@ -1,4 +1,4 @@
-# design: current state (2 Jan 2027, 08:49 UTC)
+# design: current state (2 Jan 2027, 09:04 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -12,8 +12,8 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | State | Next |
 |---|---|---|---|
-| **design-slide** (agent/design-slide): 1. FORM-ROWS-DEAD-GAPS (P1, the user, 16:57 release, in the queue by 12:30): a form's rows share the space between them, 2. SLIDING-DIALOG-LOSES-A-CLICK: dialogs stand in their place from the first frame and only fade | design-callout | landed 3b60170c0a was red at 08:16 on Linux only: two ruler tests saw 9 px between two entries of the library's own edit menu (the Mac draws its own). Cure: both kinds of divider in vendor/gpui-component's popup_menu.rs are a row break; its test is in crates/ui/src/step_tests.rs. Whole Mac run green before the cure; with it, one/gapm-mac.log (ymini) and spark still wait | spark 3677713 (~/tmp/design/gapl2.out, source src-gapl) green, then one/land-slide.sh; if only the slide is red: the gaps alone |
-| **design-handles-main**: small handles move their card (SECTION-POPUP-HANDLE-DRAGS-NOTHING), the Hole table's Origin takes clicks | design-rnext (holds design-pops9 now; switch back first) | Mac green with the two above, before the cure | same spark run, then one/land-handles.sh as its own job |
+| **design-slide** (agent/design-slide): 1. FORM-ROWS-DEAD-GAPS (P1, the user, 16:57 release): a form's rows share the space between them, 2. SLIDING-DIALOG-LOSES-A-CLICK: dialogs stand in their place from the first frame and only fade | design-callout | **985709de, QUEUED 09:04** (gaps 9fe9640f, slide 985709de). First landing 3b60170c0a was red at 08:16 on Linux only: two ruler tests saw 9 px between two entries of the library's own edit menu (the Mac draws its own). Cure: both kinds of divider in vendor/gpui-component's popup_menu.rs are a row break; its test is in crates/ui/src/step_tests.rs. Spark with the cure: 686 green, 0 red, without it red | landed: tick, lines for users, tell qa; red: ~/land/results on vibe2 |
+| **design-handles-main**: small handles move their card (SECTION-POPUP-HANDLE-DRAGS-NOTHING), the Hole table's Origin takes clicks | design-rnext | **d1c03bcc, QUEUED 09:04** as its own job, same Spark run | the same |
 | psui's release ticket waits in the land queue for the slide; the lead puts it behind | - | - | - |
 | The picture of the user's two forms with the click areas, before and after, both looks | - | "before" done (one/gapapp/before); "after" waits on spark 974144 | one/gapapp/draw.py, look at 200 %, to the lead |
 | **design-both3** (on the three above): 51 fixes, one/notes-20.txt and notes-unseen.txt | design-states | whole run one/both7.run.sh (ymini, one/both7-mac.log) | ON HOLD until spark 3549975 (~/tmp/design/third/rest.out) is green; next release |
