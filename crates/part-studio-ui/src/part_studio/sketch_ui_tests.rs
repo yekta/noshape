@@ -16342,7 +16342,8 @@ fn the_configurations_box_lines_up_long_values_and_long_switch_names(cx: &mut Te
     let at = |name: String| areas.iter().find(|(n, _)| *n == name).unwrap_or_else(|| panic!("{name} drawn")).1;
     let [(size, size_field), (reach, reach_field)] = [&short, &value].map(|id| (at(format!("cfgbox-label-{id}")), at(format!("cfgbox-field-{id}"))));
     let (name, row) = (at(format!("cfgbox-label-{switch}")), at(format!("cfgbox-cb-{switch}")));
-    let dots: Vec<_> = areas.iter().filter(|(n, _)| n.starts_with("cut-")).map(|(_, b)| *b).collect();
+    // A text field's mark has its entity's number; a row the feature list hides has its name.
+    let dots: Vec<_> = areas.iter().filter(|(n, _)| n.strip_prefix("cut-").is_some_and(|id| id.parse::<u64>().is_ok())).map(|(_, b)| *b).collect();
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_mouse_move(gpui_kit::point(name.left() + px(4.), name.center().y), None, Modifiers::default());
     vcx.executor().advance_clock(std::time::Duration::from_secs(1));
