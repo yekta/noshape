@@ -14652,11 +14652,10 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Where it is (two stacks at 3.3 mm, seconds apart, the same): split_faces (regen/features/split.rs:742) > imprint_kept, imprint (kernel boolean.rs:857, 843) > op_split (cpp/boolean.cpp:14098) > split_by_edges_on_faces (13752) > Extrema_ExtCC::Perform > Extrema_GGenExtCC > math_GlobOptMin::computeGlobalExtremum.
   Split 3 takes the sketch's six lines, Direction, the sketch's plane. perf shows sincos, sinh and cosh, so one curve is probably a hyperbola (the cone cut by a plane of the hexagon); not proven. Wanted: an answer in normal time, live's result or its error. What live does at 3.1 mm isn't checked.
   Replay: /root/qa-scratch/rel127/screws/onesym.py (the lead's machine; `<name> 127 <dimension number>=<value>`, stops itself after about a minute).
-- [ ] P1 **LOFT-SMALL-JOINT-FAILS-AT-SOME-TURNS (core)** (side: ours; qa 01-01, made up; the same in 0.4.127 and in the 0.4.128 candidate, so old; live not measured) A small loft in a custom
 - [x] P1 **EXTRUDE-DRAFT-ENDS-AT-THE-RIDGE (core)** (side: ours; from a user's box, lead 01-01; the same in 0.4.127) An Extrude with a draft that narrows failed as soon as it was deeper than the height where
   its sides meet; Onshape stops at that ridge. A 24 x 1.4 mm rectangle at 45 degrees: built to 0.7 mm, an error from 0.701 mm on. Now a hipped roof at any depth past it (11.5313 mm3), added or removed; an L's arms, a tab
   on a wider block and a hole that closes up end in their own ridges. Tests: a_drafted_extrude_ends_where_its_sides_meet (model), a_draft_past_the_ridge_ends_there (kernel).
-- [ ] P1 **LOFT-SMALL-JOINT-FAILS-AT-SOME-TURNS (core)** (side: ours; qa 01-02, made up; the same in 0.4.127 and in the 0.4.128 candidate, so old; live not measured) A small loft in a custom
+- [ ] P1 **LOFT-SMALL-JOINT-FAILS-AT-SOME-TURNS (core)** (side: ours; qa 01-02, made up; the same in 0.4.127 and in the 0.4.128 candidate, so old; live builds them all) A small loft in a custom
   feature is Ok at one turn about Z and "Error regenerating." at another, with nothing else changed. Found as a solder joint: 6 of 11 made-up boards end with no board at all, because one joint fails.
   Smallest case, one joint and nothing else: opLoft through three rounded rectangles in planes at z 0, 0.105 and 0.3 mm; lengths 0.24, 0.144, 0.048 mm from x 0; half widths 0.12, 0.1128, 0.1056 mm;
   corner radius a quarter of the length. At (0,0): Ok at 0°, Error at 270° (also at (3,15.5) and (9,9.5) mm, so the turn decides, hardly the place). Corner radius 0.15 of the length: Ok at 0°, Error at 90°.
@@ -14665,6 +14664,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   the operation refuses the body; try/catch in the script can't save the feature. Not looked at: what is wrong with the body, or whether only the check is.
   Files (the lead's machine, /root/keep/qa/loft-joint): one-joint.fs (x, y, turn, w, half, h, corner, middle as parameters; can be pasted into live), two-fail-one-works.noshape (270° and 90° fail, 0° works),
   turns-corner-0.25.noshape (the 24 turns), board-fails.noshape and board-works.noshape (a plate, 12 chips, one joint each, turned 270° and 90°). Done when: all 24 turns are Ok with the same volume, at the four radii.
+  **Live (live2 01-02, behaviours.md, last entry):** all nine asked are OK, one solid, 4 faces, 18 edges, the same volume at every turn: 0.008165 mm³ at corner 0.25 (0, 75, 150, 195, 270, 285, 330°), 0.008358 at 0.15 (0, 90°).
 - [ ] P1 **IMPELLER-LOFT-1-DIFFERS-X86-ARM (bool)** (side: ours; 0.4.126 and 0.4.127 alike on ARM; qa 01-01; bool after its Shell gate, lead 01-01) the same file with the same program version ends differently on an Intel/AMD PC and on an ARM machine: 19 features in Error
   on x86, 8 on ARM (each the same in two runs). Most users have an Intel or AMD processor, so they see the worse result. c2-impeller-loft (public) with every size a little changed, saved by 0.4.126 on ARM:
   /root/keep/qa/impeller-loft-1-mild.noshape (the lead's machine); three other changes of the same document give the same on both.
