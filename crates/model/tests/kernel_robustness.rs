@@ -6080,6 +6080,15 @@ fn a_chamfer_higher_than_its_wall_ends_where_the_wall_does() {
     assert!((v + 8.5).abs() < 1e-4, "one edge of the rim: {v}");
 }
 
+/// A block 76 x 44 x 22 mm whose back face lies in Front (the part at y < 0), its two upright edges there rounded 9 mm.
+fn block_by_its_back(t: &mut T) {
+    let (_, regions) = t.sketch(&[&[(-38.0, -44.0), (38.0, -44.0), (38.0, 0.0), (-38.0, 0.0)]], &[]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("22 mm")), ("operationType", en("NEW"))]);
+    let corners = t.edges_where(|i| vertical(i) && i.start.y.abs() < 1e-9);
+    assert_eq!(corners.len(), 2);
+    t.fillet(corners, "9 mm");
+}
+
 /// CHAMFER-ENDS-ON-A-ROUNDED-CORNER: a low ledge on a block's back whose outline runs in a line and two arcs, smooth to
 /// the last, into the block's rounded corner. The chamfer of its top edge runs out on that corner. Volume by hand.
 #[test]
