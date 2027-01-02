@@ -83,7 +83,7 @@ pub fn row(input: &ConfigInput, mark: Option<AnyElement>, control: AnyElement) -
     }
     let field_min = if matches!(input.kind, ConfigInputKind::Variable { .. }) { 100. } else { 0. };
     let name = label(input).px(noshape_ui::room(5.)).truncate();
-    h_flex().min_h(px(row_h())).child(name).child(field.flex_1().min_w(px(field_min))).children(mark)
+    h_flex().form_row().min_h(px(row_h())).child(name).child(field.flex_1().min_w(px(field_min))).children(mark)
 }
 
 /// A checkbox input's row where it is a switch: the switch ends the row, which takes the click as a whole.
@@ -110,6 +110,7 @@ impl ConfigBox {
         // edge, Chrome's scrollbar there once they overflow (rows x 42..220, the panel at x 40..245).
         // Live (183): the space under the last input is a row, so a pane it fits doesn't scroll for it.
         let col = v_flex()
+            .shares_rows()
             .pl(noshape_ui::nudge(2.))
             .pr(if new { bar_room } else { px(end() + if overflow { NATIVE_SCROLLBAR_WIDTH } else { 0. }) })
             .children(rows)

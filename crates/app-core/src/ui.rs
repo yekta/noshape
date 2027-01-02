@@ -1520,7 +1520,7 @@ pub fn help_under_list() -> Div {
     if noshape_ui::floating() {
         return noshape_ui::help_foot(4., false).mt(noshape_ui::spaced(10.)).child(sign);
     }
-    div().flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(noshape_ui::spaced(4.)).child(sign)
+    div().row_break().flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(noshape_ui::spaced(10.)).pr(noshape_ui::spaced(4.)).child(sign)
 }
 
 /// A [`help_mark`] whose disc Classic draws itself.

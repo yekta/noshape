@@ -3023,7 +3023,7 @@ impl StartView {
             .h_full()
             .flex_none()
             .map(noshape_ui::start_side)
-            .child(div().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::room(8.))).flex().justify_center().child(create))
+            .child(div().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::room(8.))).row_break().flex().justify_center().child(create))
             .child(
                 v_flex().joined()
                     .pt(noshape_ui::room(15.))

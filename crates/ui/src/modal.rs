@@ -138,7 +138,7 @@ pub fn modal_close(cell: Stateful<Div>) -> Stateful<Div> {
 pub fn modal_body() -> Div {
     let t = t();
     let look = &t.modal;
-    div().flex().flex_col().px(px(look.pad)).pt(px(look.top)).pb(px(look.bottom)).gap(px(look.gap)).text_size(px(look.text)).text_color(paint(t.text.primary))
+    div().shares_rows().flex().flex_col().px(px(look.pad)).pt(px(look.top)).pb(px(look.bottom)).gap(px(look.gap)).text_size(px(look.text)).text_color(paint(t.text.primary))
 }
 
 /// [`modal_body`] of a dialog that only says something: its text starts under the title.
