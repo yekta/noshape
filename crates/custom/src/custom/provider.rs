@@ -421,18 +421,29 @@ impl CustomFeatureProvider for DocumentScripts {
 /// A File tab's bytes as a hash (a replacement with the same name, size and upload second is another file), worked
 /// out once per buffer.
 pub fn file_content_hash(f: &crate::file_tab::FileTab) -> u64 {
-    static MEMO: std::sync::LazyLock<parking_lot::Mutex<HashMap<(usize, usize), u64>>> = std::sync::LazyLock::new(Default::default);
+    // (The weak reference keeps the address from being given to another file's bytes.)
+    type Known = HashMap<(usize, usize), (std::sync::Weak<str>, u64)>;
+    static MEMO: std::sync::LazyLock<parking_lot::Mutex<Known>> = std::sync::LazyLock::new(Default::default);
     let at = (std::sync::Arc::as_ptr(&f.data_base64) as *const u8 as usize, f.data_base64.len());
-    if let Some(&h) = MEMO.lock().get(&at) {
-        return h;
+    if let Some((_, h)) = MEMO.lock().get(&at) {
+        return *h;
     }
     let mut out = [0u8; 8];
     out.copy_from_slice(&blake3::hash(f.data_base64.as_bytes()).as_bytes()[..8]);
     let h = u64::from_le_bytes(out);
     let mut memo = MEMO.lock();
-    if memo.len() > 4096 {
-        memo.clear();
-    }
-    memo.insert(at, h);
+    memo.retain(|_, (bytes, _)| bytes.strong_count() > 0);
+    memo.insert(at, (std::sync::Arc::downgrade(&f.data_base64), h));
     h
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn files_of_one_size_have_hashes_of_their_own() {
+        let hashes: std::collections::BTreeSet<u64> = (100..200).map(|i| file_content_hash(&crate::file_tab::FileTab::new("sizes.csv", i.to_string().as_bytes(), 0))).collect();
+        assert_eq!(hashes.len(), 100, "each file's bytes may lie where the last one's did");
+    }
 }
