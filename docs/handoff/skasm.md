@@ -1,24 +1,22 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-02 03:40 UTC
+## State 01-02 07:55 UTC
 
-**First: the newer solver, for the 16:57 release (the lead decides on the table of worse features, before 08:00).** Candidate agent/skasm-corners 69d17ea937 (worktree skasm-pair). Way back: agent/skasm-oldsolver d341190fff (qa's whole patch, worktree skasm-tickets), parked until that release is out.
-- It goes into the land queue without asking when both hold: the whole sketch suite is green on exactly this commit (here p0/exact.txt, ymini2 p0/ysk.txt), and the run over the documents shows no new wrong shape. Another wrong shape: tell the lead first, cure nothing in a hurry.
-- The run: 943 documents at changed sizes and 261 at saved sizes, spark ~/keep/skasm/o943, tag nend. Compare with nlast (4b5bae2f48: only the two cured cases, clamp-guillem-3 and -4, may differ) and with n127 (0.4.127): /root/tmp/skasm/p0/o943/cmp943.py and worse.py. Reasons for the worse ones: p0/last-reasons.json.
-- "Explained" means live's rule on record or a take of a similar made-up case; "looks plausible" is open. Projected geometry never moves. Where we refuse, live's error, and the sketch stays as drawn.
+**The newer solver (b6ba1f6ef5) is on main and goes out with the 16:57 release** (the lead's decision 01-02). The way back, c8b5368a2b (skasm-oldsolver), is kept until 0.4.129 is published. Table of the documents that change: /root/skasm-scratch/solver-69d17ea937.md. Four stay open until live has answered: wave-washer-2 and lora-enclosure-ribs-3 (compare the sizes with live, then the feature that fails goes to core with a small example), extension-spring-2 and -3's Plane 1 (if live keeps the plane when its face is split in two: P1).
 
-**Next after it:** the user's box list two (Length, Equal and least Distance flipping a line; a rectangle on a projected vertex; imprints on sketches, with core), then a point on a line of 0 mm (P1, draft in /root/tmp/skasm/neckwip/sketch).
+**First, in the land queue before 12:30 UTC:** the user's box bugs 8 and B10, agent/skasm-boxsk (worktree skasm-pair: a line of 0 mm keeps its direction; a rectangle on a moved corner; an offset spline's copy; tests). 518 sketch tests passed. Waits for the comparison with main over the 943 changed and 261 saved sizes (spark, unit skasm-boxcmp, p0/boxcmp.txt; then p0/o943/cmp943.py nend.jsonl nboxa.jsonl, and the -saved pair). Only documents with a line of 0 mm or a perpendicular rectangle on a moved corner may change; every other one is explained first.
 
-**Ready or nearly, one land each:**
-1. The app test for Move to document, 6b63b2e653 (worktree skasm-remove): in the land queue since 03:21.
-2. The take player, agent/skasm-rest 75c581653d: lands when vibe2's last three takes are no worse. Then tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX, tell qa the sha (agent/qa-cutlist stacks on it) and psui.
-3. IMPORT-WHOLE-SKETCH-STORED-AS-REGIONS, a0e587be3c (worktree skasm-relink, branch skasm-wholesketch): after the 04:57 cut, with a list of every affected document before and after. Then SKETCH-PICKED-WHOLE-MISSES-LATER-REGIONS with its op.
-4. The tile stack, 8aff477734 (worktree skasm-slotshift, agent/skasm-pair).
-5. DECISIONS SKETCH-DIAGONAL-LEADS, SKETCH-BENT-SHEET-FOLLOWS and the narrow neck: agent/skasm-items 6c537374ad, b5288804e6, 2a5db7dd83, after the cut, without the gear commit.
-6. qa's slot tickets, agent/skasm-slotpick a071da50ff: one red test (`a_splines_point_put_back_beside_its_copy_takes_nothing`), then takes and replays.
-7. DOC-MOVED-EARLIER-RELINK (P2), agent/skasm-relink.
-8. agent/skasm-slotshift, two commits, after slotpick.
-9. SPEED-ASM-OPEN A, agent/skasm-mface 224948dd45: one volume differs after Transform 1 and 276 names; the ticket's note says what is left.
+**Then, one land each:**
+1. B8, 8da6e70b4e (branch skasm-box, worktree skasm-remove): ids of what is drawn on a face. Its test passes without the cure: b8dbg.txt (ymini2) says which size loses names; change the test. Also settle kernel_robustness::a_round_past_a_low_wall… there. B9 (a sized line that flips) waits for live's O1 to O7, B11 is fine.
+2. The next release's solver, agent/skasm-all e36621f2a1 (slotpick, slotshift, skasm-next: hook, quad diagonal, bent sheet, offset arcs, plate, free line end, rail, sides that swap): the same comparison first; apart from genesis-5, -8 and hooks of that kind nothing may move. 30 of 801 live recordings settle elsewhere.
+3. qa's slot tickets agent/skasm-slotpick da91b1c318 (pick.txt, ymini), then skasm-slotshift-split 99ae592154.
+4. IMPORT-WHOLE-SKETCH-STORED-AS-REGIONS (branch skasm-wholesketch fa13f650a1, ret.txt on ymini2): a list of every affected document before and after at three sizes for the lead; tell qa before a file is swapped. After it SKETCH-PICKED-WHOLE-MISSES-LATER-REGIONS (branch skasm-pickwhole 812cf042f2, pw.txt).
+5. DOC-MOVED-EARLIER-RELINK (P2), agent/skasm-relink e77928d4b5 (rel2.txt, ymini).
+6. SPEED-ASM-OPEN A, agent/skasm-mface 24a69a8f9e: the exact offset before OCCT's, and the names beside fillets a Move face makes again (mf5.txt, ymini). Tell bool.
+7. The tile stack, skasm-stack-fixed 8aff477734.
+8. The take player, agent/skasm-rest 75c581653d: two takes left on vibe2 (hm1225-spllevel, hm1218-vperp2). Then tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX, tell qa the sha (agent/qa-cutlist stacks on it), psui and the lead.
+
+**Waiting for live (REQUESTS.md):** U10 to U16, O1 to O7, K to N, L, Y, Z, T4b.
 
 **Worktrees:** at most three here at a time; six exist until their landings (pair, relink, remove, slotpick, slotshift, tickets): no new ones.
 
