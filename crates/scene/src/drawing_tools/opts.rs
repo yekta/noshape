@@ -145,9 +145,7 @@ impl SheetPick<'_> {
                 // Assemblies: Explode/Position and Display state.
                 v.set_asm_position(o.insert.asm_position);
                 v.display_state = o.insert.display_state.clone();
-                // All views of a part use the same version: a pinned
-                // reference pins the new view too.
-                v.pinned = o.insert.pinned.clone().or_else(|| self.drawing.sheets.iter().flat_map(|s| &s.views).find(|o| matches!(&o.kind, ViewKind::Base { source: s2, part: p2, .. } if s2 == source && p2 == part) && o.pinned.is_some()).and_then(|o| o.pinned.clone()));
+                v.pinned.clone_from(&o.insert.pinned);
                 // View orientation › a named view: its camera.
                 if let Some((name, frame, section)) = &o.insert.named {
                     v.custom_frame = Some(*frame);
