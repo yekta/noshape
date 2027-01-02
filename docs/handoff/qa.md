@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-02 17:45)
+# QA handoff (agent qa; current state only, updated 2027-01-02 17:37)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and edits code only for player fixes the lead orders. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -6,7 +6,7 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-docs (detached at origin/main):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-02 17:45 UTC)
+## START HERE (2027-01-02 17:37 UTC)
 
 - **0.4.129: GO given 17:35 for 643a1995d0** (release/v0.4.129, CI run 53322255832; TICKETS bfdc13cc74). The lead cuts. Not measured: dji-goggles-integra-ref (bool runs it with 8 GB). Accepted by name: learning-center-michael-1; cli-72L-died
   named in the blockers section. Programs: `asm/g10` (CI's app of 741cc565bf; skasm's copy is a link to it, bool's rnew a hard link: never overwrite, a new program gets a new name), `asm/g11` (same from the final run). 0.4.128: `encl/noshape128`, app `cfgkeep/app128`.
@@ -18,7 +18,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-d
   0.4.127 against 0.4.128 over the saved documents (`BASE=<0.4.127> dirs.py encl/noshape128 @ dirs.lst 0 1`): how often names and directions move from release to release.
 - **Comes and goes:** infento with 47 dimensions, all marked lost in one of seven openings of 0.4.128 (`asm/go10/dim11.txt`, 01-02 16:51), never in 0.4.129's program. c2-genesis-trunk-hanger once with 14 edges swapped (RIB-DIFFERS-FROM-RUN-TO-RUN). `dimdir.py <runs> <program>…` repeats it.
 - **Memory (lead): at most TWO programs of mine here, each in `systemd-run --scope -p MemoryMax=4G -p MemorySwapMax=0`.** Nothing of mine in /tmp. Large private documents on vibe2, only with 8 GB free and no land check running.
-- **Ended 01-02 17:38 (the lead asked):** qa-drags, qa-dragfollow, qa-whole2, qa-p117 and their waiting tickets on spark; all were on builds before 0.4.129. To do again on a new build: the drag recordings (worse than in 0.4.126 goes to the lead at once), p117's rest (asm/p117-log.txt has 68 results), New look part A (768 played).
+- **Ended 01-02 17:36 (the lead asked):** qa-drags, qa-dragfollow, qa-whole2, qa-p117 and their waiting tickets on spark; all were on builds before 0.4.129. To do again on a new build: the drag recordings (worse than in 0.4.126 goes to the lead at once), p117's rest (asm/p117-log.txt has 68 results), New look part A (768 played).
 - **0.4.130 also** (`asm/next130.md` has all of it): live's connector directions (five blocks on a plate, offset; merged lines; tool order; cut edges), core-keepnames (turn.py slit, slit2, slita ok; way.py's one Extrude closes), bool's 39bd268d7b again, core's bore round (`bus.py`, `bus2.py`), design's open sketch through Quit
   (`gui/leaveall.sh`), psui-silh (dim0.py, dim0b.py, dimj.py, da.py, infm.py dim), look's Dissolve (`family.sh <program> look`, lvl.py), SKETCH-SLOT-ONE-BAD-PICK-MAKES-NONE, moved3.py and moved5.py.
 - **0.4.131 (03 Jan 16:57):** merge2.py, merge3.py 0 BAD; two3.py; reff.py; linkder.py; dimj.py. Later: expnest.py.
