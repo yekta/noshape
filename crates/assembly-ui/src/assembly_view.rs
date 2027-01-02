@@ -1057,11 +1057,8 @@ impl AssemblyView {
     }
 
     fn effective(&self, cx: &App) -> Option<(Assembly, SolveOptions)> {
-        let mut asm = self.assembly(cx)?.clone();
         // The configuration chosen above the instance list.
-        if asm.has_configured() {
-            asm.apply_configuration(&self.ui.config_values);
-        }
+        let mut asm = noshape_model::assembly::eval::configured(&self.doc.read(cx).session.doc, self.assembly(cx)?, &self.ui.config_values).into_owned();
         // Replace instance: the picked replacement is previewed in place
         // before ✓ (live 842: drawn selected, mates that no longer resolve red).
         if let Some(s) = &self.replace_panel
@@ -2965,8 +2962,8 @@ impl AssemblyView {
         }
         self.close_mate(window, cx);
         // A configured connector or pattern opens with the chosen configuration's values (as a mate does).
-        let configured = self.assembly(cx).filter(|a| a.has_configured()).map(|a| a.configured(&self.ui.config_values));
-        let asm = configured.as_ref().or(self.assembly(cx));
+        let configured = self.assembly(cx).map(|a| noshape_model::assembly::eval::configured(&self.doc.read(cx).session.doc, a, &self.ui.config_values));
+        let asm = configured.as_deref();
         if let Some(c) = asm.and_then(|a| a.connector(id).cloned()) {
             self.open_mc(Some(c), window, cx);
             return;

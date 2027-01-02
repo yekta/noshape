@@ -1590,7 +1590,7 @@ Examples:
 | `points` | array of array of number or string |  | The clicks, in order: [[x, y], ...] in sketch coordinates, or [[x, y, z], ...] model positions (required without `shapes`). |
 | `shapes` | array of object |  | Many shapes in one edit, each drawn exactly as its own call would (instead of tool / points / sides / construction). Much faster for many shapes. A line's `direction` [x, y] with its two clicks at one point: a line a sketch fillet consumed, which keeps that direction. `clockwise`: its circles and arcs stored clockwise, as Onshape stores a mirror copy (their edges run clockwise; the geometry is the same). |
 | `construction` | boolean |  | Make the new geometry construction geometry. |
-| `sides` | integer |  | Polygon sides. |
+| `sides` | string or number |  | Polygon sides, 3 to 1000: a number or an expression, e.g. `#sides`, kept with the polygon and followed (default 6). |
 | `rho` | number |  | A conic's ρ (0 < ρ < 1; default 0.5), as typed in its box while drawing: its Rho dimension. |
 | `minor_radius` | string or number |  | elliptical_arc: its radius across the major axis; the start point then sets only the start's angle, taken on that ellipse. Default: the ellipse through the start point. |
 | `width` | string or number |  | A slot's width (e.g. "10 mm", an expression kept as typed): the value of its Ø dimension, as typed into it after drawing (default Ø20 mm). |
@@ -2005,7 +2005,7 @@ Examples:
 
 Pattern sketch entities in a line or grid (the sketch Linear pattern tool) (edits the document (one undoable history entry)).
 
-Copies the entities `count` times (the seed included) `distance` apart along `angle`, optionally in a second direction (`second_count`, `second_distance`, `second_angle`, default 90 deg). Counts are 1 to 100. Give `pattern` (an id from the reply or sketch_get) to edit an existing pattern instead.
+Copies the entities `count` times (the seed included) `distance` apart along `angle`, optionally in a second direction (`second_count`, `second_distance`, `second_angle`, default 90 deg). Counts are 1 to 2500, at most 10000 instances together. Give `pattern` (an id from the reply or sketch_get) to edit an existing pattern instead.
 
 Examples:
 
@@ -2019,10 +2019,10 @@ Examples:
 | `tab` | string |  | Part Studio tab, by name ("Part Studio 1") or id. Default: the tab the window shows if it is a Part Studio (tab_activate, an import), else the first Part Studio. |
 | `sketch` | string | required | Sketch feature id or name. |
 | `entities` | array of string |  | Seed entities (not needed when editing). |
-| `count` | integer |  | Instances in the first direction (default 3). |
+| `count` | string or number |  | Instances in the first direction, 1 to 2500: a number or an expression, e.g. `max(#rows - 1, 1)`, kept with the pattern and followed (default 3). |
 | `distance` | string or number |  | Spacing (default 25 mm / 1 in). |
 | `angle` | string or number |  | First direction (default 0 deg: +x). |
-| `second_count` | integer |  | Instances in the second direction (default 1). |
+| `second_count` | string or number |  | Instances in the second direction, 1 to 2500: a number or an expression (default 1). |
 | `second_distance` | string or number |  | Second spacing. |
 | `second_angle` | string or number |  | Second direction (default 90 deg). |
 | `pattern` | integer |  | Pattern id to edit. |
@@ -2031,7 +2031,7 @@ Examples:
 
 Pattern sketch entities around a center (the sketch Circular pattern tool) (edits the document (one undoable history entry)).
 
-Copies the entities around `center`: `count` instances (the seed included, 2 to 100) over `angle` (default 360 deg, spread evenly; a partial angle puts the last instance at the angle). Give `pattern` to edit an existing pattern; a polygon's (kind `polygon` in `sketch_get`) takes only `count`, its number of sides (3 or more), as its count label does.
+Copies the entities around `center`: `count` instances (the seed included, 2 to 2500) over `angle` (default 360 deg, spread evenly; a partial angle puts the last instance at the angle). Give `pattern` to edit an existing pattern; a polygon's (kind `polygon` in `sketch_get`) takes only `count`, its number of sides (3 or more), as its count label does.
 
 Examples:
 
@@ -2046,7 +2046,7 @@ Examples:
 | `sketch` | string | required | Sketch feature id or name. |
 | `entities` | array of string |  | Seed entities (not needed when editing). |
 | `center` | array or string |  | Center: [x, y], a point entity id or `origin` (default: the origin). |
-| `count` | integer |  | Instances (default 3). |
+| `count` | string or number |  | Instances, 2 to 2500: a number or an expression, e.g. `#holes`, kept with the pattern and followed (default 3). A polygon's: its sides, 3 to 1000. |
 | `angle` | string or number |  | Total angle, clockwise from the seed as Onshape's (default 360 deg; a negative angle runs counter-clockwise). |
 | `pattern` | integer |  | Pattern id to edit. |
 
@@ -3173,10 +3173,10 @@ Examples:
 | `seeds` | array of string |  | Instances to pattern (ids or names); replicate: the first is the matched mate's, the others follow it through their mates to it (a bolt and its washer); a part pattern uses the first. |
 | `direction` | object |  | Linear: the direction; circular: the axis; mirror: the plane. A mate connector, as in assembly_mate (an edge, a face or {"connector": ...}). |
 | `distance` | string or number |  | Linear: the spacing (default 25 mm); circular: the angle (default 360 deg). |
-| `count` | integer |  | Instance count, the seed included (default 2). |
+| `count` | integer or string |  | Instance count, the seed included, 1 to 2500 (default 2): a number, or an expression in the variables of the assembly ("#n", "max(#n - 1, 1)"), which is kept and follows them. |
 | `opposite` | boolean |  | Opposite direction. |
 | `equal_spacing` | boolean |  | Linear: `distance` is the total; circular: spread over the angle (default true for circular). |
-| `second` | object or boolean |  | Linear: a second direction {"direction": connector, "distance", "count", "opposite", "equal_spacing", "centered"} (distance and count default as the first's); false removes it. |
+| `second` | object or boolean |  | Linear: a second direction {"direction": connector, "distance", "count", "opposite", "equal_spacing", "centered"} (distance and count are given and default as the first's); false removes it. |
 | `third` | object or boolean |  | Linear, with a second direction: a third, as `second`; false removes it. |
 | `centered` | boolean |  | Linear / circular: the seed in the middle, `count` instances (the seed included) each way. |
 | `handed` | boolean |  | Mirror: every seed's Mirror action Derived (shorthand for `strategy`). |

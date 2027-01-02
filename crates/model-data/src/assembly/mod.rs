@@ -936,6 +936,8 @@ pub struct InstancePattern {
     pub generated: Vec<PatternInstance>,
     #[serde(default)]
     pub suppressed: bool,
+    #[serde(default, skip_serializing_if = "TypedCounts::is_empty")]
+    pub typed: TypedCounts,
 }
 
 impl InstancePattern {
@@ -1162,6 +1164,9 @@ impl Assembly {
             expr(&mut r.ratio);
         }
         for p in &mut self.patterns {
+            for count in [&mut p.typed.first, &mut p.typed.second, &mut p.typed.third] {
+                opt(count);
+            }
             match &mut p.kind {
                 PatternKind::Linear { distance, second, third, .. } => {
                     expr(distance);
@@ -1385,7 +1390,7 @@ impl Assembly {
             .chain(self.relations.iter().map(|r| r.id.0))
             .chain(self.groups.iter().map(|g| g.id.0))
             .chain(self.connectors.iter().map(|c| c.id.0))
-            .chain(self.patterns.iter().map(|p| p.id.0))
+            .chain(self.patterns.iter().flat_map(|p| std::iter::once(p.id.0).chain(p.typed.hidden.iter().map(|h| h.instance.id.0))))
             .chain(self.folders.iter().map(|f| f.id.0))
             .max()
             .unwrap_or(0);
@@ -1442,8 +1447,10 @@ impl Assembly {
         for p in &mut self.patterns {
             if p.seeds.contains(&id) {
                 p.seeds.retain(|s| *s != id);
-                dead_instances.extend(p.generated.iter().filter(|g| g.seed == id).map(|g| g.instance));
+                let hidden = p.typed.hidden.iter().map(|h| &h.copy);
+                dead_instances.extend(p.generated.iter().chain(hidden).filter(|g| g.seed == id).map(|g| g.instance));
                 p.generated.retain(|g| g.seed != id);
+                p.typed.hidden.retain(|h| h.copy.seed != id);
             }
             p.generated.retain(|g| g.instance != id);
         }
@@ -1512,6 +1519,9 @@ impl Assembly {
                 }
                 self.remove_instance(g.instance);
             }
+            for h in &p.typed.hidden {
+                self.remove_instance(h.copy.instance);
+            }
             return;
         }
         if self.connectors.iter().any(|c| c.id == id) {
@@ -1546,7 +1556,11 @@ impl Assembly {
     }
     /// Dissolve a pattern: its generated instances and mates become regular ones.
     pub fn dissolve_pattern(&mut self, id: MateId) {
+        let hidden: Vec<InstanceId> = self.pattern(id).iter().flat_map(|p| p.typed.hidden.iter().map(|h| h.copy.instance)).collect();
         self.patterns.retain(|p| p.id != id);
+        for i in hidden {
+            self.remove_instance(i);
+        }
     }
 
     /// Bring a linear / circular / mirror pattern's generated instances in
@@ -1556,6 +1570,7 @@ impl Assembly {
     pub fn sync_pattern(&mut self, id: MateId) -> Vec<InstanceId> {
         let Some(p) = self.pattern(id).cloned() else { return vec![] };
         let wanted: Vec<(InstanceId, u64)> = p.seeds.iter().flat_map(|s| p.grid_indices().into_iter().map(move |i| (*s, i))).collect();
+        self.hide_and_show_copies(id, &wanted);
         let created = self.apply_generated(id, wanted.into_iter().map(|(s, i)| (s, i, None, None)).collect());
         // Mirror copies of handed parts use the mirrored part (and back).
         if let PatternKind::Mirror { handed, derived, mirrored_studios, .. } = &p.kind
@@ -1781,6 +1796,8 @@ pub mod config;
 pub mod standard;
 pub mod bom;
 pub mod ops;
+mod typed_counts;
+pub use typed_counts::{HiddenCopy, INSTANCE_COUNTS, TypedCounts};
 
 /// Instances follow their part's name (live behaviours "Replace instance":
 /// "The instance name always follows the part name + `<n>`";

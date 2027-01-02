@@ -243,13 +243,8 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
                 let Some(stored) = assembly_of(doc, *assembly) else { continue };
                 // The subassembly in the instance's configuration (as evaluated): its rows, and its own row per
                 // configuration.
-                let configured;
-                let (sub, config) = if stored.has_configured() {
-                    configured = stored.configured(config);
-                    (&configured, config.clone())
-                } else {
-                    (stored, ConfigValues::default())
-                };
+                let sub = &*super::eval::configured(doc, stored, config);
+                let config = if stored.has_configured() { config.clone() } else { ConfigValues::default() };
                 let mut children = Vec::new();
                 walk(doc, sub, &path, result, depth + 1, &mut children);
                 let name = doc.tab(*assembly).map(|t| t.name.clone()).unwrap_or_default();

@@ -439,6 +439,7 @@ impl Assembly {
         sub.mates = self.mates.iter().filter(|m| internal.contains(&m.id)).cloned().collect();
         sub.connectors = self.connectors.iter().filter(|c| moved_conns.contains(&c.id)).cloned().collect();
         sub.patterns = self.patterns.iter().filter(|p| moved_pats.contains(&p.id)).cloned().collect();
+        sub.patterns.iter_mut().for_each(|p| p.typed.hidden.clear());
         sub.relations = self.relations.iter().filter(|r| r.own_mates().count() == 2 && r.mates.iter().all(|m| internal.contains(m))).cloned().collect();
         sub.groups = self.groups.iter().filter(|g| g.instances.iter().all(|i| moved.contains(i)) && g.patterns.iter().all(|p| moved_pats.contains(p))).cloned().collect();
         let moved_groups: Vec<MateId> = sub.groups.iter().map(|g| g.id).collect();
@@ -590,6 +591,7 @@ impl Assembly {
         for p in &sub.patterns {
             let mut n = p.clone();
             n.id = feat_map[&p.id];
+            n.typed.hidden.clear();
             n.seeds = p.seeds.iter().map(|i| inst(*i)).collect();
             for g in &mut n.generated {
                 g.seed = inst(g.seed);

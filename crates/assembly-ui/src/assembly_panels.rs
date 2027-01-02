@@ -1586,11 +1586,12 @@ impl AssemblyView {
         s.seeds = pat.seeds.clone();
         s.active = None;
         let set = |st: &Entity<crate::quantity_field::QuantityInput>, t: String, window: &mut Window, cx: &mut Context<Self>| st.update(cx, |q, cx| q.set_text(t, window, cx));
+        let count_shown = |d: usize| pat.count_shown(d).unwrap_or_default();
         match &pat.kind {
-            PatternKind::Linear { direction, distance, count, opposite, equal_spacing, second, centered, third } => {
+            PatternKind::Linear { direction, distance, count: _, opposite, equal_spacing, second, centered, third } => {
                 s.axis = Some(direction.clone());
                 set(&s.distance, distance.text.clone(), window, cx);
-                set(&s.count, count.to_string(), window, cx);
+                set(&s.count, count_shown(0), window, cx);
                 s.opposite = *opposite;
                 s.equal = *equal_spacing;
                 s.centered = *centered;
@@ -1598,7 +1599,7 @@ impl AssemblyView {
                     s.second = true;
                     s.axis2 = Some(sd.direction.clone());
                     set(&s.distance2, sd.distance.text.clone(), window, cx);
-                    set(&s.count2, sd.count.to_string(), window, cx);
+                    set(&s.count2, count_shown(1), window, cx);
                     s.opposite2 = sd.opposite;
                     s.equal2 = sd.equal_spacing;
                     s.centered2 = sd.centered;
@@ -1607,16 +1608,16 @@ impl AssemblyView {
                     s.third = true;
                     s.axis3 = Some(td.direction.clone());
                     set(&s.distance3, td.distance.text.clone(), window, cx);
-                    set(&s.count3, td.count.to_string(), window, cx);
+                    set(&s.count3, count_shown(2), window, cx);
                     s.opposite3 = td.opposite;
                     s.equal3 = td.equal_spacing;
                     s.centered3 = td.centered;
                 }
             }
-            PatternKind::Circular { axis, angle, count, opposite, equal_spacing, centered } => {
+            PatternKind::Circular { axis, angle, count: _, opposite, equal_spacing, centered } => {
                 s.axis = Some(axis.clone());
                 set(&s.distance, angle.text.clone(), window, cx);
-                set(&s.count, count.to_string(), window, cx);
+                set(&s.count, count_shown(0), window, cx);
                 s.opposite = *opposite;
                 s.equal = *equal_spacing;
                 s.centered = *centered;
@@ -1706,11 +1707,17 @@ impl AssemblyView {
                 scope_refs: s.scope_refs.clone(),
             },
         };
-        let generated = s.editing.and_then(|id| asm.pattern(id)).map(|p| p.generated.clone()).unwrap_or_default();
+        let was = s.editing.and_then(|id| asm.pattern(id));
+        let generated = was.map(|p| p.generated.clone()).unwrap_or_default();
+        let shown = |on: bool, st: &Entity<crate::quantity_field::QuantityInput>| if on { text(st) } else { String::new() };
+        let counted = matches!(s.kind, PatternDialogKind::Linear | PatternDialogKind::Circular);
+        let (second, third) = (s.kind == PatternDialogKind::Linear && s.second, s.kind == PatternDialogKind::Linear && s.second && s.third);
+        let mut typed = noshape_model::assembly::TypedCounts::of([&shown(counted, &s.count), &shown(second, &s.count2), &shown(third, &s.count3)]);
+        typed.hidden = was.map(|p| p.typed.hidden.clone()).unwrap_or_default();
         let id = s.editing.unwrap_or_else(|| MateId(asm.next_id()));
         // Replicate takes several seeds (the first matched, the others following it); a part pattern one.
         let seeds = if s.kind == PatternDialogKind::PartPattern { s.seeds[..1].to_vec() } else { s.seeds.clone() };
-        Ok(InstancePattern { id, name: s.name.clone(), kind, seeds, generated, suppressed: false })
+        Ok(InstancePattern { id, name: s.name.clone(), kind, seeds, generated, typed, suppressed: false })
     }
 
     /// What is wrong with the mate a Replicate with a target scope matches: there is none, or both its parts are in Instances.
@@ -1810,7 +1817,7 @@ impl AssemblyView {
         let mate = s.mate.filter(|_| s.kind == PatternDialogKind::Replicate && s.scope_refs.is_empty() && !s.seeds.is_empty())?;
         let generated = s.editing.and_then(|id| asm.pattern(id)).map(|p| p.generated.clone()).unwrap_or_default();
         let kind = PatternKind::Replicate { mate, all_instances: false, scope: Some(self.replicate_scope(s, cx)), scope_refs: Vec::new() };
-        Some(InstancePattern { id: s.editing.unwrap_or_else(|| MateId(asm.next_id())), name: s.name.clone(), kind, seeds: s.seeds.clone(), generated, suppressed: false })
+        Some(InstancePattern { id: s.editing.unwrap_or_else(|| MateId(asm.next_id())), name: s.name.clone(), kind, seeds: s.seeds.clone(), generated, typed: Default::default(), suppressed: false })
     }
 
     pub(super) fn accept_pattern(&mut self, cx: &mut Context<Self>) {

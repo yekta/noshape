@@ -8229,6 +8229,76 @@ fn a_pattern_direction_pick_lights_only_its_entity(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| !view.read(cx).origin_as_triad(cx)), "the ringed origin, no axes");
 }
 
+/// An Instance count takes an expression (live): the pattern has the copies it comes to, keeps the text, and its dialog
+/// opens with it again; a value that is no count is marked and not taken.
+#[gpui::test]
+fn a_pattern_count_takes_an_expression(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "pattern-count-expression");
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+        call(&mut ctx, "tab_create", json!({ "kind": "variablestudio", "name": "Sizes" }));
+        call(&mut ctx, "variable_create", json!({ "tab": "Sizes", "name": "n", "kind": "NUMBER", "value": "4" }));
+        call(&mut ctx, "variable_insert_studio", json!({ "tab": "Assembly 1", "studio": "Sizes" }));
+    }
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let pattern = v.assembly(cx).unwrap().patterns[0].clone();
+                v.open_pattern_edit(pattern, w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    let set = |cx: &mut TestAppContext, text: &'static str| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let count = v.pattern.as_ref().unwrap().count.clone();
+                count.update(cx, |f, cx| f.set_text(text, w, cx));
+                cx.notify();
+            })
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    let marked = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        v.pattern_regen_error(v.pattern.as_ref().unwrap(), cx).is_some()
+    });
+    let accept = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.accept_pattern(cx))).unwrap();
+        draw(cx, window);
+    };
+    let copies = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().patterns[0].generated.len());
+    open(cx);
+    set(cx, "#n + 0.5");
+    assert!(marked(cx), "4.5 is no count");
+    set(cx, "max(#n - 1, 1)");
+    assert!(!marked(cx));
+    accept(cx);
+    assert_eq!(copies(cx), 2, "three with the seed");
+    open(cx);
+    let text = cx.update(|cx| view.read(cx).pattern.as_ref().unwrap().count.read(cx).text().to_string());
+    assert_eq!(text, "max(#n - 1, 1)", "the dialog opens with what was typed");
+    accept(cx);
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.doc.update(cx, |d, _| {
+                let sizes = d.session.doc.tabs.iter().find(|t| t.name == "Sizes").unwrap().id;
+                d.session
+                    .edit_tab(sizes, "Edit variable", |content| {
+                        let noshape_model::document::TabContent::VariableStudio(studio) = content else { panic!("a Variable Studio") };
+                        studio.variables[0].expr = noshape_units::ExprValue::new("6");
+                    })
+                    .unwrap();
+            })
+        })
+    });
+    assert_eq!(copies(cx), 4, "#n = 6: five with the seed");
+}
+
 /// Live workflows-1123 05 s10: Second direction ticked with Direction filled activates the empty second Direction, and
 /// the pattern still builds (its preview stays) while that field is empty.
 #[gpui::test]

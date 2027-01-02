@@ -7,7 +7,7 @@ use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, assembly as sa, doc, refs};
 use glam::{DMat4, DQuat, DVec3};
 use noshape_kernel::{Curve, ShapeType, Surface};
-use noshape_model::assembly::eval::{AssemblyResult, SolveOptions, inference_candidates};
+use noshape_model::assembly::eval::{AssemblyResult, SolveOptions, configured, inference_candidates};
 use noshape_model::assembly::{Assembly, InstanceId, InstanceSource, Mate, MateConnectorRef, MateId, MateType, Placement};
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::reference::Reference;
@@ -216,7 +216,7 @@ pub(crate) fn asm_target<'a>(ctx: &'a mut Ctx, a: &Args) -> Result<(&'a mut Open
 
 /// Solve assembly `asm` (tab `tab`) in its current configuration.
 pub(crate) fn solve_assembly(od: &mut OpenDoc, tab: TabId, asm: &Assembly, opts: &SolveOptions) -> AssemblyResult {
-    let eff = sa::effective(asm, &super::configuration::asm::values(od, tab, asm));
+    let eff = configured(od.doc(), asm, &super::configuration::asm::values(od, tab, asm)).into_owned();
     od.evaluate_assembly(&eff, opts)
 }
 
@@ -240,7 +240,7 @@ pub(crate) fn fit_box(asm: &Assembly, r: &AssemblyResult) -> Option<(glam::DVec3
 /// Assembly `tab` in its chosen configuration.
 fn configured_assembly(od: &OpenDoc, tab: TabId) -> Result<Assembly, OpError> {
     let a = assembly(od, tab)?;
-    Ok(sa::effective(a, &super::configuration::asm::values(od, tab, a)))
+    Ok(configured(od.doc(), a, &super::configuration::asm::values(od, tab, a)).into_owned())
 }
 
 /// Solve the assembly in its default configuration.
@@ -313,7 +313,7 @@ fn describe(od: &mut OpenDoc, tab: TabId) -> Result<Value, OpError> {
     let r = solve(od, tab, &SolveOptions::default())?;
     let a = assembly(od, tab)?;
     // As the active configuration makes it: suppression, and a configured pattern's copies (live 2209).
-    let eff = sa::effective(a, &super::configuration::asm::values(od, tab, a));
+    let eff = configured(od.doc(), a, &super::configuration::asm::values(od, tab, a)).into_owned();
     let instances: Vec<Value> = eff
         .instances
         .iter()
@@ -982,7 +982,7 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     // Preview solve with the mate, as the dialog does, then commit with
     // those placements folded in.
-    let mut preview = sa::effective(&asm, &asm.configuration.defaults());
+    let mut preview = configured(od.doc(), &asm, &asm.configuration.defaults()).into_owned();
     match preview.mates.iter_mut().find(|x| x.id == id) {
         Some(slot) => *slot = m.clone(),
         None => preview.mates.push(m.clone()),
@@ -996,7 +996,7 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         opts.hold_values.extend(noshape_model::assembly::eval::new_mate_holds(&m, &units));
         // Two free parts: the one live keeps in place (the dialog's rule).
         if opts.hold.len() == 1 && m.mate_type != MateType::Width {
-            let current = od.evaluate_assembly(&sa::effective(&asm, &asm.configuration.defaults()), &SolveOptions::default());
+            let current = od.evaluate_assembly(&configured(od.doc(), &asm, &asm.configuration.defaults()), &SolveOptions::default());
             opts.hold = vec![noshape_model::assembly::eval::new_mate_stays(&current, &m, &units)];
         }
     }

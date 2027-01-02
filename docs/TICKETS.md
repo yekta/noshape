@@ -65,6 +65,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [x] (lands with this fix) P1 **PICK-LOST-WHEN-AN-EDIT-LEVELS-TWO-FACES (psui)** (side: ours; found while checking kept results, 01-01; in every release, without kept results too) When an edit made two faces level, so that they became one, the
   features after it that weren't computed again brought back the earlier run's list of face names, without the new "this face is now part of that one". A later pick on the face that went was missing until the document was reopened. A reused
   feature now only adds what it noted itself. Tests: `a_reused_feature_keeps_the_names_merged_before_it_as_they_are_now` (crates/model/tests/kernel_robustness.rs).
+## psui 01-02: counts as expressions (the user's bug reports of 01-01)
+
+- [x] (lands with this fix) P1 **PATTERN-COUNT-TAKES-NO-EXPRESSION (psui)** (side: ours; the user 01-01, no. 7; live hm0102-sk-patplace, -patdone, -patmid, -patvar) The count of a sketch's Linear and Circular pattern, a polygon's sides and an assembly pattern's Instance count took only a whole number through the ops, and the app
+  kept only the number an expression came to. They take an expression now (`#n`, `max(#n - 1, 1)`), keep it as typed and follow its variable. Copies a smaller value takes away come back with a larger one, with the dimensions, constraints and mates on them; in between nothing tells of them, as in live. What is no whole number in
+  range is refused and the field stays open. Pattern features took expressions before. Tests: crates/ops/tests/e2e.rs (`sketch_pattern_counts_…` x2, `copies_hidden_by_a_smaller_count_…`, `a_polygons_sides_…`, `an_assembly_patterns_counts_…`, `feature_pattern_counts_…`), the app's `a_patterns_count_label_takes_an_expression`, `a_pattern_count_takes_an_expression`.
+- [ ] P2 **GROWN-COPIES-SWAP-PICKS (psui)** (side: ours; found while building the above, 01-02) Copies that a variable adds get their ids in order, so in a sketch with two patterns that both grow, or one growing in both directions, a later feature's pick on an added copy can move to another copy when the variable changes again. Name them by pattern and place instead.
 
 ## psui 01-01: a document that grows, and its reopening (user)
 

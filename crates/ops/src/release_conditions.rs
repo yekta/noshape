@@ -72,10 +72,7 @@ pub fn condition_issues(session: &Session, items: &[ReleaseItem]) -> Vec<Vec<Iss
                 }
                 Some(TabContent::Assembly(asm)) => {
                     if on[ASSEMBLY_ERRORS] {
-                        let mut asm = asm.clone();
-                        if asm.has_configured() {
-                            asm.apply_configuration(&it.config);
-                        }
+                        let asm = noshape_model::assembly::eval::configured(&session.doc, asm, &it.config);
                         let result = noshape_model::assembly::eval::AssemblyEvaluator::new().evaluate(&session.doc, &asm, &Default::default(), None);
                         if result.has_errors() {
                             prevented(&mut v, "The Assembly instance list contains errors.");

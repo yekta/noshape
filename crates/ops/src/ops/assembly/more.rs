@@ -3,17 +3,20 @@
 
 use super::{assembly, asm_field, commit, describe, find_instance, find_mate, parse_connector, resolve_entity, configured_assembly, solve, target};
 use crate::error::OpError;
+use crate::ops::sketch_edit::count_text_value;
 use crate::ops::{doc_field, s};
 use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, assembly as sa};
 use noshape_model::assembly::analysis::{Checked, InstanceInterference, instance_interferences, matched_targets};
 use noshape_model::assembly::bom::{self, BomColumn, BomType};
 use noshape_model::assembly::eval::{AssemblyResult, SolveOptions};
-use noshape_model::assembly::{Assembly, InstanceId, InstancePattern, InstanceSource, LinearDirection, MateId, MirrorPlacement, PatternKind, ReplicateScope, ScopeEntity};
+use noshape_model::assembly::{Assembly, INSTANCE_COUNTS, InstanceId, InstancePattern, InstanceSource, LinearDirection, MateId, MirrorPlacement, PatternKind, ReplicateScope, ScopeEntity, TypedCounts};
 use noshape_model::configured_properties::{configured_value, properties_in};
 use noshape_model::document::{TabContent, TabId};
-use noshape_units::ExprValue;
+use noshape_model::sketch_pattern::count_text;
+use noshape_units::{ExprValue, Quantity, UnitPrefs};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 
 const SCOPES: [(&str, ReplicateScope); 6] = [
     ("faces_in_parts", ReplicateScope::FacesInParts),
@@ -174,10 +177,10 @@ pub fn ops() -> Vec<Op> {
                 opt("seeds", json!({ "type": "array", "items": { "type": "string" } }), "Instances to pattern (ids or names); replicate: the first is the matched mate's, the others follow it through their mates to it (a bolt and its washer); a part pattern uses the first."),
                 opt("direction", connector.clone(), "Linear: the direction; circular: the axis; mirror: the plane. A mate connector, as in assembly_mate (an edge, a face or {\"connector\": ...})."),
                 opt("distance", json!({ "type": ["string", "number"] }), "Linear: the spacing (default 25 mm); circular: the angle (default 360 deg)."),
-                opt("count", json!({ "type": "integer", "minimum": 1 }), "Instance count, the seed included (default 2)."),
+                opt("count", json!({ "type": ["integer", "string"], "minimum": 1 }), "Instance count, the seed included, 1 to 2500 (default 2): a number, or an expression in the variables of the assembly (\"#n\", \"max(#n - 1, 1)\"), which is kept and follows them."),
                 opt("opposite", json!({ "type": "boolean" }), "Opposite direction."),
                 opt("equal_spacing", json!({ "type": "boolean" }), "Linear: `distance` is the total; circular: spread over the angle (default true for circular)."),
-                opt("second", json!({ "type": ["object", "boolean"] }), "Linear: a second direction {\"direction\": connector, \"distance\", \"count\", \"opposite\", \"equal_spacing\", \"centered\"} (distance and count default as the first's); false removes it."),
+                opt("second", json!({ "type": ["object", "boolean"] }), "Linear: a second direction {\"direction\": connector, \"distance\", \"count\", \"opposite\", \"equal_spacing\", \"centered\"} (distance and count are given and default as the first's); false removes it."),
                 opt("third", json!({ "type": ["object", "boolean"] }), "Linear, with a second direction: a third, as `second`; false removes it."),
                 opt("centered", json!({ "type": "boolean" }), "Linear / circular: the seed in the middle, `count` instances (the seed included) each way."),
                 opt("handed", json!({ "type": "boolean" }), "Mirror: every seed's Mirror action Derived (shorthand for `strategy`)."),
@@ -315,9 +318,17 @@ pub(super) fn patterns_json(a: &Assembly) -> Vec<Value> {
                 "suppressed": p.suppressed,
             });
             // The spacing and count as assembly_pattern takes them.
+            for (d, [count, typed]) in [["count", "count_expression"], ["second_count", "second_count_expression"], ["third_count", "third_count_expression"]].into_iter().enumerate() {
+                if let Some(n) = p.counts()[d] {
+                    v[count] = json!(n);
+                }
+                if let Some(t) = p.typed.texts()[d] {
+                    v[typed] = json!(t.text);
+                }
+            }
             match &p.kind {
-                PatternKind::Linear { distance, count, .. } => (v["distance"], v["count"]) = (json!(distance.text), json!(count)),
-                PatternKind::Circular { angle, count, .. } => (v["distance"], v["count"]) = (json!(angle.text), json!(count)),
+                PatternKind::Linear { distance, .. } => v["distance"] = json!(distance.text),
+                PatternKind::Circular { angle, .. } => v["distance"] = json!(angle.text),
                 PatternKind::Mirror { .. } | PatternKind::PartPattern { .. } | PatternKind::Replicate { .. } => {}
             }
             if let PatternKind::Mirror { handed, derived, placement, .. } = &p.kind {
@@ -348,11 +359,11 @@ fn text_arg(a: &Args, key: &str) -> Result<Option<String>, OpError> {
     })
 }
 
-fn count_arg(v: Option<&Value>, key: &str) -> Result<Option<u32>, OpError> {
-    match v {
-        None | Some(Value::Null) => Ok(None),
-        Some(v) => v.as_f64().map(|n| Some(n.round().clamp(1.0, 2500.0) as u32)).ok_or_else(|| OpError::param(key, "Instance count must be a whole number")),
-    }
+/// A count given as a number or an expression: what it comes to, and the expression.
+fn count_arg(v: Option<&Value>, key: &str, units: &UnitPrefs, vars: &BTreeMap<String, Quantity>) -> Result<Option<(u32, Option<ExprValue>)>, OpError> {
+    let Some(v) = v.filter(|v| !v.is_null()) else { return Ok(None) };
+    let (n, text) = count_text_value(v, key, INSTANCE_COUNTS, units, vars)?;
+    Ok(Some((n as u32, count_text(&text))))
 }
 
 /// The Mirror strategy's Placement type column.
@@ -412,7 +423,11 @@ fn pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let keep = |o: bool| same_kind && o;
     let (d_dist, d_count) = sa::pattern_defaults(kind == "circular");
     let distance = ExprValue::new(text_arg(a, "distance")?.or(if same_kind { o_dist } else { None }).unwrap_or_else(|| d_dist.into()));
-    let count = count_arg(a.get("count"), "count")?.or(if same_kind { o_count } else { None }).unwrap_or_else(|| d_count.parse().unwrap_or(2));
+    let vars = noshape_model::assembly::eval::assembly_variables(od.doc(), &configured_assembly(od, tab)?);
+    let was = old.as_ref().filter(|_| same_kind).map(|p| p.typed.clone()).unwrap_or_default();
+    let d_count = || (d_count.parse().unwrap_or(2), None);
+    let (count, first) = count_arg(a.get("count"), "count", &units, &vars)?.or(if same_kind { o_count.map(|n| (n, was.first.clone())) } else { None }).unwrap_or_else(d_count);
+    let mut typed = TypedCounts { first, ..was };
     let opposite = a.get("opposite").and_then(Value::as_bool).unwrap_or(keep(o_opp));
     let equal = a.get("equal_spacing").and_then(Value::as_bool).or(if same_kind { o_equal } else { None }).unwrap_or(kind == "circular");
     let axis = direction.or(if same_kind { o_dir } else { None });
@@ -429,9 +444,12 @@ fn pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         "linear" => {
             // A further direction: given, removed (null), else as it was. Live 2204: its distance and count default as
             // the first direction's.
-            let further = |key: &str, was: Option<LinearDirection>| -> Result<Option<LinearDirection>, OpError> {
+            let further = |key: &str, was: Option<LinearDirection>, typed: &mut Option<ExprValue>| -> Result<Option<LinearDirection>, OpError> {
                 let o = match a.get(key) {
-                    Some(Value::Null | Value::Bool(false)) => return Ok(None),
+                    Some(Value::Null | Value::Bool(false)) => {
+                        *typed = None;
+                        return Ok(None);
+                    }
                     Some(Value::Object(o)) => o,
                     Some(_) => return Err(OpError::param(key, "a direction object, or false to remove it")),
                     None => return Ok(if same_kind { was } else { None }),
@@ -444,11 +462,12 @@ fn pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                     _ => d_dist.to_string(),
                 };
                 let flag = |k: &str| o.get(k).and_then(Value::as_bool).unwrap_or(false);
-                let count = count_arg(o.get("count"), &format!("{key}.count"))?.unwrap_or_else(|| d_count.parse().unwrap_or(2));
+                let (count, text) = count_arg(o.get("count"), &format!("{key}.count"), &units, &vars)?.unwrap_or_else(d_count);
+                *typed = text;
                 Ok(Some(LinearDirection { direction, distance: ExprValue::new(distance), count, opposite: flag("opposite"), equal_spacing: flag("equal_spacing"), centered: flag("centered") }))
             };
-            let second = further("second", o_second)?;
-            let third = further("third", o_third.map(|t| *t))?.map(Box::new);
+            let second = further("second", o_second, &mut typed.second)?;
+            let third = further("third", o_third.map(|t| *t), &mut typed.third)?.map(Box::new);
             if third.is_some() && second.is_none() {
                 return Err(OpError::param("third", "a third direction needs a second one"));
             }
@@ -546,7 +565,7 @@ fn pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     };
     let generated = old.as_ref().map(|p| p.generated.clone()).unwrap_or_default();
     let seeds = if kind == "part_pattern" { seeds[..1].to_vec() } else { seeds };
-    let pat = InstancePattern { id, name: name.clone(), kind: pk, seeds, generated, suppressed: old.as_ref().is_some_and(|p| p.suppressed) };
+    let pat = InstancePattern { id, name: name.clone(), kind: pk, seeds, generated, typed, suppressed: old.as_ref().is_some_and(|p| p.suppressed) };
     let targets = if matched { Some(matched_targets(&before, &asm, &pat, &units).map_err(|e| OpError::param("mate", &e))?) } else { None };
     let created = commit(od, tab, &sa::pattern_description(&name, editing), &before, |a| sa::commit_pattern(a, pat, targets))?;
     let mut v = describe(od, tab)?;

@@ -528,9 +528,11 @@ impl Session {
             h.description.get_or_insert_with(|| description.to_string());
             return Ok(self.seen);
         }
+        let mut tabs = tabs.to_vec();
+        tabs.extend(noshape_model::assembly::eval::follow_counts(&mut self.doc).into_iter().filter(|t| !tabs.contains(t)).collect::<Vec<_>>());
         self.without_drafted(|s| {
             let mut changes: Vec<(String, Option<Vec<u8>>)> = Vec::new();
-            for &t in tabs {
+            for &t in &tabs {
                 changes.push((Document::blob_name(t), s.doc.tab_blob(t)));
             }
             if settings {
@@ -612,6 +614,7 @@ impl Session {
     /// tab, as in Onshape; history restores it).
     pub fn commit_all_not_undoable(&mut self, description: &str) -> Result<MicroversionId> {
         self.ensure_unprotected()?;
+        noshape_model::assembly::eval::follow_counts(&mut self.doc);
         self.without_drafted(|s| {
             let changes = s.all_changes()?;
             s.write(changes, description, Undo::No)
@@ -703,6 +706,7 @@ impl Session {
     /// foldered) is not undoable, as in Onshape.
     pub fn commit_all(&mut self, description: &str) -> Result<MicroversionId> {
         self.ensure_unprotected()?;
+        noshape_model::assembly::eval::follow_counts(&mut self.doc);
         self.without_drafted(|s| {
             let changes = s.all_changes()?;
             s.write(changes, description, Undo::Yes)
