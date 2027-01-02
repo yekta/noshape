@@ -169,6 +169,7 @@ impl CompanySettingsView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.go_to(s, cx)))
         });
         v_flex()
+            .shares_rows()
             .w(px(NAV_W))
             .h_full()
             .flex_none()
@@ -203,6 +204,7 @@ impl Render for CompanySettingsView {
                 h_flex().flex_1().min_h_0().items_start().map(noshape_ui::page_room).child(self.render_nav(cx)).child(
                     div()
                         .id("company-content")
+                        .shares_rows()
                         .debug_selector(|| "company-page".into())
                         .flex_1()
                         .min_w_0()

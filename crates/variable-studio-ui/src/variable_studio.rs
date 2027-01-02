@@ -1073,10 +1073,11 @@ impl VariableStudioView {
                     .border_color(noshape_ui::role::border_subtle())
                     .rounded(noshape_ui::corner(5.25))
                     .map(noshape_ui::page_popover)
-                    .on_mouse_down_out(cx.listener(|this, ev: &MouseDownEvent, _, cx| {
+                    .on_mouse_down_out(cx.listener(|this, ev: &MouseDownEvent, window, cx| {
                         if this.help_bounds.get().contains(&ev.position) {
                             return;
                         }
+                        window.press_only_drawn();
                         this.help_open = false;
                         cx.notify();
                     }))
@@ -1650,6 +1651,7 @@ impl VariableStudioView {
             .when(in_panel, |d| d.w_full())
             .child(
                 h_flex()
+                    .shares_rows()
                     .h(noshape_ui::md(35.))
                     .px(noshape_ui::spaced(6.))
                     .bg(noshape_ui::role::surface_table_head())
@@ -1958,7 +1960,7 @@ impl VariableStudioView {
                             .relative()
                             .map(crate::ui::graphics_share)
                             .h_full()
-                            .child(v_flex().id("vars").debug_selector(|| "vs-rows".into()).flex_1().min_h_0().pt(noshape_ui::spaced(5.)).items_center().overflow_y_scroll().child(insert).child(div().h(noshape_ui::spaced(2.))).children(inserted).child(table))
+                            .child(v_flex().id("vars").debug_selector(|| "vs-rows".into()).flex_1().min_h_0().pt(noshape_ui::spaced(5.)).items_center().overflow_y_scroll().child(div().shares_rows().pb(noshape_ui::spaced(2.)).child(insert)).children(inserted).child(table))
                             .child(footer)
                             .when(panel.is_some(), |d| d.child(crate::ui::right_splitter_outside()))
                             .child(div().debug_selector(|| "vs-config-tab".into()).absolute().right_0().top_0().bottom_0().flex().items_center().child(tab))

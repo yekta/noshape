@@ -651,8 +651,8 @@ pub fn toolbar_middle<E: Styled>(place: E) -> E {
 }
 
 /// A small dialog over the graphics area.
-pub fn page_dialog<E: Styled>(frame: E) -> E {
-    if floating() { form_edge(frame) } else { frame }
+pub fn page_dialog<E: Styled + InteractiveElement>(frame: E) -> E {
+    if floating() { form_edge(frame) } else { frame.shares_rows() }
 }
 
 /// A bar over the middle of the graphics area, `width` wide in Classic; `marked` while it says something to notice.
@@ -671,7 +671,7 @@ pub fn bar_side(own: f32) -> Pixels {
 }
 
 /// A small card beside the feature list whose settings Classic sets flush with its edge, at a height of its own. Its last line leaves the room below.
-pub fn page_flyout<E: Styled>(card: E) -> E {
+pub fn page_flyout<E: Styled + InteractiveElement>(card: E) -> E {
     let card = form_edge(card);
     if floating() { card.h_auto() } else { card }
 }

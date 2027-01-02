@@ -24,7 +24,7 @@ use std::rc::Rc;
 use gpui::{
     AnyElement, App, Bounds, CursorStyle, DispatchPhase, Element, ElementId, Entity,
     GlobalElementId, Hitbox, HitboxBehavior, IntoElement, LayoutId, MouseButton, MouseDownEvent,
-    MouseUpEvent, Pixels, Position, Style, Window, px,
+    MouseUpEvent, Pixels, Position, Style, Window, point, px,
 };
 
 use super::{kind::InputModeKind, state::InputBaseState};
@@ -37,6 +37,8 @@ struct Claim {
     press: Rc<dyn Fn(&MouseDownEvent, &mut Window, &mut App)>,
     /// The right button's release (the input's context menu opens on it).
     release: Rc<dyn Fn(&MouseUpEvent, &mut Window, &mut App)>,
+    /// Ends the selecting a press began: a drag then selects nothing.
+    keep: Rc<dyn Fn(&mut App)>,
     /// The input has the focus.
     focused: Rc<dyn Fn(&Window, &App) -> bool>,
 }
@@ -59,7 +61,9 @@ fn push_frame(bounds: Bounds<Pixels>) {
 fn pop_frame(window: &mut Window) -> Option<(Hitbox, Claim)> {
     let frame = FRAMES.with(|frames| frames.borrow_mut().pop())?;
     let claim = frame.claim?;
-    Some((window.insert_hitbox(frame.bounds, HitboxBehavior::Normal), claim))
+    let hitbox = window.insert_hitbox(frame.bounds, HitboxBehavior::Normal);
+    window.last_hitbox_takes_row();
+    Some((hitbox, claim))
 }
 
 /// The I-beam over the frame and its presses outside the text element.
@@ -82,7 +86,16 @@ fn paint_frame(hit: &(Hitbox, Claim), window: &mut Window) {
         // Only the frame's own content ran before (bubbling goes inside
         // out): the kit frame focusing its own handle, a control on it. The
         // press is the input's: it takes the focus back and places the caret.
-        (claim.press)(event, window, cx);
+        if hitbox.bounds.contains(&event.position) {
+            (claim.press)(event, window, cx);
+        } else {
+            // In the space the field shares with the rows around it: the caret goes to its text, on the line nearest to
+            // the pointer, and a drag from there selects nothing.
+            let y = event.position.y.clamp(claim.inner.top(), (claim.inner.bottom() - px(1.)).max(claim.inner.top()));
+            let on_line = MouseDownEvent { position: point(event.position.x, y), ..event.clone() };
+            (claim.press)(&on_line, window, cx);
+            (claim.keep)(cx);
+        }
         // As the text element's own press does: the frame and the views
         // around it (which focus their own handles on a press) keep off.
         window.prevent_default();
@@ -160,6 +173,8 @@ impl<M: InputModeKind> Element for FrameHitArea<M> {
             state.update(cx, |state, cx| state.on_mouse_up(event, window, cx));
         });
         let state = self.state.clone();
+        let keep: Rc<dyn Fn(&mut App)> = Rc::new(move |cx| state.update(cx, |state, _| state.selecting = false));
+        let state = self.state.clone();
         let focused: Rc<dyn Fn(&Window, &App) -> bool> = Rc::new(move |window, cx| state.read(cx).focus_handle.is_focused(window));
         FRAMES.with(|frames| {
             // Every frame around the text element: an app's box and the kit's
@@ -167,7 +182,7 @@ impl<M: InputModeKind> Element for FrameHitArea<M> {
             // press in its padding (focusing the frame, not the input) before
             // an outer frame's handler runs; its own claim takes it back.
             for frame in frames.borrow_mut().iter_mut().filter(|f| f.bounds.contains(&bounds.origin)) {
-                frame.claim = Some(Claim { inner: bounds, press: press.clone(), release: release.clone(), focused: focused.clone() });
+                frame.claim = Some(Claim { inner: bounds, press: press.clone(), release: release.clone(), keep: keep.clone(), focused: focused.clone() });
             }
         });
     }
