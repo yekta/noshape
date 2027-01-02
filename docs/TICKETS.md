@@ -6,6 +6,11 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 01-02: small made-up assemblies against hand values
 
+- [ ] P1 **MERGE-DROPS-PART-DATA-OF-THE-BRANCH (owner: the lead says)** (side: ours, played in the CLI, the app merges with the same function; qa 01-02, main 651ae05e9b, already so in 0.4.67; live asked, MP1 to MP3 in REQUESTS) Merge branch B1 into Main ("Merge changes from both") after both changed
+  part data in one Part Studio: everything B1 changed there is lost without a word, also when it was another part. Example: Main gives Base a material, B1 renames Cube to Dice: after the merge Cube is still "Cube". Names, colours, materials, part numbers and descriptions alike:
+  56 of 90 pairs of edits lose something, and all 34 others, where at most one side touched part data, are right. The Merge says only "Merged B1 into Main."; "Revert to before this merge" and B1 itself still have the data. Cause: `merge_part_studio_with` (crates/model-core/src/merge.rs) takes
+  `part_properties` whole, and only if Main's is unchanged; `property_tables`, `annotations` and `default_tolerances` the same (read in the code, not played). Assemblies merge item by item there (`merge_json`) and are right. Expected, as for features: both sides' changes stay, and where
+  both changed the same property of the same part the branch's wins. Repeat: `/root/qa-scratch/asm/merge2.py <program>` (45 s; BAD lines name both edits and what is missing); `merge1.py` for features and assemblies.
 - [ ] P2 **RELEASE-CALLS-A-RENAMED-PART-PART-1 (psui)** (side: ours, Classic and New, app and CLI; not new: 0.4.91 and 0.4.120 the same; qa 01-02, by mouse on 651ae05e9b) A Part Studio whose parts are renamed Plate, Block and Peg: Release… on the tab's menu lists
   "Part 1", "Part 2" and "Part 3", and so does a release of the assembly. Released that way, the wrong name stays in the release, and the next one says "Only its properties have changed since its last revision." Release… on the part's own row shows the right name.
   In the CLI `release_create` takes only the old names (`part_numbers: {"Plate": …}` answers "no item `Plate`"). Cause: `release::studio_parts` takes the names straight from the regenerated bodies, before the document's own names are put on them; the BOM is right.
