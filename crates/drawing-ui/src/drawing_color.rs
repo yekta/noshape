@@ -82,7 +82,7 @@ pub(crate) fn colour_number(sign: &'static str, input: &Entity<InputState>, widt
 }
 
 fn rgba(c: [u8; 3]) -> Hsla {
-    gpui_kit::rgb(rgb_hex(c)).into()
+    gpui_kit::rgb_static(rgb_hex(c)).into()
 }
 
 pub(crate) fn rgb_hex(c: [u8; 3]) -> u32 {
@@ -238,7 +238,7 @@ impl DrawingEditor {
                         }
                         let name = |name: &'static str| div().text_size(noshape_ui::text_step(12.)).child(name);
                         row.child(name("Hex"))
-                            .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(2.))))
+                            .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::drawing_field_ink()).pl(noshape_ui::spaced(2.))))
                             .children(["R", "G", "B"].into_iter().zip(&d.rgb).flat_map(|(sign, input)| [name(sign), div().w(noshape_ui::text_width(40.)).child(Input::new(input).xsmall())]))
                     }),
             );

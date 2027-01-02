@@ -38,8 +38,6 @@ fn panel_versions(cx: &mut TestAppContext, name: &str, edits: usize, versions: [
 /// [`panel_versions`] as the panel, or as the documents page's Versions and history page (`page`).
 fn history_view(cx: &mut TestAppContext, name: &str, edits: usize, versions: [&str; 2], page: bool) -> (AnyWindowHandle, Entity<HistoryPanel>, Entity<DocModel>) {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-history-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("versions.noshape");
@@ -546,6 +544,26 @@ fn the_compare_panel_has_one_edge(cx: &mut TestAppContext) {
     let field = noshape_ui::t().size.control;
     let left = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).filter(|b| b.top() > row.bottom() && (b.size.height - px(field)).abs() < px(0.5) && b.right() < row.center().x).map(|b| b.left()).min().expect("the base's fields");
     assert!((left - row.left()).abs() < px(1.), "the first field at {left:?}, the row {row:?}");
+    cx.update(|cx| crate::compare_mode::stop(&doc, cx));
+}
+
+/// No line runs through the units under the compared names.
+#[gpui::test]
+fn the_compared_units_stand_over_the_heads_line(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_compared_units_stand_over_the_heads_line", crate::theme::set_dark) {
+        return;
+    }
+    let (window, doc, _, _) = compare_panel(cx, "cmp-units");
+    draw(cx, window);
+    let (scale, quads, inks) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let units: Vec<_> = inks.iter().filter(|(text, ..)| text.starts_with("(millimeter")).map(|(_, bounds, _)| *bounds).collect();
+    assert_eq!(units.len(), 2, "the units of both sides");
+    let features = inks.iter().find(|(text, ..)| *text == "Features").expect("the list's head").1;
+    for units in units {
+        // A border at the foot of a box, or a line of its own.
+        let line = quads.iter().map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.border_widths.bottom.0 / scale)).filter(|(b, foot)| (*foot > 0. || b.size.height <= px(1.)) && b.size.width > px(300.)).map(|(b, foot)| b.bottom() - px(foot)).filter(|y| *y > units.top() && *y < features.top()).min_by(|a, b| a.partial_cmp(b).unwrap()).expect("the line under the head");
+        assert!(units.bottom() <= line, "the units {units:?}, the line {line:?}");
+    }
     cx.update(|cx| crate::compare_mode::stop(&doc, cx));
 }
 

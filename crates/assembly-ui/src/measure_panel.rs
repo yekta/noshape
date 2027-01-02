@@ -168,7 +168,7 @@ fn unit_names(units: &UnitPrefs) -> (String, String) {
 #[allow(clippy::too_many_arguments)]
 pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, doc_units: UnitPrefs, set: Set, remove: Remove, close: Close, cx: &App) -> Stateful<Div> {
     let units = settings.units(&doc_units);
-    let plain = |cx: &App| ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::role::row_hover().into()).active(noshape_ui::role::state_selected().into()).shadow(false);
+    let plain = |cx: &App| ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::button_pointed(noshape_ui::role::row_hover())).active(noshape_ui::button_pointed(noshape_ui::role::state_selected())).shadow(false);
     // Live (part-studio/82, at 1×): the select over the rest of the row, 14 px black text and a 7 px `#777` ▼ 7 px
     // in from the end of its `#d7d7d7` underline (5 px from the panel's edge).
     let select = |id: &'static str, value: String, items: Vec<(String, MeasureSettings)>, cx: &App| {
@@ -263,7 +263,6 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .child(crate::ui::panel_probe("asm-measure"))
         .child(noshape_ui::cover())
         .w(noshape_ui::measure_width())
-        .bg(noshape_ui::role::form_fill())
         .map(noshape_ui::form_edge)
         .text_color(noshape_ui::role::text_primary())
         .child(

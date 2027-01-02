@@ -469,7 +469,7 @@ impl AssemblyView {
             .child("Add column")
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., ink))
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
-                if crate::os_menu::click_closed_menu(e, cx) {
+                if crate::os_menu::click_closed_menu(e, window, cx) {
                     return;
                 }
                 let b = add_bounds.get();

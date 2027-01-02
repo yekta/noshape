@@ -166,6 +166,30 @@ fn a_sketch_line_reads_on_a_light_part_a_dark_part_and_beside_them(cx: &mut Test
 }
 
 #[gpui::test]
+fn a_datum_reads_on_a_light_part_and_on_a_dark_one(cx: &mut TestAppContext) {
+    if !in_theme("a_datum_reads_on_a_light_part_and_on_a_dark_one") {
+        return;
+    }
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = a_line_across_an_edge(cx, "new-look-datum-ink");
+    cx.update_window(m.window, |_, _, cx| {
+        m.view.update(cx, |v, cx| {
+            let kind = noshape_model::annotations::AnnotationKind::Datum { letter: "A".into() };
+            let face = Reference::FeaturePlane(noshape_model::reference::FeatureId(1));
+            let a = noshape_model::annotations::Annotation { id: 1, kind, face, at: [0.02, 0.02, 0.], normal: [0., 0., 1.], up: [0., 1., 0.], offset: None };
+            v.edit_config("Datum", cx, |ps| ps.annotations.push(a));
+        })
+    })
+    .unwrap();
+    for (colour, part) in [(LIGHT_PART, Color::rgb(0xd0d0d0)), (DARK_PART, Color::rgb(0x303030))] {
+        paint(cx, &m, colour);
+        let drawn: Vec<Color> = cx.update(|cx| m.view.read(cx).annotation_fills(cx)).iter().map(|f| Color::rgb(f.color[..3].iter().fold(0, |c, v| c << 8 | (v * 255.).round() as u32))).collect();
+        assert_eq!(drawn.len(), 1);
+        assert!(drawn[0].contrast(part) >= 4.5, "{:?} on {part:?}", drawn[0]);
+    }
+}
+
+#[gpui::test]
 fn a_value_keeps_its_ink_while_the_view_turns(cx: &mut TestAppContext) {
     if !in_theme("a_value_keeps_its_ink_while_the_view_turns") {
         return;
@@ -1670,6 +1694,18 @@ fn measures_lists_end_together_with_their_arrows(cx: &mut TestAppContext) {
     }
 }
 
+/// Measure's lists light up under the pointer, like every other field.
+#[gpui::test]
+fn measures_lists_answer_the_pointer(cx: &mut TestAppContext) {
+    if !in_theme("measures_lists_answer_the_pointer") {
+        return;
+    }
+    let (m, _) = super::hover_matrix::measure_open_at_mid(cx, "new-look-measure-pointed");
+    let mut vcx = VisualTestContext::from_window(m.window, cx);
+    let lists = ["measure-type-value", "measure-length-unit-value", "measure-angle-unit-value"];
+    noshape_ui_test_support::assert_answers_the_pointer(&mut vcx, &lists, gpui_kit::point(px(300.), px(400.)), |cx| draw(cx, m.window));
+}
+
 /// The names of the Configurations box begin under its title, its split button ends where the fields do. A switch
 /// there ends its row, all of them in one line at the fields' end, and its whole row
 /// takes the click (user 12-30: each stood right after its name).
@@ -1850,6 +1886,54 @@ fn select_items_to_insert_names_its_box_and_hide_show_has_its_title(cx: &mut Tes
     draw(cx, window);
     let panel = VisualTestContext::from_window(window, cx).debug_bounds("hs-panel").expect("Hide/show context instances");
     assert_eq!(panel.size.width, px(noshape_ui::card_width(0.)), "its title needs a feature dialog's width");
+}
+
+/// A dialog's title too long for one line beside its buttons goes on in a second one, in every language.
+#[gpui::test]
+fn the_dialogs_long_titles_are_whole_in_every_language(cx: &mut TestAppContext) {
+    if !in_theme("the_dialogs_long_titles_are_whole_in_every_language") {
+        return;
+    }
+    fn in_an_assembly(v: &mut PartStudioView, cx: &mut gpui_kit::Context<PartStudioView>) {
+        let context = noshape_app_core::assembly_context::AssemblyContext {
+            assembly: v.tab,
+            assembly_name: "Assembly 1".into(),
+            part: None,
+            occurrences: Vec::new(),
+            insert_at: Some(Default::default()),
+            camera: None,
+            context: None,
+            other: None,
+        };
+        v.set_assembly_context(Some(context), cx);
+    }
+    let dialogs: [(&str, OpenDialog); 4] = [
+        ("Mass and section properties", |v, _, cx| v.open_mass(cx)),
+        ("Add custom tables", |v, w, cx| {
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::CustomTables);
+            v.open_add_tables(w, cx);
+        }),
+        ("Select items to insert", |v, _, cx| {
+            in_an_assembly(v, cx);
+            v.open_insert_go(cx);
+        }),
+        ("Hide/show context instances", |v, _, cx| {
+            in_an_assembly(v, cx);
+            v.ui.in_context.as_mut().unwrap().hide_show_open = true;
+        }),
+    ];
+    for (k, (title, open)) in dialogs.into_iter().enumerate() {
+        let (window, view, _, _) = block_part(cx, &format!("new-look-long-titles-{k}"));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (open(v, w, cx), cx.notify()))).unwrap();
+        draw(cx, window);
+        noshape_ui_test_support::assert_title_whole(&mut VisualTestContext::from_window(window, cx), title, &crate::i18n::LANGUAGES, |vcx, code| {
+            crate::i18n::set_current(code);
+            vcx.update(|w, cx| (w.refresh(), w.draw(cx).clear(cx)));
+            vcx.run_until_parked();
+        });
+        crate::i18n::set_current("en");
+        close_windows(cx);
+    }
 }
 
 /// Its list of criteria is a box like the Selection field under it; the help stands under the cross.

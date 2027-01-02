@@ -39,8 +39,8 @@ pub fn drawing_bar_more(height: f32) -> f32 {
 
 /// The dialog's name in its header.
 pub fn drawing_title(name: impl IntoElement) -> Div {
-    let name = div().flex_1().child(name);
-    if floating() { name.truncate() } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
+    let name = crate::form_title(div()).child(name);
+    if floating() { name } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
 }
 
 /// A drawing's dialog, `width` px where its settings have `own` px beside and under them: what the look adds makes it larger.
@@ -68,6 +68,12 @@ fn accept_cell(cell: Stateful<Div>, blocked: bool, fill: Color) -> Stateful<Div>
 
 pub fn drawing_cancel(cell: Stateful<Div>) -> Stateful<Div> {
     if floating() { cancel_box(cell, false) } else { sign_cell(cell) }
+}
+
+/// From the left of a drawing dialog's ✓ to the dialog's right side.
+pub fn drawing_signs() -> f32 {
+    let form = &t().form;
+    if floating() { form.header.right + form.header.gap + 2. * form.action.size } else { 56. }
 }
 
 fn sign_cell(cell: Stateful<Div>) -> Stateful<Div> {

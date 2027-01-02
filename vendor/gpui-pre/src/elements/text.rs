@@ -862,7 +862,7 @@ impl TextLayout {
 
     fn paint(&self, text: &str, window: &mut Window, cx: &mut App) {
         #[cfg(any(test, feature = "test-support"))]
-        if let Some((bounds, size)) = self.0.borrow().as_ref().and_then(|t| Some((t.bounds?, t.size?))) {
+        if let Some((bounds, size, cut)) = self.0.borrow().as_ref().and_then(|t| Some((t.bounds?, t.size?, t.lines.iter().any(|l| l.text.contains('…'))))) {
             // Where its letters stand, not the box that was laid out for them, which may be as wide as a card.
             let width = size.width.min(bounds.size.width);
             let before = match window.text_style().text_align {
@@ -872,6 +872,9 @@ impl TextLayout {
             };
             let letters = Bounds::new(crate::point(bounds.left() + before, bounds.top()), Size { width, height: bounds.size.height });
             window.note_text(text, letters);
+            if cut && !text.contains('…') {
+                window.note_cut(text, bounds);
+            }
         }
         self.paint_lines(TextPaintPass::All, window, cx)
             .with_context(|| format!("failed to paint {text}"))

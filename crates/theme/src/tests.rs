@@ -133,6 +133,7 @@ fn greyed_labels_can_be_read() {
 /// `classic.txt` holds what v0.4.111 drew for every colour of a screen: role, light, dark (`#rrggbbaa`). A role that is
 /// new, or drawn by another screen from now on, gets the colour that screen had in v0.4.111, on both sides: a typed-in
 /// `rgb(..)` went through `[bridge-hex]` in dark, an `rgb_static(..)` did not.
+/// Dark has its own for the texts that were black on dark grey or white on a light fill (`themes_can_be_read` holds them).
 #[test]
 fn classic_draws_v0_4_111s_colours() {
     let (light, dark) = (parse::colors("classic-light"), parse::colors("classic-dark"));

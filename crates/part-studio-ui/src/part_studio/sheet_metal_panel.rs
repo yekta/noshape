@@ -1099,7 +1099,7 @@ impl PartStudioView {
                 .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(-noshape_ui::hairline()).left(-noshape_ui::hairline()).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))))
                 .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::menu_arrow("ui-select-caret", 7., noshape_ui::role::text_primary())))
         };
-        let lists_open: Vec<[bool; 2]> = (0..joints.len()).map(|i| ["sm-joint-type", "sm-joint-style"].map(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), cx))).collect();
+        let lists_open: Vec<[bool; 2]> = (0..joints.len()).map(|i| ["sm-joint-type", "sm-joint-style"].map(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), window, cx))).collect();
         let joint_head = h_flex()
             .border_l_1()
             .border_color(grid)
@@ -1197,7 +1197,7 @@ impl PartStudioView {
         .filter(|_| self.ui.sm_joint_open.is_none());
         // A joint's Type or Style list open lights its rip (live workflows-1123 03 s23): noticed here, as the lists open
         // and close, and the 3D scene lit after this frame.
-        let open = (0..joints.len()).find(|i| ["sm-joint-type", "sm-joint-style"].iter().any(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), cx)));
+        let open = (0..joints.len()).find(|i| ["sm-joint-type", "sm-joint-style"].iter().any(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), window, cx)));
         if open != self.ui.sm_joint_open {
             self.ui.sm_joint_open = open;
             cx.defer_in(window, |this, _, cx| this.refresh_scene(false, cx));

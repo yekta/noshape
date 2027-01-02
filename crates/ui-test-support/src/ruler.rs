@@ -255,6 +255,43 @@ fn drawn_in(text: &str, face: &[u8]) -> f32 {
     text.chars().map(wide).sum::<f32>() / (0.6 * text.chars().count().max(1) as f32)
 }
 
+/// How wide each letter of a font of the app is, `size` px high.
+fn letters(font: &'static [u8], size: f32) -> impl Fn(char) -> f32 {
+    let face = ttf_parser::Face::parse(font, 0).expect("the app's font");
+    move |c| face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)).map_or(size, |w| f32::from(w) / f32::from(face.units_per_em()) * size)
+}
+
+/// How wide `text` is in the app's letters, `size` high; a test's own text has letters of one width.
+pub fn width_as_drawn(text: &str, size: Pixels) -> Pixels {
+    px(text.chars().map(letters(include_bytes!("../../app/assets/fonts/DMSans-Regular.ttf"), size.into())).sum())
+}
+
+/// How many lines `text` takes in the bold letters of a dialog's title, `size` px high, in a box `width` px wide, broken where GPUI
+/// breaks a text; None where a word alone is wider.
+pub(crate) fn lines_as_drawn(text: &str, size: f32, width: f32) -> Option<usize> {
+    let wide = letters(include_bytes!("../../app/assets/fonts/DMSans-SemiBold.ttf"), size);
+    let stays = |c: char| c.is_ascii_alphanumeric() || ('\u{c0}'..='\u{24f}').contains(&c) || " -_.'’,:;!)…".contains(c);
+    let (mut words, mut before) = (Vec::new(), ' ');
+    for c in text.chars() {
+        if words.is_empty() || !stays(c) || (before == ' ' && c != ' ') {
+            words.push(0.);
+        }
+        *words.last_mut()? += wide(c);
+        before = c;
+    }
+    let (mut lines, mut line) = (1, 0.);
+    for word in words {
+        if word > width {
+            return None;
+        }
+        if line + word > width {
+            (lines, line) = (lines + 1, 0.);
+        }
+        line += word;
+    }
+    Some(lines)
+}
+
 /// A tick or a sign with the main button's fill is narrower.
 const MAIN_WIDTH: f32 = 40.;
 
@@ -944,7 +981,9 @@ impl Ruler {
         }
         let [side, bare] = self.typed;
         if !cx.update(|cx| cx.has_global::<TextBoxLook>()) {
-            cx.update(|cx| cx.set_global(TextBoxLook { side, bare }));
+            cx.update(|cx| {
+                cx.set_global(TextBoxLook { side, bare });
+            });
             cx.update_window(window, |_, w, _| w.refresh()).unwrap();
             cx.run_until_parked();
         }
@@ -1062,9 +1101,10 @@ impl Ruler {
             if near == "placed-tooltip~0" {
                 continue;
             }
-            // Text that wraps has a free height (docs/DESIGN.md); a note of one line is an item.
+            // Text that wraps has a free height (docs/DESIGN.md); a note of one line is an item, a message of one line stands around one.
             let [.., (one_line, rounded), _] = self.steps;
-            if near.starts_with("note-box-") && near.ends_with("~0") && height > one_line + 1. && is(radius, rounded) {
+            let wraps = |id: &str, corner: f32| near.starts_with(id) && near.ends_with("~0") && height > one_line + 1. && is(radius, corner);
+            if wraps("note-box-", rounded) || wraps("toast-", rounded + self.room) {
                 continue;
             }
             // The toolbar stands around its buttons, whose corner is one of the five sizes'.

@@ -538,7 +538,7 @@ impl VariableStudioView {
         let fh = self.cell_focus_handle(&key, cx);
         let selected = self.cell_selected.as_deref() == Some(key.as_str()) && fh.is_focused(window);
         let (k1, k2, k3) = (key.clone(), key.clone(), key);
-        cell_div(col)
+        noshape_ui::answering(cell_div(col), selected)
             .id(id)
             .px(noshape_ui::field_side(7.))
             .track_focus(&fh)
@@ -1001,7 +1001,7 @@ impl VariableStudioView {
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
-                    .map(noshape_ui::pane_button)
+                    .map(noshape_ui::pane_press)
                     .child(h_flex().gap(noshape_ui::check_gap(4.)).child(check).child(div().text_size(noshape_ui::text_step(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
                     .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(noshape_ui::greyed(0.5)))
@@ -1036,7 +1036,7 @@ impl VariableStudioView {
                     .when(!self.help_open, |b| b.border_l_0())
                     .bg(noshape_ui::role::surface_panel())
                     .border_color(if self.help_open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
-                    .map(noshape_ui::pane_button)
+                    .map(noshape_ui::pane_press)
                     // ▴: the popover opens upward (live document/12, 42).
                     .child(h_flex().gap(noshape_ui::between(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., noshape_ui::role::text_primary())))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1392,6 +1392,7 @@ impl VariableStudioView {
                         })
                         // Live2 vs-drag.png: a value that fails sits on live's invalid-field pink, its text unchanged.
                         .when(error.is_some(), |d| d.bg(noshape_ui::role::field_wrong_cell()))
+                        .map(|d| noshape_ui::answering(d, selected))
                         // (Its tooltip centred over the cell, on the column header: live vs-fs-feel-1117 v2-06, qa
                         // VSFEEL; not at the pointer), kept on a click (live vsm-1 v10).
                         .map(|d| crate::ui::with_tip_kept_on_click(d, tip, crate::ui::TipSide::Above))
@@ -1828,7 +1829,7 @@ impl VariableStudioView {
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsRowDrag>, _, cx| {
                     let (Some(clip), Some(n)) = (this.rows_clip.get(), this.studio(cx).map(|s| s.variables.len())) else { return };
                     // Outside the table no drop line, and a release there does nothing (live vs-rowdrag-1122).
-                    if !e.bounds.contains(&e.event.position) {
+                    if !e.over() {
                         if this.row_drop.take().is_some() {
                             cx.notify();
                         }

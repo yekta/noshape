@@ -34,7 +34,7 @@ pub fn appearance_swatch(cell: Stateful<Div>, hex: u32, taken: Option<impl IntoE
     let a = a();
     let side = swatch_room(18., 1);
     let ring = if floating() { 2. } else { 1. };
-    let fill = div().size(px(side - 2. * ring)).flex().items_center().justify_center().bg(paint(swatch_colour(hex))).rounded((px(a.swatch_radius - ring)).max(px(0.)));
+    let fill = div().size(px(side - 2. * ring)).flex().items_center().justify_center().bg(paint(Color::rgb(hex))).rounded((px(a.swatch_radius - ring)).max(px(0.)));
     let cell = cell.size(px(side)).p(px(ring)).bg(paint(a.frame));
     let line = paint(t().text.primary);
     let cell = if floating() { cell.rounded(px(a.swatch_radius)).hover(move |d| d.bg(line)) } else { cell };
@@ -46,14 +46,8 @@ pub fn swatch_check(hex: u32, own: impl Into<Hsla>) -> Hsla {
     if !floating() {
         return own.into();
     }
-    let (white, black, on) = (Color::rgb(0xffffff), Color::rgb(0), swatch_colour(hex));
+    let (white, black, on) = (Color::rgb(0xffffff), Color::rgb(0), Color::rgb(hex));
     paint(if on.contrast(white) >= on.contrast(black) { white } else { black })
-}
-
-/// The colour the part gets. Classic dark shows some in a colour of its own, as it always has.
-pub(crate) fn swatch_colour(hex: u32) -> Color {
-    let map = if floating() { &[][..] } else { &t().bridge_hex.0[..] };
-    Color::rgb(map.binary_search_by_key(&hex, |m| m.0).map_or(hex, |i| map[i].1))
 }
 
 fn glow() -> gpui_kit::BoxShadow {

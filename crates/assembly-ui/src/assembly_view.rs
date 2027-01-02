@@ -5688,7 +5688,7 @@ impl AssemblyView {
                 })
                 .into_any_element();
         }
-        let row = if crate::os_menu::is_open(cx) {
+        let row = if self.ui.menu_here {
             row
         } else if is_top && error.as_ref().is_none_or(|e| e.is_empty()) {
             let v = cx.entity();
@@ -5704,7 +5704,7 @@ impl AssemblyView {
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<behaviors::InstanceDrag>, _, cx| {
                 // Live asm-feel3-1118: the line moves from the gap above the row to the one below at the row's middle
                 // (hm1224-asm-treedrag s11: on it, below).
-                let at = e.bounds.contains(&e.event.position).then(|| (top, e.event.position.y >= e.bounds.center().y));
+                let at = e.over().then(|| (top, e.event.position.y >= e.bounds.center().y));
                 if at.is_some() && this.ui.list_drop != at {
                     this.ui.list_drop = at;
                     cx.notify();
@@ -5945,7 +5945,7 @@ impl AssemblyView {
             // No row tooltip while a context menu is open (it would cover the menu).
             // A mate's, in error too: its flyout under its tooltip's first line (live2 asm-feel (1), errors-1118 tips);
             // another row's: its tip in the flyout's bar.
-            .map(|d| match (tip.filter(|_| !crate::os_menu::is_open(cx)), flyout) {
+            .map(|d| match (tip.filter(|_| !self.ui.menu_here), flyout) {
                 (Some(m), Some((head, rows))) => crate::assembly_flyout::with_mate_flyout(d, head, rows, m),
                 // (A group's or relation's: the same grey-blue bar right of the list, live2 asm-dialogs-1119 gok.)
                 (Some(m), None) => crate::assembly_flyout::with_row_tip(d, m),
@@ -6784,7 +6784,7 @@ impl AssemblyView {
                     .text_size(noshape_ui::text_step(13.))
                     .font_weight(noshape_ui::medium())
                     .map(noshape_ui::own_header)
-                    .child(noshape_ui::form_title(div()).truncate().child(title.to_string()))
+                    .child(noshape_ui::cut_title(div()).child(title.to_string()))
                     // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
                     // itself carries .58, so .86 here.
                     .child(Button::new(id).debug_selector(move || id.into()).ghost().child(crate::ui::glyph("close", 21., noshape_ui::role::text_primary())).map(|b| crate::ui_script::mark(b, || "button:close".into())).opacity(noshape_ui::whole(0.86)).p_0().rounded(noshape_ui::corner(0.)).map(|b| noshape_ui::header_end(noshape_ui::icon_square(b, 28., 28.))).on_click(close)),
@@ -7376,7 +7376,7 @@ impl AssemblyView {
         // Inserted / Undo footer.
         if self.picking_replacement() {
             return noshape_ui::form_header()
-                        .child(noshape_ui::form_title(div()).truncate().child("Select replacement component"))
+                        .child(noshape_ui::cut_title(div()).child("Select replacement component"))
                         .child(
                             div()
                                 .id("rep-picker-close")
@@ -7396,7 +7396,7 @@ impl AssemblyView {
         let inserted = self.inserted_count(cx);
         // Header: title, green check (dim until something is inserted), red X.
                 noshape_ui::form_header()
-                    .child(noshape_ui::form_title(div()).truncate().child("Insert parts and assemblies"))
+                    .child(noshape_ui::cut_title(div()).child("Insert parts and assemblies"))
                     .child(
                         div()
                             .id("insert-ok")
@@ -8832,7 +8832,8 @@ impl Render for AssemblyView {
         if self.panel == Some(SidePanel::Variables) {
             self.sync_var_tables(window, cx);
         }
-        if self.ui.menu_row.is_some() && !crate::os_menu::is_open(cx) {
+        self.ui.menu_here = crate::os_menu::open_in(window, cx);
+        if self.ui.menu_row.is_some() && !self.ui.menu_here {
             self.ui.menu_row = None;
             self.refresh_scene(false, cx);
         }

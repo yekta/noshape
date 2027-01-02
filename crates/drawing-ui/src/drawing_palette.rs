@@ -572,7 +572,7 @@ impl DrawingEditor {
                     h_flex()
                         .size_full()
                         .child(div().flex_1().min_w_0().flex().justify_center().child(label))
-                        .child(div().w(noshape_ui::length::slot_sm()).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()))),
+                        .child(div().w(noshape_ui::length::slot_sm()).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::drawing_field_ink()))),
                 )
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 // As wide as the button, or as the longest row (a browser
@@ -625,7 +625,7 @@ impl DrawingEditor {
         let tol_items: Vec<(String, bool, Act)> = tol_list.iter().map(|&l| (l.to_string(), tol == l, std::rc::Rc::new(move |d: &mut PaletteDlg| d.tol = l) as Act)).collect();
         let symbols = {
             let ed = ed.clone();
-            Button::new("dp-sym").ghost().w(noshape_ui::text_width(45.)).h(px(tall(30.))).p_0().border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(h_flex().gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
+            Button::new("dp-sym").ghost().w(noshape_ui::text_width(45.)).h(px(tall(30.))).p_0().border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::choice_value).map(noshape_ui::input_box).child(h_flex().gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::drawing_field_ink()))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
                 for s in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(s).on_click(move |_, window, cx| {
@@ -667,11 +667,11 @@ impl DrawingEditor {
                 .p_0()
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
-                .map(noshape_ui::pane_button)
+                .map(noshape_ui::pane_press)
                 .when(right, |b| b.rounded_r(noshape_ui::corner(4.)).rounded_l(gpui_kit::px(0.)))
                 .when(!right, |b| b.rounded(noshape_ui::corner(4.)))
                 // Live: the content and an 8 x 4 black caret.
-                .child(h_flex().gap(noshape_ui::between(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong())))
+                .child(h_flex().gap(noshape_ui::between(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::drawing_field_ink())))
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                     // Esc closes the list and the palette together (live2 drw-dimension-palette-esc-twice).
                     let shut = ed.clone();
@@ -1080,8 +1080,8 @@ impl DrawingEditor {
                 }))
                 // Opened from the launcher: leaving it closes it (live), but
                 // not into its own open list (qa DIM-PALETTE-DROPDOWN-COLLAPSE).
-                .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
-                    if !*hovered && !cx.has_active_drag() && !crate::os_menu::is_open(cx) {
+                .on_hover(cx.listener(|this, hovered: &bool, window, cx| {
+                    if !*hovered && !cx.has_active_drag() && !crate::os_menu::open_in(window, cx) {
                         this.launcher_palette_left(cx);
                     }
                 }))

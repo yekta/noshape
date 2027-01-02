@@ -256,6 +256,31 @@ pub fn assert_named_above(cx: &mut gpui::VisualTestContext, field: &'static str,
     assert!((room - gap).abs() < 0.1, "{field}'s name ends {room} px over it, not {gap}");
 }
 
+/// A dialog's title (the words its code has) is shown whole in every one of `languages`, in two lines at most. `say` sets
+/// the language and draws.
+pub fn assert_title_whole(cx: &mut gpui::VisualTestContext, title: &str, languages: &[(&'static str, &'static str)], mut say: impl FnMut(&mut gpui::VisualTestContext, &'static str)) {
+    use gpui::{PaintedItem, px};
+    let size = noshape_theme::current().form.header.size;
+    for (code, language) in languages {
+        say(cx, code);
+        let shown = gpui::translate_ui_text(title).unwrap_or(title);
+        let (items, cut) = cx.update(|window, _| (window.painted_in_order(), window.cut_texts()));
+        let place = items.iter().find_map(|item| match item {
+            PaintedItem::Text { text, bounds, seen } if text == shown => Some((*bounds, *seen)),
+            _ => None,
+        });
+        let drawn = || items.iter().filter_map(|item| if let PaintedItem::Text { text, .. } = item { Some(text.as_str()) } else { None }).collect::<Vec<_>>();
+        let (area, seen) = place.unwrap_or_else(|| panic!("{title} in {language}: not drawn among {:?}, cut: {cut:?}", drawn()));
+        // A test's letters are wider than the app's: what they cut may be whole in two lines of those.
+        for (_, room) in cut.iter().filter(|(text, _)| text == title || text == shown) {
+            let (line, width) = (size * 1.2, f32::from(room.size.width));
+            let lines = ruler::lines_as_drawn(shown, size, width);
+            assert!(room.size.height >= px(2. * line) && lines.is_some_and(|lines| lines <= 2), "{title} in {language} is cut short: {lines:?} lines in {room:?}");
+        }
+        assert!(area.size.height <= px(40.) && area.bottom() <= seen.bottom() + px(0.5) && area.top() >= seen.top() - px(0.5), "{title} in {language} stands {area:?} in {seen:?}");
+    }
+}
+
 /// A side panel of the new look and the table in it that is wider than it, by their debug selectors.
 pub struct WideTable {
     pub panel: &'static str,
@@ -381,6 +406,30 @@ pub fn assert_field_toggles_its_list(cx: &mut gpui::VisualTestContext, field: &'
             assert_keeps_the_pointer(cx, list);
         }
     }
+}
+
+/// Each of `places` has another colour while the pointer is on it. `off` is a spot where the pointer is on none of them.
+pub fn assert_answers_the_pointer(cx: &mut gpui::VisualTestContext, places: &[&'static str], off: gpui::Point<gpui::Pixels>, draw: impl Fn(&mut gpui::VisualTestContext)) {
+    for place in places {
+        cx.simulate_mouse_move(off, None, gpui::Modifiers::default());
+        draw(cx);
+        let at = cx.debug_bounds(place).unwrap_or_else(|| panic!("{place} not drawn")).center();
+        let plain = color_at(cx, at);
+        cx.simulate_mouse_move(at, None, gpui::Modifiers::default());
+        draw(cx);
+        let pointed = color_at(cx, at);
+        let apart = [pointed.r - plain.r, pointed.g - plain.g, pointed.b - plain.b].into_iter().fold(0f32, |most, by| most.max(by.abs()));
+        assert!(apart >= 6. / 255., "{place}: {plain:?} becomes {pointed:?} under the pointer");
+    }
+}
+
+/// The colour that the fills at `at` make together, without texts and pictures.
+fn color_at(cx: &mut gpui::VisualTestContext, at: gpui::Point<gpui::Pixels>) -> gpui::Rgba {
+    cx.update(|window, _| {
+        let at = at.scale(window.scale_factor());
+        let quads = window.painted_quads().into_iter().filter(|q| q.bounds.contains(&at) && q.content_mask.bounds.contains(&at));
+        quads.filter_map(|q| q.background.as_solid()).fold(gpui::white(), |under, over| under.blend(over)).into()
+    })
 }
 
 /// The open `popup` lets neither the pointer nor the wheel through to what lies under it.

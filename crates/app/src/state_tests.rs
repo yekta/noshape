@@ -22,6 +22,7 @@ impl Render for Tick {
 #[gpui::test]
 fn a_state_shows_in_the_next_frame(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
+    cx.update(|cx| cx.set_reduce_motion(false));
     for at_once in [false, true] {
         if at_once {
             cx.update(crate::theme::states_at_once);

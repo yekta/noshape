@@ -2466,7 +2466,7 @@ impl PartStudioView {
                             // title red; hovering it gives the reason.
                             .child({
                                 let bad = face_view.as_ref().is_some_and(|f| !f.coplanar);
-                                crate::ui::panel_title("ps-mass", div().flex_1().when(bad, |d| d.text_color(noshape_ui::role::danger_text())).child("Mass and section properties"))
+                                crate::ui::panel_title("ps-mass", noshape_ui::form_title(div()).when(bad, |d| d.text_color(noshape_ui::role::danger_text())).child("Mass and section properties"))
                                     .when(bad, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar")))
                             })
                             // Live (ui-mass/07, 10): ✓ turns solid once there is
@@ -2498,7 +2498,7 @@ impl PartStudioView {
         // the row's middle).
         let select_face = |name, value: SharedString| noshape_ui::measure_choice(name, value, |c| crate::ui::menu_arrow("ui-select-caret", 7., c).into_any_element());
         let type_menu = crate::os_ui::choice_button(Button::new("measure-type")
-            .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::role::row_hover().into()).active(noshape_ui::role::state_selected().into()).shadow(false))
+            .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::button_pointed(noshape_ui::role::row_hover())).active(noshape_ui::button_pointed(noshape_ui::role::state_selected())).shadow(false))
             .child(select_face("measure-type", current_type.into()))
             .map(noshape_ui::measure_select)
             .map(|d| crate::ui_script::mark(d, || format!("dropdown:{current_type}"))), move |mut m, _, _| {
@@ -2521,7 +2521,7 @@ impl PartStudioView {
             let view = cx.entity();
             let items = std::rc::Rc::new(items);
             crate::os_ui::choice_button(Button::new(id)
-                .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::role::row_hover().into()).active(noshape_ui::role::state_selected().into()).shadow(false))
+                .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::button_pointed(noshape_ui::role::row_hover())).active(noshape_ui::button_pointed(noshape_ui::role::state_selected())).shadow(false))
                 .child(select_face(id, value.clone().into()))
                 .map(noshape_ui::measure_select)
                 .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}"))), move |mut m, _, _| {
@@ -2572,7 +2572,6 @@ impl PartStudioView {
             // graphics area's bottom-right corner (2 px above its bottom) until moved, over the panel strip and the
             // measure buttons.
             .w(noshape_ui::measure_width())
-            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::form_edge)
             .text_color(noshape_ui::role::text_primary())
             .child(noshape_ui::form_header().child(crate::ui::panel_title(MEASURE, noshape_ui::form_title(div()).h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))

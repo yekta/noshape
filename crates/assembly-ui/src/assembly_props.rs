@@ -423,7 +423,7 @@ impl AssemblyView {
                 .on_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| this.on_cancel(&crate::actions::Cancel, window, cx)))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(noshape_ui::form_title(div()).truncate().child("Dynamic suppression"))
+                        .child(noshape_ui::cut_title(div()).child("Dynamic suppression"))
                         .child(
                             div()
                                 .id("dynsup-ok")
@@ -1270,7 +1270,7 @@ impl AssemblyView {
                 .map(|d| noshape_ui::narrow_form(d, noshape_ui::feature_room(220.)))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(noshape_ui::form_title(div()).truncate().child("Origin of new Part Studio"))
+                        .child(noshape_ui::cut_title(div()).child("Origin of new Part Studio"))
                         .child(
                             div()
                                 .id("psic-ok")

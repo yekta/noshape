@@ -40,8 +40,6 @@ fn studio(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Varia
 /// A studio of `rows` (name, kind, value).
 fn studio_with(cx: &mut TestAppContext, name: &str, rows: &[(&str, &str, &str)]) -> (AnyWindowHandle, Entity<VariableStudioView>) {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-variables-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("variables.noshape");
@@ -320,6 +318,18 @@ fn a_double_clicked_value_edits_all_selected_esc_reverts_a_click_away_commits(cx
     let w = cell(cx, 0);
     click_at(cx, window, w, 1);
     assert_eq!(state(cx).0, None, "a second single click on the selected cell edits it");
+}
+
+/// docs/DESIGN.md: what one click picks lights up under the pointer, a table's cells too.
+#[gpui::test]
+fn in_the_new_look_the_tables_cells_answer_the_pointer(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_tables_cells_answer_the_pointer", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, _) = studio(cx, "cells-answer");
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    noshape_ui_test_support::assert_answers_the_pointer(&mut vcx, &["vs-cell-n0", "vs-cell-t0", "vs-val-0", "vs-cell-d0"], gpui_kit::point(px(2.), px(2.)), |cx| draw(cx, window));
 }
 
 /// Live fv-1121 vs1-click / vs3-enter: the column header over the focused cell turns grey, and stays grey while it's

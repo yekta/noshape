@@ -279,8 +279,8 @@ fn styled_tooltip(tip: Tooltip, text: Option<SharedString>, window: &mut Window,
 struct MenuAwareTip(AnyView, Option<SharedString>);
 
 impl Render for MenuAwareTip {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let shown = !crate::os_menu::is_open(cx);
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let shown = !crate::os_menu::open_in(window, cx);
         if let Some(text) = self.1.as_ref().filter(|_| shown) {
             crate::ui_script::note_tooltip(text);
         }
@@ -357,7 +357,7 @@ pub const TOOL_TIP_GAP: Pixels = px(3.);
 const VERSION_TIP_W: f32 = 300.;
 
 impl Render for RichTooltip {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Live's recorder reads the whole tooltip, title then description once expanded (tt409-short-hover
         // s2: the title alone before).
         if crate::ui_script::active() {
@@ -389,7 +389,7 @@ impl Render for RichTooltip {
         let a = self.anchor;
         let placed = if self.beside && !self.expanded { anchored().position(point(a.right() + TOOL_TIP_GAP, a.center().y - px(look.height * 0.5))) } else { anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.bottom() + self.gap)) };
         // Never drawn over an open context menu (QA3: a stale tooltip covered its items).
-        div().when(!crate::os_menu::is_open(cx), |d| d.child(placed.snap_to_window_with_margin(TIP_MARGIN).child(content)))
+        div().when(!crate::os_menu::open_in(window, cx), |d| d.child(placed.snap_to_window_with_margin(TIP_MARGIN).child(content)))
     }
 }
 
@@ -602,7 +602,7 @@ pub const LIVE_ROW_TIP: std::time::Duration = std::time::Duration::from_millis(8
 const TIP_MARGIN: Edges<Pixels> = Edges { top: px(0.), right: px(2.), bottom: px(0.), left: px(2.) };
 
 impl Render for PlacedTooltip {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Noted only when drawn: not under an open right-click menu (a menu row's own, with its expanded text,
         // is), nor while pressed; the expanded text after the title once shown (live fs-ps-ws-feature-tooltip).
         if let Some(text) = self.live.as_ref().map(|f| f(cx)).filter(|t| *t != self.text) {
@@ -612,7 +612,7 @@ impl Render for PlacedTooltip {
         if !pressed {
             note_drawn_tip(&self.text);
         }
-        if (!crate::os_menu::is_open(cx) || self.expanded.is_some()) && !pressed {
+        if (!crate::os_menu::open_in(window, cx) || self.expanded.is_some()) && !pressed {
             match self.expanded.as_ref().filter(|(_, shown)| *shown) {
                 Some((extra, _)) => crate::ui_script::note_tooltip(&format!("{} {extra}", self.text)),
                 None if self.recorded => crate::ui_script::note_tooltip(&self.text),
@@ -649,7 +649,7 @@ impl Render for PlacedTooltip {
             // (Live cov-1120 R8: 3 px under the rollback bar's 7 px line, centred in its 26 px row.)
             TipSide::Below => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.center().y + TIP_UNDER_BAR)).snap_to_window_with_margin(TIP_MARGIN),
         };
-        div().when(!crate::os_menu::is_open(cx) && !pressed, |d| d.child(placed.child(content)))
+        div().when(!crate::os_menu::open_in(window, cx) && !pressed, |d| d.child(placed.child(content)))
     }
 }
 
@@ -1707,19 +1707,22 @@ impl PanelMove {
 struct PanelPress {
     pointer: Point<Pixels>,
     offset: Point<Pixels>,
+    window: WindowId,
     /// The panel's rect (see [`panel_probe`]).
     rect: Option<Bounds<Pixels>>,
     generation: u64,
 }
+
+/// By window and panel: the rect when last drawn, and the drag move it was drawn after.
+type PanelRects = std::collections::HashMap<(WindowId, &'static str), (Bounds<Pixels>, u64)>;
 
 thread_local! {
     /// The last title press. One press at a time; kept out of the drag
     /// value, which is built anew on every render (a render between the
     /// press and the drag start would lose it).
     static PANEL_PRESS: std::cell::Cell<Option<PanelPress>> = const { std::cell::Cell::new(None) };
-    /// Each panel's rect when last drawn and the drag move it was drawn
-    /// after (see [`PanelOffsets::drag`]).
-    static PANEL_RECTS: std::cell::RefCell<std::collections::HashMap<&'static str, (Bounds<Pixels>, u64)>> = std::cell::RefCell::new(std::collections::HashMap::new());
+    /// The panels where they were last drawn (see [`PanelOffsets::drag`]).
+    static PANEL_RECTS: std::cell::RefCell<PanelRects> = Default::default();
     /// Counts panel drag moves.
     static PANEL_GEN: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
@@ -1728,8 +1731,8 @@ thread_local! {
 /// panel's root, which is the panel's size (`key` as in [`panel_title`]).
 pub fn panel_probe(key: &'static str) -> impl IntoElement {
     canvas(
-        move |b, _, _| {
-            PANEL_RECTS.with(|m| m.borrow_mut().insert(PanelOffsets::panel(key), (b, PANEL_GEN.with(|g| g.get()))));
+        move |b, window, _| {
+            PANEL_RECTS.with(|m| m.borrow_mut().insert((window.window_handle().window_id(), PanelOffsets::panel(key)), (b, PANEL_GEN.with(|g| g.get()))));
         },
         |_, _, _, _| {},
     )
@@ -1786,9 +1789,10 @@ pub fn panel_title(key: &'static str, title: Div) -> Stateful<Div> {
     title
         .id(SharedString::from(format!("panel-title-{key}")))
         .cursor(CursorStyle::OpenHand)
-        .on_mouse_down(MouseButton::Left, move |e, _, _| {
-            let rect = PANEL_RECTS.with(|m| m.borrow().get(PanelOffsets::panel(key)).map(|r| r.0));
-            let press = PanelPress { pointer: e.position, offset: PanelOffsets.get(key), rect, generation: PANEL_GEN.with(|g| g.get()) };
+        .on_mouse_down(MouseButton::Left, move |e, window, _| {
+            let window = window.window_handle().window_id();
+            let rect = PANEL_RECTS.with(|m| m.borrow().get(&(window, PanelOffsets::panel(key))).map(|r| r.0));
+            let press = PanelPress { pointer: e.position, offset: PanelOffsets.get(key), window, rect, generation: PANEL_GEN.with(|g| g.get()) };
             PANEL_PRESS.with(|p| p.set(Some(press)));
         })
         .on_drag(PanelMove { key }, |_, _, _, cx| cx.new(|_| PanelMoveGhost))
@@ -1863,7 +1867,7 @@ impl PanelOffsets {
                 // Open panels were drawn after the last move (none is known
                 // yet at the first).
                 let others: Vec<Bounds<Pixels>> = if generation > press.generation + 1 {
-                    PANEL_RECTS.with(|m| m.borrow().iter().filter(|(k, (_, g))| **k != key && *g + 1 >= generation).map(|(_, (r, _))| *r).collect())
+                    PANEL_RECTS.with(|m| m.borrow().iter().filter(|((w, k), (_, g))| *w == press.window && *k != key && *g + 1 >= generation).map(|(_, (r, _))| *r).collect())
                 } else {
                     Vec::new()
                 };

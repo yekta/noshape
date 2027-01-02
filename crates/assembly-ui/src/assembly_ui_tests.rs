@@ -27,8 +27,6 @@ fn pattern_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, En
 /// [`pattern_assembly`]'s document.
 fn pattern_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -136,8 +134,6 @@ fn sub_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity
 /// [`sub_assembly`], then `more` on its document.
 fn sub_assembly_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ctx)) -> (AnyWindowHandle, Entity<AssemblyView>) {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -3329,6 +3325,53 @@ fn in_the_new_look_the_small_pick_dialogs_name_their_box(cx: &mut TestAppContext
         })
     });
     check(cx, "psic", "picks");
+}
+
+/// A dialog's title too long for one line beside its buttons goes on in a second one, in every language.
+#[gpui::test]
+fn in_the_new_look_the_dialogs_long_titles_are_whole_in_every_language(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_dialogs_long_titles_are_whole_in_every_language", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "long-titles");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+            v.accept_mate(w, cx);
+        });
+    })
+    .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    type Act = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
+    let dialogs: [(&str, Act, Act); 4] = [
+        ("Insert parts and assemblies", |v, w, cx| v.toggle_insert(w, cx), |v, w, cx| v.close_insert(w, cx)),
+        (
+            "Driving mate selector",
+            |v, _, cx| {
+                let mate = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").id;
+                v.open_np_driver(mate, cx);
+            },
+            |v, _, cx| v.close_np_driver(cx),
+        ),
+        ("Mass and section properties", |v, w, cx| v.toggle_mass(w, cx), |v, w, cx| v.toggle_mass(w, cx)),
+        ("Origin of new Part Studio", |v, _, cx| v.open_ps_in_context(false, cx), |_, _, _| {}),
+    ];
+    for (title, open, close) in dialogs {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (open(v, w, cx), cx.notify()))).unwrap();
+        draw(cx, window);
+        noshape_ui_test_support::assert_title_whole(&mut gpui_kit::VisualTestContext::from_window(window, cx), title, &crate::i18n::LANGUAGES, |vcx, code| {
+            crate::i18n::set_current(code);
+            vcx.update(|w, cx| (w.refresh(), w.draw(cx).clear(cx)));
+            vcx.run_until_parked();
+        });
+        crate::i18n::set_current("en");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| close(v, w, cx))).unwrap();
+    }
 }
 
 /// A message at the top stands in the middle of the window, as live's; in New it leaves the open dialog's ✓ and ✕ free.
@@ -9104,6 +9147,38 @@ fn in_the_new_look_the_first_exploded_views_button_has_room_round_it(cx: &mut Te
     assert_eq!(band, None, "a band behind the button");
 }
 
+/// The cells of Named positions and the lists of Measure light up under the pointer, like every other field and row.
+#[gpui::test]
+fn in_the_new_look_named_positions_and_measures_lists_answer_the_pointer(cx: &mut TestAppContext) {
+    let name = "in_the_new_look_named_positions_and_measures_lists_answer_the_pointer";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), name, crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = two_parts_document(cx, "new-look-pointed", |ctx| {
+        call(ctx, "assembly_named_position", json!({ "action": "add", "name": "Open" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let off = gpui_kit::point(px(300.), px(400.));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.panel = Some(super::SidePanel::Positions);
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    noshape_ui_test_support::assert_answers_the_pointer(&mut vcx, &["np-cell-0-0", "np-cell-1-0"], off, |cx| draw(cx, window));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.panel = None;
+            v.toggle_measure(cx);
+        })
+    });
+    draw(cx, window);
+    let lists = ["measure-type-value", "measure-length-unit-value", "measure-angle-unit-value"];
+    noshape_ui_test_support::assert_answers_the_pointer(&mut vcx, &lists, off, |cx| draw(cx, window));
+}
+
 /// The arrow disc on the assembly's own row stands in the place its icon leaves.
 #[gpui::test]
 fn the_roots_error_mark_stands_in_the_place_its_icon_leaves(cx: &mut TestAppContext) {
@@ -10403,9 +10478,16 @@ fn the_configurations_box_takes_a_typed_variable(cx: &mut TestAppContext) {
 }
 
 /// Live 12-30: with three inputs the assembly's Configurations box stays 80 px high, a header of 35 px over rows 28 px
-/// apart, and they scroll; its splitter makes it higher.
+/// apart, and they scroll; its splitter makes it higher. The new looks show two inputs, and a third scrolls.
 #[gpui::test]
 fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_configurations_box_keeps_its_height_and_scrolls", crate::theme::set_dark) {
+        return;
+    }
+    let new = noshape_ui::floating();
+    let row = noshape_ui::setting_row(28.);
+    let with_one = noshape_ui::setting_row(35.) + row + noshape_ui::row_gap(16.) + 1.;
+    let resting = if new { with_one + row } else { 80. };
     let (window, view) = pattern_assembly(cx, "cfg-box-height");
     let add = |cx: &mut TestAppContext, kind: &'static str, name: &'static str| {
         let id = cx.update(|cx| view.update(cx, |v, cx| v.edit("Configure", cx, |a| noshape_ops::asm_config::add_input(a, kind, Some(name))).unwrap()));
@@ -10418,17 +10500,20 @@ fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) 
     let near = |a: f32, b: f32| (a - b).abs() < 0.5;
     let variant = add(cx, "List", "Variant");
     let one = height(cx);
-    assert!(near(one, 80.), "one input: {one}");
+    assert!(near(one, if new { with_one } else { 80. }), "one input: {one}");
     let size = add(cx, "Variable", "Height");
+    let two = height(cx);
+    assert!(near(two, resting), "two inputs: {two}");
+    assert_eq!(cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), !new, "the second scrolls in Classic only");
     add(cx, "List", "Finish");
     let three = height(cx);
-    assert!(near(three, 80.), "three inputs: {three}");
+    assert!(near(three, resting), "three inputs: {three}");
     assert!(cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "the others scroll");
     let pane = bounds(cx, "cfg-box".into()).unwrap();
     let field = |cx: &mut TestAppContext, id: &str| bounds(cx, format!("cfgbox-field-{id}")).expect("the input's field");
     let (first, second) = (field(cx, &variant), field(cx, &size));
-    assert!(near(f32::from(second.center().y - first.center().y), 28.), "rows 28 px apart: {first:?} {second:?}");
-    assert!(near(f32::from(pane.right() - first.right()), 25.), "room for the scrollbar: {first:?} in {pane:?}");
+    assert!(near(f32::from(second.center().y - first.center().y), row), "rows {row} px apart: {first:?} {second:?}");
+    assert!(new || near(f32::from(pane.right() - first.right()), 25.), "room for the scrollbar: {first:?} in {pane:?}");
     let grip = gpui_kit::point(pane.center().x, pane.bottom());
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_mouse_down(grip, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
@@ -10439,7 +10524,7 @@ fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) 
     draw(cx, window);
     draw(cx, window);
     let dragged = height(cx);
-    assert!((dragged - 180.).abs() < 2., "dragged 100 px down: {dragged}");
+    assert!((dragged - resting - 100.).abs() < 2., "dragged 100 px down: {dragged}");
     assert!(!cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "all three show");
 }
 

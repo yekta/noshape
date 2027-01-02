@@ -141,7 +141,7 @@ impl AssemblyView {
             .text_color(noshape_ui::role::text_primary())
             .child(
                 noshape_ui::narrow_header()
-                    .child(noshape_ui::form_title(div()).truncate().child("Reflection analysis"))
+                    .child(noshape_ui::cut_title(div()).child("Reflection analysis"))
                     .child(
                         div()
                             .id("arefl-ok")

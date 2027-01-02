@@ -1027,7 +1027,7 @@ impl PartStudioView {
                     .when(row_drop == Some(k + 1) && k + 1 == count, |d| d.child(drop_line(false)))
                     // Over the upper half: before this row; the lower: after.
                     .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<VarRowDrag>, _, cx| {
-                        if !e.bounds.contains(&e.event.position) {
+                        if !e.over() {
                             return;
                         }
                         let at = Some(if e.event.position.y > e.bounds.center().y { k + 1 } else { k });
@@ -1230,7 +1230,7 @@ impl PartStudioView {
                     .when(drop_at == Some(k + 1) && k + 1 == refs.len(), |d| d.child(line(None)))
                     // Over the upper half: before this table; the lower: after.
                     .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<crate::ui::VarTableDrag>, _, cx| {
-                        if !e.bounds.contains(&e.event.position) {
+                        if !e.over() {
                             return;
                         }
                         let after = e.event.position.y > e.bounds.center().y;
@@ -1273,7 +1273,7 @@ impl PartStudioView {
             }))
             .when(refused, |d| d.child(mark(noshape_ui::role::text_refused(), None)))
             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::VarTableDrag>, _, cx| {
-                if e.bounds.contains(&e.event.position) && this.ui.var_drop != Some(usize::MAX) {
+                if e.over() && this.ui.var_drop != Some(usize::MAX) {
                     this.ui.var_drop = Some(usize::MAX);
                     cx.notify();
                 }
@@ -3776,7 +3776,7 @@ impl PartStudioView {
             // Sections are 10 px apart: the line is centred in the gap.
             .when_some(line, |d, after| d.child(crate::ui::drop_line(after, if after { -5. } else { 5. })))
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<CfgInputDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let dragged = e.drag(cx).0.clone();

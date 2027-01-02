@@ -23,6 +23,7 @@ pub struct Anchored {
     flip_point: Option<Point<Pixels>>,
     flip_floor: Option<Pixels>,
     edge_room: Pixels,
+    beside: Option<[Pixels; 3]>,
 }
 
 /// anchored gives you an element that will avoid overflowing the window bounds.
@@ -38,6 +39,7 @@ pub fn anchored() -> Anchored {
         flip_point: None,
         flip_floor: None,
         edge_room: px(0.),
+        beside: None,
     }
 }
 
@@ -107,6 +109,14 @@ impl Anchored {
     /// NOSHAPE PATCH (agent design): how far the element stays inside the window's edges.
     pub fn edge_room(mut self, room: Pixels) -> Self {
         self.edge_room = room;
+        self
+    }
+
+    /// NOSHAPE PATCH (agent design): what stands from `left` to `right` of this place. An element too tall for the
+    /// room under it stands beside that, where it fits, instead of moving up over it; where it fits on neither side it
+    /// ends at `free`. It keeps the whole margin of [`Self::snap_to_window_with_margin`].
+    pub fn beside(mut self, left: Pixels, right: Pixels, free: Pixels) -> Self {
+        self.beside = Some([left, right, free]);
         self
     }
 }
@@ -243,6 +253,22 @@ impl Element for Anchored {
             _ => Edges::default(),
         }
         .map(|edge| *edge + client_inset);
+
+        if let Some([left, right, free]) = self.beside {
+            let size = desired.size;
+            let (first, last) = (limits.origin + point(edges.left, edges.top), limits.bottom_right() - point(edges.right, edges.bottom));
+            if desired.bottom() > last.y {
+                let [left, right, free] = [left, right, free].map(|x| bounds.left() + x);
+                desired.origin.x = if right + size.width <= last.x {
+                    right
+                } else if left - size.width >= first.x {
+                    left - size.width
+                } else {
+                    free - size.width
+                };
+            }
+            desired.origin = point(desired.left().min(last.x - size.width).max(first.x), desired.top().min(last.y - size.height).max(first.y));
+        }
 
         // Snap the horizontal edges of the anchored element to the horizontal edges of the window if
         // its horizontal bounds overflow, aligning to the left if it is wider than the limits.

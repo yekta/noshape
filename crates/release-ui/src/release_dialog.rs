@@ -233,7 +233,7 @@ impl AddItemsDialog {
                     let list = format!("cfg-menu-{}-list", tab.0);
                     let (view, defaults) = (cx.entity(), cfg.defaults());
                     button
-                        .when(os::dropdown_open(&list, cx), |d| d.bg(noshape_ui::role::surface_well()))
+                        .when(os::dropdown_open(&list, window, cx), |d| d.bg(noshape_ui::role::surface_well()))
                         .os_dropdown_menu(SharedString::from(list), false, move |menu, _, _| {
                             let (last, reset, defaults) = (view.clone(), view.clone(), defaults.clone());
                             menu.item(crate::os_menu::OsMenuItem::new("Set to last viewed configuration").on_click(move |_, _, cx| {

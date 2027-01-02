@@ -128,6 +128,45 @@ fn a_tool_with_nothing_to_do_stays_dark(cx: &mut TestAppContext) {
     in_new(cx, || still_button(undo(), false).into_any_element(), |cx, dark| assert!(hand(cx), "dark: {dark}"));
 }
 
+/// A kit button with a fill of its own shows the pointer: a value's, an outlined one, a drawing dialog's tool. Classic's keep
+/// the kit's fills.
+#[gpui::test]
+fn a_button_with_a_fill_of_its_own_answers_the_pointer(cx: &mut TestAppContext) {
+    use gpui_kit::component::button::ButtonVariants as _;
+    fn own() -> Button {
+        Button::new("own-fill").w(px(80.)).h(px(28.)).child("1")
+    }
+    for element in [
+        (|| input_box(choice_value(own().ghost())).into_any_element()) as fn() -> AnyElement,
+        || outlined(own()).into_any_element(),
+        || pane_press(own().ghost()).into_any_element(),
+    ] {
+        in_new(cx, element, |cx, dark| assert_ne!(fills(cx, false), fills(cx, true), "dark: {dark}"));
+    }
+    let mut classic = |element: fn() -> AnyElement| {
+        let seen = std::cell::RefCell::new(Vec::new());
+        in_classic(cx, element, |cx, _| seen.borrow_mut().push([fills(cx, false), fills(cx, true)]));
+        seen.into_inner()
+    };
+    assert_eq!(classic(|| pane_press(own().ghost()).into_any_element()), classic(|| pane_button(own().ghost()).into_any_element()));
+    assert_eq!(classic(|| outlined(own()).into_any_element()), classic(|| own().outline().into_any_element()));
+}
+
+/// The view and its tools don't show through Measure, in any theme.
+#[gpui::test]
+fn nothing_shows_through_measure(cx: &mut TestAppContext) {
+    fn panel() -> AnyElement {
+        div().relative().w(px(360.)).h(px(150.)).child(measure_low(div().id("panel").h(px(100.)), Default::default(), Default::default())).into_any_element()
+    }
+    let solid = |cx: &mut VisualTestContext, dark| {
+        let ground = role::surface_panel();
+        assert_eq!(ground.a, 1., "dark: {dark}");
+        assert!(fills(cx, false).contains(&ground.into()), "dark: {dark}");
+    };
+    in_new(cx, panel, solid);
+    in_classic(cx, panel, solid);
+}
+
 /// Of a split tool only the half that can be used lights up; with both off nothing does. In Classic all of them light up.
 #[gpui::test]
 fn only_the_half_that_can_be_used_lights_up(cx: &mut TestAppContext) {
@@ -203,11 +242,17 @@ fn a_branchs_name_is_dark_on_its_light_chip() {
     });
 }
 
-#[test]
-fn an_appearances_yellow_is_darker_in_dark() {
+#[gpui::test]
+fn a_colour_to_choose_is_the_one_you_get_in_dark_too(cx: &mut TestAppContext) {
+    const YELLOW: u32 = 0xfab601;
+    let darker = || paint(Color::rgb(0xdba517));
+    assert_eq!(noshape_theme::shipped("classic-dark").unwrap().bridge_hex.0.iter().find(|m| m.0 == YELLOW).map(|m| m.1), Some(0xdba517), "the interface's own yellow is another one in dark");
+    in_classic(cx, || appearance_swatch(div().id("it"), YELLOW, None::<gpui_kit::Div>).into_any_element(), |cx, dark| {
+        assert!(fills(cx, false).contains(&hex(YELLOW)), "dark: {dark}: {:?}", fills(cx, false));
+    });
     themes(|dark| {
-        assert_eq!(appearance::swatch_colour(0xfab601), Color::rgb(if dark { 0xdba517 } else { 0xfab601 }), "dark: {dark}");
-        assert_eq!(appearance::swatch_colour(0x123456), Color::rgb(0x123456), "dark: {dark}");
+        let shown = |mut cell: gpui_kit::Div| cell.style().background.clone();
+        assert!(shown(page_swatch(div().bg(darker()), YELLOW)) == shown(div().bg(paint(Color::rgb(YELLOW)))), "dark: {dark}");
     });
 }
 

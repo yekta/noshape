@@ -87,20 +87,18 @@ impl DrawingEditor {
         let token = text.split('{').nth(1)?.split(['}', '|']).next()?.trim();
         let label = noshape_model::drawing::format::field_label(token).map(|(l, sheet_ref)| if sheet_ref { format!("Sheet reference : {l}") } else { l })?;
         let p = self.sheet_to_local(self.cursor);
-        Some(
-            div()
-                .absolute()
-                .left(px((p[0] + 12.0) as f32))
-                .top(px((p[1] + 18.0) as f32))
-                .px(noshape_ui::spaced(6.))
-                .py(noshape_ui::spaced(3.))
-                .rounded(px(noshape_ui::t().radius.control))
-                .bg(noshape_ui::role::drawing_tip())
-                .text_color(noshape_ui::role::text_on_accent())
-                .text_size(noshape_ui::text_step(12.))
-                .child(label)
-                .into_any_element(),
-        )
+        let tip = div()
+            .debug_selector(|| "dr-field-tip".into())
+            .px(noshape_ui::spaced(6.))
+            .py(noshape_ui::spaced(3.))
+            .rounded(px(noshape_ui::t().radius.control))
+            .bg(noshape_ui::role::drawing_tip())
+            .text_color(noshape_ui::role::text_on_accent())
+            .text_size(noshape_ui::text_step(12.))
+            .child(label);
+        // Over the tab bar too: whole at the sheet area's bottom, and inside the window.
+        let place = div().absolute().left(px((p[0] + 12.0) as f32)).top(px((p[1] + 18.0) as f32));
+        Some(place.child(deferred(anchored().snap_to_window_with_margin(noshape_ui::window_room()).child(tip))).into_any_element())
     }
 
     /// Sheet millimeters to canvas pixels (inverse of `to_sheet`).
@@ -183,7 +181,7 @@ impl DrawingEditor {
         self.ruler.sheet_k = Some(self.zoom as f32);
         let ruler = self.note_ruler(&style, b.width / self.zoom, cx);
         let ink = match style.color {
-            Some([r, g, bl]) => gpui_kit::rgb(((r as u32) << 16) | ((g as u32) << 8) | bl as u32),
+            Some([r, g, bl]) => gpui_kit::rgb_static(((r as u32) << 16) | ((g as u32) << 8) | bl as u32),
             None => noshape_ui::role::drawing_text_ink(),
         };
         let mut text = Textarea::new(&input)

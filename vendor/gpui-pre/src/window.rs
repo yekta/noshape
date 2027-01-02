@@ -847,6 +847,8 @@ pub struct Hitbox {
     pub(crate) part: crate::rows::RowPart,
     pub(crate) press: bool,
     pub(crate) drawn: Option<crate::rows::Drawn>,
+    /// NOSHAPE PATCH (agent design): the element's bounds, where its hit area is larger ([`Window::hit_area`]).
+    pub element: Option<Bounds<Pixels>>,
     /// NOSHAPE PATCH (agent design): the item a press here goes to, in debug builds, for the UI script's list of shapes.
     #[cfg(debug_assertions)]
     pub item: Option<PressedItem>,
@@ -1112,6 +1114,8 @@ pub(crate) struct Frame {
     /// NOSHAPE PATCH (agent design): the boxes that scroll, each with how far.
     #[cfg(any(test, feature = "test-support"))]
     scrolled: Vec<(Bounds<Pixels>, Point<Pixels>)>,
+    #[cfg(any(test, feature = "test-support"))]
+    cut: Vec<(String, Bounds<Pixels>)>,
     #[cfg(any(feature = "inspector", debug_assertions))]
     pub(crate) next_inspector_instance_ids: FxHashMap<Rc<crate::InspectorElementPath>, usize>,
     #[cfg(any(feature = "inspector", debug_assertions))]
@@ -1243,6 +1247,8 @@ impl Frame {
             painted_inks: Vec::new(),
             #[cfg(any(test, feature = "test-support"))]
             scrolled: Vec::new(),
+            #[cfg(any(test, feature = "test-support"))]
+            cut: Vec::new(),
 
             #[cfg(any(feature = "inspector", debug_assertions))]
             next_inspector_instance_ids: FxHashMap::default(),
@@ -1275,6 +1281,7 @@ impl Frame {
             self.painted_texts.clear();
             self.painted_inks.clear();
             self.scrolled.clear();
+            self.cut.clear();
         }
 
         #[cfg(any(feature = "inspector", debug_assertions))]
@@ -3171,6 +3178,19 @@ impl Window {
     #[cfg(any(test, feature = "test-support"))]
     pub fn scrolled_boxes(&self) -> Vec<(Bounds<Pixels>, Point<Pixels>)> {
         self.rendered_frame.scrolled.clone()
+    }
+
+    /// NOSHAPE PATCH (agent design): notes a text that ends in "…" for want of room, for [`Self::cut_texts`].
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn note_cut(&mut self, text: &str, bounds: Bounds<Pixels>) {
+        self.next_frame.cut.push((text.to_string(), bounds));
+    }
+
+    /// NOSHAPE PATCH (agent design): the texts of the last frame that were cut short with "…", as their code says them
+    /// (before translation), and the box each was laid out in.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn cut_texts(&self) -> Vec<(String, Bounds<Pixels>)> {
+        self.rendered_frame.cut.clone()
     }
 
     /// NOSHAPE PATCH (agent design): notes a text painted now, for [`Self::painted_in_order`].
@@ -5880,6 +5900,7 @@ impl Window {
             part: Default::default(),
             press: false,
             drawn: None,
+            element: None,
             #[cfg(debug_assertions)]
             item: None,
         };

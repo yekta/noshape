@@ -422,7 +422,7 @@ impl AssemblyView {
 
     /// True when the selected cell took the key: ← → Tab Shift+Tab go to another one, Enter and typing edit it.
     pub(super) fn np_cell_key(&mut self, key: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.panel != Some(SidePanel::Positions) || crate::os_menu::is_open(cx) {
+        if self.panel != Some(SidePanel::Positions) || crate::os_menu::open_in(window, cx) {
             return false;
         }
         let Some((row, col)) = self.np_selected(window).map(|c| (c.row, c.col)) else { return false };
@@ -586,6 +586,7 @@ impl AssemblyView {
         let at = self.ui.np_cell.as_ref().map(|c| (c.row, c.col)).or(selected.as_ref().map(|(row, col, _)| (*row, *col)));
         wide.show(at.map(|(row, col)| (row.to_string(), col)), &widths, noshape_ui::CellInView::Edge);
         let framed = move |cell: Stateful<Div>, row: usize, col: usize| {
+            let cell = noshape_ui::answering(cell, false).debug_selector(move || format!("np-cell-{row}-{col}"));
             let Some((.., focus)) = selected.as_ref().filter(|(r, c, _)| (*r, *c) == (row, col)) else { return cell };
             // An "Input" context: the assembly's single-key shortcuts stay quiet on a table's cell.
             let cell = cell.relative().key_context("Input").track_focus(focus).debug_selector(|| "np-selected".into());
@@ -908,7 +909,7 @@ impl AssemblyView {
                 .map(|d| noshape_ui::narrow_form(d, noshape_ui::feature_room(220.)))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(noshape_ui::form_title(div()).truncate().child("Driving mate selector"))
+                        .child(noshape_ui::cut_title(div()).child("Driving mate selector"))
                         .child(
                             div()
                                 .id("npd-ok")

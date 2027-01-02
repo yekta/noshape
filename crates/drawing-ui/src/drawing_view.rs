@@ -3173,7 +3173,7 @@ impl DrawingEditor {
             .child(self.render_panel_strip(cx))
             .children(self.render_insert_view_panel(cx))
             .children(self.render_insert_chooser(cx))
-            .children(self.render_ref_manager(cx))
+            .children(self.render_ref_manager(window, cx))
             .children(self.render_color_dialog(window, cx))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_mouse_down))

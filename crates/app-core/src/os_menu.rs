@@ -1257,13 +1257,14 @@ impl Render for OsMenu {
                 if !this.contains(e.position, cx) && !this.parent_contains(e.position, cx) {
                     window.press_only_drawn();
                     this.dismiss(window, cx);
+                    let pressed = Some((window.window_handle().window_id(), e.position));
                     // Ctrl+click is Onshape's context-menu gesture: beside an open context menu it opens the menu there
                     // (live sketch-used-ctrl-multiselect s81-s84: the rows change, the next Ctrl+click lands on a row).
                     if plain_menu && !camera && crate::viewport::is_ctrl_click(e) {
-                        cx.set_global(CtrlPressClosedMenu(Some(e.position)));
+                        cx.set_global(CtrlPressClosedMenu(pressed));
                         return;
                     }
-                    cx.set_global(PressClosedMenu(Some(e.position)));
+                    cx.set_global(PressClosedMenu(pressed));
                 }
             }))
             // A right click on an open right-click menu only closes it; its left edge, where it opened, is beside it (live
@@ -1448,7 +1449,7 @@ fn place(mut position: Point<Pixels>, anchor: Anchor, button: Option<Bounds<Pixe
     let sub = cx.subscribe(&menu, |_, _: &DismissEvent, cx| {
         cx.default_global::<OsMenuHost>().0 = None;
         noshape_ui::menu_gone(cx);
-        gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, false);
+        gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, None);
         cx.refresh_windows();
     });
     noshape_ui::menu_opened_by(button, window, cx);
@@ -1456,9 +1457,9 @@ fn place(mut position: Point<Pixels>, anchor: Anchor, button: Option<Bounds<Pixe
     crate::cursor::reset(window, cx);
     let prev = window.focused(cx);
     menu.update(cx, |m, _| (m.return_focus, m.from_button) = (prev, true));
-    gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, true);
-    window.focus(&menu.focus_handle(cx), cx);
     let id = window.window_handle().window_id();
+    gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, Some(id));
+    window.focus(&menu.focus_handle(cx), cx);
     let prev = cx.default_global::<OsMenuHost>().0.replace((id, position, anchor, menu, sub));
     if prev.is_some_and(|p| p.0 != id) {
         // A menu still open in another window goes away.
@@ -1626,24 +1627,24 @@ pub fn mark_page_dropdown(menu: &Entity<OsMenu>, cx: &mut App) {
     menu.update(cx, |m, _| m.page = true);
 }
 
-/// Where a press outside the open menu last closed it.
+/// The window and the place of the press outside the open menu that last closed it.
 #[derive(Default)]
-struct PressClosedMenu(Option<Point<Pixels>>);
+struct PressClosedMenu(Option<(WindowId, Point<Pixels>)>);
 
 impl Global for PressClosedMenu {}
 
 /// The click `e` only closed an open menu (its press closed it, at the same place): an element's click handler then
 /// does nothing (live: a click beside an open context menu only closes it).
-pub fn click_closed_menu(e: &ClickEvent, cx: &mut App) -> bool {
+pub fn click_closed_menu(e: &ClickEvent, window: &Window, cx: &mut App) -> bool {
     let ClickEvent::Mouse(m) = e else { return false };
-    cx.default_global::<PressClosedMenu>().0.take() == Some(m.down.position)
+    cx.default_global::<PressClosedMenu>().0.take() == Some((window.window_handle().window_id(), m.down.position))
 }
 
 /// Whether a press at `position` just closed an open menu (beside it): the graphics then take nothing from it (live2
 /// submenu-diag-1119: a click where a closed submenu was only closes the context menu, selection 0).
-pub fn press_closed_menu(position: Point<Pixels>, cx: &mut App) -> bool {
+pub fn press_closed_menu(position: Point<Pixels>, window: &Window, cx: &mut App) -> bool {
     let closed = cx.default_global::<PressClosedMenu>();
-    if closed.0 == Some(position) {
+    if closed.0 == Some((window.window_handle().window_id(), position)) {
         closed.0 = None;
         return true;
     }
@@ -1653,13 +1654,13 @@ pub fn press_closed_menu(position: Point<Pixels>, cx: &mut App) -> bool {
 /// Where a Ctrl press beside the open context menu last closed it (elements open their menu there; the model's
 /// graphics take nothing from it).
 #[derive(Default)]
-struct CtrlPressClosedMenu(Option<Point<Pixels>>);
+struct CtrlPressClosedMenu(Option<(WindowId, Point<Pixels>)>);
 
 impl Global for CtrlPressClosedMenu {}
 
 /// Whether a Ctrl press at `position` just closed an open context menu (beside it).
-pub fn ctrl_press_closed_menu(position: Point<Pixels>, cx: &mut App) -> bool {
-    cx.default_global::<CtrlPressClosedMenu>().0.take() == Some(position)
+pub fn ctrl_press_closed_menu(position: Point<Pixels>, window: &Window, cx: &mut App) -> bool {
+    cx.default_global::<CtrlPressClosedMenu>().0.take() == Some((window.window_handle().window_id(), position))
 }
 
 /// Where the keyboard goes back to when `menu` (or the menu it is a submenu of) closes.
@@ -1682,15 +1683,15 @@ pub fn open_return_focus(cx: &App) -> Option<FocusHandle> {
 
 /// The app's tooltip for the UI library's plain ones, which an open menu hides as well.
 pub fn plain_tip() -> gpui_kit::component::theme::TipLook {
-    gpui_kit::component::theme::TipLook { style: Box::new(noshape_ui::plain_tip_look()), covered: is_open }
+    gpui_kit::component::theme::TipLook { style: Box::new(noshape_ui::plain_tip_look()), covered: open_in }
 }
 
-/// A right-click menu is open (hover tooltips under it should not show).
+/// A menu is open in some window (for the tests and the recorder; a view asks [`open_in`]).
 pub fn is_open(cx: &App) -> bool {
     cx.try_global::<OsMenuHost>().is_some_and(|h| h.0.is_some())
 }
 
-/// The open menu is in this window.
+/// A menu is open in this window (hover tooltips under it should not show).
 pub fn open_in(window: &Window, cx: &App) -> bool {
     cx.try_global::<OsMenuHost>().and_then(|h| h.0.as_ref()).is_some_and(|(id, ..)| *id == window.window_handle().window_id())
 }

@@ -198,8 +198,8 @@ impl Render for HistoryFilterPanel {
             .px(px(inset))
             .when(new, |d| d.py(px(inset)))
             .text_color(noshape_ui::role::text_primary())
-            .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
-                if !crate::os_menu::is_open(cx) {
+            .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, window, cx| {
+                if !crate::os_menu::open_in(window, cx) {
                     t.open = false;
                     t.closed_at = Some(std::time::Instant::now());
                     cx.notify();

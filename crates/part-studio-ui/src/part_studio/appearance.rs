@@ -191,7 +191,7 @@ impl PartStudioView {
     pub(super) fn sketch_swatch(&self, id: FeatureId, cx: &App) -> Hsla {
         let target = AppearanceTarget::Feature(id);
         let color = self.studio(cx).and_then(|s| s.appearances.iter().find(|a| a.target == target).map(|a| a.color));
-        color.map_or(noshape_ui::role::text_hint(), |c| rgb([0, 1, 2].iter().fold(0u32, |v, &i| (v << 8) | u32::from(lin_to_srgb(c[i]))))).into()
+        color.map_or(noshape_ui::role::text_hint(), |c| rgb_static([0, 1, 2].iter().fold(0u32, |v, &i| (v << 8) | u32::from(lin_to_srgb(c[i]))))).into()
     }
 
     /// The face appearance a face shows (its index and faces), for the face menu's "Edit face appearance…" (live

@@ -458,7 +458,7 @@ impl DrawingEditor {
             // The new look's two selects share what the height leaves: the last ends where the panel's other fields do.
             let select = |name: &'static str, list: Stateful<Div>| {
                 let list = list.when(noshape_ui::floating(), |d| d.w_full());
-                cell(166., list.into_any_element()).debug_selector(|| name.into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0())
+                noshape_ui::answering(cell(166., list.into_any_element()), false).debug_selector(|| name.into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0())
             };
             body = body.child(opts.child(select("insp-shape-box", shapes)).child(select("insp-chars-box", widths)));
             // (The selects' options: left out of the text for later recorders, live drw-inspection-diameter s6.)

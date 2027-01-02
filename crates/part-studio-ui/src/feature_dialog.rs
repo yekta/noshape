@@ -1614,7 +1614,7 @@ impl FeatureDialog {
         row.relative()
             .when_some(line, |d, after| d.child(crate::ui::drop_line(after, 0.)))
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<PickDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let d = e.drag(cx);

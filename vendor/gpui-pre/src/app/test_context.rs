@@ -174,6 +174,8 @@ impl TestAppContext {
 
         let app = App::new_app(platform.clone(), asset_source, http_client);
         app.borrow_mut().mode = GpuiMode::test();
+        // What slides or fades runs on the real clock, which a test doesn't wait for: everything stands in its place at once.
+        app.borrow_mut().reduce_motion = true;
 
         Self {
             app,

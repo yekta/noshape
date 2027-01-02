@@ -189,10 +189,19 @@ pub fn padded_header(header: Div, own: f32) -> Div {
     if floating() { header.mx(px(own - side_room(own))) } else { header }
 }
 
-/// The name in a dialog's header, cut short before the buttons beside it.
+/// The name in a dialog's header: a long one takes a second line beside the buttons, as high as they are.
 pub fn form_title<E: Styled>(name: E) -> E {
     let name = name.flex_1();
-    if floating() { name_beside(name, px(t().form.header.gap)).truncate() } else { name }
+    if !floating() {
+        return name;
+    }
+    name_beside(name, px(t().form.header.gap)).line_height(crate::text_line(18.)).line_clamp(2).text_ellipsis()
+}
+
+/// [`form_title`] of a dialog that cuts a long name short in Classic.
+pub fn cut_title<E: Styled>(name: E) -> E {
+    let name = form_title(name);
+    if floating() { name } else { name.truncate() }
 }
 
 /// The name in a [`list_header`]; Classic sets it `left` px in, at `size` and `weight`.
@@ -939,11 +948,17 @@ pub fn outside_field(own: f32) -> Pixels {
     px(if floating() { 0. } else { own })
 }
 
+/// A button with a field's fill, under the pointer as a dropdown.
+fn field_answer(button: Button) -> Button {
+    let (t, own) = (t(), field_fill());
+    button.answer(paint(t.select.hover.over(own)), paint(t.state.pressed.over(own)))
+}
+
 /// A button that shows a chosen value, before its [`input_box`]: the value starts where a dropdown's does, and it is as high
 /// as every field unless it has a height of its own. One no wider than a sign keeps the box's own room.
 pub fn choice_value(button: Button) -> Button {
     let t = t();
-    let mut button = if floating() { button.label_size(typed_size(0.)) } else { button };
+    let mut button = if floating() { field_answer(button).label_size(typed_size(0.)) } else { button };
     if floating() && button.style().size.height.is_none() {
         button = button.h(px(t.size.control));
     }
@@ -1036,7 +1051,7 @@ pub fn line_height<E: Styled>(button: E) -> E {
 
 /// A button or dropdown that Classic outlines: an [`input_box`] where fields are filled.
 pub fn outlined(button: Button) -> Button {
-    if floating() { input_box(button.ghost()).label_size(typed_size(0.)) } else { button.outline() }
+    if floating() { input_box(field_answer(button.ghost())).label_size(typed_size(0.)) } else { button.outline() }
 }
 
 /// An [`outlined`] button that holds only a word, with a button's room beside it.

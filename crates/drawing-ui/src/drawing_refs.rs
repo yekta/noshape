@@ -307,9 +307,9 @@ impl DrawingEditor {
         cx.notify();
     }
 
-    pub fn render_ref_manager(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub fn render_ref_manager(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         // A Version graph closed without a pick: its list goes with it.
-        if let Some(m) = self.ref_manager.as_mut().filter(|m| m.picking.is_some() && !crate::os_menu::is_open(cx)) {
+        if let Some(m) = self.ref_manager.as_mut().filter(|m| m.picking.is_some() && !crate::os_menu::open_in(window, cx)) {
             m.picking = None;
             crate::ui_script::note_list(None);
         }

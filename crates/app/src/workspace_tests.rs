@@ -29,8 +29,6 @@ fn dialog_window(cx: &mut TestAppContext) -> AnyWindowHandle {
 /// The app's hooks, keys and a headless GPU, as main sets them up.
 fn app(cx: &mut TestAppContext) -> crate::gpu::Gpu {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     cx.update(|cx| cx.bind_keys(crate::actions::default_key_bindings()));
     static HOOKS: std::sync::Once = std::sync::Once::new();
     HOOKS.call_once(|| {
@@ -1103,7 +1101,7 @@ fn a_tab_delete_warning_stays_through_a_click_outside(cx: &mut TestAppContext) {
     draw(cx, d);
     let open = |cx: &mut TestAppContext| cx.update_window(d, |_, window, cx| gpui_kit::component::WindowExt::has_active_dialog(window, cx)).unwrap();
     assert!(open(cx), "the warning");
-    VisualTestContext::from_window(d, cx).simulate_click(Point { x: px(20.), y: px(20.) }, Modifiers::default());
+    VisualTestContext::from_window(d, cx).simulate_click(Point { x: px(20.), y: px(400.) }, Modifiers::default());
     draw(cx, d);
     let kept = doc.read_with(cx, |d, _| d.session.doc.tab(vs).is_some());
     assert_eq!((open(cx), kept), (true, true), "(the warning, the studio) after a click outside");
@@ -1416,6 +1414,39 @@ fn in_the_new_look_import_and_workspace_protection_have_switches(cx: &mut TestAp
     cx.update_window(d, |_, window, cx| crate::workspace_protection::open_dialog(doc.clone(), branch, window, cx)).unwrap();
     draw(cx, d);
     noshape_ui_test_support::assert_switch_ends_its_row(&mut VisualTestContext::from_window(d, cx), "ws-protect", redraw);
+}
+
+/// The "?" of an import setting stands as far from its name after two lines as after one.
+#[gpui::test]
+fn in_the_new_look_an_import_settings_help_keeps_its_distance(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_an_import_settings_help_keeps_its_distance", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (_, ws, [_, _, _, c]) = workspace(cx, "import-help");
+    let doc = cx.update(|cx| ws.read(cx).doc.clone());
+    let file = noshape_ui_test_support::test_dir("noshape-workspace-import-help").join("block.sldprt");
+    let d = dialog_window(cx);
+    cx.update_window(d, |_, window, cx| crate::import_dialog::open(doc, vec![file], Some(c), true, window, cx)).unwrap();
+    draw(cx, d);
+    let texts: Vec<_> = cx
+        .update_window(d, |_, window, _| window.painted_in_order())
+        .unwrap()
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui::PaintedItem::Text { bounds, .. } => Some(bounds),
+            _ => None,
+        })
+        .collect();
+    let mut vcx = VisualTestContext::from_window(d, cx);
+    let mut marks = Vec::new();
+    for id in ["imp-app-tip", "imp-dens-tip", "imp-yup-tip", "imp-comp-tip", "imp-join-tip"] {
+        let mark = vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+        let sign = mark.center().x - px(noshape_ui::t().size.icon_small / 2.);
+        let name = texts.iter().filter(|b| b.top() < mark.center().y && b.bottom() > mark.center().y && b.right() <= mark.center().x).map(|b| b.right()).max().unwrap_or_else(|| panic!("no name before {id}"));
+        marks.push((id, mark.size.height, sign - name));
+    }
+    assert!(marks.iter().any(|m| m.1 != marks[0].1), "a name of two lines among them: {marks:?}");
+    assert!(marks.iter().all(|m| (m.2 - marks[0].2).abs() <= px(1.)), "{marks:?}");
 }
 
 /// The line under what is newer is as wide as the tabs above it, and the first document stands clear of it.

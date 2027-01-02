@@ -236,7 +236,7 @@ fn rows() -> Vec<Row> {
             s.frames(cx);
             let lit = cx.update(|cx| (s.view.read(cx).ui.sm_hover, s.view.read(cx).sm_hover_refs()));
             let flat = cx.update(|cx| s.view.read(cx).flat_view.as_ref().map(|f| f.read(cx).joint_edges().len())).ok_or("no flat view")?;
-            let open = cx.update(|cx| (s.view.read(cx).ui.sm_joint_open, crate::os_ui::dropdown_open("sm-joint-style-0", cx)));
+            let open = cx.update_window(s.window, |_, w, cx| (s.view.read(cx).ui.sm_joint_open, crate::os_ui::dropdown_open("sm-joint-style-0", w, cx))).ok();
             if !(!lit.1.is_empty() && lit.1.iter().all(|r| matches!(r, Reference::Face(_))) && flat > 0) {
                 return Err(format!("on the list: hover {:?}, lit {:?}, flat edges {flat}, open {open:?}", lit.0, lit.1.len()));
             }

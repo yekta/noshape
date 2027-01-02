@@ -5856,7 +5856,7 @@ impl PartStudioView {
                         if lit { eye } else { crate::ui::hover_reveal(eye, "dg-row") }
                     })
                     .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<RollbackDrag>, _, cx| {
-                        if !e.bounds.contains(&e.event.position) || this.ui.rollback_drop_dg.as_ref() == Some(&r4) {
+                        if !e.over() || this.ui.rollback_drop_dg.as_ref() == Some(&r4) {
                             return;
                         }
                         this.ui.rollback_tip_off = true;
@@ -7463,7 +7463,7 @@ impl PartStudioView {
             // Live (feel/featurelist.json): a collapsed folder's middle third drops inside (at its end), its top and
             // bottom thirds before and after it; an expanded folder's top half before it, its bottom half inside (first).
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<FeatureDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let f = f32::from(e.event.position.y - e.bounds.top()) / f32::from(e.bounds.size.height).max(1.);
@@ -7502,7 +7502,7 @@ impl PartStudioView {
             // ev1212-fl-folder-rollback-above-folder-undo-redo s15: the bar below Sketch 2, F1 rolled back); a collapsed
             // folder's bottom half after its last feature, an expanded one's inside at its top (as a feature's drop).
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<RollbackDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let zone = if e.event.position.y >= e.bounds.center().y { 2 } else { 0 };
@@ -8349,7 +8349,7 @@ impl PartStudioView {
             .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                 // A click that closed a right-click menu does nothing else (live ui-parity feature-row-mod-click-toggle),
                 // a Ctrl+click neither (live ms416-ctrl-toggle s12: Extrude 1 stays selected, no menu).
-                if crate::os_menu::click_closed_menu(ev, cx) || matches!(ev, ClickEvent::Mouse(m) if crate::os_menu::ctrl_press_closed_menu(m.down.position, cx)) {
+                if crate::os_menu::click_closed_menu(ev, window, cx) || matches!(ev, ClickEvent::Mouse(m) if crate::os_menu::ctrl_press_closed_menu(m.down.position, window, cx)) {
                     return;
                 }
                 // Configure features: the clicked feature opens with its
@@ -8421,7 +8421,7 @@ impl PartStudioView {
             // The row under it lights as hovered, its geometry too (live cov-1120 R8, m1-bar-drag.png; gpui's hover
             // sleeps during a drag).
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<RollbackDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let slot = Some((i, e.event.position.y >= e.bounds.center().y));
@@ -8486,7 +8486,7 @@ impl PartStudioView {
             // before the row (line on its top edge), the lower half after it
             // (line on its bottom edge); the row gets the hover fill.
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<FeatureDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let x = f32::from(e.event.position.x);
@@ -9046,14 +9046,7 @@ impl PartStudioView {
         // hidden by parts in front, live selection/02); in-plane text the
         // parts don't hide goes here.
         let mut fills = Vec::new();
-        // Inspection datums: black, the selected one in the selection
-        // color.
-        let sel = Rgba::from(Hsla::from(noshape_ui::role::accent_fill()));
-        let ink = if noshape_scene::view_look::new_look() { crate::theme::rgba(crate::theme::view().dimension.callout) } else { Rgba::default() };
-        for (contours, selected) in self.annotation_contours(cx) {
-            let color = if selected { [sel.r, sel.g, sel.b, 1.0] } else { [ink.r, ink.g, ink.b, 1.0] };
-            fills.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color });
-        }
+        fills.extend(self.annotation_fills(cx));
         // Shown dimensions' labels, in their sketch plane.
         fills.extend(self.shown_dims_fills(cx));
         // An open sketch's dimension labels in an oblique view.
@@ -9206,13 +9199,31 @@ impl PartStudioView {
         if let Some(toasts) = crate::toasts::column_with_prompt(top, prompt) {
             let w = window.viewport_size().width;
             out.push(
-                deferred(anchored().position_mode(gpui_kit::AnchoredPositionMode::Window).position(point(px(0.), px(noshape_ui::t().shell.notice))).child(div().w(w).flex().justify_center().child(toasts)))
+                deferred(anchored().position_mode(gpui_kit::AnchoredPositionMode::Window).position(point(px(0.), px(noshape_ui::t().shell.notice))).child(crate::os_ui::message_line(div().w(w), px(0.), self.dialog_end(), toasts)))
                     // Over modal dialogs (drawn at 10 + their layer; live workflows-1123 19 s8: the Merge toast over them), under menus (100).
                     .with_priority(50)
                     .into_any_element(),
             );
         }
         out
+    }
+
+    /// How far into the window the dialog at the view's top left reaches, unless it was dragged elsewhere.
+    fn dialog_end(&self) -> Option<Pixels> {
+        let look = noshape_ui::t();
+        let feature = self.edit.is_some() && behaviors::feature_dialog_pos() == noshape_ui::form_place();
+        let tool = self.ui.section_dialog.is_some() || self.ui.datum_edit.is_some() || self.ui.isolate.is_some() || self.ui.graphics_dialog.is_some();
+        let width = if self.show_mass {
+            noshape_ui::length::panel_wide()
+        } else if feature && self.ui.sub_dialog.is_some() {
+            px(look.form.width * 2. + look.size.border)
+        } else if feature || tool || self.named_views.is_some() || self.print.is_some() {
+            px(look.form.width)
+        } else {
+            return None;
+        };
+        let list = if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) };
+        Some(px(crate::ui::rail_w() + list) + noshape_ui::form_place().x + width + px(look.shell.gap))
     }
 
     /// The open Interference detection's bubble when not every pair could be computed (whether none could, the text).
@@ -9942,14 +9953,14 @@ impl Render for PartStudioView {
         self.sync_cfg_fields(window, cx);
         // A feature row's context menu closed: drop its highlight.
         if let Some(id) = self.ui.list_menu
-            && !crate::os_menu::is_open(cx)
+            && !crate::os_menu::open_in(window, cx)
         {
             // Any sketch row, also one rolled back (live rollback-menus 11-21: Extrude 2's Section view… after Sketch 2's).
             self.ui.menu_left = self.studio(cx).and_then(|s| s.features.iter().find(|f| f.id == id)).filter(|f| f.type_id == "sketch").map(|f| f.id);
             self.ui.list_menu = None;
             self.refresh_scene(false, cx);
         }
-        if !crate::os_menu::is_open(cx) {
+        if !crate::os_menu::open_in(window, cx) {
             self.ui.menu_folder = None;
             if self.ui.menu_ref.take().is_some() | std::mem::take(&mut self.ui.menu_dark) {
                 self.refresh_scene(false, cx);

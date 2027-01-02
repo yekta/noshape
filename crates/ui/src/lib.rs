@@ -57,6 +57,8 @@ mod spinner_tests;
 mod split;
 mod shadows;
 mod start;
+#[cfg(test)]
+mod title_tests;
 mod title_bar;
 #[cfg(test)]
 mod title_bar_tests;

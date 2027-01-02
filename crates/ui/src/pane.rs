@@ -1,7 +1,7 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
 use crate::split::{Whole, held, whole};
-use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t, text_line};
+use crate::{Button, apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t, text_line};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -311,6 +311,16 @@ pub fn pane_push(button: Stateful<Div>, answers: bool) -> Stateful<Div> {
     button.hover(move |d| d.bg(hover))
 }
 
+/// [`pane_push`] of a kit button, which keeps its colours under the pointer itself.
+pub fn pane_press(button: Button) -> Button {
+    let button = pane_button(button);
+    if !floating() {
+        return button;
+    }
+    let look = &t().button;
+    button.answer(paint(look.secondary_hover.over(look.secondary)), paint(t().state.pressed.over(look.secondary)))
+}
+
 /// A screen's own main button, whose colour under the pointer is `hover` in Classic, where it has one.
 pub fn page_primary(button: Stateful<Div>, enabled: bool, hover: Option<Hsla>) -> Stateful<Div> {
     if !floating() {
@@ -572,7 +582,8 @@ pub fn row_in_use(own: f32, color: impl Into<Hsla>) -> Div {
 
 /// A colour to choose or to change, `hex` as the drawing or the part gets it: Classic dark shows some in a colour of
 /// its own. An outline stays only where it means something (the chosen colour's).
-pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
+pub fn page_swatch<E: Styled>(swatch: E, hex: u32) -> E {
+    let mut swatch = swatch.bg(paint(noshape_theme::Color::rgb(hex)));
     if !floating() {
         return swatch;
     }
@@ -580,7 +591,7 @@ pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
     let line = swatch.style().border_color.filter(|line| line.s > 0.25);
     let edge = line.unwrap_or_else(|| paint(t.border.control));
     let corner = if crate::own_height(&mut swatch).is_some_and(|h| h >= t.size.control) { t.radius.control } else { t.radius.small };
-    swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(corner)).border(px(t.size.border)).border_color(edge)
+    swatch.rounded(px(corner)).border(px(t.size.border)).border_color(edge)
 }
 
 /// A [`page_swatch`] that is a button: its line is stronger under the pointer.

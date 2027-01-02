@@ -594,8 +594,6 @@ impl DrawingEditor {
             let field = std::rc::Rc::new(std::cell::Cell::new(Bounds::<Pixels>::default()));
             let probe = field.clone();
             // A second click on the caret only closes its list (live drw-hatch-panel 15 / 19).
-            let was_open: std::rc::Rc<std::cell::Cell<bool>> = Default::default();
-            let pressed = was_open.clone();
             h_flex()
                 .map(|d| if noshape_ui::floating() { d.w_full().h(noshape_ui::md(28.)) } else { d.w(noshape_ui::text_width(188.)) })
                 .relative()
@@ -604,8 +602,8 @@ impl DrawingEditor {
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .map(noshape_ui::input_box)
                 .child(div().flex_1().child(Input::new(input).text_size(noshape_ui::typed_size(13.33)).text_color(noshape_ui::role::text_primary()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))))
-                .child(crate::ui_script::wrap(div().capture_any_mouse_down(move |_, _, cx| pressed.set(crate::os_ui::dropdown_open(id, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).when(noshape_ui::floating(), |b| b.rounded(px(noshape_ui::t().size.xs.radius))).on_click(move |_, window, cx| {
-                    if was_open.take() {
+                .child(crate::ui_script::wrap(div().debug_selector(|| id.into()).capture_any_mouse_down(move |_, window, cx| crate::os_ui::press_dropdown(id, window, cx)).child(Button::new(id).ghost().xsmall().dropdown_caret(true).when(noshape_ui::floating(), |b| b.rounded(px(noshape_ui::t().size.xs.radius))).on_click(move |_, window, cx| {
+                    if crate::os_ui::pressed_open(id) {
                         return;
                     }
                     let (items, current, ed, input2, b) = (items.clone(), current.clone(), ed.clone(), input2.clone(), field.get());
@@ -629,7 +627,7 @@ impl DrawingEditor {
         let angles: Vec<String> = std::iter::once("Auto".to_string()).chain((0..=12).map(|k| format!("{}.0°", k * 15))).collect();
         // Color: the swatch (presets) and ☑ Drawing properties.
         let c = d.color.unwrap_or([0, 0, 0]);
-        let swatch_color = gpui_kit::rgb(crate::drawing_color::rgb_hex(c));
+        let swatch_color = gpui_kit::rgb_static(crate::drawing_color::rgb_hex(c));
         let swatch = {
             let ed = ed.clone();
             let current = d.color;
