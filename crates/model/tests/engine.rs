@@ -7,7 +7,7 @@ use noshape_model::configuration::ConfigValues;
 use noshape_model::display::{BodyKind, FeatureStatus};
 use noshape_model::params::{ParamValue, ParamValues};
 use noshape_model::partstudio::PartStudio;
-use noshape_model::reference::{BodyId, DatumPlane, FeatureId, Reference, TopoName};
+use noshape_model::reference::{BodyId, DatumPlane, FeatureId, Reference, Role, Source, TopoName};
 use noshape_model::regen::context::{Body, Context, LookupKind};
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use noshape_model::sketch_feature::SketchData;
@@ -201,6 +201,67 @@ fn a_region_picked_twice_extrudes_once() {
     assert_eq!(res.context.bodies.len(), 1);
     assert_eq!(res.context.bodies[0].shape.faces().len(), 6);
     assert!(near(total_volume(&res.context), 0.02 * 0.01 * 0.005, 1e-9));
+}
+
+/// A plate (40 x 30 x 10 mm) of a whole sketch that also has a circle beside it, and that sketch with the circle moved
+/// across the plate's far side.
+fn plate_and_circle(t: &mut T) -> (FeatureId, noshape_sketch::Sketch) {
+    let with = |x: f64| {
+        let mut sk = rect(0.0, 0.0, 0.04, 0.03);
+        sk.add_circle(DVec2::new(x, 0.015), 0.008);
+        sk
+    };
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), with(0.06));
+    t.extrude(Reference::Sketch(s), "10 mm", "NEW");
+    (s, with(0.04))
+}
+
+/// An edge and a face picked on the end of an extruded whole sketch stay picked when a changed size makes its curves
+/// cross, which gives the region they stand on another name.
+#[test]
+fn picks_on_a_whole_sketchs_end_stay_when_its_curves_come_to_cross() {
+    let mut t = T::new();
+    let (s, crossed) = plate_and_circle(&mut t);
+    let res = t.ok();
+    let plate = res.context.bodies.iter().find(|b| b.shape.faces().len() == 6).unwrap().clone();
+    let top = plate.faces.iter().enumerate().find(|(i, _)| plate.shape.faces()[*i].face_plane().unwrap().is_some_and(|p| p.origin.z > 0.0099 && p.unit_normal().z.abs() > 0.99)).unwrap().1.clone();
+    let boss = t.sketch(Reference::Face((*top).clone()), circle(DVec2::new(0.02, 0.015), 0.003));
+    let disc = t.regions(boss)[0].clone();
+    t.add("fillet", &[("entities", q(vec![edge_near(&plate, DVec3::new(0.0, 0.015, 0.01))])), ("radius", e("2 mm"))]);
+    t.extrude(disc, "5 mm", "ADD");
+    let volume = total_volume(&t.ok().context);
+    let (disc, half) = (PI * 0.008 * 0.008 * 0.01, 0.5);
+    t.set_sketch(s, crossed);
+    let res = t.ok();
+    assert!(res.display.features.iter().all(|f| f.missing == 0));
+    assert!(near(total_volume(&res.context), volume - disc * half, 1e-6), "{} vs {}", total_volume(&res.context), volume - disc * half);
+}
+
+/// A pick on an end that a later feature cut away is gone, though another region of the sketch, along the same line, has
+/// an end there still.
+#[test]
+fn a_pick_on_an_end_cut_away_stays_gone() {
+    let mut t = T::new();
+    let mut sk = rect(0.0, 0.0, 0.04, 0.03);
+    for x in [0.01, 0.024] {
+        let (a, c) = (sk.add_point(DVec2::new(x, 0.0)), sk.add_point(DVec2::new(x, 0.03)));
+        sk.add_line_between(a, c).unwrap();
+    }
+    let s = t.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let strips = t.regions(s);
+    let (right, left) = (strips[0].clone(), strips[2].clone());
+    let x = t.extrude(right.clone(), "10 mm", "NEW");
+    t.set(x, "entities", q(vec![right, left.clone()]));
+    let ends: Vec<TopoName> = t.ok().context.bodies.iter().flat_map(|b| b.faces.iter()).map(|n| (**n).clone()).collect();
+    let Reference::SketchRegion { key, .. } = left else { panic!("a region") };
+    let end = TopoName::Face { feature: x, role: Role::CapEnd(Some(Source::Region { sketch: s, key })) };
+    assert!(ends.contains(&end), "{ends:?}");
+    let cut = t.sketch(Reference::Plane(DatumPlane::Top), rect(-0.01, -0.01, 0.015, 0.04));
+    let r = t.regions(cut)[0].clone();
+    t.extrude(r, "20 mm", "REMOVE");
+    let on = t.sketch(Reference::Face(end), circle(DVec2::new(0.005, 0.015), 0.003));
+    let res = t.regen();
+    assert_eq!(res.display.features.iter().find(|f| f.id == on).unwrap().missing, 1);
 }
 
 /// A whole sketch (its feature-list row) extrudes its outer regions around their holes: a plate with a circle in it
