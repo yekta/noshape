@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-02 08:58)
+# QA handoff (agent qa; current state only, updated 2027-01-02 09:53)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and edits code only for player fixes the lead orders. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -6,35 +6,30 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-docs (detached at origin/main):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-02 08:58 UTC)
+## START HERE (2027-01-02 09:53 UTC)
 
-- **0.4.128 is out, GO on all three systems** (updates from 0.4.127 and 0.4.126 with two restarts, fresh install; pictures in /root/qa-scratch/compat/relcheck-0.4.128/shots).
-- **Next release 0.4.129, 16:57 UTC.** New sketch solver in (the lead's decision after the 42 files). To check on its candidate: enclosures A to D, the 72 box cases, the gap walk, the chosen configuration
-  values, the mate on a pattern's copy, core's drill-tip cure if it makes it, Infento as STL (Part 17 back to about 0.2 s), the saved documents (statuses AND bodies AND positions; solids not closed by name).
-- **The 42 files: done** (cure/oc42, `cure/judge42.py`): 28 of 36 changed files better, none wrong with Ok; genesis-trunk-hanger-5 and -8 lose more picks than in 0.4.127 (59 and 66 for 30 and 45):
-  `cure/picks2.py <program>` counts them (25 s) once skasm's hook cure is on green. 101 of 103 changed solids closed (`cure/closed42.py`); the other two: SHELL-OF-A-LOFT-LEAVES-A-HOLE-IN-THE-MESH (P1 core).
-- **Chosen configuration values (the user, today):** 0.4.128 loses them on close, quit, kill; a version shows Main's. psui's fix 19c00e179a, sha follows. Check on green:
-  `bash cfgkeep/all.sh <app>` (five runs, 7 min, displays 460 463 467; what live does is written at its top); psui runs n1 n2 n4 n5 on Spark, n3 (0.4.128, then the new one) is mine.
-- **Dead gaps between form rows (P1):** design's 3b60170c0a, in the land queue. My build of exactly that commit: worktree noshape-wt/qa-gaps, unit qa-gapbuild, waits for its turn on Spark (about 09:30;
-  log formgap/build.log). Then on Spark ~/keep/qa/formgap: `bash run.sh <441-444> <light|dark|classic> <take> <walk|plain|open|typed|drag>` for qaw-config, -extrude, -fillet, -insert, -prefs (Classic: qaw-config).
-  Expected: names and sentences of one control belong to its row; headings, dividers, group sentences dead; greyed controls keep their area; an open list only closes. Before: formgap/gaps-main.md, main/.
-  A wrong switch flipped: lead and design at once. Dialogs with lists of their own (Visibility conditions' preview) wait for 18a5ebe7: once, apart.
-- **Assemblies made up (lead 08:27): done.** /root/qa-scratch/asm, `. ./env.sh; $PY box1.py | gear1.py | hang.py`: hinged box 62 steps and gear drive right in places, freedom, overlaps, mass, parts list but for the tickets
-  of 01-02 at the top of TICKETS (two P0). Live is asked: REQUESTS C9 to C11, E1 to E6, F1 to F4, G1. C9/C10: if live moves the parts without a tilt, ASM-MATED-COPY-DRAG-TURNS becomes P1 (psui, with the flipped mate);
-  C11: if live moves the other part, P1 too. The short list went to the lead 08:57.
-- **P0 ASM-GROUPED-SUBASSEMBLY-WALKS-AWAY (skasm, wanted in 0.4.129):** once on green `for f in walk2 walk3 moved: PROG=<program> $PY $f.py` and `$PY moved2.py check <program>` (nine documents that 0.4.128 itself had moved:
-  each opens as saved and then stays; 8 of 9 wrong today), then by hand in the app with group-walks.noshape. If it misses the release: "join the subassembly with a Fastened mate instead of a Group".
-- **P0 DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART (psui, its own release):** `kinds.py look <program> kinds-keep`, `... kinds-top top`, `... kinds-128` (saved by 0.4.128), `kinds.py same <program> kinds-128`, `marks.py <program>`,
-  `PROG=<program> $PY gdrwt.py`; nothing may start with BAD. One after the other, they share files. Left to do by hand in the app then: a note with a leader, a datum and a weld on a part (the operations tie them to no part).
-- **psui's mate on a pattern's copy:** on main 27d4cffd8f, verified.
-- **Box cases** (`boxchk/run2.sh <program> <tag>`, `run.sh`, `infento.py new=<program>`): green e1efffe652 24 ok, 48 BAD. After each of core's and skasm's box cures; only news go to the lead.
-- **Enclosures** (/root/qa-scratch/encl, `. ./env.sh`, `PROG=` the program): A (a.py), B (b.py), C (c.py), D round part (d.py, `change <from> <step>`): all features and size changes right on the new solver but two of D's (OFFSET-OF-A-THREADED-BORE-REFUSED).
-  `newgreen.sh <tag> <sha...>` runs all once a green holds the shas. Cures to replay: core's drill tip (`cone1.py drill,cbtip,cone,dent` all ok, dent direct1 "round + 2 sides" -378.058), bool's patterns (`dd.py`, c3.py, c4.py).
-- **Player repair:** e1542e832f green, queued 07:2x (qa-scripts). When on main tell the lead, and replay hm1228-drw-tworefsb whole once psui's 079f39be60 and aecb1e5495 are in.
-- **117 recordings** run as unit qa-p117 (same/p117.log), then the same on a5/7697412b/noshape, `bin/abcmp.py`; the 100 others count as not measured.
-- **125 drags:** waiter qa-drags (DRAGS-DONE), then `bin/drag3.py`; any worse than in 0.4.126 go to the lead at once. hm1228-drw-tworefs, New look parts B to I: below.
+- **Next release 0.4.129, 16:57 UTC. GO or HOLD by about 16:30** on the commit the lead names after the last landing at 14:00. Notes' known problems: /root/lead-scratch/notes/v0.4.129.draft.md.
+  To check: the 72 box cases, Infento fix and STL export (Part 17 back to about 0.2 s), draft fix, gap walk, enclosures A to D, Group fix, saved documents (statuses AND bodies AND positions; solids not closed by name),
+  chosen configuration values (done on 761d54a28f), a mate on a pattern's copy. Then the 3-OS install and update check.
+- **Lead's order of the morning:** (1) when the batch with the new "Warning" status is on green (waiter bin/waitwords.sh): the 72 comparisons (`encl/newgreen.sh <tag> <sha>` or `boxchk/run2.sh`, `run.sh`, `infento.py new=`; 24 right before; which
+  turned right, any worse) and **`document_check`** on three or four documents with known faults and healthy ones: lists exactly the faults, no Warning on a feature that has all its picks. (2) the Group fix (a4b88f80 in the queue):
+  `for f in walk2 walk3 moved: PROG=<program> $PY $f.py`, `$PY moved2.py check <program>`, by hand in the app with group-walks.noshape, then take its line out of the notes. (3) the gaps. (4) silent faults.
+- **Dead gaps between form rows (P1, design):** in the queue as 985709de with d1c03bcc behind it. On green before my Spark turn: walk on green and stop unit qa-gapbuild (worktree noshape-wt/qa-gaps, log formgap/build.log, waits for Spark).
+  Else on Spark ~/keep/qa/formgap: `bash run.sh <441-444> <light|dark|classic> <take> <walk|plain|open|typed|drag>` for qaw-config, -extrude, -fillet, -insert, -prefs (Classic: qaw-config). Before: formgap/gaps-main.md, main/.
+  Names and sentences of one control belong to its row; headings, dividers, group sentences dead; greyed controls keep their area; an open list only closes. A wrong switch flipped: lead and design at once.
+- **0.4.130 (03 Jan 04:57), verdict by 04:00: `bash /root/qa-scratch/asm/family.sh <program> [core look psui skasm]`**, one run at a time, every agent runs its part before it queues, I run all once everything is on main. Rule: DECISIONS
+  A-PART-IS-NEVER-SWAPPED-SILENTLY. Owners: core ids of parts one feature makes (also Sweep, Frame) and derived parts; look STEP Update… (assembly first, then parts, then derived of an import); psui drawings and contexts; skasm Group, patterned holes
+  in sheet metal, edge lost. Expected to stay BAD there: "pieces of a divided face / edge" (core, the release after) and "one picked line deleted" (owner open). Mirror, then Flange, Hem or Corner break on skasm's holes build first (smo.py, pairs.py,
+  hemt2.py): still red = a ticket of its own. Decals and face colours on a part that a Remove cut off (`looks.py`, `faces.py`, "plate cut in three"): judge on core's build. psui: moving an out-of-date drawing tab to another document, or a view to a newer version.
+- **Older releases' files (done 01-02):** `oldmix.py <old program> <program>` (30 kinds of feature), `oldbox.py <old> <program> box|gear`, `olddrw.sh <version...>` with `cmpg.py`, `ctx.py make|look`; programs in asm/old (`old/get.sh <version...>`; the disk guard deletes
+  programs dated over a week ago, so unpack with today's date). 0.4.92 to 0.4.120 right; 0.4.91 and before swap a cut part's pieces: OLD-FILE-CUT-PIECES-SWAP-ON-OPENING (core, after 0.4.130).
+- **Silent faults, where it was right:** regs.py (regions), holes.py, skref.py (sketches on model faces), spairs.py, sm1.py, exp.py, famundo.py. **Wrong, with tickets of 01-02 at the top of TICKETS:** topf.py/tope.py, many.py, lost1.py, hid.py, stale.py, vars2.py. Live is asked:
+  REQUESTS C9 to C11, E, F, G1, I, J, K, L1 to L5. C9/C10: if live moves the parts without a tilt, ASM-MATED-COPY-DRAG-TURNS becomes P1 (psui); C11: if live moves the other part, P1 too. To judge against live: regs.py's three "(to judge)" lines.
+- **Still running:** qa-drags (waitdrag.log, DRAGS-DONE, then rsync to rel127/dragold and `bin/drag3.py`; any worse than in 0.4.126 go to the lead at once), qa-p117 (same/p117.log, then the same on a5/7697412b/noshape, `bin/abcmp.py`; the 100 others
+  count as not measured). Player repair is on main (dec2f2e3f4): replay hm1228-drw-tworefsb whole once psui's 079f39be60 and aecb1e5495 are in, remove worktree qa-scripts.
+- **Waiting for a cure:** skasm's hook cure -> `cure/picks2.py <program>` (59 and 66, 30 and 45 in 0.4.127); core's drill tip -> `cone1.py drill,cbtip,cone,dent`; bool's patterns -> `dd.py`, c3.py, c4.py. cure/own/mv.py for 84955a5eac.
 - **Later:** infento-1dc32b-1230 translated again by core: old and new side by side (Extrude 52 joined 162,695.979 mm3, 385 faces, 1,322 edges, Transform 15 Ok). ue470-split-front, -front-mid, -right (step 186).
-  cure/own/mv.py for 84955a5eac. SKETCH-TEXT-OF-A-TEXT-VARIABLE-REFUSED waits for live's V1. Keep rel127/screws until bool is done.
+  SKETCH-TEXT-OF-A-TEXT-VARIABLE-REFUSED waits for live's V1. Keep rel127/screws until bool is done. New look parts B to I: below.
 - **Standing:** two local checks at most (`bash bin/one.sh <command>`), long jobs as units (`bin/unit.sh <name> <log> '<command>'`). The Classic resize run was declined by the user: not measured, by no other route.
   App runs by hand with a USER of their own. vibe2 ~/agents/qa-keep is a LINK to ~/keep/qa: never delete through it. No bool gate from main's tools/bool/gate.sh before dd3088588f is on main.
 - **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72, SKETCH-BEHINDDRAG-END t1 s149-153.
