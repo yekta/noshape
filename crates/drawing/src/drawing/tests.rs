@@ -513,6 +513,23 @@ fn a_section_along_a_face_hatches_that_face() {
     assert_eq!(regions.len(), 1);
 }
 
+/// A view that crashes says so in its place on the sheet; the others are drawn.
+#[test]
+fn a_view_that_crashes_is_in_error_alone() {
+    let (doc, mut drawing) = demo();
+    let sources = regenerate_sources(&doc, &drawing);
+    drawing.sheets[0].name = "the crashing sheet".into();
+    views::crash_on_purpose("the crashing sheet", ViewId(5));
+    let (sheet, cache) = (&drawing.sheets[0], ViewCache::new());
+    let made = views::compute_sheet_views(&drawing, sheet, &sources, &cache, true);
+    assert_eq!(made.len(), sheet.views.len());
+    for (id, g) in &made {
+        assert_eq!(g.error.as_deref(), (*id == ViewId(5)).then_some(views::VIEW_CRASHED), "{id:?}");
+    }
+    let built = render_sheet(&drawing, 0, &sources, &cache, true).unwrap();
+    assert!(texts(&built).iter().any(|t| t.contains(views::VIEW_CRASHED)));
+}
+
 #[test]
 fn jogged_and_aligned_sections() {
     let (doc, mut drawing) = demo();

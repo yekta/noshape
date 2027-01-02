@@ -439,8 +439,20 @@ pub fn lines(doc: &Document, tab: TabId, result: &AssemblyResult, settings: &Bom
     lines_of(doc, tab, asm, result, settings)
 }
 
-/// The same for `asm`, the assembly of `tab` in the configuration `result` shows.
+/// The same for `asm`, the assembly of `tab` in the configuration `result` shows. None after a crash.
 pub fn lines_of(doc: &Document, tab: TabId, asm: &Assembly, result: &AssemblyResult, settings: &BomSettings) -> Vec<BomLine> {
+    try_lines_of(doc, tab, asm, result, settings).unwrap_or_default()
+}
+
+/// What a BOM shows for rows that crashed.
+pub const CRASHED: &str = "Internal error while making this table";
+
+pub fn try_lines_of(doc: &Document, tab: TabId, asm: &Assembly, result: &AssemblyResult, settings: &BomSettings) -> Result<Vec<BomLine>, &'static str> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| made_lines(doc, tab, asm, result, settings))).map_err(|_| CRASHED)
+}
+
+fn made_lines(doc: &Document, tab: TabId, asm: &Assembly, result: &AssemblyResult, settings: &BomSettings) -> Vec<BomLine> {
+    super::eval::crash::crash_if_asked(super::eval::crash::Stage::Table, asm);
     let mut uses = Vec::new();
     walk(doc, asm, &Vec::new(), result, 0, &mut uses);
     let mut mass = None;

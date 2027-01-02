@@ -4440,6 +4440,35 @@ fn an_appearance_edit_keeps_what_it_is_not_given() {
     assert_eq!(e.param.as_deref(), Some("transparency"), "{e:?}");
 }
 
+/// A mate that crashes the solve is a mate in error for the agent too: it is listed with why, the document stays open, and
+/// the mate can be suppressed.
+#[test]
+fn a_mate_that_crashes_the_solve_is_listed_in_error() {
+    use noshape_model::assembly::eval::crash::{CRASHED, Stage, crash_on_purpose};
+    let mut ctx = Ctx::new();
+    let path = scratch("asm-crash-mate.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"]], "depth": "10 mm" } }));
+    for _ in 0..3 {
+        call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    let face = |ctx: &mut Ctx, instance: &str, z: i32| call(ctx, "assembly_entities", json!({ "instance": instance, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+    let (top, bottom) = (face(&mut ctx, "Part 1 <1>", 1), face(&mut ctx, "Part 1 <2>", -1));
+    let bad = "Fastened that crashes an op";
+    crash_on_purpose(Stage::Solve, bad);
+    for (name, of) in [("Good", "Part 1 <2>"), (bad, "Part 1 <3>")] {
+        call(&mut ctx, "assembly_mate", json!({ "type": "fastened", "name": name, "a": { "instance": of, "entity": bottom }, "b": { "instance": "Part 1 <1>", "entity": top } }));
+    }
+    let l = call(&mut ctx, "assembly_list", json!({}));
+    let mates: Vec<_> = l["mates"].as_array().unwrap().iter().map(|m| (m["name"].as_str().unwrap(), m["ok"].as_bool().unwrap(), m["message"].as_str())).collect();
+    assert_eq!(mates, [("Good", true, None), (bad, false, Some(CRASHED))]);
+    call(&mut ctx, "assembly_set_feature_state", json!({ "features": [bad], "suppressed": true }));
+    let l = call(&mut ctx, "assembly_list", json!({}));
+    assert!(l["mates"][1]["message"].is_null(), "{}", l["mates"][1]);
+}
+
 /// A copy of each kind mated while its seed has no mate of its own (the program ended): it moves to the part picked
 /// second, which stays, and the pattern comes along. In a group or fixed instead, and opened again, as well.
 #[test]

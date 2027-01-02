@@ -543,6 +543,9 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
                 return None;
             }
             let result = assemblies.evaluate(doc, asm, &opts, key.explode);
+            if result.crashed {
+                return None;
+            }
             let settings = crate::assembly::bom::BomSettings { bom_type: crate::assembly::bom::BomType::Flattened, show_excluded: false, ..asm.bom.clone() };
             let mut lines: Vec<crate::assembly::bom::BomLine> = crate::assembly::bom::lines_of(doc, key.tab, asm, &result, &settings).into_iter().filter(|l| !l.excluded && !l.top_level).collect();
             // Subassemblies set to "Show Assembly only" are one row each
@@ -2561,6 +2564,24 @@ pub fn view_key(drawing: &Drawing, sheet: &Sheet, id: ViewId, sources: &Sources,
 
 /// Compute (or fetch from the cache) a view's geometry.
 pub fn compute_view(drawing: &Drawing, sheet: &Sheet, id: ViewId, sources: &Sources, cache: &ViewCache, exact: bool) -> Arc<ViewGeometry> {
+    let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        assert!(!CRASHING.lock().contains(&(sheet.name.clone(), id)), "a crash made on purpose");
+        made_view(drawing, sheet, id, sources, cache, exact)
+    }));
+    made.unwrap_or_else(|_| Arc::new(ViewGeometry { id, error: Some(VIEW_CRASHED.into()), ..Default::default() }))
+}
+
+static CRASHING: Mutex<Vec<(String, ViewId)>> = Mutex::new(Vec::new());
+
+/// Tests only: view `id` of every sheet called `sheet` crashes.
+#[doc(hidden)]
+pub fn crash_on_purpose(sheet: &str, id: ViewId) {
+    CRASHING.lock().push((sheet.into(), id));
+}
+
+pub const VIEW_CRASHED: &str = "Internal error while drawing this view";
+
+fn made_view(drawing: &Drawing, sheet: &Sheet, id: ViewId, sources: &Sources, cache: &ViewCache, exact: bool) -> Arc<ViewGeometry> {
     let exact = exact || always_exact(sheet, id, sources);
     let fail = |msg: &str| Arc::new(ViewGeometry { id, error: Some(msg.to_string()), ..Default::default() });
     let Some(key) = view_key(drawing, sheet, id, sources, exact) else {
