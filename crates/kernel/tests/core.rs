@@ -533,11 +533,11 @@ fn shapes_written_together_still_share_their_parts() {
 /// time the same bytes.
 #[test]
 fn a_shape_is_written_as_it_is_meshed() {
-    let solids: Vec<Shape> = (0..40).map(|i| make_cylinder(&Plane::new(DVec3::X * f64::from(i), DVec3::Z, DVec3::X), 0.4, 1.0, 2.0).unwrap()).collect();
+    let solids: Vec<Shape> = (0..1000).map(|i| make_cylinder(&Plane::new(DVec3::X * f64::from(i), DVec3::Z, DVec3::X), 0.4, 1.0, 2.0).unwrap()).collect();
     let all = Shape::compound(&solids);
     let bytes = all.to_bin_bytes(false).unwrap();
     std::thread::scope(|threads| {
-        let meshing = threads.spawn(|| (0..60).for_each(|i| drop(tessellate_closed(&all, 0.01 + f64::from(i) * 1e-4, 0.3).unwrap())));
+        let meshing = threads.spawn(|| (0..20).for_each(|i| drop(tessellate_closed(&all, 0.01 + f64::from(i) * 1e-4, 0.3).unwrap())));
         while !meshing.is_finished() {
             assert!(bytes == all.to_bin_bytes(false).unwrap());
         }

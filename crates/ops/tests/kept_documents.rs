@@ -395,8 +395,9 @@ fn longer(f: &Feature) -> Option<(&'static str, String)> {
     of.into_iter().find_map(|id| f.params.expr(id).filter(|e| !e.text.trim().is_empty()).map(|e| (id, format!("({}) * 1.01", e.text))))
 }
 
-/// Each studio opened from its kept result and regenerated from nothing, then the same steps on both, compared after each:
-/// an early, a middle and the last feature edited, a Fillet, a copy united with its part, and a Shell.
+/// Each studio opened from its kept result and edited, compared after each step with a regeneration from nothing:
+/// opened again and edited three times (an early, a middle and the last feature), then a Fillet, a copy united with its
+/// part, and a Shell in that last session.
 fn edits_after(path: &Path, scratch: &Path) -> Compared {
     let mut c = Compared::default();
     if let Err(e) = open_copy(path, scratch) {
@@ -426,20 +427,22 @@ fn edits_after(path: &Path, scratch: &Path) -> Compared {
             r
         };
         run(&mut ctx, &mut Regenerator::new(), Some(&store));
-        let (mut kept, mut fresh) = (Regenerator::new(), Regenerator::new());
+        let mut kept = Regenerator::new();
         let opened = run(&mut ctx, &mut kept, Some(&store));
         if !opened.from_store {
             c.not_kept.push(name.clone());
         }
-        c.results(&format!("{name}: opened"), &run(&mut ctx, &mut fresh, None), &opened);
-        let mut compared = |ctx: &mut Ctx, c: &mut Compared, step: &str| {
-            let (fresh, kept) = (run(ctx, &mut fresh, None), run(ctx, &mut kept, Some(&store)));
+        c.results(&format!("{name}: opened"), &run(&mut ctx, &mut Regenerator::new(), None), &opened);
+        let compared = |ctx: &mut Ctx, c: &mut Compared, kept: &mut Regenerator, step: &str| {
+            let (fresh, kept) = (run(ctx, &mut Regenerator::new(), None), run(ctx, kept, Some(&store)));
             c.results(&format!("{name}: {step}"), &fresh, &kept);
         };
 
         let tab = tab.to_string();
         let last = ps.features.len() - 1;
         for (step, at) in [("early", last / 10), ("middle", last / 2), ("last", last)] {
+            kept = Regenerator::new();
+            run(&mut ctx, &mut kept, Some(&store));
             let near = (at..=last).chain((0..at).rev()).find_map(|i| longer(&ps.features[i]).map(|l| (i, l)));
             let edit = near.filter(|(i, _)| step != "last" || *i == last);
             let done = match &edit {
@@ -447,7 +450,7 @@ fn edits_after(path: &Path, scratch: &Path) -> Compared {
                 None => try_call(&mut ctx, "feature_suppress", json!({ "tab": tab, "features": [ps.features[at].id.to_string()], "suppressed": !ps.features[at].suppressed })),
             };
             c.steps.push(format!("{step} {}", if done.is_ok() { "changed" } else { "refused" }));
-            compared(&mut ctx, &mut c, step);
+            compared(&mut ctx, &mut c, &mut kept, step);
         }
         let parts = try_call(&mut ctx, "query_parts", json!({ "tab": tab })).unwrap_or_default();
         let Some(part) = parts["parts"].as_array().and_then(|p| p.iter().find(|p| p["kind"] == "Solid")).map(|p| p["id"].clone()) else {
@@ -462,7 +465,7 @@ fn edits_after(path: &Path, scratch: &Path) -> Compared {
         let mut added = |ctx: &mut Ctx, c: &mut Compared, step: &str, tries: Vec<(&str, Value)>| {
             for (ty, params) in tries {
                 let Ok(made) = try_call(ctx, "feature_add", json!({ "tab": tab, "type": ty, "params": params })) else { continue };
-                compared(ctx, c, step);
+                compared(ctx, c, &mut kept, step);
                 if made["feature_status"]["status"] == "Ok" {
                     c.steps.push(format!("{step} added"));
                     return Some(made["feature"].clone());

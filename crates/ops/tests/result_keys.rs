@@ -68,7 +68,8 @@ fn a_derived_source_tab_changes_the_key() {
     let b = doc.add_tab("Derived", TabContent::PartStudio(b));
     let mut d = Doc::new(doc, "derived");
     let k0 = d.key(b);
-    assert_eq!(k0, d.key(b), "the same document, the same key");
+    assert!(d.open.regenerate(b, None).unwrap().result_key.is_none(), "already kept: not written again");
+    assert_eq!(k0, Doc::new(d.open.session.doc.clone(), "derived-again").key(b), "the same document, the same key");
     d.edit(|doc| studio_mut(doc, a).features[0].params.set("depth", ParamValue::Expr(ExprValue::new("12 mm"))));
     assert_ne!(k0, d.key(b), "the source's depth");
 }
