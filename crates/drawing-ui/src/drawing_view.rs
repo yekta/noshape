@@ -24,6 +24,7 @@ use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
 use glam::DVec3;
+use noshape_model::custom::shape_hash::ShapeHashes;
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::assembly::eval::AssemblyEvaluator;
 use noshape_model::drawing::build::{BuiltSheet, PickTarget, SheetInfo, assemble_sheet};
@@ -1307,9 +1308,10 @@ impl DrawingEditor {
             changed.retain(|k| keys.contains(k));
         }
         let doc = &self.doc.read(cx).session.doc;
+        let mut shapes = ShapeHashes::new(doc);
         for k in &keys {
             let of_old = old.iter().any(|(_, changed)| changed.contains(k));
-            if of_old || self.sources.get(k).is_some_and(|src| views::source_hash(doc, k) != Some(src.hash)) {
+            if of_old || self.sources.get(k).is_some_and(|src| views::source_hash_in(&mut shapes, doc, k) != Some(src.hash)) {
                 self.sources.remove(k);
             }
         }
@@ -1321,7 +1323,8 @@ impl DrawingEditor {
     /// (pinned references never go out of date).
     fn sources_stale(&self, cx: &App) -> bool {
         let doc = &self.doc.read(cx).session.doc;
-        views::referenced_sources(&self.drawing).iter().any(|k| k.version.is_none() && self.sources.get(k).is_some_and(|src| views::source_hash(doc, k) != Some(src.hash)))
+        let mut shapes = ShapeHashes::new(doc);
+        views::referenced_sources(&self.drawing).iter().any(|k| k.version.is_none() && self.sources.get(k).is_some_and(|src| views::source_hash_in(&mut shapes, doc, k) != Some(src.hash)))
     }
 
     /// The document state the views were last made from, when the sources
