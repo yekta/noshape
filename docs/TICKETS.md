@@ -933,6 +933,11 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   - Right to refuse, as live does: plate 20 x 10 at 3 mm and plate 20 x 8 at 1 mm, the top face picked (the foot and the rim's round have no room beside each other).
   Aim: the mitred corners; then the plate's top face builds again.
 - [ ] P2 **FILLET-MESH-OPEN-AT-SEAM (core)** (side: ours, not new; core 01-01) compat-pattern edge (100,15,2.5), 3 mm: the round's display mesh is open along the cylinder's seam, on main (with propagation) and core-second. The cause isn't looked into.
+- [ ] P1 **FILLET-ROUND-RUNS-ON-BELOW-FLUSH-BOSSES (core)** (side: ours, a wrong body that says Ok; not new: 0.4.128 too; bool 01-02)
+  Block 90 x 20 x 10 mm, four bosses 8 x 8 x 4 on its top, flush with its front (x 9 to 17, pattern of 4 at 18 mm): the front's top edge is in
+  five pieces. One piece alone is rounded right. All five in one Fillet (R0.5) give one round from x 0 to 90: it runs on below the bosses and
+  leaves their fronts hanging over a groove, 4 x 8 x 0.0537 mm² = 1.717 mm³ too much off. Live (EP3, behaviours.md 01-02 15:09): five rounds,
+  each ending at its bosses, 27 faces. The test `engine::a_pick_goes_to_the_piece_of_its_edge_that_took_it_in` leaves that case out until then.
 - [ ] P1 **FILLET-RUNS-ON-ALONG-SEAM (core)** (side: ours, not new: the same on main and core-second; core 01-01) A round or chamfer that
   meets a round face exactly on that face's seam (the line where the face closes, which nobody sees) runs on along the seam. Repro: cylinder
   radius 15.4 mm, 20 mm high, a block 2 mm high (z 9 to 11) and 4 mm wide (y 0 to 4) standing out of it along x, its side on y = 0; the
