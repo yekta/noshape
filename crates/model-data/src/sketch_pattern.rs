@@ -710,6 +710,12 @@ mod tests {
         }).collect()
     }
 
+    /// The first circle stays where it is, whatever the solver would rather move.
+    fn pin(d: &mut SketchData) {
+        let centre = EntityId(d.patterns[0].seeds[1]);
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: centre }).unwrap();
+    }
+
     fn grid(nx: i64, ny: i64) -> Vec<(i64, i64)> {
         (0..nx).flat_map(|i| (0..ny).map(move |j| (i, j))).collect()
     }
@@ -738,6 +744,7 @@ mod tests {
     #[test]
     fn copies_made_later_stand_by_the_spacing_as_it_is() {
         let mut d = patterned(2, 1);
+        pin(&mut d);
         let c = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { .. })).unwrap().id;
         d.sketch.set_dimension_value(c, 0.03).unwrap();
         d.dimension_exprs.insert(c.0, ExprValue::new("#gap"));
@@ -800,6 +807,7 @@ mod tests {
     /// A pattern of four with a dimension from its last circle to a line beside it.
     fn dimensioned() -> (SketchData, EntityId, ConstraintId) {
         let mut d = patterned(4, 1);
+        pin(&mut d);
         d.patterns[0].texts.count = count_text("#n");
         let wall = d.sketch.add_line(DVec2::new(0.05, -0.01), DVec2::new(0.05, 0.01));
         let last = circles(&d)[&(3, 0)];
