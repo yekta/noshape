@@ -2263,7 +2263,7 @@ impl PartStudioView {
                 let (letter, color) = noshape_ui::measure_axis(i);
                 h_flex().gap(noshape_ui::measure_axis_gap(0.)).w(noshape_ui::measure_text_side(6.) + noshape_ui::room(24.) + noshape_ui::measure_axis_gap(0.)).pl(noshape_ui::measure_text_side(6.)).child(letter).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i], 14., color))
             };
-            let mut body = v_flex().w_full().child(noshape_ui::measure_tabs([tab("mass-tab-part", "Part", false, cx), tab("mass-tab-face", "Face", true, cx)]).mb(noshape_ui::spaced(2.)));
+            let mut body = v_flex().shares_rows().w_full().child(noshape_ui::measure_tabs([tab("mass-tab-part", "Part", false, cx), tab("mass-tab-face", "Face", true, cx)]).mb(noshape_ui::spaced(2.)));
             // The Face tab: ✓ only when it cleared the parts the dialog opened with (live mass-properties-two-faces;
             // opened with nothing, chk21-mass-face: disabled, a face picked too).
             let can_accept = self.ui.mass_tab_switched.as_ref() == Some(&self.selection) || match face_view {
