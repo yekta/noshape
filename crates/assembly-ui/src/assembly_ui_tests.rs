@@ -5626,6 +5626,38 @@ fn what_is_hidden_beside_insert_a_relation_or_a_group_belongs_to_it(cx: &mut Tes
     cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
     cx.run_until_parked();
     assert!(!now(cx).0 && cx.update(|cx| view.read(cx).assembly(cx).unwrap().groups.is_empty()), "one Undo takes both back");
+
+    let shown_beside = |cx: &mut TestAppContext, name: &str| {
+        assert_eq!(now(cx), (true, parts, steps + 1), "{name}, ✓: one step");
+        cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+        cx.run_until_parked();
+        assert_eq!(now(cx), (false, parts, steps), "{name}: one Undo shows it again");
+    };
+    on(cx, &mut |v, w, cx| {
+        let pattern = v.assembly(cx).unwrap().patterns[0].clone();
+        v.open_pattern_edit(pattern, w, cx);
+    });
+    hide(cx);
+    on(cx, &mut |v, _, cx| v.accept_pattern(cx));
+    assert!(cx.update(|cx| view.read(cx).pattern.is_none()), "the pattern's ✓ closes it");
+    shown_beside(cx, "Linear pattern");
+
+    on(cx, &mut |v, w, cx| {
+        let origin = face_connector(v, "Part 1 <1>", true, cx);
+        v.open_mc(None, w, cx);
+        v.mc.as_mut().unwrap().on = Some(origin);
+    });
+    hide(cx);
+    on(cx, &mut |v, w, cx| v.accept_mc(w, cx));
+    let connectors = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().connectors.len());
+    assert_eq!(connectors(cx), 1, "the connector made");
+    shown_beside(cx, "Mate connector");
+    assert_eq!(connectors(cx), 0, "with its connector");
+
+    on(cx, &mut |v, w, cx| v.open_mc(None, w, cx));
+    hide(cx);
+    on(cx, &mut |v, w, cx| v.open_mc(None, w, cx));
+    assert_eq!(now(cx), (false, parts, steps), "another Mate connector opened over it: shown again, no step");
 }
 
 /// The Insert dialog's ✓ does nothing while only something is hidden beside it. After an insertion the part put in is

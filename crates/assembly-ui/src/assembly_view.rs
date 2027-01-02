@@ -1907,6 +1907,7 @@ impl AssemblyView {
         // selected one; while a mate's fields take picks only the displayed ones (live hm0101-asm-hideothers2), under the
         // pointer as if not there.
         let mut overlay_mates = Vec::new();
+        let mut lit_glyphs = Vec::new();
         // A full mate dialog still takes picks (its last field keeps the
         // focus, live R5) but shows its mate's indicator (live 2220).
         let mate_full = self.mate.as_ref().is_some_and(|s| s.dialog.read(cx).connectors_complete());
@@ -1944,6 +1945,9 @@ impl AssemblyView {
                         assembly_scene::MateGlyphState::Ok
                     };
                     let ty = asm.mate(ms.id).map(|m| m.mate_type).or_else(|| self.mate.as_ref().map(|s| s.dialog.read(cx).mate_type())).unwrap_or(MateType::Fastened);
+                    if matches!(hl, assembly_scene::MateGlyphLit::Hovered | assembly_scene::MateGlyphLit::SelectedHovered) {
+                        lit_glyphs.push(ms.id);
+                    }
                     h.mate_glyphs.push((f, hl, st, ty));
                     // A hovered glyph outlines the face it sits on (live2 mate-glyphs: the face outline light orange).
                     if hovered_overlay == Some(OverlayPick::Mate(i))
@@ -1974,6 +1978,7 @@ impl AssemblyView {
             }
         }
         self.ui.overlay_mates = overlay_mates;
+        self.ui.lit_glyphs = lit_glyphs;
         // Dialog connectors + inference preview.
         let mut chosen: Vec<MateConnectorRef> = Vec::new();
         // A mate dialog's first pick alone: its connector at 20 % (disc and axes), its entity selected yellow and its part

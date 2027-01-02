@@ -1893,9 +1893,7 @@ impl AssemblyView {
         let children = s.mirror_children.clone();
         let numbers = s.matched.clone();
         let input = self.cfg_input(cx).map(|i| i.id);
-        if self.pattern.take().is_some() {
-            self.drop_visibility(cx);
-        }
+        self.pattern = None;
         // (Its picks are deselected with it: live asm-linear-pattern-commit.)
         self.clear_selection();
         let id = pat.id;

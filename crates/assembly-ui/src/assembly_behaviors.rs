@@ -768,6 +768,8 @@ pub struct AsmUi {
     pub group_patterns: Vec<MateId>,
     /// Mate indicators in overlay pick order.
     pub overlay_mates: Vec<MateId>,
+    /// Those of them drawn lit by the pointer.
+    pub lit_glyphs: Vec<MateId>,
     /// Select other (`): its rows (the entity under the cursor, then the
     /// instances under it, nearest first), the bold one and where the list
     /// opens (viewport-local).

@@ -351,6 +351,7 @@ fn a_shown_mates_glyph_lights_and_lets_a_new_mates_pick_through_to_the_face(cx: 
         wait_until(cx, window, &view, |v, _| v.ui.mate_picked_through.is_some());
         let face = Some((vec![part_2], crate::scene_builder::PickKind::Face));
         assert_eq!(now(cx), (Some(shown), face, true, both.clone()), "the mate lit, the face under it offered");
+        assert_eq!(cx.update(|cx| view.read(cx).ui.lit_glyphs.clone()), [shown], "its glyph lit");
     }
     // (Resting 2 px from the edge, past the face's first move: its edge's middle is the nearest point it offers.)
     let offered = cx.update(|cx| {
@@ -374,6 +375,7 @@ fn a_shown_mates_glyph_lights_and_lets_a_new_mates_pick_through_to_the_face(cx: 
     move_to(cx, window, &view, centre + DVec2::new(0.0, 200.0));
     wait_until(cx, window, &view, |v, _| v.ui.mate_picked_through.is_none());
     assert_eq!(now(cx).0, None, "off it: dark");
+    wait_until(cx, window, &view, |v, _| v.ui.lit_glyphs.is_empty());
 }
 
 /// live2 asm-feel (5): a box takes whole instances, never faces: left to right (a window) over half a part takes
