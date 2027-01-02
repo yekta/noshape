@@ -155,21 +155,12 @@ impl TopoName {
     /// `self` with every face name `f` maps somewhere in it put in its place (through splits, an edge's or vertex's
     /// faces, a boundary's face); `None` when nothing in it maps.
     pub fn renamed(&self, f: &dyn Fn(&TopoName) -> Option<Arc<TopoName>>) -> Option<TopoName> {
-        self.renamed_until(f, |n| matches!(n, TopoName::Face { .. } | TopoName::Wire { .. }))
-    }
-
-    /// [`Self::renamed`], also in what a face was made from (the walls of a fillet's edge, a copy's seed).
-    pub fn renamed_throughout(&self, f: &dyn Fn(&TopoName) -> Option<Arc<TopoName>>) -> Option<TopoName> {
-        self.renamed_until(f, |_| false)
-    }
-
-    fn renamed_until(&self, f: &dyn Fn(&TopoName) -> Option<Arc<TopoName>>, stop: impl Fn(&TopoName) -> bool) -> Option<TopoName> {
         let mut any = false;
         let new = Arc::new(self.clone()).remade(
             |n| {
                 let to = f(n);
                 any |= to.is_some();
-                to.or_else(|| stop(n).then(|| n.clone()))
+                to.or_else(|| matches!(**n, TopoName::Face { .. } | TopoName::Wire { .. }).then(|| n.clone()))
             },
             |by| by,
         );

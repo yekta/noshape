@@ -250,12 +250,11 @@ impl Body {
         // again) one whose faces are their ancestors.
         let pieces = self.edges_related(n, |cand, refd| cand.descends_from(refd));
         if !pieces.is_empty() {
-            let as_named = self.edges_related(n, |cand, refd| cand == refd);
-            return if as_named.is_empty() { pieces } else { self.if_one_edge(as_named) };
+            return pieces;
         }
         let whole = self.edges_related(n, |cand, refd| refd.descends_from(cand));
         if !whole.is_empty() {
-            return self.if_one_edge(whole);
+            return whole;
         }
         let split = |f: &Arc<TopoName>| matches!(**f, TopoName::Split { .. });
         let names_a_piece = match n {
@@ -267,13 +266,6 @@ impl Body {
             return Vec::new();
         }
         self.edges_related(n, |cand, refd| cand.descends_from(refd) || split_again(cand, refd))
-    }
-
-    /// `edges` where they go by one name, else none: which of several a pick meant can't be told from its faces (a wall's
-    /// edge left and right of a patterned boss), and all of them would blend edges nobody picked.
-    fn if_one_edge(&self, edges: Vec<usize>) -> Vec<usize> {
-        let one = edges.iter().all(|&e| self.edges[e] == self.edges[edges[0]]);
-        if one { edges } else { Vec::new() }
     }
 
     /// Edges whose adjacent faces relate (`rel(candidate face, referenced face)`)
@@ -594,10 +586,6 @@ pub struct Bodies {
     reshaped: Arc<Vec<(Name, FeatureId)>>,
 }
 
-/// How many renamings [`Bodies::find_untracked`] follows: merges, and the pieces of pieces older versions named a face
-/// a pattern split and joined once per instance.
-const ALIAS_STEPS: usize = 64;
-
 impl Bodies {
     pub fn new() -> Self {
         Self::default()
@@ -650,13 +638,10 @@ impl Bodies {
         let mut chain: Vec<TopoName> = Vec::new();
         if !exact(n) {
             let mut cur = n.clone();
-            for _ in 0..ALIAS_STEPS {
-                let Some(next) = self.other_name(&cur) else { break };
+            for _ in 0..8 {
+                let Some(next) = cur.renamed(&|x| self.aliases.iter().find(|(a, _)| **a == *x).map(|(_, to)| to.clone())) else { break };
                 if exact(&next) {
                     return self.find_named(kind, &next);
-                }
-                if chain.contains(&next) {
-                    break;
                 }
                 chain.push(next.clone());
                 cur = next;
@@ -668,17 +653,6 @@ impl Bodies {
         }
         chain.iter().map(|m| self.find_named(kind, m)).find(|f| !f.is_empty()).unwrap_or_default()
     }
-    /// `n` by the other names its faces go by, one renaming on. In what a face was made from (a fillet's walls) only a
-    /// piece made whole again: merged with another, its fillet would be the other's.
-    fn other_name(&self, n: &TopoName) -> Option<TopoName> {
-        let whole_again = |a: &TopoName, to: &TopoName| matches!(a, TopoName::Split { .. }) && a.descends_from(to);
-        n.renamed(&|x| self.aliases.iter().find(|(a, _)| **a == *x).map(|(_, to)| to.clone())).or_else(|| {
-            if !self.aliases.iter().any(|(a, to)| whole_again(a, to)) {
-                return None;
-            }
-            n.renamed_throughout(&|x| self.aliases.iter().find(|(a, to)| **a == *x && whole_again(a, to)).map(|(_, to)| to.clone()))
-        })
-    }
     /// The names `n` leads to through the other names faces go by, nearest first (empty: none).
     pub fn alias_chain(&self, n: &TopoName) -> Vec<TopoName> {
         let mut chain: Vec<TopoName> = Vec::new();
@@ -686,11 +660,8 @@ impl Bodies {
             return chain;
         }
         let mut cur = n.clone();
-        for _ in 0..ALIAS_STEPS {
-            let Some(next) = self.other_name(&cur) else { break };
-            if chain.contains(&next) {
-                break;
-            }
+        for _ in 0..8 {
+            let Some(next) = cur.renamed(&|x| self.aliases.iter().find(|(a, _)| **a == *x).map(|(_, to)| to.clone())) else { break };
             chain.push(next.clone());
             cur = next;
         }
@@ -750,20 +721,6 @@ impl Bodies {
                 if let Some(y) = f(b) {
                     *b = y;
                 }
-            }
-        }
-    }
-    /// Takes over the other names faces go by from `later`, bodies made from these: those noted since, renamed by `f`.
-    pub fn take_aliases(&mut self, later: &mut Bodies, f: impl Fn(&Name) -> Name) {
-        for (mine, theirs) in [(&mut self.aliases, &mut later.aliases), (&mut self.merges, &mut later.merges)] {
-            let known = mine.len();
-            if theirs.len() <= known {
-                continue;
-            }
-            *mine = std::mem::take(theirs);
-            for (from, to) in &mut Arc::make_mut(mine)[known..] {
-                *from = f(from);
-                *to = f(to);
             }
         }
     }
