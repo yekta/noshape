@@ -625,10 +625,11 @@ fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAp
         return;
     }
     let (window, view) = studio(cx, "config-names");
-    let ids = cx.update(|cx| {
+    let (ids, switch) = cx.update(|cx| {
         view.update(cx, |v, cx| {
-            let mut ids = Vec::new();
+            let (mut ids, mut switch) = (Vec::new(), String::new());
             v.cfg_edit("Configure", cx, |c| {
+                switch = vsc::add_named_input(c, "With the two mounting holes along the front edge", ConfigInputKind::Checkbox { default: false });
                 for name in ["Case size", "The material of the case and of its lid"] {
                     let id = vsc::add_list_input(c);
                     vsc::rename_input(c, &id, name);
@@ -638,13 +639,16 @@ fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAp
                     ids.push(vsc::add_named_input(c, name, ConfigInputKind::Text { default: "25 mm".into() }));
                 }
             });
-            ids
+            (ids, switch)
         })
     });
     draw(cx, window);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
     let split = at("vcfg-box-split".into());
+    let (name, row, one_line) = (at(format!("vcfg-box-label-{switch}")), at(format!("vcfg-box-{switch}")), at(format!("vcfg-box-label-{}", ids[0])));
+    assert!(name.size.height <= one_line.size.height + px(0.5), "the switch's long name {name:?} stays on one line, as {one_line:?}");
+    assert!(name.right() <= row.right() - px(noshape_ui::t().size.xs.height * 1.5) - noshape_ui::name_gap(), "{name:?} keeps its room to the switch in {row:?}");
     for id in &ids {
         let (name, field) = (at(format!("vcfg-box-label-{id}")), at(format!("vcfg-box-field-{id}")));
         assert!(field.left() - name.right() > px(11.9), "the name {name:?} too close to its field {field:?}");

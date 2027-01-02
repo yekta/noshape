@@ -1034,7 +1034,12 @@ impl VariableStudioView {
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let on = chosen == "true";
-                    crate::os_ui::checkbox(SharedString::from(format!("vcfg-box-{iid}")), input.name.clone(), on)
+                    let name = div()
+                        .debug_selector(|| format!("vcfg-box-label-{iid}"))
+                        .min_w_0()
+                        .when(noshape_ui::floating(), |d| d.text_size(noshape_ui::typed_label(11.)).text_color(noshape_ui::role::text_secondary()))
+                        .child(noshape_ui::cut_user_name(&iid, input.name.clone()));
+                    crate::os_ui::named_checkbox(SharedString::from(format!("vcfg-box-{iid}")), &input.name, name, on)
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             let iid = iid.clone();
                             this.cfg_edit(vsc::SWITCH, cx, move |c| vsc::switch(c, &iid, &(!on).to_string()))

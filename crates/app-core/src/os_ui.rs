@@ -457,6 +457,11 @@ pub fn checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bo
     crate::ui_script::mark(checkbox_with(id, (!label.is_empty()).then(|| label.clone().into_any_element()), on), || format!("checkbox:{label}"))
 }
 
+/// [`checkbox`] called `name` by the user, drawn as `label`.
+pub fn named_checkbox(id: impl Into<ElementId>, name: &str, label: impl IntoElement, on: bool) -> Stateful<Div> {
+    crate::ui_script::mark(checkbox_with(id, Some(label.into_any_element()), on), || format!("checkbox:{name}"))
+}
+
 /// [`checkbox`] whose row carries the mark itself.
 pub fn plain_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();

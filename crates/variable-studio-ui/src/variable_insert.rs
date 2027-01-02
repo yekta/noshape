@@ -430,7 +430,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
             }
             ConfigInputKind::Checkbox { .. } => {
                 let on = chosen == "true";
-                os::checkbox(SharedString::from(format!("ivs-in-{id}-{}", input.id)), input.name.clone(), on)
+                os::named_checkbox(SharedString::from(format!("ivs-in-{id}-{}", input.id)), &input.name, crate::ui::user_text(input.name.clone()), on)
                     .on_click(move |_, window, _| {
                         st.borrow_mut().config_values.entry(k.clone()).or_default().0.insert(iid.clone(), (!on).to_string());
                         window.refresh();
