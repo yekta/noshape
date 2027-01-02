@@ -518,6 +518,8 @@ impl Session {
     fn commit_tabs(&mut self, tabs: &[TabId], settings: bool, description: &str, undo: Undo) -> Result<MicroversionId> {
         anyhow::ensure!(self.viewing.is_none(), "viewing history is read-only");
         self.ensure_unprotected()?;
+        let stamped = self.stamp_numbered(tabs)?;
+        let tabs = &[tabs, &stamped].concat()[..];
         if let Some(h) = &mut self.held {
             for &t in tabs {
                 if !h.tabs.contains(&t) {
@@ -540,6 +542,21 @@ impl Session {
             }
             s.write(changes, description, undo)
         })
+    }
+
+    /// Older drawings that don't say which document state their views are made from, and know parts by their place in the
+    /// assembly: theirs is the state before this edit. The tabs to store besides `tabs`.
+    fn stamp_numbered(&mut self, tabs: &[TabId]) -> Result<Vec<TabId>> {
+        let mut out = Vec::new();
+        for t in &mut self.doc.tabs {
+            let TabContent::Drawing(d) = &mut t.content else { continue };
+            if d.sources_at.is_some() || tabs.contains(&t.id) || noshape_model::drawing::occurrences::numbered_views(d).is_empty() {
+                continue;
+            }
+            d.sources_at = Some(self.store.head(self.branch)?.to_string());
+            out.push(t.id);
+        }
+        Ok(out)
     }
 
     /// Hides or shows planes for the open sketch of `tab`: seen in `doc`, stored only with the sketch (live

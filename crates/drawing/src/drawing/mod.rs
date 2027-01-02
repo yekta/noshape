@@ -1,7 +1,7 @@
 //! Drawing logic; the data types are in `noshape_model_data::drawing` (re-exported here).
 
 pub use noshape_model_data::drawing::*;
-pub use noshape_model_data::drawing::{links, sheet, note, weld, tb_lang, sheet_sketch, imported, templates, font, shx, hatch_pat, format, cad_objects, cad_layers, sketch_dims, inspection};
+pub use noshape_model_data::drawing::{links, sheet, note, weld, tb_lang, sheet_sketch, imported, templates, font, shx, hatch_pat, format, cad_objects, cad_layers, sketch_dims, inspection, part_refs};
 
 pub mod build;
 mod moves;
@@ -16,6 +16,7 @@ pub mod cad_export;
 pub mod cad_fit;
 pub mod dwt;
 pub mod mbd;
+pub mod occurrences;
 pub mod export;
 pub mod painter;
 pub mod pdf_font;

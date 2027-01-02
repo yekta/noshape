@@ -629,6 +629,9 @@ pub struct DrawingView {
     /// Parts left out of this view (Show/hide parts › Hidden parts).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hidden_parts: Vec<BodyId>,
+    /// The source the older, numbered part ids of this view count in, once it shows another ([`part_refs`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub numbered_in: Option<Box<part_refs::NumberedIn>>,
     /// Detail views: the profile as a polygon in the parent view (rectangle,
     /// polygon or sampled spline; None: the circle of the view kind).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -889,6 +892,7 @@ impl Default for DrawingView {
             shown_sketches: Vec::new(),
             hide_sketch_points: false,
             hidden_parts: Vec::new(),
+            numbered_in: None,
             show_com: false,
             flat: false,
             hide_bend_lines: false,
@@ -4871,6 +4875,7 @@ impl Drawing {
     }
 }
 
+pub mod part_refs;
 pub mod sheet;
 pub mod note;
 pub mod edge_condition;

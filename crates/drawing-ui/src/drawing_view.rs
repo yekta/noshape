@@ -371,6 +371,8 @@ pub struct DrawingEditor {
     /// Opened after its sources changed: the document at the drawing's
     /// `sources_at` and the sources still made from it until Update (qa5 D17).
     old_state: Vec<(noshape_model::Document, Vec<SourceKey>)>,
+    /// An older drawing's views that have gone to another source: the ones they were numbered in, asked for.
+    numbered_in: Vec<(SourceKey, Option<String>)>,
     pub cache: Arc<ViewCache>,
     /// When the views' pending work started (perf log).
     work_since: Option<std::time::Instant>,
@@ -872,6 +874,7 @@ impl DrawingEditor {
             info: SheetInfo::default(),
             out_of_date: false,
             old_state: Vec::new(),
+            numbered_in: Vec::new(),
             cache: Arc::new(ViewCache::new()),
             work_since: None,
             geoms: HashMap::new(),
@@ -1148,6 +1151,7 @@ impl DrawingEditor {
             Sel::FormatLine(k) => !sheet.format_edit(*k).is_some_and(|e| e.deleted),
         });
         self.ensure_sources(false, cx);
+        self.name_parts(cx);
         self.refresh(cx);
     }
 
@@ -1183,6 +1187,7 @@ impl DrawingEditor {
         }
         // Up-to-date views were made from the current document state.
         let head = self.doc.read(cx).session.head().ok().map(|m| m.to_string());
+        occurrences::keep_numbered(&self.drawing, &mut new, head.as_deref());
         if !self.out_of_date && self.old_state.is_empty() {
             new.made_from(head);
         } else if let Some(at) = head {
@@ -1207,6 +1212,7 @@ impl DrawingEditor {
                 self.note_old_sources(&earlier, cx);
                 self.drop_unshown_sources(cx);
             }
+            self.name_parts(cx);
         }
         self.refresh(cx);
     }
@@ -1324,6 +1330,52 @@ impl DrawingEditor {
         noshape_ops::drawing::old_state(&self.doc.read(cx).session, &self.drawing)
     }
 
+    /// An older drawing's parts get their own ids ([`occurrences`]), each view's once the source they are numbered in
+    /// is there. They are stored with the drawing's next change.
+    fn name_parts(&mut self, cx: &mut Context<Self>) {
+        let numbered = occurrences::numbered_views(&mut self.drawing);
+        if numbered.is_empty() {
+            return;
+        }
+        let old = self.load_old_state(cx);
+        for n in numbered {
+            if n.moved_on {
+                self.ask_numbered(n, cx);
+                continue;
+            }
+            let Some(src) = self.sources.get(&n.source) else { continue };
+            let made_from = old.iter().find(|(_, keys)| keys.contains(&n.source)).map_or(&self.doc.read(cx).session.doc, |(d, _)| d);
+            if n.source.version.is_some() || views::source_hash(made_from, &n.source) == Some(src.hash) {
+                occurrences::name_parts(&mut self.drawing, &n, src);
+            }
+        }
+    }
+
+    /// Makes the source `n` was numbered in, for [`Self::name_parts`].
+    fn ask_numbered(&mut self, n: occurrences::NumberedView, cx: &mut Context<Self>) {
+        let of = (n.source.clone(), n.at.clone());
+        if self.numbered_in.contains(&of) {
+            return;
+        }
+        self.numbered_in.push(of);
+        let Some(doc) = noshape_ops::drawing::numbered_document(&self.doc.read(cx).session, &n) else { return };
+        let assemblies = self.assemblies.clone();
+        cx.spawn(async move |this, cx| {
+            let key = n.source.clone();
+            let src = cx.background_spawn(async move { views::regenerate_source(&doc, &key, &mut Regenerator::new(), &mut assemblies.lock()) }).await;
+            this.update(cx, |this, cx| {
+                let Some(src) = src else { return };
+                for v in occurrences::numbered_views(&mut this.drawing).into_iter().filter(|v| v.moved_on && (&v.source, &v.at) == (&n.source, &n.at)) {
+                    occurrences::name_parts(&mut this.drawing, &v, &src);
+                }
+                this.numbered_in.retain(|of| *of != (n.source.clone(), n.at.clone()));
+                this.refresh(cx);
+            })
+            .ok();
+        })
+        .detach();
+    }
+
     /// The document at a version (cached; versions don't change).
     pub fn version_doc(&mut self, id: &str, cx: &App) -> Option<noshape_model::Document> {
         if let Some(d) = self.version_docs.get(id) {
@@ -1432,6 +1484,7 @@ impl DrawingEditor {
                             // errors-1118).
                             let lost = this.drawing.sheets.iter().any(|s| s.views.iter().any(|v| views::view_source(s, v.id).is_some_and(|(k, part)| k == key && views::view_bodies(&src.context, part.as_ref()).is_empty())));
                             this.sources.insert(key, src);
+                            this.name_parts(cx);
                             this.first_view_scale(cx);
                             this.settle_held(cx);
                             if lost {

@@ -103,11 +103,13 @@ pub fn decode(png: &[u8]) -> Option<std::sync::Arc<RenderImage>> {
 /// thumbnail size: Onshape shows drawings as their sheet in the Tab manager.
 /// `versions`: the documents at the versions pinned views show.
 pub fn drawing_thumbnail(doc: &noshape_model::Document, versions: &std::collections::HashMap<String, noshape_model::Document>, drawing: &noshape_model::drawing::Drawing, name: String) -> Option<std::sync::Arc<RenderImage>> {
-    use noshape_model::drawing::{build, font, sheet::LineStyle, views};
+    use noshape_model::drawing::{build, font, occurrences, sheet::LineStyle, views};
     use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Stroke, Transform};
     let sources = views::regenerate_sources_with(doc, drawing, &|id| versions.get(id).cloned());
+    let mut drawing = drawing.clone();
+    occurrences::name_shown(&mut drawing, &sources);
     let info = build::SheetInfo { doc_name: String::new(), drawing_name: name, ..Default::default() };
-    let g = build::render_sheet_with(drawing, 0, &sources, &views::ViewCache::new(), false, &info)?.geometry;
+    let g = build::render_sheet_with(&drawing, 0, &sources, &views::ViewCache::new(), false, &info)?.geometry;
     let (w, h) = crate::gpu::THUMBNAIL_SIZE;
     let mut pm = Pixmap::new(w, h)?;
     // Fit the sheet with a small margin; sheet y points up.

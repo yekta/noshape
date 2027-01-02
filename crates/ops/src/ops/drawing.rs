@@ -252,6 +252,9 @@ pub(super) fn commit(od: &mut OpenDoc, tab: TabId, sheet: usize, mut d: Drawing,
     if views(&d) > before.map_or(0, views) {
         noshape_model::drawing::mbd::place_model_datums(&mut d, od.doc());
     }
+    if let Some(b) = before {
+        dr::name_parts_of_edit(&od.session, b, &mut d);
+    }
     dr::stamp_sources(&od.session, before, &mut d);
     od.session.edit_tab(tab, description, |c| {
         if let TabContent::Drawing(x) = c {
