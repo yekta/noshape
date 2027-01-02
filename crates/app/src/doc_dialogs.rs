@@ -874,7 +874,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
     });
 }
 
-fn move_out(doc: &Entity<DocModel>, tabs: &[noshape_model::document::TabId], dest: noshape_ops::tab_move::Destination, cx: &mut App) -> anyhow::Result<()> {
+pub(crate) fn move_out(doc: &Entity<DocModel>, tabs: &[noshape_model::document::TabId], dest: noshape_ops::tab_move::Destination, cx: &mut App) -> anyhow::Result<()> {
     let src = doc.read(cx).session.doc.clone();
     let to = doc.update(cx, |d, cx| {
         d.flush_pending(cx);

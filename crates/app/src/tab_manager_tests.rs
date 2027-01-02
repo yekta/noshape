@@ -165,3 +165,42 @@ fn in_the_new_look_the_list_keeps_three_rows_in_a_low_window(cx: &mut TestAppCon
     assert!(picture.top() >= rows.bottom() && picture.bottom() <= px(430.), "{picture:?} under {rows:?}");
     assert!(icon.top() >= picture.top() && icon.bottom() <= picture.bottom(), "{icon:?} in {picture:?}");
 }
+
+/// Move to document… with one tab of two: the Part Studio that stays behind and derives the moved one's part keeps it,
+/// from the new document (DOC-MOVE-TAB-ALONE-LOSES-REFERENCES).
+#[gpui::test]
+fn a_tab_left_behind_by_move_to_document_keeps_its_reference(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let dir = noshape_ui_test_support::test_dir("noshape-tab-manager-move-out");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("from.noshape");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": "Sketch 1", "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": "Sketch 1" }))["regions"][0]["id"].clone();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm" } }));
+    call(&mut ctx, "tab_create", json!({ "kind": "partstudio", "name": "From it" }));
+    call(&mut ctx, "feature_add", json!({ "tab": "From it", "type": "importDerived", "params": { "partStudio": "Part Studio 1" } }));
+    call(&mut ctx, "document_close", json!({}));
+
+    let doc = cx.new(|_| DocModel::new(crate::session::Session::open(&path).unwrap()));
+    let moved = doc.read_with(cx, |d, _| d.session.doc.ordered_tabs().iter().find(|t| t.name == "Part Studio 1").unwrap().id);
+    cx.update(|cx| crate::doc_dialogs::move_out(&doc, &[moved], noshape_ops::tab_move::Destination::New("to"), cx)).unwrap();
+    assert!(doc.read_with(cx, |d, _| d.session.doc.tab(moved).is_none()), "the tab is moved, not copied");
+    doc.update(cx, |d, cx| {
+        d.flush_pending(cx);
+        d.session.store.suspend();
+    });
+
+    assert!(dir.join("to.noshape").exists());
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let features = call(&mut ctx, "feature_list", json!({ "tab": "From it" }));
+    assert_eq!(features["features"][0]["status"], "Ok", "{features}");
+    let parts = call(&mut ctx, "query_parts", json!({ "tab": "From it" }));
+    let volume = parts["parts"][0]["volume"].as_f64().unwrap_or_else(|| panic!("{parts}"));
+    assert!((volume - 8000.).abs() < 1e-6, "40 × 20 × 10: {parts}");
+    call(&mut ctx, "document_close", json!({}));
+    let _ = std::fs::remove_dir_all(&dir);
+}
