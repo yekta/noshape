@@ -73,7 +73,7 @@ impl Sketch {
         }
         for (was, left) in &parted.changed {
             if self.constraint(was.id).is_some_and(|now| now.kind == left.kind) && was.kind.entities().iter().all(|e| self.entity(*e).is_some()) {
-                self.put_back(was.clone());
+                self.put_constraint_back(was.clone());
             }
         }
     }

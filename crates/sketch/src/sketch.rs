@@ -1733,7 +1733,7 @@ impl Sketch {
     }
 
     /// A constraint as it was, driving or not as it is now.
-    pub(crate) fn put_back(&mut self, was: Constraint) {
+    pub(crate) fn put_constraint_back(&mut self, was: Constraint) {
         if let Some(c) = self.constraints.get_mut(&was.id) {
             *c = Constraint { driving: c.driving, ..was };
             self.touch();
