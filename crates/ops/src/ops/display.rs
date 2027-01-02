@@ -171,7 +171,7 @@ fn display(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             Some(TabContent::Assembly(a)) => Some(a),
             _ => None,
         };
-        let tops: Vec<u64> = c.bodies.iter().filter_map(|b| b.path.first().copied()).fold(Vec::new(), |mut v, t| {
+        let tops: Vec<u64> = c.parts().filter_map(|(_, b)| b.path.first().copied()).fold(Vec::new(), |mut v, t| {
             if !v.contains(&t) {
                 v.push(t);
             }
