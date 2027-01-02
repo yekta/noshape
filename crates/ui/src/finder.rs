@@ -2,9 +2,9 @@
 //! Each part is given as the screen draws it in Classic, which keeps it.
 
 use crate::{floating, form_edge, paint, t, text_inset};
-use gpui_kit::{Div, InteractiveElement as _, Stateful, Styled, px, transparent_black};
+use gpui_kit::{Div, InteractiveElement, Stateful, Styled, px, transparent_black};
 
-pub fn finder<E: Styled>(frame: E) -> E {
+pub fn finder<E: Styled + InteractiveElement>(frame: E) -> E {
     let frame = form_edge(frame);
     if floating() { frame.bg(paint(t().surface.panel)) } else { frame }
 }

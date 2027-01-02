@@ -1539,6 +1539,7 @@ impl PartStudioView {
         // x 39, the three toggles 36 px apart, ⋯ 3 px from the edge.
         let mut col = v_flex().map(|d| noshape_ui::pane_flush(d, 5.)).mt(noshape_ui::spaced(-5.)).child(
             h_flex()
+                .shares_rows()
                 .h(noshape_ui::lg(44.))
                 .pl(noshape_ui::inset(8.))
                 .pr(noshape_ui::inset(3.))
@@ -3048,7 +3049,7 @@ impl PartStudioView {
                         rows.push(crate::config_box::switch_row(input, id, on, mark, click));
                         continue;
                     }
-                    let b = crate::ui::os_checkbox(id, "", on).on_click(click);
+                    let b = crate::ui::os_checkbox(id.clone(), "", on).debug_selector(move || id.to_string()).on_click(click);
                     // The runner's config_param: the box itself (README config_param).
                     crate::ui_script::mark(div().when(noshape_ui::switches(), |d| d.flex()).child(b), || format!("config_param:{name}")).into_any_element()
                 }
@@ -3121,6 +3122,7 @@ impl PartStudioView {
             return self.render_inspection_filled(letters, chars, cx);
         }
         v_flex()
+            .shares_rows()
             .child(
                 h_flex()
                     .mt(noshape_ui::spaced(3.))
@@ -3229,6 +3231,7 @@ impl PartStudioView {
         let own_rules = self.own_tolerance_studio(cx).and_then(|tab| self.edit_tolerances_button(tab, cx));
         let defaults = self.render_default_tolerances_section(cx);
         v_flex()
+            .shares_rows()
             .map(|d| noshape_ui::pane_flush(d, 5.))
             .child(
                 h_flex()

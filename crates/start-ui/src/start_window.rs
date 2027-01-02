@@ -2325,7 +2325,7 @@ impl StartView {
                 .child(section("Owner", vec!["me".into()]))
                 .child(section("Document description", if d.description.is_empty() { vec![] } else { vec![d.description.clone()] }))
                 // Where the file is on this computer: a link that shows it in its folder.
-                .child(section("Location", vec![]).child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(20.)).child(folder_link("details-location", e.path.clone(), true))))
+                .child(section("Location", vec![]).child(noshape_ui::bare_text(div().row_break()).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(20.)).child(folder_link("details-location", e.path.clone(), true))))
                 .child(
                     v_flex()
                         .py(noshape_ui::room(6.))
@@ -3023,7 +3023,7 @@ impl StartView {
             .h_full()
             .flex_none()
             .map(noshape_ui::start_side)
-            .child(div().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::room(8.))).flex().justify_center().child(create))
+            .child(div().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::room(8.))).row_break().flex().justify_center().child(create))
             .child(
                 v_flex().joined()
                     .pt(noshape_ui::room(15.))

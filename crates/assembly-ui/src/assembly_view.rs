@@ -6736,6 +6736,7 @@ impl AssemblyView {
         head.push(
             // Live assembly/10: like the Part Studio's "Features (n)" row.
             h_flex()
+                .shares_rows()
                 .h(noshape_ui::md(30.))
                 .flex_none()
                 .pl(noshape_ui::tree_title(4.))

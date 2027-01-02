@@ -136,7 +136,7 @@ fn labelled_with(label: &str, control: impl IntoElement, beside: Option<AnyEleme
     let name = crate::ui_script::in_section(label);
     // The mark on the control alone (a row's child is as wide as its content).
     let row = h_flex().gap(noshape_ui::room(5.)).child(crate::ui_script::mark(div().child(control), || format!("field:{name}"))).children(beside);
-    v_flex().gap(noshape_ui::room(9.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child(tr(label))).child(row)
+    v_flex().form_row().gap(noshape_ui::room(9.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child(tr(label))).child(row)
 }
 
 /// A 250 × 34 browser select, or its greyed look when `enabled` is false.
@@ -148,6 +148,7 @@ fn select(id: &'static str, options: Vec<String>, at: usize, enabled: bool, w: f
         return div().w(px(w)).child(os::select_field(id, options, at, on_select)).into_any_element();
     }
     h_flex()
+        .row_control()
         .w(px(w))
         .h(noshape_ui::item_height(34.))
         .pl(noshape_ui::room(11.))
@@ -429,6 +430,7 @@ impl Render for UpdatesPrefsView {
             "Updates",
             None,
             v_flex()
+                .form_row()
                 .child(
                     h_flex()
                         .id("pref-updates")

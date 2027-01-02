@@ -290,8 +290,7 @@ impl Render for NumberingPrefsView {
                     .pb(noshape_ui::room(14.))
                     .joined()
                     .gap(noshape_ui::room(6.))
-                    .child(bold("Number generation"))
-                    .child(gen_select)
+                    .child(v_flex().form_row().gap(noshape_ui::room(6.)).child(bold("Number generation")).child(gen_select))
                     .when(s.sequential, |d| d.child(div().pt(noshape_ui::room(14.)).child(chart)))
                     .when(tab == 0, |d| {
                         d.child(div().pt(noshape_ui::room(14.)).child(bold("Part number uniqueness")))
@@ -303,7 +302,7 @@ impl Render for NumberingPrefsView {
                                 this.edited.drawing_reuse = true;
                                 cx.notify();
                             })))
-                            .child(h_flex().id("numbering-propagation").debug_selector(|| "numbering-propagation".into()).pt(noshape_ui::room(8.)).gap(noshape_ui::after_page_name(6.)).child(bold("Part number propagation")).child(crate::ui::help_link("Release management", div()).child(crate::assets::icon(if noshape_ui::floating() { "help-gray" } else { "help" }, 18., cx))))
+                            .child(v_flex().form_row().gap(noshape_ui::room(6.)).child(h_flex().id("numbering-propagation").debug_selector(|| "numbering-propagation".into()).pt(noshape_ui::room(8.)).gap(noshape_ui::after_page_name(6.)).child(bold("Part number propagation")).child(crate::ui::help_link("Release management", div()).child(crate::assets::icon(if noshape_ui::floating() { "help-gray" } else { "help" }, 18., cx))))
                             .child(select(
                                 "numbering-prop",
                                 prop.label(),
@@ -315,7 +314,7 @@ impl Render for NumberingPrefsView {
                                     cx.notify();
                                 }),
                             ))
-                            .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(prop_note))
+                            .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(prop_note)))
                     })
                     .child(
                         h_flex().pt(noshape_ui::room(12.)).child(

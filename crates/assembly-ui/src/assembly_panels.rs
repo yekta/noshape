@@ -440,6 +440,7 @@ pub(super) fn generate_button(id: SharedString, on: bool) -> Stateful<Div> {
     let name = id.clone();
     div()
         .id(id)
+        .row_control()
         .debug_selector(move || name.to_string())
         // Live: a white button.
         .bg(noshape_ui::role::surface_panel())
@@ -2435,7 +2436,7 @@ impl AssemblyView {
                 cx.notify();
             }),
         );
-        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(beside)).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::last_room(4.)).child(crate::ui::help_mark("Assembly patterns", noshape_ui::role::icon_help())));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(beside)).child(div().row_break().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::last_room(4.)).child(crate::ui::help_mark("Assembly patterns", noshape_ui::role::icon_help())));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).

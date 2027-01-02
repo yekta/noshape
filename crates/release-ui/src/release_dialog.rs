@@ -2553,6 +2553,7 @@ impl Render for ReleaseDialog {
                 .when(required && empty, |d| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(red).child(MISSING))))
         };
         let form = h_flex()
+            .shares_rows()
             .items_start()
             .px(noshape_ui::modal_side(12.))
             .pt(noshape_ui::room(14.))
