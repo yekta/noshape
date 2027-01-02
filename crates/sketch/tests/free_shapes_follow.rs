@@ -278,6 +278,30 @@ fn a_bottles_shoulder_follows_its_neck() {
     }
 }
 
+/// live2 bottle-madeup-far: a body much narrower alone. Its shoulder arc goes in below the neck, which stays with its slanted line,
+/// and that line runs back past its own start to reach it.
+#[test]
+fn a_narrower_bottle_keeps_its_neck() {
+    let mut c = bottle();
+    c.values.truncate(1);
+    c.values[0].1 = -10.0;
+    let points: Vec<EntityId> = c.sk.entities().filter(|e| e.kind() == EntityKind::Point && !e.external).map(|e| e.id).collect();
+    for (t, live) in [
+        (0.5, [(-26.000000, 124.061474), (-21.395614, 131.305078), (-18.000000, 124.061474), (-23.942554, 130.111139), (-23.539671, 134.500000)]),
+        (0.7, [(-24.000000, 124.999022), (-19.395614, 132.242626), (-16.000000, 124.999022), (-23.942554, 130.111139), (-23.539671, 134.500000)]),
+        (0.8, [(-23.000000, 125.467796), (-18.395614, 132.711401), (-15.000000, 125.467796), (-23.942554, 130.111139), (-23.539671, 134.500000)]),
+        (1.0, [(-21.000000, 126.405344), (-16.395614, 133.648949), (-13.000000, 126.405344), (-23.942554, 130.111139), (-23.539671, 134.500000)]),
+    ] {
+        let (sk, r) = c.at(&c.sk, t);
+        assert!(r.is_solved(), "at {t}: {r:?}");
+        // (The side's top, the slanted line's far end, the shoulder's centre, the slanted line's start, the ledge's end.)
+        for (k, (x, y)) in [2, 13, 14, 12, 7].into_iter().zip(live) {
+            let now = sk.point(points[k]).unwrap();
+            assert!(now.distance(v(x, y)) < 1e-5 * MM, "point {k} at {t}: {:.6} is not live's ({x}, {y})", now / MM);
+        }
+    }
+}
+
 /// A plate for a train: a fixed line over upright and level lines of given lengths that no distance places. 200 is the Origin.
 fn train() -> (Case, std::collections::HashMap<u32, EntityId>) {
     let points: &[(u32, f64, f64)] = &[
