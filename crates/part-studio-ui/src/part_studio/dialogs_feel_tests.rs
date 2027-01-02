@@ -4396,6 +4396,58 @@ fn move_faces_axis_field_active_lights_the_edge_not_the_face(cx: &mut TestAppCon
     assert_eq!(got, [("axis", false, true), ("moveFaces", true, true)], "(active field, face lit, axis edge lit)");
 }
 
+/// A face picked while a cut had split it, whole again since the cut was suppressed: the reopened dialog lights it, and a
+/// click on it takes the pick away.
+#[gpui::test]
+fn a_pick_by_an_older_name_is_lit_and_a_click_takes_it_away(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "depth": "20 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[15, -5], [25, 35]] }] },
+        { "type": "extrude", "name": "Slot", "params": { "entities": ["Sketch 2 region 0"], "depth": "5 mm", "operationType": "REMOVE", "oppositeDirection": false, "startOffset": true, "startOffsetDistance": "17 mm" } },
+        { "type": "moveFace", "name": "Move face 1", "params": { "moveFaces": ["face through [5, 15, 20]"], "moveFaceType": "ROTATE", "axis": ["edge through [0, 15, 20]"], "angle": "0 deg" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-pick-older-name", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    let settle = |cx: &mut TestAppContext| wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    settle(cx);
+    let faces = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.bodies[0].face_refs.len());
+    assert_eq!(faces(cx), 10, "with its slot");
+    cx.update(|cx| view.update(cx, |v, cx| v.edit_config("Suppress", cx, |ps| ps.features.iter_mut().find(|f| f.name == "Slot").unwrap().suppressed = true)));
+    settle(cx);
+    assert_eq!(faces(cx), 6, "without it");
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Move face 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    settle(cx);
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the Move face dialog").dialog.clone());
+    let h = cx.update(|cx| d.read(cx).tab_stop_handle("q:moveFaces")).expect("the field");
+    cx.update_window(window, |_, w, cx| w.focus(&h, cx)).unwrap();
+    settle(cx);
+    draw(cx, window);
+    let picks = |cx: &mut TestAppContext| cx.update(|cx| d.read(cx).feature.params.query("moveFaces").to_vec());
+    let held = picks(cx);
+    let [now] = &cx.update(|cx| view.read(cx).names_now(&held[0]))[..] else { panic!("one face: {held:?}") };
+    assert!(now != &held[0], "it goes by another name now");
+    let lit = cx.update(|cx| {
+        let v = view.read(cx);
+        let states = &v.viewport.read(cx).scene().states;
+        v.built.as_ref().unwrap().picks.ids_for(now).iter().any(|&id| states[id as usize] & noshape_render::state::SELECTED != 0)
+    });
+    assert!(lit, "the pick is lit");
+    let click = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            let b = v.built.as_ref().unwrap();
+            let target = b.picks.ids_for(now).iter().find_map(|&id| b.picks.get(id).cloned()).expect("the face's target");
+            v.pick(target, cx);
+        }));
+        settle(cx);
+    };
+    click(cx);
+    assert_eq!(picks(cx), [], "the click takes it away");
+    click(cx);
+    assert_eq!(picks(cx), [now.clone()], "and the next one picks it");
+}
+
 /// Live manip-ring-1125 (isometric, 0.3234 mm/px; the pointer stepped out from the head until it unlit): Move face's
 /// Rotate head grabs to 2-3 px past its drawn tip (40 px up from the radius line) and 12 px either side of its stem.
 #[gpui::test]

@@ -1976,7 +1976,7 @@ impl PartStudioView {
                 };
                 // Only the active field's picks are highlighted (live
                 // psui/m-03, lp-03); the other fields' stay unlit.
-                (with_geometry(d.active_refs()), Vec::new())
+                (with_geometry(d.active_refs().iter().flat_map(|r| self.names_now(r)).collect()), Vec::new())
             }
             None => {
                 let _t = noshape_render::perf::scope("ps.highlighted_selection");
@@ -1985,7 +1985,7 @@ impl PartStudioView {
         };
         // Hovering a feature or part in the list lights up all of its
         // geometry; a single hovered entity uses the hover highlight.
-        let hovered = self.highlighted_hover(cx);
+        let hovered: Vec<Reference> = self.highlighted_hover(cx).iter().flat_map(|r| self.names_now(r)).collect();
         // Trim (live, qa5 sketch tools): only the piece that would go is
         // highlighted (the sketch overlay draws it), not the whole curve.
         let trimming = self.sketch.as_ref().is_some_and(|s| s.tool == crate::sketch_mode::Tool::Trim);

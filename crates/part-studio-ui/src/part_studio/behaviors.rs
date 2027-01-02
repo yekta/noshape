@@ -195,6 +195,13 @@ pub type WaitingInput = Box<dyn FnOnce(&mut PartStudioView, &mut Window, &mut Co
 /// The shown faces each feature made.
 type FeatureFaces = std::collections::HashMap<FeatureId, Vec<Reference>>;
 
+/// What the names asked for in two contexts are called there.
+#[derive(Default)]
+pub struct NamesNow {
+    of: [std::sync::Weak<noshape_model::regen::context::Context>; 2],
+    names: std::collections::HashMap<Reference, Vec<Reference>>,
+}
+
 pub struct UiState {
     /// The inserted Variable Studios' variables the last regeneration used.
     pub(super) regen_vars: std::collections::BTreeMap<String, noshape_units::Quantity>,
@@ -719,6 +726,8 @@ pub struct UiState {
     /// those faces; `None` inside while a background task computes it (20-28 ms for a whole part: refresh_scene ran
     /// it on every hover, c2-bottle-split's Split 1).
     pub removed_outline: Option<(RemovedOutlineKey, Option<noshape_render::Instance>)>,
+    /// [`PartStudioView::names_now`]'s answers, and the contexts they are from.
+    pub names_now: std::cell::RefCell<NamesNow>,
     /// Regeneration context before the edited feature.
     pub before_context: Option<Arc<noshape_model::regen::context::Context>>,
     /// The edited feature's parameters when std's editing logic last ran
@@ -1295,6 +1304,7 @@ impl UiState {
             feature_faces: Default::default(),
             face_anchors: Default::default(),
             removed_outline: None,
+            names_now: Default::default(),
             before_context: None,
             decal_sized: None,
             std_edit_old: None,
@@ -2044,6 +2054,52 @@ impl PartStudioView {
 
     // ------------------------------------------------------------ picking
 
+    /// What the model calls by now what a dialog's pick `r` holds: a pick keeps the name it was made by, and its feature
+    /// finds the wall that was split then and is whole since, or its pieces.
+    pub(super) fn names_now(&self, r: &Reference) -> Vec<Reference> {
+        use noshape_model::regen::context::LookupKind;
+        let (kind, name) = match r {
+            Reference::Face(n) => (LookupKind::Face, n),
+            Reference::Edge(n) => (LookupKind::Edge, n),
+            Reference::Vertex(n) => (LookupKind::Vertex, n),
+            _ => return vec![r.clone()],
+        };
+        let contexts = [self.context.as_ref(), self.ui.before_context.as_ref()];
+        let mut known = self.ui.names_now.borrow_mut();
+        let of = contexts.map(|c| c.map_or_else(std::sync::Weak::new, Arc::downgrade));
+        if !known.of.iter().zip(&of).all(|(a, b)| a.ptr_eq(b)) {
+            *known = NamesNow { of, names: Default::default() };
+        }
+        if let Some(names) = known.names.get(r) {
+            return names.clone();
+        }
+        let in_model = |ctx: &Arc<noshape_model::regen::context::Context>| -> Vec<Reference> {
+            let named = |(b, i): (usize, usize)| {
+                let b = ctx.bodies.get(b)?;
+                Some(match kind {
+                    LookupKind::Face => Reference::Face((**b.faces.get(i)?).clone()),
+                    LookupKind::Edge => Reference::Edge((**b.edges.get(i)?).clone()),
+                    LookupKind::Vertex => Reference::Vertex((**b.vertices.get(i)?).clone()),
+                })
+            };
+            ctx.bodies.find_untracked(kind, name).into_iter().filter_map(named).collect()
+        };
+        let names = contexts.into_iter().flatten().map(in_model).find(|found| !found.is_empty()).unwrap_or_else(|| vec![r.clone()]);
+        known.names.insert(r.clone(), names.clone());
+        names
+    }
+
+    /// The active field's picks that the model calls something else by now: that name, and the one the field holds.
+    fn held_by_old_names(&self, cx: &App) -> std::collections::HashMap<Reference, Reference> {
+        let held = self.edit.as_ref().map(|e| e.dialog.read(cx).active_refs()).unwrap_or_default();
+        held.into_iter()
+            .filter_map(|h| match &self.names_now(&h)[..] {
+                [now] if *now != h => Some((now.clone(), h)),
+                _ => None,
+            })
+            .collect()
+    }
+
     /// One pick from the graphics area or a list: goes to the active dialog
     /// field (with filter feedback) or toggles the selection.
     pub(super) fn pick(&mut self, target: PickTarget, cx: &mut Context<Self>) {
@@ -2094,6 +2150,7 @@ impl PartStudioView {
                 None
             };
             let taken = taken.unwrap_or_else(|| target.reference.clone());
+            let taken = self.held_by_old_names(cx).remove(&taken).unwrap_or(taken);
             dialog.update(cx, |d, cx| match inferred {
                 Some(o) => d.pick_connector(o, cx),
                 None => d.add_pick(taken, cx),
@@ -2483,6 +2540,12 @@ impl PartStudioView {
                 let fitting: Vec<PickTarget> = targets.iter().filter(|t| self.face_fits(&t.reference, filter) && !made_by(&t.reference, own)).cloned().collect();
                 // One edit: the field fills (its limit's newest picks), then the focus moves on once.
                 let mut picks: Vec<Reference> = box_field_picks(&fitting, filter).into_iter().cloned().collect();
+                let mut old_names = self.held_by_old_names(cx);
+                for r in &mut picks {
+                    if let Some(held) = old_names.remove(r) {
+                        *r = held;
+                    }
+                }
                 // A parts field takes the parts the box takes, newest first (live2 tt-bool-union-box s8: a window round
                 // both parts gives "Part 2", "Part 1"; tt-bool-subtract-box: Part 1 across its border isn't taken).
                 let parts_field = filter.intersects(QueryFilter::BODY) && !filter.intersects(QueryFilter::ANY_FACE);
