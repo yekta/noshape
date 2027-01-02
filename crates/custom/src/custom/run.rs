@@ -107,6 +107,14 @@ fn sketch_curves(sketches: &[Arc<crate::regen::context::SketchResult>], refs: &[
     }).collect()
 }
 
+/// `refs` with each whole sketch replaced by its regions.
+fn sketch_regions(sketches: &[Arc<crate::regen::context::SketchResult>], refs: &[crate::reference::Reference]) -> Vec<crate::reference::Reference> {
+    refs.iter().flat_map(|r| match r {
+        crate::reference::Reference::Sketch(f) => sketches.iter().filter(|s| s.feature == *f && s.holds_sheet()).flat_map(|s| crate::regen::features::sketch::whole_regions(s)).collect(),
+        _ => vec![r.clone()],
+    }).collect()
+}
+
 /// A context with only `ctx`'s variables: what a definition's expressions read (#GuideLG) while the FeatureScript
 /// context holds the rest.
 fn variables_of(ctx: &crate::regen::context::Context) -> crate::regen::context::Context {
@@ -151,15 +159,18 @@ fn definition(cx: &Arc<FsContext>, decls: &[ParamDecl], values: &ParamValues, ev
                     }
                     _ => all,
                 };
-                // A whole sketch in a curve field ("Edges of Sketch 1"): its curves, as live's qCreatedBy(sketch, EDGE).
+                // A whole sketch in a curve field ("Edges of Sketch 1"): its curves, as live's qCreatedBy(sketch, EDGE); in a face
+                // field its regions (an Extrude, Remove on active sheet metal: nothing was cut).
                 use crate::params::QueryFilter as F;
                 let bodies = if filter.intersects(F::NO_SKETCH_BODY) { 0 } else { F::BODY.0 | F::WIRE_BODY.0 };
                 let curves_only = filter.intersects(F::SKETCH_EDGE) && !filter.intersects(F(F::SKETCH.0 | bodies));
-                if !curves_only || !refs.iter().any(|r| matches!(r, crate::reference::Reference::Sketch(_))) {
+                let regions_only = filter.intersects(F::SKETCH_REGION) && !filter.intersects(F(F::SKETCH.0 | F::SKETCH_EDGE.0 | bodies));
+                if !(curves_only || regions_only) || !refs.iter().any(|r| matches!(r, crate::reference::Reference::Sketch(_))) {
                     query_of_picks(cx, refs)
                 } else {
-                    let curves = sketch_curves(&cx.state.lock().ctx.sketches, refs);
-                    query_of_refs(cx, &curves)
+                    let of = if curves_only { sketch_curves } else { sketch_regions };
+                    let picked = of(&cx.state.lock().ctx.sketches, refs);
+                    query_of_refs(cx, &picked)
                 }
             }
             ParamKindFs::FeatureList { .. } => {

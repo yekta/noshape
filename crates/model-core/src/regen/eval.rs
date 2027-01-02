@@ -1112,10 +1112,7 @@ impl<'a> EvalCtx<'a> {
                     let Some(s) = self.ctx.sketch(*sketch).cloned() else {
                         return err("A selected sketch no longer exists");
                     };
-                    let inner = super::features::sketch::inner_regions(&s);
-                    let left_out = |i: usize| s.imprinted.get(i).copied().unwrap_or(false) || inner.get(i).copied().unwrap_or(false);
-                    let regions: Vec<Reference> = s.regions.iter().enumerate().filter(|(i, _)| !left_out(*i)).map(|(_, g)| Reference::SketchRegion { sketch: *sketch, key: encode_region_key(&g.id) }).collect();
-                    out.extend(self.profiles(&regions)?);
+                    out.extend(self.profiles(&super::features::sketch::whole_regions(&s))?);
                 }
                 _ => {}
             }

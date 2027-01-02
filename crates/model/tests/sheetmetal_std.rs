@@ -3033,6 +3033,35 @@ fn a_hole_is_copied_on_a_hemmed_plate() {
     assert!((whole - volume - 3.0 * std::f64::consts::PI * 9.0 * 2.0).abs() < 1e-3, "{volume} of {whole} mm³");
 }
 
+/// A whole sketch picked for an Extrude, Remove on active sheet metal cuts its regions as they are
+/// now: with a second circle drawn later the cut has it too.
+#[test]
+fn a_whole_sketch_cuts_active_sheet_metal() {
+    let mut s = Studio::new();
+    let region = s.rectangle(80.0, 60.0);
+    s.add("sheetMetalStart", move |p| {
+        p.set("process", en("THICKEN"));
+        p.set("regions", ParamValue::Query(vec![region]));
+        p.set("thickness", expr("2 mm"));
+    });
+    plate_hole(&mut s, 15.0, 15.0);
+    let whole = holes_of(&mut s).2 + std::f64::consts::PI * 9.0 * 2.0;
+    let sketch = s.ps.features[s.ps.features.len() - 2].id;
+    s.ps.features.last_mut().unwrap().params.set("entities", ParamValue::Query(vec![Reference::Sketch(sketch)]));
+    for (x, holes) in [(15.0, 1), (40.0, 2)] {
+        let mut sk = noshape_sketch::Sketch::new();
+        for x in [15.0, x].into_iter().take(holes) {
+            sk.add_circle(glam::DVec2::new(mm(x), mm(15.0)), mm(3.0));
+        }
+        let sketch = s.ps.features.iter_mut().rfind(|f| f.type_id == "sketch").unwrap();
+        sketch.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+        let (round, flat, volume) = holes_of(&mut s);
+        assert_eq!((round, flat), (holes, holes), "{holes} circles: holes in the part and in its flat");
+        let expected = whole - holes as f64 * std::f64::consts::PI * 9.0 * 2.0;
+        assert!((volume - expected).abs() < 1e-3, "{holes} circles: {volume} mm³, not {expected}");
+    }
+}
+
 /// An 80 × 60 × 2 plate, picks taken from it, then the rectangle cut out through all.
 fn plate_cut_after_picks<const N: usize>(corners: [(f64, f64); 2], pick: impl Fn(&RegenResult) -> [Reference; N]) -> (Studio, RegenResult, [Reference; N]) {
     let mut s = Studio::new();
