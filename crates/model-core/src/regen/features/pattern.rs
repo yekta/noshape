@@ -2468,11 +2468,9 @@ fn reapply_as_tools(ev: &mut EvalCtx, seeds: &[&EffectiveFeature], ops: &[Option
     Ok(())
 }
 
-/// Take the bodies (with the other names their faces go by) and new mate
-/// connectors of an instance evaluation, renaming what the scratch feature
-/// created.
-fn merge_instance(ev: &mut EvalCtx, mut sub: crate::regen::context::Context, rn: &Renamer) {
-    ev.ctx.bodies.take_aliases(&mut sub.bodies, |n| rn.rename(n));
+/// Take the bodies (and new mate connectors) of an instance evaluation,
+/// renaming what the scratch feature created.
+fn merge_instance(ev: &mut EvalCtx, sub: crate::regen::context::Context, rn: &Renamer) {
     let mut bodies = Vec::with_capacity(sub.bodies.len());
     for b in sub.bodies {
         let unchanged = ev.ctx.bodies.iter().any(|o| Arc::ptr_eq(o, &b));
