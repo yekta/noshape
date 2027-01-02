@@ -7452,8 +7452,11 @@ static void elementary_offsets(TopoDS_Shape& r, HHist& h)
 
 bool thicken_direct(const TopoDS_Shape& sheet, double d, TopoDS_Shape& out, HHist& hist);
 
-static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
+static OpOut thicken(const OcShape& sheet, double t1, double t2, bool exact_step)
 {
+  // On its own copy: OCCT's simple offset builds the side walls on the sheet's edges and raises their tolerances.
+  const OwnCopy  sheet_copy(sheet);
+  const OcShape& s = sheet_copy.shape();
   for (TopExp_Explorer x(s.shape, TopAbs_FACE); x.More(); x.Next())
     if (pinched_free_form(TopoDS::Face(x.Current())))
       fail_op("thicken: a face pinched to a point has no normal there");
@@ -16465,8 +16468,11 @@ OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<co
   return out;
 }
 
-OpOut op_offset_shape(const OcShape& s, double offset, uint8_t join)
+OpOut op_offset_shape(const OcShape& sheet, double offset, uint8_t join)
 {
+  // On its own copy: OCCT's offset changes its input.
+  const OwnCopy  sheet_copy(sheet);
+  const OcShape& s = sheet_copy.shape();
   require_non_null(s.shape, "shape");
   if (!(std::abs(offset) > 1e-12))
     fail_invalid("offset must be non-zero");

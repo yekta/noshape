@@ -71,6 +71,49 @@ fn wrap_plate_onto_cylinder_preserves_area() {
     assert!((bb2.max.y - 10.0).abs() < 1e-6 && (bb2.min.y + 10.0).abs() < 1e-6 && (bb2.max.z - 10.0).abs() < 1e-6, "{bb2:?}");
 }
 
+/// A wrapped sheet (c2-sm-rocker-enclosure's rolled bends) given to Thicken and Offset surface stays as it was: OCCT
+/// raised its vertices' tolerances in place at each use, in every earlier feature that holds the sheet.
+#[test]
+fn a_sheet_thickened_or_offset_stays_as_it_was() {
+    let (face, plane) = holed_plate();
+    let src = Developable::Plane { origin: plane.origin, x_dir: DVec3::X, normal: DVec3::Z };
+    let a_s = src.flat(DVec3::new(0.0, 0.0, 10.0), 0.0);
+    let cone = Developable::Cone { origin: DVec3::ZERO, axis: DVec3::X, x_dir: DVec3::Z, radius: 10.0, half_angle: 10f64.to_radians() };
+    for (what, dst) in [("cylinder", cylinder_x()), ("cone", cone)] {
+        let pl = Placement2d::align(a_s, DVec2::X, dst.flat(DVec3::new(0.0, 0.0, 10.0), 0.0), DVec2::Y, false);
+        let sheet = wrap_faces(std::slice::from_ref(&face), &src, 0.0, &dst, 0.0, &pl, 1e-5).unwrap().shape;
+        let was = sheet.to_brep_bytes().unwrap();
+        let same = |op: &str| assert!(sheet.to_brep_bytes().unwrap() == was, "{op} changed the sheet on the {what}");
+        for (t1, t2) in [(1.0, 0.0), (0.0, 1.0), (0.5, 0.5)] {
+            thicken_plain(&sheet, t1, t2).unwrap();
+            same(&format!("Thicken {t1} {t2}"));
+            thicken(&sheet, t1, t2).unwrap();
+            same(&format!("Thicken {t1} {t2}, its edges exact,"));
+        }
+        for join in [JoinType::Arc, JoinType::Intersection] {
+            offset_shape(&sheet, 0.5, join).unwrap();
+            same("Offset surface");
+        }
+    }
+}
+
+/// A plane past a corner by more than the corner's tolerance and less than the Boolean's reach widens the corner.
+#[test]
+fn a_body_cut_by_a_plane_stays_as_it_was() {
+    let ground = Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X);
+    let across = DVec3::new(1.0, -1.0, 0.0).normalize();
+    let plane = Plane::new(across * 1.7e-7, across, DVec3::Z);
+    for (op, cut) in [("section", section_plane as fn(&Shape, &Plane) -> Result<Shape>), ("caps", section_caps)] {
+        let sheet = make_plane_face(&ground, 0.0, 10.0, 0.0, 10.0).unwrap();
+        let block = make_box_corners(DVec3::ZERO, DVec3::splat(10.0)).unwrap();
+        for (what, body) in [("sheet", sheet), ("block", block)] {
+            let was = body.to_brep_bytes().unwrap();
+            cut(&body, &plane).unwrap();
+            assert!(body.to_brep_bytes().unwrap() == was, "a plane's {op} changed the {what}");
+        }
+    }
+}
+
 #[test]
 fn wrap_onto_cone_and_overlap_error() {
     let (face, plane) = holed_plate();
