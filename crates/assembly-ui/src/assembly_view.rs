@@ -5546,18 +5546,23 @@ impl AssemblyView {
                     fixed_tip.to_string(),
                 ))
             })
-            .when_some(inst.map(|i| i.lock.clone()).filter(|l| is_top && !l.is_flexible()), |d, lock| {
-                // Lock icon of a locked subassembly (click to unlock).
-                let tip = self.lock_tip(top, &lock, cx);
+            .when_some(inst.map(|i| i.lock.clone()).filter(|l| is_top && (kind == NodeKind::Assembly || !l.is_flexible())), |d, lock| {
+                // A subassembly's lock, open while it is flexible; a click locks it where it is or unlocks it.
+                let tip = self.lock_tip(top, &name, &lock, cx);
+                let (sign, other) = if lock.is_flexible() { ("unlock", SubassemblyLock::Current) } else { ("lock", SubassemblyLock::Flexible) };
                 d.child(
                     div()
                         .id(SharedString::from(format!("lock-{}", top.0)))
-                        .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::tree_gap(3.), svg().path(icon_path("lock")).size(noshape_ui::glyph_step(10.5)).text_color(noshape_ui::role::text_secondary())))
+                        .debug_selector({
+                            let s = format!("lock {name}");
+                            move || s
+                        })
+                        .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::tree_gap(3.), svg().path(icon_path(sign)).size(noshape_ui::glyph_step(10.5)).text_color(noshape_ui::role::text_secondary())))
                         .cursor_pointer()
                         .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip.clone()).build(w, cx))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
-                            this.set_sub_lock(top, SubassemblyLock::Flexible, cx);
+                            this.set_sub_lock(top, other.clone(), cx);
                         })),
                 )
             })

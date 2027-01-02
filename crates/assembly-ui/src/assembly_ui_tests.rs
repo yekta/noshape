@@ -7,7 +7,7 @@ use crate::assembly_scene::{Highlights, ManipHandle};
 use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
 use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Focusable as _, Point, TestAppContext, WindowBounds, WindowOptions, px, size};
-use noshape_model::assembly::{InstanceId, MateConnectorRef, MateType};
+use noshape_model::assembly::{InstanceId, MateConnectorRef, MateType, SubassemblyLock};
 use noshape_model::reference::{Inference, Reference};
 use noshape_ops::{Ctx, registry};
 use serde_json::{Value, json};
@@ -186,7 +186,7 @@ fn a_lock_follows_its_named_position_through_a_rename(cx: &mut TestAppContext) {
     };
     let tip = |v: &AssemblyView, cx: &gpui_kit::App| {
         let id = instance(v, "Sub <1>", cx);
-        v.lock_tip(id, &v.assembly(cx).unwrap().instance(id).unwrap().lock, cx)
+        v.lock_tip(id, "Sub <1>", &v.assembly(cx).unwrap().instance(id).unwrap().lock, cx)
     };
     cx.update(|cx| {
         assert_eq!(rows(view.read(cx), cx), ["Unlock", "Lock current position", "Sub Open", "✓ Sub 77", "Sub Shut"]);
@@ -204,6 +204,33 @@ fn a_lock_follows_its_named_position_through_a_rename(cx: &mut TestAppContext) {
             assert_eq!(tip(v, cx), "Named position not found.");
         })
     });
+}
+
+/// Live hm0101-asm-heldlock: an unlocked subassembly's row has an open lock that locks it in one click, the closed one
+/// unlocks it; a part's row has none.
+#[gpui::test]
+fn a_subassemblys_row_locks_and_unlocks_it(cx: &mut TestAppContext) {
+    let (window, view) = sub_assembly_with(cx, "sub-row-lock", |ctx| {
+        call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+    });
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.run_until_parked();
+    let now = |cx: &mut gpui_kit::VisualTestContext| {
+        cx.update(|_, cx| {
+            let v = view.read(cx);
+            let id = instance(v, "Sub <1>", cx);
+            let lock = v.assembly(cx).unwrap().instance(id).unwrap().lock.clone();
+            (v.lock_tip(id, "Sub <1>", &lock, cx), lock)
+        })
+    };
+    assert!(vcx.debug_bounds("lock Part 1 <1>").is_none(), "a part has no lock");
+    assert_eq!(now(&mut vcx), ("Lock Sub <1> at current position".to_string(), SubassemblyLock::Flexible));
+    for (tip, lock) in [("Locked at current position", SubassemblyLock::Current), ("Lock Sub <1> at current position", SubassemblyLock::Flexible)] {
+        let sign = vcx.debug_bounds("lock Sub <1>").expect("the row's lock");
+        vcx.simulate_click(sign.center(), gpui_kit::Modifiers::default());
+        vcx.run_until_parked();
+        assert_eq!(now(&mut vcx), (tip.to_string(), lock));
+    }
 }
 
 /// Live (behaviours "DOF display"; qa IMP-ASM-ROW-ICON, an imported assembly of subassemblies): "Has degrees of

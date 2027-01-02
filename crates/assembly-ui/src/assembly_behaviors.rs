@@ -1872,8 +1872,9 @@ impl AssemblyView {
     }
 
     /// The lock icon's tooltip; it stays with its position deleted (live hm1226-lock-deleted, two takes).
-    pub(super) fn lock_tip(&self, id: InstanceId, lock: &SubassemblyLock, cx: &App) -> String {
+    pub(super) fn lock_tip(&self, id: InstanceId, name: &str, lock: &SubassemblyLock, cx: &App) -> String {
         match (lock, self.lock_position_name(id, lock, cx)) {
+            (SubassemblyLock::Flexible, _) => format!("Lock {name} at current position"),
             (SubassemblyLock::Named(_), Some(name)) => format!("Locked at named position {name}"),
             (SubassemblyLock::Named(_), None) => "Named position not found.".to_string(),
             _ => "Locked at current position".to_string(),
