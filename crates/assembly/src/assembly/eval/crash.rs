@@ -136,7 +136,7 @@ impl AssemblyEvaluator {
     /// Full evaluation: prepare, solve, build display.
     pub fn evaluate(&mut self, doc: &Document, assembly: &Assembly, opts: &SolveOptions, explode: Option<usize>) -> AssemblyResult {
         let whole = catch_unwind(AssertUnwindSafe(|| {
-            assert!(!faulty(Stage::Whole, assembly), "a crash made on purpose");
+            crash_if_asked(Stage::Whole, assembly);
             self.evaluate_inner(doc, assembly, opts, explode)
         }));
         whole.unwrap_or_else(|_| {
@@ -149,7 +149,7 @@ impl AssemblyEvaluator {
     fn try_prepare(&mut self, doc: &Document, asm: &Assembly, visited: &mut Vec<u64>) -> Option<Flattened> {
         let (deep, depth) = (self.deep.clone(), visited.len());
         let made = catch_unwind(AssertUnwindSafe(|| {
-            assert!(!faulty(Stage::Prepare, asm), "a crash made on purpose");
+            crash_if_asked(Stage::Prepare, asm);
             let mut made = self.prepare_inner(doc, asm, visited);
             made.2.faulty = faulty(Stage::Solve, asm);
             made
@@ -205,6 +205,8 @@ pub enum Stage {
     Solve,
     /// Past what leaving items out can cure.
     Whole,
+    /// The bill of materials.
+    Table,
 }
 
 static FAULTY: AtomicBool = AtomicBool::new(false);
@@ -215,6 +217,10 @@ static FAULTS: Mutex<Vec<(Stage, String)>> = Mutex::new(Vec::new());
 pub fn crash_on_purpose(stage: Stage, name: &str) {
     FAULTS.lock().unwrap_or_else(|e| e.into_inner()).push((stage, name.into()));
     FAULTY.store(true, Ordering::Release);
+}
+
+pub(in crate::assembly) fn crash_if_asked(stage: Stage, asm: &Assembly) {
+    assert!(!faulty(stage, asm), "a crash made on purpose");
 }
 
 fn faulty(stage: Stage, asm: &Assembly) -> bool {

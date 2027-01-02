@@ -1139,7 +1139,8 @@ impl AssemblyResult {
     /// [`Self::has_errors`] leaving out mate `mate`'s own failure (a mate being created: live errors-1123 mates, its
     /// bad limits mark neither the root nor the mate folder).
     pub fn has_errors_besides(&self, mate: Option<MateId>) -> bool {
-        self.mates.iter().any(|m| !m.ok && Some(m.id) != mate)
+        self.crashed
+            || self.mates.iter().any(|m| !m.ok && Some(m.id) != mate)
             || self.nodes.iter().any(|n| n.error.is_some())
             || self.connectors.iter().any(|c| c.message.is_some() && c.frame.is_none())
             || !self.pattern_errors.is_empty()

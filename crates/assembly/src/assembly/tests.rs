@@ -847,6 +847,15 @@ fn a_crash_is_the_error_of_the_instance_behind_it() {
     assert!((origin_of(&res, 4) - DVec3::new(0.0, 0.0, -0.01)).length() < 1e-9);
 }
 
+/// Past what leaving items out can cure, the evaluation is in error as a whole.
+#[test]
+fn a_crash_of_the_whole_evaluation_is_an_error() {
+    let (f, asm, mut ev) = stack_with("the whole stack");
+    eval::crash::crash_on_purpose(eval::crash::Stage::Whole, "the whole stack");
+    let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+    assert!(res.crashed && res.has_errors() && res.occurrences.is_empty());
+}
+
 /// A crash in a drag's step leaves every part where the drag had it.
 #[test]
 fn a_drag_that_crashes_moves_nothing() {

@@ -32,16 +32,20 @@ impl AssemblyView {
     }
 
     pub(super) fn bom_lines(&self, cx: &App) -> Vec<BomLine> {
+        self.try_bom_lines(cx).unwrap_or_default()
+    }
+
+    pub(super) fn try_bom_lines(&self, cx: &App) -> Result<Vec<BomLine>, &'static str> {
         let s = self.bom_settings(cx);
-        let Some(asm) = self.assembly(cx) else { return Vec::new() };
+        let Some(asm) = self.assembly(cx) else { return Ok(Vec::new()) };
         let doc = &self.doc.read(cx).session.doc;
         // The instances of the configuration chosen above the list, as the graphics show them.
         let configured = noshape_model::assembly::eval::configured(doc, asm, &self.ui.config_values);
-        let lines = bom::lines_of(doc, self.tab, &configured, &self.result, &s);
-        match self.ui.bom_sort.filter(|(c, _)| s.columns.contains(c)) {
+        let lines = bom::try_lines_of(doc, self.tab, &configured, &self.result, &s)?;
+        Ok(match self.ui.bom_sort.filter(|(c, _)| s.columns.contains(c)) {
             Some((col, descending)) => bom::sort(doc, &self.result, lines, col, descending),
             None => lines,
-        }
+        })
     }
 
     /// Change what the table shows: no undo step (live hm1226-asm-bomrows2: Ctrl+Z after Suppress from this BOM, Show
@@ -426,7 +430,10 @@ impl AssemblyView {
         // (live dark/dk-942).
         let head_bg = noshape_ui::role::surface_table_head();
         let s = self.bom_settings(cx);
-        let lines = self.bom_lines(cx);
+        let (lines, crashed) = match self.try_bom_lines(cx) {
+            Ok(lines) => (lines, None),
+            Err(why) => (Vec::new(), Some(why)),
+        };
         let view = cx.entity();
         // Column widths: live's grips (`ui::col_grip`, 140 px until dragged).
         let col_w = |c: &BomColumn| crate::ui::col_w("bom", &format!("{c:?}"), COL_W);
@@ -742,6 +749,7 @@ impl AssemblyView {
                 .os_context_menu(move |m, _, _| menu(m));
             table = table.child(row_el);
         }
+        table = table.children(crashed.map(|why| div().debug_selector(|| "bom-crashed".into()).p(noshape_ui::spaced(10.)).text_color(noshape_ui::role::danger_text()).child(why)));
         // Live: a click under the rows clears the cell; the selected rows stay.
         table = table.child(div().id("bom-under").debug_selector(|| "bom-under".into()).flex_1().w_full().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
             this.ui.bom_selected = None;

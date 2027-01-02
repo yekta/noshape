@@ -516,6 +516,112 @@ fn undoing_a_fastened_mate_takes_its_move_back_too(cx: &mut TestAppContext) {
     assert_eq!((mates(cx), placements(cx)), (n + 1, after), "redo: both back");
 }
 
+/// A mate that crashes the solve is a red mate in an assembly that opens: nothing in the file changes, the mate can be
+/// suppressed or deleted, and Undo brings it back.
+#[gpui::test]
+fn a_mate_that_crashes_the_solve_leaves_the_assembly_usable(cx: &mut TestAppContext) {
+    use noshape_model::assembly::eval::crash::{CRASHED, Stage, crash_on_purpose};
+    let path = pattern_document(cx, "crash-mate");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let face = |ctx: &mut Ctx, instance: &str, z: i32| call(ctx, "assembly_entities", json!({ "instance": instance, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+    let (top, bottom) = (face(&mut ctx, "Part 1 <1>", 1), face(&mut ctx, "Part 2 <1>", -1));
+    let bad = "Fastened that crashes the view";
+    call(&mut ctx, "assembly_mate", json!({ "type": "fastened", "name": bad, "a": { "instance": "Part 2 <1>", "entity": bottom }, "b": { "instance": "Part 1 <1>", "entity": top } }));
+    drop(ctx);
+    crash_on_purpose(Stage::Solve, bad);
+    let stored = || serde_json::to_string(&crate::session::Session::open(&path).unwrap().doc).unwrap();
+    let before = stored();
+    let (window, view) = open_assembly(cx, &path);
+    let settle = |cx: &mut TestAppContext| {
+        for _ in 0..600 {
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            cx.run_until_parked();
+            if cx.update(|cx| view.read(cx).eval_task.is_none() && view.read(cx).ui.real_result_in) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        draw(cx, window);
+    };
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        (v.result.mates.iter().map(|m| (m.ok, m.inactive, m.message.clone())).collect::<Vec<_>>(), v.result.occurrences.len(), v.result.has_errors())
+    });
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let red = (vec![(false, false, Some(CRASHED.to_string()))], 3, true);
+    settle(cx);
+    assert_eq!(shown(cx), red, "open, the mate red");
+    assert_eq!(stored(), before, "nothing written");
+    let id = cx.update(|cx| view.read(cx).result.mates[0].id);
+    view.update(cx, |v, cx| v.toggle_mate_suppressed(id, cx));
+    settle(cx);
+    assert_eq!(shown(cx), (vec![(true, true, None)], 3, false), "suppressed");
+    doc.update(cx, |d, cx| d.undo(cx));
+    settle(cx);
+    assert_eq!(shown(cx), red, "undone");
+    view.update(cx, |v, cx| v.delete_mate(id, cx));
+    settle(cx);
+    assert_eq!(shown(cx), (vec![], 3, false), "deleted");
+    doc.update(cx, |d, cx| d.undo(cx));
+    settle(cx);
+    assert_eq!(shown(cx), red, "back");
+}
+
+/// An evaluation that crashes as a whole leaves the last good picture, and says so.
+#[gpui::test]
+fn a_crash_of_the_whole_evaluation_keeps_the_last_good_picture(cx: &mut TestAppContext) {
+    use noshape_model::assembly::eval::crash::{CRASHED, Stage, crash_on_purpose};
+    let (window, view) = pattern_assembly(cx, "crash-whole");
+    let good = cx.update(|cx| view.read(cx).result.clone());
+    assert_eq!(good.occurrences.len(), 3);
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let tab = cx.update(|cx| view.read(cx).tab);
+    let name = "Part 1 <1> that crashes the view";
+    crash_on_purpose(Stage::Whole, name);
+    doc.update(cx, |d, cx| d.edit_document("Rename", cx, |doc| {
+        if let Some(noshape_model::TabContent::Assembly(a)) = doc.tab_mut(tab).map(|t| &mut t.content) {
+            a.instances[0].name = name.into();
+        }
+    }));
+    doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::TabChanged(tab)));
+    for _ in 0..600 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+        if cx.update(|cx| view.read(cx).message.is_some()) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    draw(cx, window);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert_eq!(v.message, Some((false, CRASHED.into())));
+        assert!(std::sync::Arc::ptr_eq(&v.result, &good), "the last good picture");
+    });
+}
+
+/// A bill of materials that crashes says so in its panel.
+#[gpui::test]
+fn a_bill_of_materials_that_crashes_says_so(cx: &mut TestAppContext) {
+    use noshape_model::assembly::eval::crash::{Stage, crash_on_purpose};
+    let path = pattern_document(cx, "crash-bom");
+    let name = "Part 2 <1> that crashes the table";
+    let mut session = crate::session::Session::open(&path).unwrap();
+    session.edit_document("Rename", |doc| {
+        for t in &mut doc.tabs {
+            if let noshape_model::TabContent::Assembly(a) = &mut t.content {
+                a.instances[1].name = name.into();
+            }
+        }
+    })
+    .unwrap();
+    drop(session);
+    crash_on_purpose(Stage::Table, name);
+    let (_, view) = open_assembly(cx, &path);
+    cx.update(|cx| assert_eq!(view.read(cx).try_bom_lines(cx).err(), Some(noshape_model::assembly::bom::CRASHED)));
+}
+
 /// A menu as its labels: "—" for a separator, "Label ▸" for a submenu;
 /// separators collapse as `fill_menu` draws them.
 fn labels(entries: &[super::MenuEntry]) -> Vec<String> {

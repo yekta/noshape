@@ -246,13 +246,17 @@ fn configured_assembly(od: &OpenDoc, tab: TabId) -> Result<Assembly, OpError> {
 /// Solve the assembly in its default configuration.
 fn solve(od: &mut OpenDoc, tab: TabId, opts: &SolveOptions) -> Result<AssemblyResult, OpError> {
     let asm = configured_assembly(od, tab)?;
-    Ok(od.evaluate_assembly(&asm, opts))
+    not_crashed(od.evaluate_assembly(&asm, opts))
+}
+
+fn not_crashed(r: AssemblyResult) -> Result<AssemblyResult, OpError> {
+    if r.crashed { Err(OpError::new("internal", noshape_model::assembly::eval::crash::CRASHED)) } else { Ok(r) }
 }
 
 /// Assembly `tab` in its chosen configuration, and its solution.
 pub(super) fn solved(od: &mut OpenDoc, tab: TabId) -> Result<(Assembly, AssemblyResult), OpError> {
     let asm = configured_assembly(od, tab)?;
-    let r = od.evaluate_assembly(&asm, &SolveOptions::default());
+    let r = not_crashed(od.evaluate_assembly(&asm, &SolveOptions::default()))?;
     Ok((asm, r))
 }
 
