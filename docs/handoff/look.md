@@ -1,21 +1,20 @@
-# look: handoff (2027-01-02, 12:30 UTC)
+# look: handoff (2027-01-02, 13:34 UTC)
 
 Older text: docs/handoff/archive/look.md and this file's history. Scratch `/root/look-scratch` (S). Thread 79032dce. The new look shows only with
-`NOSHAPE_THEME=light|dark`. My worktrees: S/next, S/stackland, S/thinland, S/thinland-gate, S/stl-alone. Detached runs are systemd units `look-*`.
+`NOSHAPE_THEME=light|dark`. My worktrees: S/next, S/stackland, S/thinland, S/thinland-gate. Detached runs are systemd units `look-*`.
 
 ## In flight, in the lead's order
-1. **New-look stack**: `agent/look-stack` 806493c03f (S/stackland), 27 commits, rebased on psui-updclean. The three picture tests the queue blamed are mended. Classic pictures test
-   (17 scenes) green on ymini. Running: part b of the full interface tests on ymini (`S/stk22.log`), then part a again; trace and the pictures' limits on spark (`S/s22.log`).
-   Then whole-app Classic comparison, app build, land.sh. Classic faults it cures must be named in the report.
-2. **P0 IMPORT-UPDATE-MIXES-UP-AN-ASSEMBLY**: queued as bb559f7f (11:36; 0b22a009 was red by its own test, IGES names an assembly after its file), for today's release if it lands by 14:00 UTC. When it has landed: tell the
-   lead and qa, take the mark off its line in v0.4.129.draft.md.
-3. **P0 DISSOLVE-FORGETS-WHERE-THE-SUBASSEMBLY-STOOD** (for 0.4.130): `agent/look-dissolve` (S/thinland), own commit on main. qa's six scripts and 29 cases right in a debug program; test, red runs, clippy first in the ymini2 ticket
-   "asm3" (`S/smf.log`, "SMF asm2 dissolve …"). Ours until live answers (REQUESTS DS1 to DS4): a mate to the moved subassembly's origin comes suppressed, a circular pattern about it is let go.
-4. **The next Import changes**, one commit each, for 0.4.130, in the queue by 00:30 UTC: `agent/look-import-parts` (matching and list; waits for live2's J8 to J15), then `agent/look-import-file-tab` (two files of the same name, split
-   documents). qa's checks all right; tests, red runs and clippy in the same "asm3". `agent/look-next130` is all of it with Dissolve. Then IMPORT-ALLOW-FAULTY-PARTS: `agent/look-faulty` (core's note
-   /root/core-scratch/off/faulty/NOTE-look.md; its crossing check made quicker, not built).
-5. **Grooved board face**: on main as b375aa5e. **STL-EXPORT-SLOW-PART-NO-GAIN**: gate passed, queued as e9fce221 (12:09) from S/stl-alone (remove that worktree once landed); note line in `S/notes-ready.txt`.
-6. **EXPORT-OF-A-HUGE-BODY-RUNS-TEN-MINUTES**: `agent/look-huge-export` c710251bcf, not built yet. The body holds no solid, only one open face: every format names it now; over 1 km no finer than 1 cm a kilometre.
+1. **Five commits for 0.4.130** (`agent/look-130`, S/thinland; queued 13:33 as c40480f9, log `S/land130.log`): the matching of parts on Update... with its saved list, files of
+   the same name, split documents, the Dissolve, the pattern axis. Checked: tests, a red run for each cure, clippy (ymini2, `S/smf.log` "SMF asm2"); qa's patsub.py 32 of 32,
+   family.sh 0 BAD, 30 documents saved by the older program and 420 others (3,737 places) unmoved. Program `S/keep/noshape-cli-130b`. Each one's line for the notes is in
+   `S/notes-ready.txt`: into v0.4.130.draft.md with the sha as it lands. Ours until live answers: REQUESTS J8 to J15, DS1 to DS4, PO1 to PO5, qa's US1.
+2. **EXPORT-OF-AN-ASSEMBLY-LOSES-ITS-SUBASSEMBLIES**: `agent/look-export-levels` (S/thinland-gate, on top of 1). STEP and Parasolid as Onshape's own files (each placed
+   subassembly a product "Sub <1>"); IGES stays flat (live's IGES not known). g++-13 fine; waits for ymini2 (`zz_l/levels.sh`, "SMF levels"); then rebase, qa's expnest.py.
+3. **New-look stack**: `agent/look-stack` (S/stackland), 30 commits on main. All faults found on a fast Mac mended; the full interface tests repeat on ymini (`S/stk22.log`, "23");
+   the pictures' limits on spark (`S/s22.log`). Then app build, whole-app Classic comparison, land.sh. Classic faults it cures must be named in the report.
+4. IMPORT-ALLOW-FAULTY-PARTS: `agent/look-faulty-new`, on top of 1 (core's note /root/core-scratch/off/faulty/NOTE-look.md; its crossing check made quicker); g++-13 fine, tests on ymini2 after 2 ("SMF faulty", `S/faulty-go.sh`). Still: time on large files, tell bool and the lead before it lands.
+5. Found, ticket in `S/group-above-ticket.md` (lands with this file): a Group above doesn't hold a loose subassembly's parts (live asked, PO4).
+6. **EXPORT-OF-A-HUGE-BODY-RUNS-TEN-MINUTES**: `agent/look-huge-new` (on top of 1), not built yet. The body holds no solid, only one open face: every format names it now; over 1 km no finer than 1 cm a kilometre.
    Next: `S/huge/h2.sh` on ymini2, ticket text `S/huge/ticket-add.txt`.
 7. **Smooth surfaces**: `agent/look-smooth-3` cb28c290c5 (S/next), checks green. Left: 82dc181e and 242a83fe timed quietly, turns4, the joints' real counts, slow picks,
    the pick matrix, gate. 269c06e4 (folded view 113, was 73) goes to the lead with the final numbers.
