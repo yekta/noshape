@@ -543,40 +543,134 @@ pub fn add_import_feature(ps: &mut PartStudio, file: &str, foreign: Foreign, uni
     }
 }
 
-/// A file tab's Update…: the new file as a file tab, and a CAD file read as an Import feature's data (`None` when it
-/// doesn't translate or isn't CAD). Reads and translates: off the UI thread.
-pub fn read_update(path: &Path, units: &UnitPrefs) -> Option<(FileTab, Option<Foreign>)> {
+/// The Import features made from a file tab's file: their studio, whether they hold an assembly's parts each once
+/// (the "<file> parts" Part Studio its Assembly places) as far as the document says, and their parts' names.
+pub struct ImportsOf {
+    old: FileTab,
+    imports: Vec<ImportOf>,
+}
+
+struct ImportOf {
+    studio: TabId,
+    feature: FeatureId,
+    combined: bool,
+    names: Vec<Option<String>>,
+}
+
+/// What file tab `tab` is imported as, for [`read_update`].
+pub fn imports_of(d: &Document, tab: TabId) -> Option<ImportsOf> {
+    let Some(TabContent::File(old)) = d.tab(tab).map(|t| &t.content) else { return None };
+    let imports = d
+        .tabs
+        .iter()
+        .filter_map(|t| if let TabContent::PartStudio(ps) = &t.content { Some((t.id, ps)) } else { None })
+        .flat_map(|(studio, ps)| ps.features.iter().filter(|f| is_import_of(f, &old.file_name)).map(move |f| (studio, f)))
+        .map(|(studio, f)| ImportOf { studio, feature: f.id, combined: f.params.bool("flatten"), names: part_names(f.params.text("partInfo")) })
+        .collect();
+    Some(ImportsOf { old: old.clone(), imports })
+}
+
+fn is_import_of(f: &noshape_model::partstudio::Feature, file_name: &str) -> bool {
+    f.type_id == "importForeign" && f.params.text("foreignId") == file_name
+}
+
+fn part_names(info: &str) -> Vec<Option<String>> {
+    serde_json::from_str::<Vec<noshape_model::features::importing::ImportPartInfo>>(info).unwrap_or_default().into_iter().map(|p| p.name).collect()
+}
+
+/// A file read for Update…: the file tab, and a CAD file as the data of the Import features made from it.
+pub struct FileUpdate {
+    pub file: FileTab,
+    /// Every placed part, as an Import to one Part Studio holds them.
+    placed: Option<Foreign>,
+    /// An assembly's parts each once, and the Imports that hold them so.
+    distinct: Option<(Foreign, Vec<(TabId, FeatureId)>)>,
+}
+
+impl FileUpdate {
+    /// A CAD file that could be read.
+    pub fn is_translated(&self) -> bool {
+        self.placed.is_some() || self.distinct.is_some()
+    }
+}
+
+/// The file at `path` for the Update… of a file imported as `was`. Reads and translates: off the UI thread.
+pub fn read_update(path: &Path, units: &UnitPrefs, was: &ImportsOf) -> Option<FileUpdate> {
     let bytes = std::fs::read(path).ok()?;
     let file = FileTab::new(&import_names(path).1, &bytes, noshape_model::file_tab::now());
-    if file.kind() != noshape_model::file_tab::FileKind::Cad {
-        return Some((file, None));
+    let mut update = FileUpdate { file, placed: None, distinct: None };
+    if update.file.kind() != noshape_model::file_tab::FileKind::Cad {
+        return Some(update);
+    }
+    if was.imports.iter().any(|i| !i.combined)
+        && let Ok(Some(new)) = read_assembly(path)
+    {
+        let held = distinct_imports(was, &new);
+        if !held.is_empty() {
+            update.distinct = Some((new.foreign, held));
+        }
+    }
+    if update.distinct.as_ref().is_some_and(|(_, held)| held.len() == was.imports.len()) {
+        return Some(update);
     }
     let c = ImportChoice::defaults(&[path.to_path_buf()]);
     let mesh = MESH_FILES.iter().any(|e| path.extension().is_some_and(|x| x.eq_ignore_ascii_case(e)));
     let units = if mesh { UnitPrefs { length: MESH_UNITS[c.unit.min(MESH_UNITS.len() - 1)].1, ..*units } } else { *units };
-    Some((file, read_foreign(path, &units).ok()))
+    update.placed = read_foreign(path, &units).ok();
+    Some(update)
+}
+
+/// The Imports of `was` that hold an assembly's parts each once: all not combined when the old file was an assembly.
+/// An Import that lists the placed parts instead (an Update… up to 0.4.128 put those in) stays as it is.
+fn distinct_imports(was: &ImportsOf, new: &PvzAssembly) -> Vec<(TabId, FeatureId)> {
+    let held = |a: &PvzAssembly, i: &ImportOf| (i.names == a.names, i.names == a.placed_names());
+    let mut old = None;
+    let mut is_distinct = |i: &ImportOf| match held(new, i) {
+        (true, false) => true,
+        (false, true) => false,
+        // The new file's names don't tell: the old file's do.
+        _ => old.get_or_insert_with(|| read_old_assembly(&was.old)).as_ref().is_some_and(|o| !matches!(held(o, i), (false, true))),
+    };
+    was.imports.iter().filter(|i| !i.combined && is_distinct(i)).map(|i| (i.studio, i.feature)).collect()
+}
+
+/// The assembly a file tab holds, if it's one.
+fn read_old_assembly(file: &FileTab) -> Option<PvzAssembly> {
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+    let dir = std::env::temp_dir().join(format!("noshape-update-{}-{stamp}", std::process::id()));
+    std::fs::create_dir_all(&dir).ok()?;
+    let path = dir.join(format!("old.{}", file.ext()));
+    let read = file.bytes().and_then(|b| std::fs::write(&path, b).ok()).and_then(|()| read_assembly(&path).ok().flatten());
+    let _ = std::fs::remove_dir_all(&dir);
+    read
 }
 
 /// Update… of file tab `tab` (live maker-io-1125): the file replaced, and every Import feature made from it reads the
 /// new one in place (same tabs; Derived features of them follow). The Part Studios updated: none when the file isn't
 /// imported anywhere or didn't translate.
-pub fn update_file(d: &mut Document, tab: TabId, file: FileTab, foreign: Option<&Foreign>) -> Vec<TabId> {
+pub fn update_file(d: &mut Document, tab: TabId, update: FileUpdate) -> Vec<TabId> {
     let Some(TabContent::File(old)) = d.tab(tab).map(|t| &t.content) else { return Vec::new() };
-    let (old_name, new_name) = (old.file_name.clone(), file.file_name.clone());
+    let (old_name, new_name) = (old.file_name.clone(), update.file.file_name.clone());
+    let FileUpdate { file, placed, distinct } = update;
     if let Some(t) = d.tab_mut(tab) {
         t.content = TabContent::File(file);
     }
-    let Some(foreign) = foreign else { return Vec::new() };
-    let names = |info: &str| -> Vec<Option<String>> { serde_json::from_str::<Vec<noshape_model::features::importing::ImportPartInfo>>(info).unwrap_or_default().into_iter().map(|p| p.name).collect() };
-    let new_names = names(&foreign.parts);
     let mut updated = Vec::new();
-    // Per Import updated: its studio, feature and its parts' old names.
-    let mut renamed: Vec<(String, String, FeatureId, Vec<Option<String>>)> = Vec::new();
+    /// An Import updated: its studio, its feature, its parts' names before and now.
+    struct Renamed {
+        studio: [String; 2],
+        import: FeatureId,
+        was: Vec<Option<String>>,
+        now: Vec<Option<String>>,
+    }
+    let mut renamed: Vec<Renamed> = Vec::new();
     for t in d.tabs.iter_mut() {
         let TabContent::PartStudio(ps) = &mut t.content else { continue };
         let mut hit = false;
-        for f in ps.features.iter_mut().filter(|f| f.type_id == "importForeign" && f.params.text("foreignId") == old_name) {
-            renamed.push((t.id.to_string(), t.name.clone(), f.id, names(f.params.text("partInfo"))));
+        for f in ps.features.iter_mut().filter(|f| is_import_of(f, &old_name)) {
+            let once = distinct.as_ref().filter(|(_, held)| held.contains(&(t.id, f.id))).map(|(foreign, _)| foreign);
+            let Some(foreign) = once.or(placed.as_ref()) else { continue };
+            renamed.push(Renamed { studio: [t.id.to_string(), t.name.clone()], import: f.id, was: part_names(f.params.text("partInfo")), now: part_names(&foreign.parts) });
             f.params.set("blobData", ParamValue::Text(foreign.brep.clone()));
             f.params.set("partInfo", ParamValue::Text(foreign.parts.clone()));
             f.params.set("foreignId", ParamValue::Text(new_name.clone()));
@@ -593,15 +687,15 @@ pub fn update_file(d: &mut Document, tab: TabId, file: FileTab, foreign: Option<
         let TabContent::PartStudio(ps) = &mut t.content else { continue };
         for f in ps.features.iter_mut().filter(|f| f.type_id == "importDerived") {
             let source = f.params.text("partStudio").split(['\t', '#']).next().unwrap_or("").to_string();
-            let Some((_, _, import, old)) = renamed.iter().find(|r| r.0 == source || r.1 == source) else { continue };
+            let Some(Renamed { import, was, now, .. }) = renamed.iter().find(|r| r.studio.contains(&source)) else { continue };
             for r in f.params.query_mut("parts").iter_mut() {
                 let Reference::Body(b) = r else { continue };
                 // (An Import's body index is its file part's × 64 + the part's solid.)
-                let Some(Some(n)) = old.get(b.index as usize / 64).filter(|_| b.feature == *import) else { continue };
-                if !unique(old, n) || !unique(&new_names, n) {
+                let Some(Some(n)) = was.get(b.index as usize / 64).filter(|_| b.feature == *import) else { continue };
+                if !unique(was, n) || !unique(now, n) {
                     continue;
                 }
-                if let Some(k) = new_names.iter().position(|x| x.as_deref() == Some(n.as_str())) {
+                if let Some(k) = now.iter().position(|x| x.as_deref() == Some(n.as_str())) {
                     b.index = k as u32 * 64 + b.index % 64;
                 }
             }
@@ -648,6 +742,24 @@ struct PvzAssembly {
     order: Vec<usize>,
     /// Each part's (solids, shells, faces, edges), STEP / Parasolid.
     part_shapes: Option<Vec<[usize; 4]>>,
+}
+
+impl PvzAssembly {
+    /// The placed parts' names, in the order an import to one Part Studio lists them.
+    fn placed_names(&self) -> Vec<Option<String>> {
+        self.instances.iter().map(|i| Some(i.name.clone()).filter(|n| !n.trim().is_empty()).or_else(|| self.names.get(i.part).cloned().flatten())).collect()
+    }
+}
+
+/// A file of several placed parts (.pvz, STEP, Parasolid, IGES); `None` for any other.
+fn read_assembly(path: &Path) -> anyhow::Result<Option<PvzAssembly>> {
+    match path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default().as_str() {
+        "pvz" => read_pvz_assembly(path),
+        "step" | "stp" => read_step_assembly(path),
+        "x_t" | "x_b" => read_xt_assembly(path),
+        "igs" | "iges" => read_iges_assembly(path),
+        _ => Ok(None),
+    }
 }
 
 /// Read a .pvz of several instances for [`PvzAssembly`]; `None` for one
@@ -807,29 +919,9 @@ pub fn read_inputs(paths: &[PathBuf], c: &ImportChoice, keep_files: bool, units:
             }
             continue;
         }
-        // A .pvz of several instances: Part Studio + Assembly (not when combining).
-        if !c.combine && path.extension().is_some_and(|e| e.eq_ignore_ascii_case("pvz")) {
-            match read_pvz_assembly(path) {
-                Ok(Some(a)) => {
-                    pvz.push(a);
-                    continue;
-                }
-                Ok(None) => {}
-                Err(_) => {
-                    errors.push(failed_to_translate(&import_names(path).1));
-                    continue;
-                }
-            }
-        }
-        // A STEP or Parasolid assembly: Assembly + Part Studio (not when combining).
-        let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-        if !c.combine && matches!(ext.as_str(), "step" | "stp" | "x_t" | "x_b" | "igs" | "iges") {
-            let tree = match ext.as_str() {
-                "x_t" | "x_b" => read_xt_assembly(path),
-                "igs" | "iges" => read_iges_assembly(path),
-                _ => read_step_assembly(path),
-            };
-            match tree {
+        // An assembly file: Assembly + Part Studio (not when combining).
+        if !c.combine {
+            match read_assembly(path) {
                 Ok(Some(a)) => {
                     pvz.push(a);
                     continue;
@@ -995,7 +1087,7 @@ mod tests {
         };
         let (a, b) = (d.add_tab("set", studio("set.step")), d.add_tab("other", studio("other.step")));
         let new = super::Foreign { brep: "new".into(), parts: "[]".into() };
-        let updated = super::update_file(&mut d, file, FileTab::new("set.step", b"v2", 1), Some(&new));
+        let updated = super::update_file(&mut d, file, super::FileUpdate { file: FileTab::new("set.step", b"v2", 1), placed: Some(new), distinct: None });
         assert_eq!(updated, vec![a]);
         let blob = |t| match d.tab(t).map(|t| &t.content) {
             Some(TabContent::PartStudio(ps)) => ps.features[0].params.text("blobData").to_string(),
@@ -1003,6 +1095,36 @@ mod tests {
         };
         assert_eq!((blob(a), blob(b)), ("new".to_string(), "old".to_string()));
         assert!(matches!(d.tab(file).map(|t| &t.content), Some(TabContent::File(f)) if f.uploaded == 1), "the file tab replaced in place");
+    }
+
+    /// Which Imports of an assembly file hold its parts each once: not a combined one, and not one that an earlier
+    /// Update… filled with the placed parts (that one stays as it is).
+    #[test]
+    fn the_imports_that_hold_an_assemblys_parts_once() {
+        use noshape_model::file_tab::FileTab;
+        let names = |l: &[&str]| l.iter().map(|n| Some(n.to_string())).collect::<Vec<_>>();
+        let instances = [(2, "A"), (1, "B"), (0, "C"), (2, "A")].map(|(part, n)| noshape_kernel::PvzInstance { part, name: n.into(), transform: glam::DMat4::IDENTITY });
+        let asm = super::PvzAssembly {
+            name: "set".into(),
+            file: "set.step".into(),
+            root: "Set".into(),
+            foreign: super::Foreign { brep: String::new(), parts: String::new() },
+            names: names(&["C", "B", "A"]),
+            instances: instances.into(),
+            step: true,
+            nesting: None,
+            order: Vec::new(),
+            part_shapes: None,
+        };
+        let (studio, feature) = (noshape_model::document::TabId(1), noshape_model::reference::FeatureId(1));
+        let held = |combined: bool, l: &[&str]| {
+            let imports = vec![super::ImportOf { studio, feature, combined, names: names(l) }];
+            !super::distinct_imports(&super::ImportsOf { old: FileTab::new("set.step", b"no assembly", 0), imports }, &asm).is_empty()
+        };
+        assert!(held(false, &["C", "B", "A"]));
+        assert!(!held(true, &["C", "B", "A"]), "combined");
+        assert!(!held(false, &["A", "B", "C", "A"]), "the placed parts of an earlier Update…");
+        assert!(!held(false, &["Other"]), "the old file was no assembly");
     }
 
     /// A glTF's meshes as live imports them (exchange batch 2, 11-20): a part per node, named by it, even where two

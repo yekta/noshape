@@ -52,19 +52,17 @@ fn update(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let od = ctx.doc(a.opt_str("doc")?)?;
     let units = od.doc().settings.units;
     let tab = doc::find_tab(od.doc(), a.str("tab")?).map_err(|e| e.with_param("tab"))?;
-    if !matches!(od.doc().tab(tab).map(|t| &t.content), Some(noshape_model::document::TabContent::File(_))) {
-        return Err(OpError::param("tab", "a file tab (Update… is on file tabs)"));
-    }
     let path = PathBuf::from(a.str("file")?);
     if !path.is_file() {
         return Err(OpError::param("file", &format!("no such file: {}", path.display())));
     }
-    let (file, foreign) = import::read_update(&path, &units).ok_or_else(|| OpError::param("file", &format!("could not read {}", path.display())))?;
-    let (name, cad) = (file.file_name.clone(), file.kind() == noshape_model::file_tab::FileKind::Cad);
-    if cad && foreign.is_none() {
+    let was = import::imports_of(od.doc(), tab).ok_or_else(|| OpError::param("tab", "a file tab (Update… is on file tabs)"))?;
+    let update = import::read_update(&path, &units, &was).ok_or_else(|| OpError::param("file", &format!("could not read {}", path.display())))?;
+    let (name, cad) = (update.file.file_name.clone(), update.file.kind() == noshape_model::file_tab::FileKind::Cad);
+    if cad && !update.is_translated() {
         return Err(OpError::param("file", &import::failed_to_translate(&name)));
     }
-    let mut updated = od.session.edit_document(&format!("Update {name}"), |d| import::update_file(d, tab, file, foreign.as_ref()))?;
+    let mut updated = od.session.edit_document(&format!("Update {name}"), |d| import::update_file(d, tab, update))?;
     // Imported nowhere: imported anew, as the app's Update….
     if cad && updated.is_empty() {
         let before: Vec<noshape_model::document::TabId> = od.doc().tabs.iter().map(|t| t.id).collect();

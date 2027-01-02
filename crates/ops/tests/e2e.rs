@@ -11521,6 +11521,61 @@ fn step_assembly_export_and_import_round_trip() {
     assert!(block_after["translation"].as_array().unwrap().iter().all(|v| num(v).abs() < 1e-6), "{block_after}");
 }
 
+/// Update… of an imported assembly file with the very same file changes nothing: its Part Studio keeps each part once at
+/// its own origin, and every instance shows the part it showed (up to 0.4.128 the placed parts came in instead, in the
+/// other order: C showed B, and a part used twice was listed twice). Combined into one Part Studio, the placed parts.
+#[test]
+fn an_imported_assembly_updated_with_the_same_file_stays_as_it_is() {
+    use noshape_kernel as k;
+    let boxes: Vec<k::ExportShape> = [("A", 0.0, 10.0), ("B", 20.0, 20.0), ("C", 40.0, 30.0)]
+        .map(|(n, y, w)| {
+            let shape = k::make_box_corners(glam::DVec3::new(0.0, y / 1e3, 0.0), glam::DVec3::new(w / 1e3, (y + 10.0) / 1e3, 0.01)).unwrap();
+            k::ExportShape { shape, name: Some(n.to_string()), color: None }
+        })
+        .into();
+    let three = scratch("upd-three.step");
+    k::write_step(&three, &boxes, k::LengthUnit::Meter).unwrap();
+    for (format, ext) in [("STEP", "step"), ("PARASOLID", "x_t"), ("IGES", "igs")] {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": scratch(&format!("upd-asm-{ext}.noshape")).to_str().unwrap() }));
+        call(&mut ctx, "import_files", json!({ "files": [three.to_str().unwrap()] }));
+        for part in ["A", "B", "C", "A"] {
+            call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "upd-three", "part": part }));
+        }
+        for (instance, to) in [("A <2>", [0, 0, 50]), ("C <1>", [100, 0, 0])] {
+            call(&mut ctx, "assembly_transform", json!({ "tab": "Assembly 1", "instance": instance, "translation": to }));
+        }
+        let file = scratch(&format!("upd-asm.{ext}"));
+        call(&mut ctx, "export_parts", json!({ "tab": "Assembly 1", "format": format, "file": file.to_str().unwrap() }));
+        call(&mut ctx, "import_files", json!({ "files": [file.to_str().unwrap()] }));
+        call(&mut ctx, "import_files", json!({ "files": [file.to_str().unwrap()], "combine": true }));
+        let state = |ctx: &mut Ctx| {
+            let parts = |ctx: &mut Ctx, tab: &str| -> Vec<(Value, i64, Vec<i64>)> {
+                let l = call(ctx, "query_parts", json!({ "tab": tab }));
+                let corner = |p: &Value| ["min", "max"].iter().flat_map(|m| (0..3).map(|i| num(&p["bounding_box"][m][i]).round() as i64).collect::<Vec<_>>()).collect();
+                l["parts"].as_array().unwrap().iter().map(|p| (p["name"].clone(), num(&p["volume"]).round() as i64, corner(p))).collect()
+            };
+            let shown: Vec<(Value, i64)> = call(ctx, "assembly_list", json!({ "tab": "Assembly 1 (1)" }))["instances"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|i| (i["name"].clone(), num(&call(ctx, "assembly_mass_properties", json!({ "tab": "Assembly 1 (1)", "instances": [i["name"]] }))["volume"]).round() as i64))
+                .collect();
+            (parts(ctx, "upd-asm parts"), parts(ctx, "upd-asm"), shown)
+        };
+        let before = state(&mut ctx);
+        assert_eq!((before.0.len(), before.1.len(), before.2.len()), (3, 4, 4), "{format}: {before:?}");
+        let tabs = call(&mut ctx, "document_info", json!({}))["tabs"].clone();
+        let files: Vec<&Value> = tabs.as_array().unwrap().iter().filter(|t| t["name"] == format!("upd-asm.{ext}")).collect();
+        assert_eq!(files.len(), 2, "{format}: one from each import, {tabs}");
+        for tab in files {
+            let u = call(&mut ctx, "import_update", json!({ "tab": tab["id"], "file": file.to_str().unwrap() }));
+            assert_eq!(u["updated"].as_array().unwrap().len(), 2, "{format}: {u}");
+            assert_eq!(state(&mut ctx), before, "{format}");
+        }
+    }
+}
+
 /// An Assembly exported as Parasolid keeps its structure (qa
 /// ASM-PARASOLID-FLAT; live's x_t of an assembly re-imports as an Assembly
 /// and a "<file> parts" Part Studio): each part once, placed by its instances.
