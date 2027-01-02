@@ -1276,6 +1276,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   transparency or tessellation sets it back to its default: what isn't given stays as it is. (fixed psui, landed 2322460b78, with an e2e test)
 - [x] P3 **CLI-UNKNOWN-COMMAND-OPENS-APP (psui)** (reported) `noshape update --help` opens the app instead of naming the unknown command. (fixed psui, landed 691c027e: an unknown command is named and the program ends; a file by its path still opens; cli and launcher tests)
 - [ ] P1 **STL-OPEN-BIG-FACE (look 12-31: the gaps are v0.4.124's again: the cure that made them smaller went out with the smooth surfaces; back for 0.4.127, then the fixes for Part 1 and Part 2). The fix: 2c33d6aef5, 3d8eaa2c48 (all taken out by dabfb5b99c)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
+  look 01-02: NOT cured on main of 2 January: Part 1 has 68, 340 and 857 open sides at Coarse, Medium and Fine (volume at Fine 92,289 of 129,120 mm³), Part 2 0, 0 and 6, Part 3
+  closed. Four of Part 1's curved faces have an edge that ends inside the face; the exports' mesher refuses them, the part goes to BRepMesh, which loses a face. The cure for the
+  exports alone is agent/look-stl-inner (21fc0ffaf2): test red without, green with it; the reported part is measured next, then it lands on 3 January.
   at Fine has 857 open edges and nothing says so; Coarse 66. Part 2 (59 faces, not in the join) 6 at Fine, 0 at Coarse. The same with
   NOSHAPE_MESH_RUST=0 and 1 (lead, ef43fad10b), so it is most likely a face our mesher leaves to BRepMesh. jn.py counts them (70 s a file).
   qa 12-27 09:45, main 3a34ae01 (has 1deefa29ef): the export now says so and names the part (Part 1 at Fine 857 and Coarse 66 open edges, Part 2 at Fine 6), and
@@ -1294,7 +1297,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   on the axis (a disc with a dimple, a lens, a cup) exported to STEP and didn't come back: "… uploaded but failed to translate." The file
   is right. Cause: turning revolved faces into plain ones, OCCT asks about the edge at the pole with an empty face, and our reader
   read that face; the Parasolid writer had the same guard already. Test a_step_part_turned_from_a_spline_to_the_axis_reads_back.
-- [ ] P1 **MESH-THIN-TORUS-COARSE (look 12-30: an export of a thin round keeps to the tolerance asked at every quality)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
+- [x] (landed 01-01 as 575254d29b, in 0.4.127) P1 **MESH-THIN-TORUS-COARSE (look)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
+  DONE look 01-02: with the cure taken out `a_thin_rounds_export_keeps_to_its_tolerance` fails (0.0176 mm off at 0.006 asked), with it green. The reported part's STL
+  by tonight's program: no open side at Coarse, Medium or Fine, volume 19950.5, 19927.4 and 19947.9 of 19945.5 mm³.
   REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.127.
   The fix: 54726c826c, ec533d7f46, f28b9b4219 (all taken out by dabfb5b99c).
   look 01-01: written again with the export fixes (26617e0f06), with a made-up round: `a_thin_rounds_export_keeps_to_its_tolerance` (kernel,
@@ -1317,6 +1322,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   3. With only the triangulation's coordinates changed to the grid's indices for this face, same nodes, the test passes. The export fixes passing it is no proof: they replace the whole mesher.
   look 01-01: the fix is on main with the export fixes. Open until its test was seen to fail without it.
 - [ ] P1 **MESH-FILLET-PINCH (look 12-27, with STL-OPEN-BIG-FACE: the narrow end's edges take finer steps and triangles are laid along the bend; the face there within 1.2 % at medium)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
+  look 01-02: EXPORTS DONE (575254d29b): all three tests fail with their cure taken out; the reported part's STL is closed, 187863.8, 188034.3 and 188139.2 of 188194.9 mm³ at
+  Coarse, Medium and Fine. Still open: the 3D view, with VIEW-SMOOTH-SURFACES only.
   REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.127.
   The fix: 2c33d6aef5, 89b527ec06, 479e24f510 (all taken out by dabfb5b99c).
   look 01-01: written again with the smooth surfaces (a5db2a233f), with made-up fillets: `a_side_that_spans_a_bend_is_cut_in_its_middle`,
@@ -1348,6 +1355,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   The mesher has nothing left to cure in those 6: both bodies are wrong before they are meshed. Their made-up bodies and right volumes stand in the two tickets named, which are core's.
   DONE look 01-01: exports have the fix again, in a mesher of their own; the 3D view's mesh is as it was.
 - [ ] P1 **VIEW-SMOOTH-SURFACES (look 12-31)** (side: ours; taken out by dabfb5b99c, back for 0.4.127 once every named pick takes 0.4.124's time) Free-form faces and edges
+  look 01-02: agent/look-smooth-3, 13 commits on main of 2 January. Of the nine named picks one is over the limit against 0.4.124: the impeller's edge (1.84 -> 2.24 s on 1 January);
+  its mesh takes 0.5 to 0.9 s instead of 0.13 s: 186 lofted faces, their shared edges refined in four rounds. Of the 93 slow picks: one face of a draft plate (0.18 -> 0.33 s).
   are drawn with flat patches again: within half a pixel of the true shape with 51fcaf4c3c; a narrow round's rims with their nodes across from each other
   d561290a7e, 349ae8a2f9; long rounded bands without a crease 479e24f510; the grid's limits 07264421c4. The cure on top is on branch agent/look-ringfix.
 - [ ] P3 **SHELL-CONE-PICK-OPENED (live2: a capture; bool)** (qa 12-28 12:15; for v0.4.122, where the Shell stack goes; not a regression, the stack looks right) tickets/cli-delete-gpf, Shell 5

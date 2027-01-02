@@ -255,6 +255,13 @@ then put a mate, and where the part has a drawing a dimension, on each in the la
 the direction of the edge's own curve (`edge_way`). When curve and use flip together, dirs.py sees nothing and the mated part turns by 180 degrees with its mate Ok: only real
 connectors show it (skasm's rz.py and rzcmp.py: place and Z of every connector offered on every edge; qa's turn.py: three small documents that must say "ok").
 
+**Where a mated part stands and which way it faces, and what hangs on an import** (qa and look, 01-02; DECISIONS AN-UPDATE-KEEPS-WHAT-HANGS-ON-A-BODY). Names don't show a straight edge
+that runs the other way: it turns the mated part by 180° and the mate says Ok. Three scripts compare the last release's documents with a change's program:
+`/root/qa-scratch/asm/dirs.py` (directions of edges, axes of circles, in every saved document), `/root/qa-scratch/asm/turn.py` (small parts mated to them), and
+`/root/keep/look/imports-keep/run.sh <name> <last release's CLI> <the change's CLI>` (203 public STEP, Parasolid and IGES files imported by the last release, each with small parts
+Fastened to its edges and faces, dimensions and a later Fillet, then opened and updated with the same file; vibe2's slot, 2 minutes). The last one runs before every change to import,
+fillets or the Boolean lands. A lost or swapped name, direction, place or dimension is a HOLD.
+
 **Patches: `tools/parity/patches.py`** (core, 12-23). Every change to a surface builder (Boundary surface, Fill, Loft and what
 they call; DECISIONS 56d09ae12a) compares each patch's own area in the last release and in the change with live's, over the parity models saved now AND their older saves (they hold other edges):
 `patches.py <CLI A> <CLI B> <parity models> <docs new> <docs old>`, 47 s on ymini for 88 documents. No row may be WORSE, CHANGED or NOT

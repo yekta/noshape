@@ -1,4 +1,4 @@
-# look: handoff (2027-01-02, 15:10 UTC)
+# look: handoff (2027-01-02, 16:40 UTC)
 
 Older text: docs/handoff/archive/look.md and this file's history. Scratch `/root/look-scratch` (S). Thread 79032dce. The new look shows only with
 `NOSHAPE_THEME=light|dark`. My worktrees: S/next, S/stackland, S/thinland, S/thinland-gate. Detached runs are systemd units `look-*`.
@@ -6,19 +6,20 @@ Older text: docs/handoff/archive/look.md and this file's history. Scratch `/root
 ## In flight, in the lead's order
 1. **Landed for 0.4.130 (2 January 15:06, ddc48e2de4)**: the matching of parts on Update..., files of the same name, split documents, the Dissolve, the pattern axis; notes are in the draft. qa runs patsub.py,
    family.sh, lvl.py and the Dissolve scripts on the green build. Ours until live answers: REQUESTS J8 to J15, DS1 to DS5, PO1 to PO5, qa's US1.
-2. **Six commits for 3 January 16:57 or later**: `agent/look-jan3f` (S/thinland, on 1, one commit each, tickets ticked): IGES names, the handle's field in the view, the Fastened with a hinge,
-   STEP / Parasolid with subassemblies, Allow faulty parts, the huge export. `agent/look-all3` (S/thinland-gate) is the same tree, which the runs take. Green on ymini2: kernel, assembly, both
-   studios, app-core, clippy. Still: each fault put back (`zz_r/red.sh`, "SMF red"), the Linux program (`S/cli3-wait.sh`, when vibe2 has 16 GB) -> `S/keep/noshape-cli-jan3`, then
-   `S/jan3chk-go.sh`: qa's hand4, expnest, patsub, family, and 287 saved assemblies before and after (`S/jan3-solve.txt`; skasm: look at Slider, Cylindrical, Planar mates facing the other way);
-   pictures of the field (`S/fld`, "SMF field"); the crossing check's time on large files. Tell bool and the lead before the faulty parts land, design after. Rebase on main when 1 is there.
-3. **New-look stack**: `agent/look-stack` (S/stackland), 30 commits on main. All interface tests, clippy and the Classic pictures are green on ymini but the two ball tests, whose measure was too strict;
-   repeat with a red run on ymini (`S/stk22.log`, "24"); the pictures' limits on spark (`S/s22.log`). Then app build, whole-app Classic comparison, land.sh. Classic faults it cures must be named in the report. On top, never built: `agent/look-asm-prefs`
-   (ASM-IGNORES-GRAPHICS-PREFERENCES; compare Classic's hover matrix and a frame's time without a graphics card).
+2. **Six commits for 3 January (queue after 05:00 UTC, two lots)**: `agent/look-jan3f` (S/thinland): IGES names, the handle's field in the view, the Fastened with a hinge, STEP / Parasolid with
+   subassemblies, Allow faulty parts, the huge export, and fixups (the hinge's `carried_far`: a part alone on a hinge goes along as it stands; the crossing check rewritten, margin 20 um: 0.7 s for NIST's
+   40 parts, only the made-up faulty parts flagged of 101 public files). Lot 1 `agent/look-jan3-hinge`, lot 2 `agent/look-jan3-five`: fold the fixups in first. Runs: `S/fault2-go.sh` ("SMF faulty", ymini2).
+   Then: g++-13, the final program (`S/cli3-go.sh`), the 287 assemblies (`S/solve2-go.sh`), the imports (`/root/keep/look/imports-keep/run.sh`), 871 STEP files (`S/crossall-go.sh`), qa's STEP imports
+   with the switch on and off. Live answers FU1..FU3 (does Update... warn of faulty parts). Tell bool and the lead before the faulty parts land, design after.
+3. **New-look stack**: `agent/look-stack` (S/stackland), 31 commits on main. Green in both looks; the assembly's ball test didn't fail with the fault and has a new state for it ("S20 as25", "red25as",
+   ymini; uncommitted until red). vibe2: `S/v2-go.sh` ("S20 v2"), with the whole app in Classic. Then land.sh, design, pictures. Classic faults it cures must be named in the report. On top, never built:
+   `agent/look-asm-prefs` (ASM-IGNORES-GRAPHICS-PREFERENCES; compare Classic's hover matrix and a frame's time without a graphics card).
 4. **ASM-GROUP-ABOVE-LEAVES-A-LOOSE-SUBASSEMBLYS-PARTS**: after live's PO4; tell skasm the functions first (its second Group: branch skasm-secondgroup, `prepare_inner`).
 5. IMPORT-PARASOLID-LOSES-SUBASSEMBLIES: after live's XA.
 6. On this machine: one lane, every program through `S/capped/` (4 GB each), nothing in /tmp. vibe2 under 4 GB free: touch ~/land/hold and tell the lead.
-7. **Smooth surfaces**: `agent/look-smooth-3` cb28c290c5 (S/next), checks green. Left: 82dc181e and 242a83fe timed quietly, turns4, the joints' real counts, slow picks,
-   the pick matrix, gate. 269c06e4 (folded view 113, was 73) goes to the lead with the final numbers.
+7. **Smooth surfaces**: `agent/look-smooth-3` (13 commits on main of 2 January). Over the limit: the impeller's pick (1.84 -> 2.24 s) and perhaps a draft face (0.18 -> 0.33). Times on vibe2 only after 01:00 UTC,
+   alone (`S/two-go.sh` from the smooth branch in S/next; a timer writes "SMF wake"). Left: turns4, the joints' real counts, the pick matrix, gate.
+   **Exports' part of it**: `agent/look-stl-inner` (S/next): a curved face with an edge ending inside it (STL-OPEN-BIG-FACE, Part 1); with the older mesh proofs on ymini ("SMF inner").
 8. MESH-FOLDED-LOFT-CORNER (after core-step), thin torus, loose edge, foam, slow frame: whenever the rest waits.
 
 ## Orders that stay
