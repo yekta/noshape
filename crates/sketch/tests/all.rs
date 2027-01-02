@@ -23,6 +23,7 @@ mod offset_curves;
 mod offset_of_used;
 mod onshape_ux;
 mod projected;
+mod rail_keeps_its_free_side;
 mod regions;
 mod shapes;
 mod slot_chains;
