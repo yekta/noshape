@@ -69,11 +69,25 @@ pub fn run_module_in_the_other_look(module: &str, caller: &str) {
     run.args([&module, "--skip", &format!("{module}{caller}")]).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR");
     let run = run.env(OTHER_LOOK, "1").env(THEME, theme).output().unwrap();
     let said = String::from_utf8_lossy(&run.stdout);
-    let failures = said.split_once("\nfailures:").map_or(&*said, |s| s.1);
-    assert!(run.status.success(), "in the {theme} look: {failures}{}", String::from_utf8_lossy(&run.stderr));
+    assert!(run.status.success(), "{}", what_failed(theme, &run.status.to_string(), &said, &String::from_utf8_lossy(&run.stderr)));
     let passed = said.rsplit_once("test result: ok. ").and_then(|s| s.1.split(' ').next()?.parse::<usize>().ok());
     assert!(passed.is_some_and(|n| n > 0), "no test of {module} ran in the {theme} look: {said}");
     println!("{module} {} passed in the {theme} look", passed.unwrap_or(0));
+}
+
+/// What a run in the `theme` look that ended with `status` said: the tests that failed by name first, then their output, set
+/// in (a log's reader took it for another test's, Windows CI 01-02). Without one (it crashed), the last it said.
+fn what_failed(theme: &str, status: &str, said: &str, errors: &str) -> String {
+    let failed: Vec<_> = said.lines().filter_map(|l| l.strip_prefix("test ")?.strip_suffix(" ... FAILED")).collect();
+    let (what, output) = match said.split_once("\nfailures:") {
+        Some((_, output)) if !failed.is_empty() => (format!("failed: {}", failed.join(", ")), output.trim().to_string()),
+        _ => {
+            let lines: Vec<_> = said.lines().collect();
+            ("no test failed by name, the run broke off after".to_string(), lines[lines.len().saturating_sub(20)..].join("\n"))
+        }
+    };
+    let set_in: String = output.lines().chain(errors.trim().lines()).map(|l| format!("\n    | {l}")).collect();
+    format!("in the {theme} look ({status}) {what}{set_in}")
 }
 
 /// In a run of [`run_module_in_the_other_look`], puts its look on the screen (once a process).
@@ -439,6 +453,15 @@ mod tests {
             let said = failed.downcast_ref::<String>().unwrap();
             assert!(said.contains("the test asked for the "), "{said}");
         }
+    }
+
+    #[test]
+    fn a_failed_run_in_the_other_look_names_its_tests_first() {
+        let said = "running 2 tests\ntest ui::hover ... FAILED\ntest ui::list ... ok\n\nfailures:\n\n---- ui::hover stdout ----\nlit after 30 ms\n\nfailures:\n    ui::hover\n\ntest result: FAILED.\n";
+        let failed = super::what_failed("light", "exit code: 101", said, "");
+        assert!(failed.starts_with("in the light look (exit code: 101) failed: ui::hover\n    | ---- ui::hover stdout ----\n    | lit after 30 ms\n"), "{failed}");
+        let broke_off = super::what_failed("light", "exit code: 0xc0000005", "running 2 tests\ntest ui::list ... ok\n", "out of memory\n");
+        assert!(broke_off.contains("0xc0000005) no test failed by name") && broke_off.ends_with("\n    | test ui::list ... ok\n    | out of memory"), "{broke_off}");
     }
 
     #[test]
