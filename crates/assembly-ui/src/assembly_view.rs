@@ -8894,7 +8894,7 @@ impl Render for AssemblyView {
                                     .children(noshape_app_core::picture_area::covers_view())
                                     .when(!noshape_ui::floating(), |d| d.border_t_0().border_b_0())
                                     .children(list_head)
-                                    .child(slices.rows.clone().cached(StyleRefinement::default().w_full().flex_1().min_h_0())),
+                                    .child(slices.rows.clone().cached(StyleRefinement::default().w_full().flex_1().min_h(px(if self.has_config_inputs(cx) { crate::config_box::list_keeps() } else { 0. })))),
                             ),
                         )
                     })

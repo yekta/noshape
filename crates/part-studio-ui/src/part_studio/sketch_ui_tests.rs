@@ -16222,6 +16222,62 @@ fn the_configurations_box_refuses_a_value_out_of_range_or_not_a_value(cx: &mut T
     assert_eq!(step(cx, false), is("30 mm"), "Redo brings both back");
 }
 
+/// The Configurations box dragged down as far as it goes leaves the features and the parts their room, gets lower with
+/// the window and keeps its height when the parts' list is dragged up.
+#[gpui::test]
+fn the_configurations_box_leaves_the_lists_their_room(cx: &mut TestAppContext) {
+    const TEST: &str = "the_configurations_box_leaves_the_lists_their_room";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = studio_with_variables(cx, "cfg-box-room", &[("width", "30 mm")]);
+    cx.update(|cx| view.update(cx, |v, cx| v.edit_config("Configure", cx, |ps| {
+        for i in 0..18 {
+            noshape_ops::config::add_variable_input(ps, &format!("Len{i}"), "LENGTH", "10 mm", None);
+        }
+    })));
+    let sized = |cx: &mut TestAppContext, height: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1440.), px(height)));
+        draw(cx, window);
+        draw(cx, window);
+    };
+    let places = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        ["cfg-box", "feature-list", "parts-area"].map(|name| vcx.debug_bounds(name).unwrap_or_else(|| panic!("{name}")))
+    };
+    let drag = |cx: &mut TestAppContext, from: gpui_kit::Point<Pixels>, by: f32| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_mouse_down(from, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+        for part in [0.1, 0.5, 1.] {
+            vcx.simulate_mouse_move(from + gpui_kit::point(px(0.), px(by * part)), gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+        }
+        vcx.simulate_mouse_up(from + gpui_kit::point(px(0.), px(by)), gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    };
+    let keeps = px(crate::config_box::list_keeps() - 1.);
+    sized(cx, 900.);
+    let [cfg, _, parts] = places(cx);
+    drag(cx, gpui_kit::point(cfg.center().x, cfg.bottom()), 700.);
+    let [low, features, still] = places(cx);
+    assert!(low.size.height > cfg.size.height + px(100.), "dragged down: {cfg:?} {low:?}");
+    assert!(features.size.height >= keeps && features.top() > low.bottom() && features.bottom() <= still.top() && still.bottom() <= px(900.), "{low:?} {features:?} {still:?}");
+    assert!((still.size.height - parts.size.height).abs() < px(1.), "the parts keep theirs: {parts:?} {still:?}");
+
+    sized(cx, 640.);
+    let [less, features, parts] = places(cx);
+    assert!(less.size.height < low.size.height - px(100.) && features.size.height >= keeps && parts.bottom() <= px(640.), "a lower window: {less:?} {features:?} {parts:?}");
+    sized(cx, 900.);
+    assert!((places(cx)[0].size.height - low.size.height).abs() < px(1.), "and back");
+
+    let [cfg, ..] = places(cx);
+    drag(cx, gpui_kit::point(cfg.center().x, cfg.bottom()), -200.);
+    let [cfg, _, parts] = places(cx);
+    drag(cx, gpui_kit::point(parts.center().x, parts.top()), -800.);
+    let [same, features, higher] = places(cx);
+    assert!((same.size.height - cfg.size.height).abs() < px(1.) && higher.size.height > parts.size.height + px(50.) && features.size.height >= keeps, "the parts dragged up: {cfg:?} {same:?} {features:?} {higher:?}");
+}
+
 /// Live errors-1118 (panel.png, panel-len-only.png): the Configurations box stands as tall with two inputs as with one,
 /// the second row cut off (it scrolls).
 #[gpui::test]

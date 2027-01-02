@@ -42,6 +42,14 @@ fn resting_h() -> f32 {
     title_h() + inputs * row_h() + room() + 1.
 }
 
+/// How much more readily than the lists under it the box gets lower.
+const GIVES_WAY: f32 = 1000.;
+
+/// The height the list under the box keeps: three rows.
+pub fn list_keeps() -> f32 {
+    3. * crate::ui::row_h()
+}
+
 #[derive(Clone)]
 struct SplitterDrag;
 
@@ -121,6 +129,7 @@ impl ConfigBox {
                 .relative()
                 .mr(-bar_room)
                 .h(px((h - title_h() - 1.).max(0.)))
+                .min_h_0()
                 .child(col.id("cfg-box-inputs").size_full().overflow_y_scroll().track_scroll(&self.scroll))
                 .map(|d| if new { d.vertical_scrollbar(&self.scroll) } else { d.when(overflow, |d| d.child(native_scrollbar(&self.scroll, cx))) })
                 .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<NativeThumbDrag>, window, cx| {
@@ -155,7 +164,8 @@ impl ConfigBox {
             .id("cfg-box")
             .debug_selector(|| "cfg-box".into())
             .relative()
-            .flex_none()
+            // As high as the lists under it leave it room for.
+            .map(|d| if self.height.or(height).is_some() { d.flex_shrink(GIVES_WAY).min_h(px(title_h() + 1.)) } else { d.flex_none() })
             // Live cfglabel-1120 (qa psui5): title and rows end 5 px further in than the panel's other boxes (the
             // split button 10 px from the border, rows to x 220 in a 205 px panel); the line runs full width.
             .pr(noshape_ui::nudge(5.))
