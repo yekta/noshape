@@ -763,7 +763,7 @@ pub enum WindowControlArea {
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Hash)]
 pub struct HitboxId(u64);
 
-#[cfg(feature = "test-support")]
+#[cfg(any(test, feature = "test-support"))]
 impl HitboxId {
     /// A placeholder HitboxId exclusively for integration testing API's that
     /// need a hitbox but where the value of the hitbox does not matter. The
@@ -842,6 +842,11 @@ pub struct Hitbox {
     pub behavior: HitboxBehavior,
     /// NOSHAPE PATCH (agent psui): the element's own place, where the hitbox reaches past it ([`Window::reach_over`]).
     pub own: Option<Bounds<Pixels>>,
+    /// NOSHAPE PATCH (agent design): what it is to the form around it, whether it takes presses, and its place where it
+    /// reaches further in that form (`rows.rs`).
+    pub(crate) part: crate::rows::RowPart,
+    pub(crate) press: bool,
+    pub(crate) drawn: Option<crate::rows::Drawn>,
     /// NOSHAPE PATCH (agent design): the item a press here goes to, in debug builds, for the UI script's list of shapes.
     #[cfg(debug_assertions)]
     pub item: Option<PressedItem>,
@@ -1297,11 +1302,16 @@ impl Frame {
     /// NOSHAPE PATCH (agent psui): whether `hitbox` is at `position`: past its own place only where no other item lies.
     fn hits(&self, hitbox: &Hitbox, position: Point<Pixels>) -> bool {
         let shown = |h: &Hitbox| h.bounds.intersect(&h.content_mask.bounds);
-        if !shown(hitbox).contains(&position) {
+        if hitbox.part.is_mark() || !shown(hitbox).contains(&position) {
             return false;
         }
         let Some(own) = hitbox.own.filter(|own| !own.contains(&position)) else { return true };
+        // A row of a form reaches past the texts around it too.
+        let in_form = hitbox.drawn.is_some();
         !self.hitboxes.iter().any(|other| {
+            if other.part.is_mark() || in_form && !other.stops_row() {
+                return false;
+            }
             let place = other.own.unwrap_or_else(|| shown(other));
             // What holds the whole of it is around it, not on it.
             place.contains(&position) && place.intersect(&own) != own
@@ -1309,10 +1319,19 @@ impl Frame {
     }
 
     pub(crate) fn hit_test(&self, position: Point<Pixels>) -> HitTest {
+        self.hit_test_where(position, |_| true)
+    }
+
+    /// NOSHAPE PATCH (agent design): [`Self::hit_test`] without what a form's rows reach past their own places.
+    pub(crate) fn hit_test_drawn(&self, position: Point<Pixels>) -> HitTest {
+        self.hit_test_where(position, |h| h.drawn.is_none() || h.own.is_none_or(|own| own.contains(&position)))
+    }
+
+    fn hit_test_where(&self, position: Point<Pixels>, counts: impl Fn(&Hitbox) -> bool) -> HitTest {
         let mut set_hover_hitbox_count = false;
         let mut hit_test = HitTest::default();
         for hitbox in self.hitboxes.iter().rev() {
-            if self.hits(hitbox, position) {
+            if counts(hitbox) && self.hits(hitbox, position) {
                 hit_test.ids.push(hitbox.id);
                 if !set_hover_hitbox_count
                     && hitbox.behavior == HitboxBehavior::BlockMouseExceptScroll
@@ -5838,6 +5857,9 @@ impl Window {
             content_mask,
             behavior,
             own: None,
+            part: Default::default(),
+            press: false,
+            drawn: None,
             #[cfg(debug_assertions)]
             item: None,
         };

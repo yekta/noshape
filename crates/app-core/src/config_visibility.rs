@@ -410,7 +410,8 @@ impl VisibilityDialog {
             .shadow(noshape_ui::popup_shadow(4., 6., 0.18))
             .map(noshape_ui::page_menu)
             .children(rows)
-            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                window.press_only_drawn();
                 this.menu = None;
                 cx.notify();
             }))

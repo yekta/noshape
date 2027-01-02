@@ -425,7 +425,8 @@ impl PartStudioView {
                                     cx.notify();
                                 })))
                             }))
-                            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                                window.press_only_drawn();
                                 this.ui.insp.types_open = false;
                                 cx.notify();
                             })),

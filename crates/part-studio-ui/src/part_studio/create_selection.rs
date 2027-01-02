@@ -610,7 +610,8 @@ impl PartStudioView {
                                 .shadow(noshape_ui::control_shadow(2., 4., 0.2))
                                 .map(noshape_ui::page_menu)
                                 .children(rows)
-                                .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                                .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                                    window.press_only_drawn();
                                     if let Some(cs) = &mut this.ui.create_selection {
                                         cs.list_open = false;
                                     }

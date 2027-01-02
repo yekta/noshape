@@ -5574,7 +5574,8 @@ impl AssemblyView {
             .rounded(px(noshape_ui::t().radius.control))
             .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_menu)
-            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                window.press_only_drawn();
                 this.ui.insert_sort_menu = None;
                 cx.notify();
             }));

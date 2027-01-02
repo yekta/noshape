@@ -1,0 +1,183 @@
+//! Every pixel of a form is one row's: the space between two rows goes to the nearer one (docs/DESIGN.md "No dead space
+//! between neighbours").
+
+use super::*;
+use gpui_kit::{MouseButton, VisualTestContext, point};
+use noshape_ui_test_support::rows::{Row, down};
+
+fn both_looks(test: &str) -> bool {
+    noshape_ui_test_support::run_in_both_looks(module_path!(), test, crate::theme::set_dark)
+}
+
+const KINDS: [&str; 7] = ["Checkbox", "Checkbox", "List", "Variable", "Checkbox", "List", "Text"];
+
+/// A Configurations box with a row of every kind, and its rows as the pointer meets them going down at the switches'
+/// (Classic: the boxes') place.
+fn configurations(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Vec<String>, Vec<Row>, Pixels) {
+    let (window, view, _, _) = block_part(cx, name);
+    let ids = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mut ids = Vec::new();
+            v.edit_config("Configure", cx, |ps| {
+                for (kind, name) in KINDS.iter().zip(["Feet", "Wide", "Size", "High", "Lids", "Wood", "Text"]) {
+                    ids.push(match *kind {
+                        "Checkbox" => noshape_ops::config::add_checkbox_input(ps, name, false),
+                        "Variable" => noshape_ops::config::add_variable_input(ps, name, "LENGTH", "25 mm", None),
+                        "Text" => noshape_ops::config::add_named_input(&mut ps.configuration.inputs, name, noshape_model::configuration::ConfigInputKind::Text { default: "abc".into() }),
+                        _ => {
+                            let id = noshape_ops::config::add_input(ps, "List");
+                            noshape_ops::config::rename_input(ps, &id, name.into());
+                            id
+                        }
+                    });
+                }
+            });
+            v.ui.cfg_box.height = Some(400.);
+            ids
+        })
+    });
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    draw(cx, window);
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
+    let (top, switch, end) = (at("cfgbox-title".into()).bottom(), at(format!("cfgbox-cb-{}", ids[0])), at(format!("cfgbox-field-{}", ids[6])).bottom());
+    let x = if noshape_ui::floating() { switch.right() - px(20.) } else { switch.center().x };
+    let (rows, faults) = down(&mut vcx, x, switch.top().max(top), end);
+    assert!(faults.is_empty(), "dead or shared places: {faults:?} in {rows:?}");
+    assert_eq!(rows.len(), KINDS.len(), "{rows:?}");
+    (window, view, ids, rows, x)
+}
+
+/// What a press on a row does: a switch turns over, a dropdown opens, a field takes the keyboard.
+fn answer(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, kind: &str, id: &str) -> bool {
+    cx.update_window(window, |_, w, cx| {
+        let v = view.read(cx);
+        match kind {
+            "Checkbox" => v.config_values.0.get(id).is_some_and(|on| on == "true"),
+            "List" => v.ui.cfg_selects.get(id).is_some_and(|(list, _)| list.read(cx).is_open()),
+            _ => v.ui.cfg_fields.state(id, cx).is_some_and(|field| field.read(cx).focus_handle(cx).is_focused(w)),
+        }
+    })
+    .unwrap()
+}
+
+/// User 01-02: between the toggles of the Configurations panel, and between them and the dropdowns and fields, a click did
+/// nothing. Every pixel there is the nearer row's, which answers as on its own place.
+#[gpui::test]
+fn a_click_between_two_rows_of_the_configurations_box_is_the_nearer_ones(cx: &mut TestAppContext) {
+    if !both_looks("a_click_between_two_rows_of_the_configurations_box_is_the_nearer_ones") {
+        return;
+    }
+    let (window, view, ids, rows, x) = configurations(cx, "row-space-clicks");
+    for ((kind, id), row) in KINDS.iter().zip(&ids).zip(&rows) {
+        for y in [row.first, row.last] {
+            let before = answer(cx, window, &view, kind, id);
+            VisualTestContext::from_window(window, cx).simulate_click(point(x, y), Modifiers::default());
+            draw(cx, window);
+            assert_ne!(answer(cx, window, &view, kind, id), before, "a click at {y:?} on the {kind} at {:?}", row.place);
+            // Closes the list, leaves the field.
+            cx.update_window(window, |_, w, cx| {
+                if let Some((list, _)) = view.read(cx).ui.cfg_selects.get(id).cloned() {
+                    list.update(cx, |list, cx| list.close(w, cx));
+                }
+                w.blur();
+            })
+            .unwrap();
+            draw(cx, window);
+        }
+    }
+}
+
+/// The space shows what it does: over it the row looks as with the pointer on it, with the same pointer.
+#[gpui::test]
+fn the_space_around_a_row_looks_pointed_at_as_the_row(cx: &mut TestAppContext) {
+    if !both_looks("the_space_around_a_row_looks_pointed_at_as_the_row") {
+        return;
+    }
+    let (window, _, _, rows, x) = configurations(cx, "row-space-hover");
+    cx.update(|cx| cx.set_reduce_motion(true));
+    let mut shown = |y: Pixels| {
+        VisualTestContext::from_window(window, cx).simulate_mouse_move(point(x, y), None, Modifiers::default());
+        draw(cx, window);
+        let mut vcx = VisualTestContext::from_window(window, cx);
+        (vcx.update(|w, _| w.hovered_cursor_style()), vcx.filled_shapes())
+    };
+    for row in &rows {
+        let on = shown(row.place.center().y);
+        assert!(shown(row.first) == on, "over {row:?}, above it");
+        assert!(shown(row.last) == on, "over {row:?}, below it");
+    }
+}
+
+/// A press in the space around a field that becomes a drag puts the caret there and selects nothing.
+#[gpui::test]
+fn a_drag_from_the_space_around_a_field_selects_nothing(cx: &mut TestAppContext) {
+    if !both_looks("a_drag_from_the_space_around_a_field_selects_nothing") {
+        return;
+    }
+    let (window, view, ids, rows, x) = configurations(cx, "row-space-drag");
+    for i in [3, 6] {
+        let (row, id) = (rows[i], &ids[i]);
+        for y in [row.first, row.last].into_iter().filter(|y| *y < row.place.top() || *y > row.place.bottom()) {
+            let mut vcx = VisualTestContext::from_window(window, cx);
+            vcx.simulate_mouse_down(point(x, y), MouseButton::Left, Modifiers::default());
+            for left in [-20., -60., 30.] {
+                vcx.simulate_mouse_move(point(x + px(left), y), Some(MouseButton::Left), Modifiers::default());
+            }
+            vcx.simulate_mouse_up(point(x + px(30.), y), MouseButton::Left, Modifiers::default());
+            draw(cx, window);
+            assert!(answer(cx, window, &view, KINDS[i], id), "the field has the keyboard");
+            let selected = cx.update(|cx| view.read(cx).ui.cfg_fields.state(id, cx).unwrap().read(cx).selected_range());
+            assert!(selected.is_empty(), "the drag from {y:?} selected {selected:?}");
+            cx.update_window(window, |_, w, _| w.blur()).unwrap();
+            draw(cx, window);
+        }
+    }
+}
+
+/// The press that closes an open list does no more than that in the space around the list's neighbours, and its own.
+#[gpui::test]
+fn a_press_beside_an_open_list_only_closes_it(cx: &mut TestAppContext) {
+    if !both_looks("a_press_beside_an_open_list_only_closes_it") {
+        return;
+    }
+    let (window, view, ids, rows, x) = configurations(cx, "row-space-open");
+    let list = 2;
+    let (above, own) = (rows[list - 1], rows[list]);
+    for y in [above.last, own.first].into_iter().filter(|y| *y > above.place.bottom() && *y < own.place.top()) {
+        VisualTestContext::from_window(window, cx).simulate_click(own.place.center(), Modifiers::default());
+        draw(cx, window);
+        assert!(answer(cx, window, &view, "List", &ids[list]), "the list is open");
+        VisualTestContext::from_window(window, cx).simulate_click(point(x, y), Modifiers::default());
+        draw(cx, window);
+        assert!(!answer(cx, window, &view, "List", &ids[list]), "a click at {y:?} closes the list");
+        assert!(!answer(cx, window, &view, "Checkbox", &ids[list - 1]), "a click at {y:?} leaves the switch over it");
+    }
+}
+
+/// A feature dialog, with its switches, dropdowns, value fields and selection boxes, from its first row to its last.
+#[gpui::test]
+fn every_pixel_of_a_feature_dialog_is_one_rows(cx: &mut TestAppContext) {
+    if !both_looks("every_pixel_of_a_feature_dialog_is_one_rows") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "row-space-dialog");
+    let mut found = Vec::new();
+    for feature in ["extrude", "hole", "fillet"] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(feature, w, cx))).unwrap();
+        draw(cx, window);
+        draw(cx, window);
+        let mut vcx = VisualTestContext::from_window(window, cx);
+        let body = vcx.debug_bounds("dialog-body").expect("the dialog");
+        let (rows, faults) = down(&mut vcx, body.center().x, body.top(), body.bottom());
+        assert!(rows.len() > 3, "the rows of {feature}: {rows:?}");
+        if !faults.is_empty() {
+            found.push(format!("{feature} {body:?}: {faults:?} in {rows:?}"));
+        }
+        let cancel = vcx.debug_bounds("dialog-cancel").expect("✕").center();
+        vcx.simulate_click(cancel, Modifiers::default());
+        draw(cx, window);
+    }
+    assert!(found.is_empty(), "dead or shared places: {found:#?}");
+}

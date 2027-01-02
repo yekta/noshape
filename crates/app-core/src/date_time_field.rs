@@ -283,7 +283,8 @@ impl DateTimeField {
             .map(noshape_ui::page_popover)
             .text_size(noshape_ui::text_step(12.))
             .text_color(noshape_ui::role::text_primary())
-            .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
+            .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, window, cx| {
+                window.press_only_drawn();
                 t.calendar = None;
                 cx.notify();
             }))

@@ -110,6 +110,7 @@ impl ConfigBox {
         // edge, Chrome's scrollbar there once they overflow (rows x 42..220, the panel at x 40..245).
         // Live (183): the space under the last input is a row, so a pane it fits doesn't scroll for it.
         let col = v_flex()
+            .shares_rows()
             .pl(noshape_ui::nudge(2.))
             .pr(if new { bar_room } else { px(end() + if overflow { NATIVE_SCROLLBAR_WIDTH } else { 0. }) })
             .children(rows)

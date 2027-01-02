@@ -169,7 +169,7 @@ pub fn at_row_end(check: Stateful<Div>) -> AnyElement {
 
 /// A column of [`toggle`]s right under each other: one height a row in every dialog, `own` between them in Classic.
 pub fn switch_list(own: Pixels) -> Div {
-    div().flex().flex_col().w_full().gap(if floating() { px(0.) } else { own })
+    div().shares_rows().flex().flex_col().w_full().gap(if floating() { px(0.) } else { own })
 }
 
 /// The height of a row around a [`toggle`], `own` in Classic: a name of two lines makes the new look's higher.

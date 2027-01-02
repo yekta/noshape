@@ -618,7 +618,7 @@ fn action_sign(icon: impl IntoElement, sign: Glyph, mark: Color) -> AnyElement {
 /// The settings between the header and the foot.
 pub fn form_body(id: impl Into<ElementId>) -> Stateful<Div> {
     let look = &t().form;
-    div().id(id).flex().flex_col().pt(crate::line_room(0.)).px(px(look.pad)).pb(px(look.bottom)).gap(px(look.gap))
+    div().id(id).shares_rows().flex().flex_col().pt(crate::line_room(0.)).px(px(look.pad)).pb(px(look.bottom)).gap(px(look.gap))
 }
 
 /// Room under the last selection field, for themes that don't keep all settings equally far apart.
@@ -716,6 +716,7 @@ pub fn form_field(name: Option<AnyElement>, after_name: Option<AnyElement>, cont
     let t = t();
     let named = name.is_some() || after_name.is_some();
     div()
+        .form_row()
         .flex()
         .flex_col()
         .w_full()
@@ -726,6 +727,7 @@ pub fn form_field(name: Option<AnyElement>, after_name: Option<AnyElement>, cont
 
 /// The column a configuration's inputs stand in: as far apart as a dialog's settings.
 pub fn config_column(column: Div) -> Div {
+    let column = column.shares_rows();
     if floating() { column.gap(px(t().form.gap)) } else { column }
 }
 
@@ -1101,7 +1103,7 @@ pub fn setting_field<E: Styled>(own: E) -> E {
 /// A row of a studio's Configurations box, the same in every studio: the input's name with its `mark`, then its field.
 pub fn config_box_row(name: Div, mark: Option<AnyElement>, field: Div) -> Div {
     let names = setting_name(div().flex().items_center().gap(px(t().space.xs)).pl(text_inset())).child(name.min_w_0().truncate()).children(mark);
-    div().flex().items_center().w_full().min_h(px(setting_row(0.))).child(names).child(setting_field(field))
+    div().form_row().flex().items_center().w_full().min_h(px(setting_row(0.))).child(names).child(setting_field(field))
 }
 
 /// The field of a [`setting_row`]: an [`input_box`] as high as a feature dialog's.
@@ -1375,6 +1377,7 @@ pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyEleme
     let inner = px(t.space.xxs - t.size.border);
     field(picking == Picking::Active, picking == Picking::Error)
         .joined()
+        .row_control()
         .id(id)
         .max_h(px(t.form.max_height / 4.))
         .overflow_y_scroll()

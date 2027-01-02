@@ -129,7 +129,7 @@ fn corner_mark(fill: noshape_theme::Color) -> Div {
 
 /// A hairline between two parts.
 pub fn divider() -> Div {
-    div().flex_none().w_full().h(px(t().size.border)).bg(paint(t().border.subtle))
+    div().row_break().flex_none().w_full().h(px(t().size.border)).bg(paint(t().border.subtle))
 }
 
 /// The bar in the feature list that rolls the part back.

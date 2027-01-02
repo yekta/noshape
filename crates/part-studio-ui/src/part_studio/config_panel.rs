@@ -3159,7 +3159,8 @@ impl PartStudioView {
                                             .border_color(noshape_ui::role::menu_edge())
                                             .shadow(noshape_ui::menu_shadow())
                                             .map(noshape_ui::page_menu)
-                                            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                                            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                                                window.press_only_drawn();
                                                 this.ui.inspection_more = false;
                                                 cx.notify();
                                             })),

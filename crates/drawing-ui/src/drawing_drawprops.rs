@@ -781,7 +781,8 @@ impl DrawingEditor {
                             .shadow(noshape_ui::popup_shadow(3., 6., 0.18))
                             .map(noshape_ui::page_menu)
                             .occlude()
-                            .on_mouse_down_out(move |_, _, cx| {
+                            .on_mouse_down_out(move |_, window, cx| {
+                                window.press_only_drawn();
                                 close.update(cx, |this, cx| {
                                     this.drawing_props.wt_list = None;
                                     cx.notify();
@@ -1050,7 +1051,8 @@ impl DrawingEditor {
                         .shadow(noshape_ui::popup_shadow(3., 6., 0.18))
                         .map(noshape_ui::page_menu)
                         .occlude()
-                        .on_mouse_down_out(move |_, _, cx| {
+                        .on_mouse_down_out(move |_, window, cx| {
+                            window.press_only_drawn();
                             close.update(cx, |this, cx| {
                                 this.drawing_props.arrow_menu = None;
                                 cx.notify();
