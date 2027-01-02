@@ -66,7 +66,7 @@ pub fn feature_room(own: f32) -> f32 {
 
 /// [`form_edge`] for a narrow dialog whose rows run to its edges at `width`: themes with room beside the settings add
 /// it around the rows. Its header is a [`narrow_header`], its fields' own room an [`inset`].
-pub fn narrow_form<E: Styled>(frame: E, width: f32) -> E {
+pub fn narrow_form<E: Styled + InteractiveElement>(frame: E, width: f32) -> E {
     let frame = form_edge(frame);
     if !floating() {
         return frame.w(px(width));
@@ -76,7 +76,7 @@ pub fn narrow_form<E: Styled>(frame: E, width: f32) -> E {
 }
 
 /// [`form_edge`] for a panel of rows that run to its edges.
-pub fn list_form<E: Styled>(frame: E) -> E {
+pub fn list_form<E: Styled + InteractiveElement>(frame: E) -> E {
     let frame = form_edge(frame);
     if floating() { frame.pb(px(t().form.gap)) } else { frame }
 }
