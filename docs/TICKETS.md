@@ -89,6 +89,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   rollback bar while it is scrolled out of view: the press lands on nothing in both looks, so the two drags were never timed. By hand the bar works.
   The script should scroll to the bar first, or say that it isn't in view.
 
+## qa 01-02: found while repairing the recordings' player
+
+- [ ] P2 **ASM-UNLOCKED-SUBASSEMBLY-HAS-NO-LOCK-ICON (skasm)** (side: ours, Classic and New) In live the row of every unlocked subassembly carries an open lock at its end, always, not only when hovered: tooltip "Lock Sub <1> at current position"; one click locks it, and the icon is then a closed lock, "Locked at current position". Ours shows a lock only once the subassembly is locked, so locking takes the right-click menu (Lock/follow position to… › Lock current position). Code: assembly_view.rs, the `.filter(|l| is_top && !l.is_flexible())` before "Lock icon of a locked subassembly"; the tooltip's words are in our translations already. Live: hm0101-asm-heldlock and hm0101-asm-snaplock, step 19 (t1 and t2); behaviours.md "Flexible: there is no Make flexible / Make rigid in live any more". docs/parity/assembly.md L24 and G12 say ✅.
+
 ## qa 12-31: only in the New look
 - [x] (design 1-1, 3a8a76874d) P3 **TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK (design)** (side: ours, New only; qa 01-01, doc-tab-manager-search s3, alike on ec1ca775, a9fbddef and dab61012) Open the Tab manager, click its Search tabs switch and type "studio 2" without clicking into the field: in New the "s" opens the S shortcut tools (New sketch, Extrude, …) with the pointer still on the switch. Live and Classic open nothing.
   - Read in the code, not tried: `shortcut_toolbar_key` (part_studio/behaviors.rs) only asks whether the pointer's place lies within the 3D view's height and left of its right edge. New's Tab manager seems to stand over the view there, so a pointer on the panel counts as one on the view. With the field clicked first the text goes into the field.
