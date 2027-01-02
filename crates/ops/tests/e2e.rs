@@ -2535,6 +2535,148 @@ fn a_grouped_subassembly_stays_through_every_edit() {
     }
 }
 
+/// Patterns about a subassembly's own origin, nothing fixed in it: moved, turned or mated above, its copies stand to its
+/// parts as in the subassembly itself. What an older version left behind stays where it showed it, until it's moved.
+#[test]
+fn a_patterns_axis_goes_along_with_its_subassembly() {
+    use glam::{DAffine3, DQuat, DVec3};
+    type Places = std::collections::BTreeMap<String, DAffine3>;
+    let places = |ctx: &mut Ctx, tab: &str| -> Places {
+        let list = call(ctx, "assembly_list", json!({ "tab": tab }));
+        let all = list["occurrences"].as_array().unwrap().iter().filter(|o| tab != "Top" || o["path"].as_str().unwrap().contains(" > "));
+        all.map(|o| {
+            let n = |k: &str| o[k].as_array().unwrap().iter().map(num).collect::<Vec<f64>>();
+            let at = DAffine3::from_rotation_translation(DQuat::from_slice(&n("rotation")), DVec3::from_slice(&n("translation")));
+            (o["path"].as_str().unwrap().rsplit(" > ").next().unwrap().to_string(), at)
+        })
+        .collect()
+    };
+    let same = |what: &str, now: &Places, want: &Places| {
+        assert!(now.keys().eq(want.keys()), "{what}: {:?}, want {:?}", now.keys(), want.keys());
+        for (n, a) in now {
+            assert!(a.abs_diff_eq(want[n], 1e-5), "{what}: {n} at {a:?}, want {:?}", want[n]);
+        }
+    };
+    let carried = |by: DAffine3, own: &Places| -> Places { own.iter().map(|(n, a)| (n.clone(), by * *a)).collect() };
+    let turned = |x: f64, y: f64, z: f64, about: DVec3, degrees: f64| DAffine3::from_rotation_translation(DQuat::from_axis_angle(about, degrees.to_radians()), DVec3::new(x, y, z));
+    let face = |ctx: &mut Ctx, tab: &str, i: &str, surface: &str, n: usize| {
+        let all = call(ctx, "assembly_entities", json!({ "tab": tab, "instance": i, "kind": "faces" }))["faces"].clone();
+        all.as_array().unwrap().iter().filter(|e| e["surface"] == surface).nth(n).unwrap_or_else(|| panic!("no {surface}: {all}"))["id"].clone()
+    };
+    let (block_at, pin_at) = (turned(3.0, -7.0, 2.0, DVec3::X, 0.0), turned(20.0, 30.0, 5.0, DVec3::X, 90.0));
+    let cases = ["circle grouped", "row grouped", "mirror grouped", "circle hinged", "row hinged", "circle loose", "circle alone", "row two levels grouped", "circle two levels hinged", "circle two levels loose"];
+    for what in cases {
+        let mut ctx = Ctx::new();
+        let file = format!("axis-{}.noshape", what.replace(' ', "-"));
+        let (block, pin) = two_part_assembly(&mut ctx, &file);
+        let sub = "Assembly 1";
+        call(&mut ctx, "assembly_transform", json!({ "tab": sub, "instance": block, "translation": ["3 mm", "-7 mm", "2 mm"] }));
+        call(&mut ctx, "assembly_transform", json!({ "tab": sub, "instance": pin, "translation": ["20 mm", "30 mm", "5 mm"], "axis": [1, 0, 0], "angle": "90 deg" }));
+        if what.contains("alone") {
+            call(&mut ctx, "assembly_delete", json!({ "tab": sub, "instances": [block] }));
+        }
+        if what.contains("grouped") {
+            call(&mut ctx, "assembly_group", json!({ "tab": sub, "instances": [block, pin] }));
+        }
+        if what.contains("hinged") {
+            let (on_pin, hole) = (face(&mut ctx, sub, &pin, "cylinder", 0), face(&mut ctx, sub, &block, "cylinder", 0));
+            call(&mut ctx, "assembly_mate", json!({ "tab": sub, "type": "revolute", "a": { "instance": pin, "entity": on_pin }, "b": { "instance": block, "entity": hole } }));
+        }
+        let (kind, more) = match what.split(' ').next().unwrap() {
+            "circle" => ("circular", json!({ "count": 3 })),
+            "row" => ("linear", json!({ "count": 3, "distance": "70 mm" })),
+            kind => (kind, json!({})),
+        };
+        let mut pattern = json!({ "tab": sub, "kind": kind, "seeds": [pin], "direction": { "origin": true } });
+        pattern.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        call(&mut ctx, "assembly_pattern", pattern);
+        let own = places(&mut ctx, sub);
+        let step = |k: f64| if kind == "circular" { turned(0.0, 0.0, 0.0, DVec3::Z, 120.0 * k) } else { turned(0.0, 0.0, 70.0 * k, DVec3::Z, 0.0) };
+        // The subassembly itself, by hand.
+        if what.contains("circle grouped") || what.contains("row two levels") {
+            let pins = (0..3).map(|k| (format!("Part 2 <{}>", k + 1), step(k as f64) * pin_at));
+            same(what, &own, &pins.chain([("Part 1 <1>".to_string(), block_at)]).collect());
+        }
+        let (mut source, mut in_middle) = (sub, DAffine3::IDENTITY);
+        if what.contains("two levels") {
+            call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Middle" }));
+            let i = call(&mut ctx, "assembly_insert", json!({ "tab": "Middle", "source": sub }))["instance"].clone();
+            call(&mut ctx, "assembly_transform", json!({ "tab": "Middle", "instance": i, "translation": ["11 mm", "4 mm", "-6 mm"], "axis": [0, 1, 0], "angle": "90 deg" }));
+            (source, in_middle) = ("Middle", turned(11.0, 4.0, -6.0, DVec3::Y, 90.0));
+        }
+        call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Top" }));
+        let i = call(&mut ctx, "assembly_insert", json!({ "tab": "Top", "source": source }))["instance"].as_str().unwrap().to_string();
+        same(what, &places(&mut ctx, "Top"), &carried(in_middle, &own));
+        call(&mut ctx, "assembly_transform", json!({ "tab": "Top", "instance": i, "translation": ["500 mm", "40 mm", "10 mm"], "axis": [0, 0, 1], "angle": "90 deg" }));
+        let want = carried(turned(500.0, 40.0, 10.0, DVec3::Z, 90.0) * in_middle, &own);
+        same(&format!("{what}, moved and turned"), &places(&mut ctx, "Top"), &want);
+        call(&mut ctx, "assembly_rename", json!({ "tab": "Top", "instance": i, "name": "Carrier" }));
+        same(&format!("{what}, edited"), &places(&mut ctx, "Top"), &want);
+        if what.contains("loose") {
+            continue;
+        }
+        let base = if what.contains("alone") { &pin } else { &block };
+        // One of its parts fastened to a fixed block: the rest goes along.
+        let parts = call(&mut ctx, "query_parts", json!({ "tab": "Part Studio 1" }))["parts"].clone();
+        let post = call(&mut ctx, "assembly_insert", json!({ "tab": "Top", "source": "Part Studio 1", "part": parts[0]["id"] }))["instance"].as_str().unwrap().to_string();
+        call(&mut ctx, "assembly_transform", json!({ "tab": "Top", "instance": post, "translation": ["-200 mm", "0 mm", "35 mm"] }));
+        call(&mut ctx, "assembly_set_state", json!({ "tab": "Top", "instances": [post], "fixed": true }));
+        let inner = if source == sub { format!("{i} > {base}") } else { format!("{i} > Assembly 1 <1> > {base}") };
+        let (a, b) = (face(&mut ctx, "Top", &inner, "plane", 0), face(&mut ctx, "Top", &post, "plane", 3));
+        let od = ctx.doc(None).unwrap();
+        let top = noshape_ops::doc::find_tab(&od.session.doc, "Top").unwrap();
+        let noshape_model::TabContent::Assembly(unmated) = od.session.doc.tab(top).unwrap().content.clone() else { panic!("an assembly") };
+        let m = call(&mut ctx, "assembly_mate", json!({ "tab": "Top", "type": "fastened", "a": { "instance": inner, "entity": a }, "b": { "instance": post, "entity": b } }));
+        assert_eq!(m["mate_ok"], true, "{what}: {m}");
+        let first = if what.contains("alone") { "Part 2 <1>" } else { "Part 1 <1>" };
+        // All of it goes with its first part; a hinged pin may turn on its hinge, the copies about the axis all the same.
+        let goes_along = |what: &str, now: &Places| {
+            let by = now[first] * own[first].inverse();
+            let mut want = carried(by, &own);
+            if what.contains("hinged") {
+                let pin = by.inverse() * now["Part 2 <1>"];
+                let (turn, on_hinge) = (pin * own["Part 2 <1>"].inverse(), DVec3::new(3.0, -7.0, 0.0));
+                assert!(turn.transform_point3(on_hinge).abs_diff_eq(on_hinge, 1e-5) && turn.transform_vector3(DVec3::Z).abs_diff_eq(DVec3::Z, 1e-7), "{what}: {turn:?}");
+                want.extend((0..3).map(|k| (format!("Part 2 <{}>", k + 1), by * step(k as f64) * pin)));
+            }
+            same(what, now, &want);
+        };
+        let mated = places(&mut ctx, "Top");
+        assert!((mated[first].translation - want[first].translation).length() > 50.0, "{what}: the mate moves it: {mated:?}");
+        goes_along(&format!("{what}, mated"), &mated);
+        if what == "circle grouped" {
+            // Saved by an older version right after the mate: the parts went to it, the axis of the copies stayed.
+            let before = |c: &mut noshape_model::TabContent| {
+                let noshape_model::TabContent::Assembly(a) = c else { panic!("an assembly") };
+                a.origins_left_behind = true;
+                a.instances = unmated.instances.clone();
+            };
+            ctx.doc(None).unwrap().session.edit_tab(top, "Saved before", before).unwrap();
+            let path = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join(&file);
+            drop(ctx);
+            ctx = Ctx::new();
+            call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+            let mut shown = mated.clone();
+            let axis = turned(500.0, 40.0, 10.0, DVec3::Z, 90.0);
+            for (copy, by) in [("Part 2 <2>", 120.0), ("Part 2 <3>", 240.0)] {
+                shown.insert(copy.to_string(), axis * turned(0.0, 0.0, 0.0, DVec3::Z, by) * axis.inverse() * mated["Part 2 <1>"]);
+            }
+            same("an older document, opened", &places(&mut ctx, "Top"), &shown);
+            call(&mut ctx, "assembly_rename", json!({ "tab": "Top", "instance": post, "name": "Post" }));
+            same("and edited", &places(&mut ctx, "Top"), &shown);
+            call(&mut ctx, "assembly_set_state", json!({ "tab": "Top", "instances": [post], "fixed": false }));
+            call(&mut ctx, "assembly_transform", json!({ "tab": "Top", "instance": post, "translation": ["-200 mm", "90 mm", "35 mm"] }));
+            let now = places(&mut ctx, "Top");
+            same("and moved", &now, &carried(now[first] * mated[first].inverse(), &shown));
+            assert!((now[first].translation - mated[first].translation).length() > 50.0, "{now:?}");
+            continue;
+        }
+        call(&mut ctx, "assembly_delete", json!({ "tab": "Top", "instances": [post] }));
+        call(&mut ctx, "assembly_transform", json!({ "tab": "Top", "instance": i, "translation": ["0 mm", "0 mm", "0 mm"] }));
+        goes_along(&format!("{what}, mate gone"), &places(&mut ctx, "Top"));
+    }
+}
+
 /// A document whose group an older version had already moved opens where that version showed it, and stays there through
 /// edits, undo and redo, and when it is opened again.
 #[test]

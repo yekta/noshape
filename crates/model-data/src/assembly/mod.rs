@@ -1098,6 +1098,10 @@ pub struct Assembly {
     /// leave them on their version, and Edit in context isn't offered.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pinned_references: Vec<InstanceId>,
+    /// Saved by a version that left a loose subassembly's own origin behind when its parts moved, and with it the
+    /// patterns about it: their copies stand where that version showed them, and the next edit stores them there.
+    #[serde(default = "default_true", skip_serializing_if = "is_true")]
+    pub origins_left_behind: bool,
 }
 
 /// Isolated / transparent occurrences: paths from a top-level instance (a

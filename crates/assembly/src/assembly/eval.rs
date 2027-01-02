@@ -358,6 +358,11 @@ pub struct Prepared {
     flex_levels: Vec<(Vec<InstanceId>, Assembly)>,
     /// Top-level instances that are flexible subassemblies.
     pub flexible: HashSet<InstanceId>,
+    /// Frames of loose subassemblies with a pattern about their own origin that no part carries (its parts aren't all
+    /// joined): they stay, and go along only when the whole subassembly is placed.
+    loose_frames: HashSet<usize>,
+    /// A loose subassembly here, or inside one here, has a pattern about its own origin.
+    pub patterns_loose_origin: bool,
     /// Subassemblies that move as one (locked, suppressed, or with a pattern that doesn't flex), as solved by themselves.
     rigid: HashMap<InstanceId, SubassemblyDone>,
     /// The mates' residuals and values between solves of this preparation
@@ -881,8 +886,9 @@ impl Prepared {
             }
             let cur = stored.get(id).map(|s| pose_of(*id, s)).unwrap_or_default();
             let delta = placement_to_frame(p).mul(&cur.inverse());
-            for (b, key, _) in &self.nested_bodies {
-                if key[0] == *id && !bodies[*b].fixed {
+            let own = self.body_of.get(id).map(|(b, _)| b).filter(|b| self.loose_frames.contains(b));
+            for b in self.nested_bodies.iter().filter(|(_, key, _)| key[0] == *id).map(|(b, ..)| b).chain(own) {
+                if !bodies[*b].fixed || self.loose_frames.contains(b) {
                     bodies[*b].pose = delta.mul(&bodies[*b].pose);
                 }
             }
@@ -1502,6 +1508,8 @@ pub struct AssemblyEvaluator {
     studios_checked: HashSet<(TabId, String)>,
     /// Inside `evaluate` (the document can't change meanwhile).
     evaluating: bool,
+    /// Loose subassemblies' origins stay behind their parts ([`Assembly::origins_left_behind`]).
+    origins_stay: bool,
     /// Subassemblies prepared and solved during the current `evaluate`, by
     /// what decides them (tab, configuration, lock, stored positions, the
     /// path of assemblies above): every other instance of the same
@@ -3012,7 +3020,17 @@ impl AssemblyEvaluator {
         self.subs_dof.clear();
         self.connectors.prune(&doc.settings.units);
         self.prewarm_studios(doc, assembly);
-        let (leaves, nodes, prepared) = self.prepare_inner(doc, assembly, &mut visited);
+        let (mut leaves, mut nodes, mut prepared) = self.prepare_inner(doc, assembly, &mut visited);
+        if assembly.origins_left_behind && prepared.patterns_loose_origin {
+            self.origins_stay = true;
+            self.subs_done.clear();
+            let (_, _, before) = self.prepare_inner(doc, assembly, &mut visited);
+            self.origins_stay = false;
+            self.subs_done.clear();
+            let mut shown = assembly.clone();
+            store_places(&mut shown, &before, &before.solve(&SolveOptions { skip_dof: true, ..Default::default() }));
+            (leaves, nodes, prepared) = self.prepare_inner(doc, &shown, &mut visited);
+        }
         self.evaluating = false;
         self.studios_checked.clear();
         self.sources_opts = None;
@@ -3284,7 +3302,19 @@ impl AssemblyEvaluator {
                         // (Deleted: as the subassembly itself stands, not where it was before the lock.)
                         None => sub_prep.solve(&SolveOptions { start: Some(own()), skip_dof, ..Default::default() }),
                     },
-                    _ => sub_prep.solve(&SolveOptions { start: Some(start), skip_dof, ..Default::default() }),
+                    _ => {
+                        // (Stored with a part not yet back in its mates, as a new mate's preview leaves it: the others come
+                        // to the one that carries the origin, which would else meet them halfway and leave its place by it.)
+                        let active: Vec<&super::Instance> = sub.instances.iter().filter(|i| sub_prep.body_of.contains_key(&i.id)).collect();
+                        let start = match carried_origin(sub, &active) {
+                            CarriedOrigin::By(part) if !self.origins_stay && !active.iter().any(|i| i.fixed) => {
+                                let held = sub_prep.solve(&SolveOptions { start: Some(start), hold: vec![part], skip_dof: true, ..Default::default() });
+                                held.placements.into_iter().collect()
+                            }
+                            _ => start,
+                        };
+                        sub_prep.solve(&SolveOptions { start: Some(start), skip_dof, ..Default::default() })
+                    }
                 };
                 match known_dof {
                     Some((d, per)) => {
@@ -3309,6 +3339,7 @@ impl AssemblyEvaluator {
         // solve, with those of the flexible subassemblies inside it (live flexsub-1120). With a mirror, part pattern
         // or replicate it stays rigid.
         let flexible = mirror.is_none() && inst.lock.is_flexible() && !suppressed && sub.patterns.iter().all(|p| p.suppressed || matches!(p.kind, PatternKind::Linear { .. } | PatternKind::Circular { .. }));
+        prepared.patterns_loose_origin |= sub_prep.patterns_loose_origin;
         node.rigid = solved.instance_dof.values().all(|d| *d == 0) && sub.fixed_instances().len() == 1 && sub_prep.failed_mates.is_empty();
         let place: HashMap<InstanceId, DMat4> = solved.placements.iter().map(|(id, p)| (*id, frame_matrix(&placement_to_frame(p)))).collect();
         if !flexible && mirror.is_none() {
@@ -3712,11 +3743,17 @@ impl AssemblyEvaluator {
             let base = own.or_else(beside).unwrap_or_default();
             let key_of = |c: InstanceId| -> Vec<InstanceId> { prefix.iter().copied().chain(std::iter::once(c)).collect() };
             let sub_active: Vec<&super::Instance> = sub.instances.iter().filter(|i| !i.suppressed && q.contains_key(&i.id)).collect();
+            let shared = if prefix.len() == 1 { assigned.values().filter(|(b, _)| *b == sbody).count() > 1 } else { !prepared.nested_bodies.iter().any(|(b, k, _)| *b == sbody && k == prefix) };
+            let loose = !shared && !prepared.fixed[sbody] && !sub_active.iter().any(|i| i.fixed || asm.occurrence(&key_of(i.id)).fixed);
+            let carried = if loose { carried_origin(sub, &sub_active) } else { CarriedOrigin::Unused };
+            prepared.patterns_loose_origin |= carried != CarriedOrigin::Unused;
+            let carried = if self.origins_stay { CarriedOrigin::Unused } else { carried };
+            let on_frame = |i: &super::Instance| i.fixed || carried == CarriedOrigin::By(i.id);
             let mut done: HashSet<InstanceId> = HashSet::new();
             for g in sub.groups.iter().filter(|g| !g.suppressed) {
                 let members: Vec<&&super::Instance> = sub.group_members(g).iter().filter_map(|id| sub_active.iter().find(|i| i.id == *id)).filter(|i| !done.contains(&i.id)).collect();
                 let Some(rep) = members.first() else { continue };
-                let on_sub = members.iter().any(|m| m.fixed);
+                let on_sub = members.iter().any(|m| on_frame(m));
                 let rep_q = q[&rep.id];
                 let body = if on_sub {
                     sbody
@@ -3737,7 +3774,7 @@ impl AssemblyEvaluator {
                 if done.contains(&i.id) {
                     continue;
                 }
-                if i.fixed {
+                if on_frame(i) {
                     prepared.nested_body_of.insert(key_of(i.id), (sbody, base.inverse().mul(&q[&i.id])));
                 } else {
                     let b = prepared.reps.len();
@@ -3747,15 +3784,17 @@ impl AssemblyEvaluator {
                     prepared.nested_body_of.insert(key_of(i.id), (b, Frame::default()));
                 }
             }
-            // Nothing rides on the subassembly's own frame (no part fixed in it,
+            // Nothing rides on the subassembly's own frame (no part fixed in it or carrying it,
             // nothing mated to its origin): the frame is bookkeeping only and
             // adds no degrees of freedom. (A nested one's, when it has a body of its own.)
             let on_frame = prepared.nested_body_of.iter().any(|(k, (b, _))| k.len() == prefix.len() + 1 && k.starts_with(prefix) && *b == sbody);
             let origin_used = sub.mates.iter().any(|m| !m.suppressed && m.connectors().any(|c| c.is_origin())) || sub.connectors.iter().any(|c| c.on.is_origin());
-            let shared = if prefix.len() == 1 { assigned.iter().filter(|(_, (b, _))| *b == sbody).count() > 1 } else { !prepared.nested_bodies.iter().any(|(b, k, _)| *b == sbody && k == prefix) };
             if !on_frame && !origin_used && !shared && !prepared.fixed[sbody] {
                 prepared.fixed[sbody] = true;
                 frames_only.insert(sbody);
+                if carried == CarriedOrigin::Alone {
+                    prepared.loose_frames.insert(sbody);
+                }
             }
         }
         // The assembly origin: a fixed body at the world frame.
@@ -4337,6 +4376,107 @@ struct TangentSide {
 
 /// Pattern index + seed + copy -> (axis body, axis frame, follower transform).
 type FollowMaker<'a> = dyn Fn(u64, InstanceId, InstanceId) -> Option<(usize, Frame, FollowXform)> + 'a;
+
+/// Copy `solved`'s placements (and flexible subassemblies' nested positions) into the instances. A place that only the
+/// solve's rounding changed stays as stored, so that edits never add it up.
+pub fn store_places(a: &mut Assembly, prepared: &Prepared, solved: &Solved) {
+    // (What an older version left out of a group's places is in the solved ones, and so in the stored from here on.)
+    for g in a.groups.iter_mut().filter(|g| g.offsets_left_out) {
+        g.offsets_left_out = !solved.placements.iter().any(|(id, _)| g.instances.contains(id));
+    }
+    let flexible = &prepared.flexible;
+    for (id, p) in &solved.placements {
+        if let Some(i) = a.instance_mut(*id) {
+            i.placement = kept(Some(&i.placement), p);
+            // Flexible subassemblies keep their parts' positions here.
+            if flexible.contains(id) {
+                let mut n: Vec<(InstanceId, Placement)> = solved.nested.iter().filter(|(k, _)| k.len() == 2 && k[0] == *id).map(|(k, q)| (k[1], kept(i.nested.iter().find(|(c, _)| *c == k[1]).map(|(_, p)| p), q))).collect();
+                n.sort_by_key(|(c, _)| *c);
+                i.nested = n;
+                // Deeper, in flexible subassemblies inside it: relative to the subassembly instance holding each.
+                for (k, q) in solved.nested.iter().filter(|(k, _)| k.len() > 2 && k[0] == *id) {
+                    let Some(holder) = solved.nested.get(&k[..k.len() - 1]) else { continue };
+                    let rel = Placement::from_dmat4(&(holder.to_dmat4().inverse() * q.to_dmat4()));
+                    let key = k[1..].to_vec();
+                    let rel = kept(i.nested_deep.iter().find(|(p, _)| *p == key).map(|(_, p)| p), &rel);
+                    i.nested_deep.retain(|(p, _)| *p != key);
+                    i.nested_deep.push((key, rel));
+                }
+                i.nested_deep.sort_by(|a, b| a.0.cmp(&b.0));
+            }
+        }
+    }
+}
+
+/// The place `stored`, when `solved` is the same but for rounding; else `solved`.
+fn kept(stored: Option<&Placement>, solved: &Placement) -> Placement {
+    let Some(s) = stored else { return *solved };
+    let turned = |sign: f64| s.rotation.iter().zip(&solved.rotation).all(|(a, b)| (a - sign * b).abs() < 1e-12);
+    let there = s.translation.iter().zip(&solved.translation).all(|(a, b)| (a - b).abs() < 1e-12);
+    if there && (turned(1.0) || turned(-1.0)) { *s } else { *solved }
+}
+
+/// What takes a loose subassembly's own origin along.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CarriedOrigin {
+    /// No pattern about it, or a mate holds it.
+    Unused,
+    /// This part: every other one is joined to it.
+    By(InstanceId),
+    /// No part: they aren't all joined.
+    Alone,
+}
+
+/// What takes the origin of `sub`, with nothing fixed in it, along for the patterns about it: a part that isn't
+/// patterned itself when there is one, so that the seeds still turn about it.
+fn carried_origin(sub: &Assembly, active: &[&super::Instance]) -> CarriedOrigin {
+    let connector = |c: &MateConnectorRef| c.connector.and_then(|id| sub.connectors.iter().find(|x| x.id == id)).map(|x| &x.on);
+    let owner = |c: &MateConnectorRef| connector(c).unwrap_or(c).instance;
+    let about: Vec<&super::InstancePattern> = sub.patterns.iter().filter(|p| !p.suppressed && p.connector_refs().iter().any(|c| owner(c) == InstanceId::ORIGIN)).collect();
+    if about.is_empty() {
+        return CarriedOrigin::Unused;
+    }
+    let here: HashSet<InstanceId> = active.iter().map(|i| i.id).collect();
+    let mut joined: HashMap<InstanceId, InstanceId> = active.iter().map(|i| (i.id, i.id)).collect();
+    fn root(joined: &HashMap<InstanceId, InstanceId>, mut i: InstanceId) -> Option<InstanceId> {
+        while let Some(up) = joined.get(&i) {
+            if *up == i {
+                return Some(i);
+            }
+            i = *up;
+        }
+        None
+    }
+    let mut join = |all: &[InstanceId]| {
+        let roots: Vec<InstanceId> = all.iter().filter_map(|i| root(&joined, *i)).collect();
+        for r in roots.iter().skip(1) {
+            joined.insert(*r, roots[0]);
+        }
+    };
+    for g in sub.groups.iter().filter(|g| !g.suppressed) {
+        join(&sub.group_members(g));
+    }
+    for m in sub.mates.iter().filter(|m| !m.suppressed) {
+        let on: Vec<InstanceId> = m.connectors().map(owner).collect();
+        if on.iter().any(|i| *i != InstanceId::ORIGIN && !here.contains(i)) {
+            continue;
+        }
+        if on.contains(&InstanceId::ORIGIN) {
+            return CarriedOrigin::Unused;
+        }
+        join(&on);
+    }
+    let copies: HashSet<InstanceId> = sub.patterns.iter().filter(|p| !p.suppressed).flat_map(|p| &p.generated).map(|g| g.instance).collect();
+    for g in sub.patterns.iter().filter(|p| !p.suppressed).flat_map(|p| &p.generated) {
+        join(&[g.seed, g.instance]);
+    }
+    let own: Vec<InstanceId> = active.iter().map(|i| i.id).filter(|i| !copies.contains(i)).collect();
+    let Some(first) = own.first() else { return CarriedOrigin::Unused };
+    if own.iter().any(|i| root(&joined, *i) != root(&joined, *first)) {
+        return CarriedOrigin::Alone;
+    }
+    CarriedOrigin::By(*own.iter().find(|i| !about.iter().any(|p| p.seeds.contains(i))).unwrap_or(first))
+}
 
 /// A copy's transform by its pattern index, about its pattern's axis frame.
 type PatternStep = Box<dyn Fn(u64) -> FollowXform>;
