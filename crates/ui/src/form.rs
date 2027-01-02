@@ -41,10 +41,10 @@ pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
     frame.max_h(px(t.form.max_height)).min_h_0().rounded(px(t.form.radius)).bg(paint(t.form.fill)).text_color(paint(t.text.primary)).shadow(layers(&t.form.shadow))
 }
 
-/// The corners and shadow of a dialog that lays itself out.
-pub fn form_edge<E: Styled>(frame: E) -> E {
+/// The corners and shadow of a dialog that lays itself out; its rows share the space between them.
+pub fn form_edge<E: Styled + InteractiveElement>(frame: E) -> E {
     let t = t();
-    let frame = frame.shadow(layers(&t.form.shadow));
+    let frame = frame.shares_rows().shadow(layers(&t.form.shadow));
     if floating() { frame.rounded(px(t.form.radius)).border_color(gpui_kit::transparent_black()) } else { frame }
 }
 
@@ -527,6 +527,7 @@ pub fn form_height(body: f32) -> Pixels {
 pub fn form_header() -> Div {
     let look = &t().form.header;
     line(look.gap)
+        .row_break()
         .flex_none()
         .h(px(look.height))
         .pt(header_top())

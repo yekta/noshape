@@ -1,16 +1,16 @@
 use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, padded, paint, shadow, side_room, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
+use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
 use noshape_theme::Color;
 
-/// The edge of a drawing's floating dialog.
-pub fn drawing_card<E: Styled>(card: E) -> E {
-    let card = card.shadow(layers(&t().drawing_dialog.shadow));
+/// The edge of a drawing's floating dialog, whose rows share the space between them.
+pub fn drawing_card<E: Styled + InteractiveElement>(card: E) -> E {
+    let card = card.shares_rows().shadow(layers(&t().drawing_dialog.shadow));
     if floating() { card.rounded(px(t().form.radius)) } else { card }
 }
 
 /// A [`drawing_card`] whose rows run to `space.xs` from its edges, as round as they are and that room.
-pub fn drawing_list_card<E: Styled>(card: E) -> E {
+pub fn drawing_list_card<E: Styled + InteractiveElement>(card: E) -> E {
     let card = drawing_card(card);
     let t = t();
     if floating() { card.rounded(px(t.size.md.radius + t.space.xs)) } else { card }
@@ -29,7 +29,7 @@ pub fn drawing_bar(height: f32, left: f32) -> Div {
     if floating() {
         return form_header();
     }
-    div().flex().items_center().h(px(height)).pl(px(left))
+    div().row_break().flex().items_center().h(px(height)).pl(px(left))
 }
 
 /// How much higher a drawing's dialog is than with a header of `height` px.

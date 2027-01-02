@@ -27,7 +27,8 @@ pub(crate) enum RowPart {
     Control,
     /// Takes no press itself: the place of a whole row, name and field, whose largest control answers for all of it.
     Row,
-    /// Takes no press itself: a line or a heading between two groups, which stays dead.
+    /// Takes no press itself: a line or a heading between two groups, which stays dead, and so does the space around
+    /// the buttons in it.
     Break,
     /// Takes no press itself: the container whose rows share the space between them.
     Form,
@@ -141,6 +142,9 @@ fn share(hitboxes: &mut [Hitbox], form: Bounds<Pixels>, clip: Bounds<Pixels>) {
     let places: SmallVec<[(Bounds<Pixels>, bool); 16]> = rows.iter().map(|r| (r.place, r.main.is_some())).collect();
     for (i, row) in rows.iter().enumerate() {
         let Some(main) = row.main else { continue };
+        if rows.iter().any(|r| r.main.is_none() && holds(r.place, row.place)) {
+            continue;
+        }
         grow_row(hitboxes, row.place, main, reach(&places, i, form), clip);
     }
 }
@@ -267,6 +271,13 @@ mod tests {
     fn a_break_is_reached_and_stays_dead() {
         let areas = shared(&[(at(8., 20., 184., 32.), RowPart::Control), (at(0., 60., 200., 1.), RowPart::Break), (at(8., 69., 184., 32.), RowPart::Control)]);
         assert_eq!(areas, [at(8., 16., 184., 44.), at(0., 60., 200., 1.), at(8., 61., 184., 44.)]);
+    }
+
+    #[test]
+    fn a_headers_button_keeps_its_size_and_the_first_row_reaches_up_to_the_header() {
+        let (header, close) = (at(0., 0., 200., 40.), at(164., 6., 28., 28.));
+        let areas = shared(&[(header, RowPart::Break), (close, RowPart::Control), (at(8., 48., 184., 32.), RowPart::Control)]);
+        assert_eq!(areas, [header, close, at(8., 40., 184., 44.)]);
     }
 
     #[test]
