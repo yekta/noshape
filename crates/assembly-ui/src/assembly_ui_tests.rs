@@ -27,8 +27,6 @@ fn pattern_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, En
 /// [`pattern_assembly`]'s document.
 fn pattern_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -136,8 +134,6 @@ fn sub_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity
 /// [`sub_assembly`], then `more` on its document.
 fn sub_assembly_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ctx)) -> (AnyWindowHandle, Entity<AssemblyView>) {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();

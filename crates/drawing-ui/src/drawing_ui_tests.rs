@@ -38,8 +38,6 @@ thread_local! {
 /// A drawing of a block (Drawing 1) in a test window.
 fn drawing(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<DrawingEditor>) {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     crate::drawing_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-drawing-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();

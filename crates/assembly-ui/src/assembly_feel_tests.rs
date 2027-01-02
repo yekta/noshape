@@ -49,8 +49,6 @@ fn pick_comes_back() -> bool {
 /// A fresh document at a unique scratch path, built by `make` through the agent API.
 fn document(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&mut Ctx)) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
