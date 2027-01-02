@@ -112,8 +112,8 @@ fn framed_room() -> f32 {
 }
 
 /// A [`narrow_form`] that opens over a screen with a shadow of its own.
-pub fn narrow_popup<E: Styled>(frame: E, width: f32) -> E {
-    if floating() { narrow_form(frame, width) } else { frame.w(px(width)) }
+pub fn narrow_popup<E: Styled + InteractiveElement>(frame: E, width: f32) -> E {
+    if floating() { narrow_form(frame, width) } else { frame.shares_rows().w(px(width)) }
 }
 
 /// The [`narrow_popup`] of a configuration's input: room for the five kinds of a variable, and as much under the last
