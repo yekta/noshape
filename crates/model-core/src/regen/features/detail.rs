@@ -2485,8 +2485,15 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
                 None => {}
             }
         }
-        // A face's whole rim whose chamfers run on past every side: they meet in ridges, as live's.
+        // Round a face whose walls are lower than the chamfer: it ends at their foot.
         if let k::ChamferSpec::Equal(d) = spec
+            && super::loop_chamfer::loop_chamfer(ev, bi, &edges, d, super::loop_chamfer::Where::AtFloors).unwrap_or(false)
+        {
+            continue;
+        }
+        // A face's whole rim whose chamfers run on past every side: they meet in ridges, as live's. (Never into a floor.)
+        if let k::ChamferSpec::Equal(d) = spec
+            && !super::loop_chamfer::passes_a_floor(&body.shape, &edges, d).unwrap_or(false)
             && super::blend_section::face_rim_overflow_blend(ev, bi, &edges, &[d], super::blend_section::RimBlend::Chamfer).unwrap_or(false)
         {
             continue;
@@ -2557,6 +2564,13 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
                 // (Its failure isn't the chamfer's: OCCT's error stands, qa's CHAMFER-SAYS-FILLET.)
                 if let k::ChamferSpec::Equal(d) = spec
                     && matches!(super::blend_section::planar_chamfer_cut(ev, bi, &edges, d), Ok(true))
+                {
+                    continue;
+                }
+                // (Not over a round smaller than the chamfer: live refuses it, CHAMFER-PAST-A-SMALLER-ROUND-REFUSED.)
+                if let k::ChamferSpec::Equal(d) = spec
+                    && !e.to_string().contains("chamfer distance too large")
+                    && super::loop_chamfer::loop_chamfer(ev, bi, &edges, d, super::loop_chamfer::Where::Any).unwrap_or(false)
                 {
                     continue;
                 }

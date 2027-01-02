@@ -6283,3 +6283,113 @@ fn a_round_beside_a_leaning_wall_ends_where_it_should() {
     }
     assert!(bad.is_empty(), "{} wrong:\n{}", bad.len(), bad.join("\n"));
 }
+
+fn level_sketch(t: &mut T, sk: noshape_sketch::Sketch) -> Vec<Reference> {
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    t.regen().display.sketches.iter().find(|g| g.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect()
+}
+
+/// The edges at height `z` with both ends within `x` and `y` of the middle (mm).
+fn level_edges(t: &mut T, z: f64, x: f64, y: f64) -> Vec<Reference> {
+    t.edges_where(|i| [i.start, i.end].iter().all(|p| (p.z * 1e3 - z).abs() < 1e-6 && (p.x * 1e3).abs() < x && (p.y * 1e3).abs() < y))
+}
+
+/// CHAMFER-HIGHER-THAN-ITS-WALL, CHAMFER-WIDER-THAN-ITS-WALL-CUTS-TRENCHES: a chamfer round the floor of a pocket only
+/// 0.5 mm deep ends at the pocket's rim, one round its rim, or along one edge of it, ends at the floor. Square and
+/// rounded corners. Volumes by hand.
+#[test]
+fn a_chamfer_higher_than_its_wall_ends_where_the_wall_does() {
+    let pocketed = |(l, w, deep): (f64, f64, f64), rounded: bool| {
+        let mut t = T::new();
+        let (x, y) = (l / 2.0, w / 2.0);
+        let (_, regions) = t.sketch(&[&[(-20.0, -15.0), (20.0, -15.0), (20.0, 15.0), (-20.0, 15.0)]], &[]);
+        t.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("operationType", en("NEW"))]);
+        let (_, pocket) = t.sketch(&[&[(-x, -y), (x, -y), (x, y), (-x, y)]], &[]);
+        let start = [("startOffset", ParamValue::Bool(true)), ("startOffsetBound", en("BLIND")), ("startOffsetDistance", e(&format!("{} mm", 10.0 - deep)))];
+        let cut = [("entities", q(pocket)), ("depth", e("2 mm")), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true)), ("oppositeDirection", ParamValue::Bool(false))];
+        t.add("extrude", &[&cut[..], &start[..]].concat());
+        if rounded {
+            let corners = t.edges_where(|i| vertical(i) && (i.start.x * 1e3).abs() < x + 1.0);
+            assert_eq!(corners.len(), 4);
+            t.fillet(corners, "3 mm");
+        }
+        t
+    };
+    let (small, large, low, deeper) = ((20.0, 14.0, 0.5), (26.0, 18.0, 0.7), (24.0, 16.0, 0.4), (20.0, 14.0, 1.0));
+    let cases = [
+        (small, false, false, "1.1 mm", 27.413333, 11),
+        (small, false, true, "1.1 mm", -30.386667, 11),
+        (small, true, false, "1.1 mm", 25.543436, 15),
+        (small, true, true, "1.1 mm", -27.878686, 15),
+        (small, false, false, "0.5 mm", 8.333333, 11),
+        (small, false, true, "0.5 mm", -8.666667, 11),
+        (small, false, false, "0.6 mm", 11.613333, 11),
+        (small, false, true, "0.6 mm", -12.186667, 11),
+        (small, false, true, "1.5 mm", -45.666667, 11),
+        (small, false, false, "3 mm", 78.333333, 11),
+        (small, false, true, "3 mm", -108.666667, 11),
+        (small, true, true, "3 mm", -98.330011, 15),
+        (large, false, true, "1.4 mm", -67.881333, 11),
+        (large, false, true, "2.1 mm", -116.489333, 11),
+        (large, false, false, "2.1 mm", 99.110667, 11),
+        (low, false, true, "0.8 mm", -19.797333, 11),
+        (low, false, false, "0.8 mm", 18.602667, 11),
+        (deeper, false, true, "1.5 mm", -72.333333, 11),
+        (deeper, false, false, "1.5 mm", 63.666667, 11),
+    ];
+    for (pocket, rounded, rim, width, want, faces) in cases {
+        let mut t = pocketed(pocket, rounded);
+        let z = if rim { 10.0 } else { 10.0 - pocket.2 };
+        let v0 = volume(&t.regen());
+        let edges = level_edges(&mut t, z, pocket.0 / 2.0 + 1.0, pocket.1 / 2.0 + 1.0);
+        assert_eq!(edges.len(), if rounded { 8 } else { 4 });
+        let chamfer = t.chamfer(edges, width);
+        for propagate in [true, false] {
+            t.set(chamfer, "tangentPropagation", ParamValue::Bool(propagate));
+            let r = t.ok(chamfer);
+            let v = volume(&r) - v0;
+            assert!((v - want).abs() < 1e-4, "pocket {pocket:?}, rounded {rounded}, edges at {z}, {width}, propagation {propagate}: {v}");
+            assert_eq!(r.context.bodies[0].shape.faces().len(), faces);
+        }
+    }
+    let mut t = pocketed(small, false);
+    let v0 = volume(&t.regen());
+    let side = t.edges_where(|i| [i.start, i.end].iter().all(|p| (p.z * 1e3 - 10.0).abs() < 1e-6 && (p.y * 1e3 - 7.0).abs() < 1e-6));
+    assert_eq!(side.len(), 1);
+    let chamfer = t.chamfer(side, "1.1 mm");
+    let v = volume(&t.ok(chamfer)) - v0;
+    assert!((v + 8.5).abs() < 1e-4, "one edge of the rim: {v}");
+}
+
+/// CHAMFER-ENDS-ON-A-ROUNDED-CORNER: a low ledge on a block's back whose outline runs in a line and two arcs, smooth to
+/// the last, into the block's rounded corner. The chamfer of its top edge runs out on that corner. Volume by hand.
+#[test]
+fn a_chamfer_running_smoothly_into_a_rounded_corner_ends_on_it() {
+    let mut t = T::new();
+    block_by_its_back(&mut t);
+    let (corner, first) = (DVec2::new(29.0, -9.0), DVec2::new(27.0, 0.0));
+    let a = 20f64.atan2(90.0) + (22.25 / 90f64.hypot(20.0)).asin();
+    let turn = first + 2.5 * DVec2::from_angle(a);
+    let second = first + 5.0 * DVec2::from_angle(a);
+    let end = corner + (second - corner) * (9.0 / 11.5);
+    let mut sk = noshape_sketch::Sketch::new();
+    let mut at = |p: DVec2| sk.add_point(p * 1e-3);
+    let [foot, left, top, c1, turn, c2, end, below] = [DVec2::new(19.0, -6.0), DVec2::new(19.0, 2.5), DVec2::new(27.0, 2.5), first, turn, second, end, DVec2::new(end.x, -6.0)].map(&mut at);
+    for (from, to) in [(foot, left), (left, top), (end, below), (below, foot)] {
+        sk.add_line_between(from, to).unwrap();
+    }
+    sk.add_arc_between(c1, turn, top).unwrap();
+    sk.add_arc_between(c2, turn, end).unwrap();
+    let region = level_sketch(&mut t, sk);
+    let ledge = t.add("extrude", &[("entities", q(region)), ("depth", e("4.5 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let v0 = volume(&t.ok(ledge));
+    let level = |p: DVec3| (p.z * 1e3 - 4.5).abs() < 1e-6;
+    let edges = t.edges_where(|i| level(i.start) && level(i.end) && i.start.y.max(i.end.y) * 1e3 > 0.5 && i.start.x.max(i.end.x) * 1e3 > 19.5);
+    assert_eq!(edges.len(), 3);
+    let chamfer = t.chamfer(edges, "1.3 mm");
+    for propagate in [true, false] {
+        t.set(chamfer, "tangentPropagation", ParamValue::Bool(propagate));
+        let v = volume(&t.ok(chamfer)) - v0;
+        assert!((v + 9.7875).abs() < 1e-3, "propagation {propagate}: {v}");
+    }
+}
