@@ -86,6 +86,11 @@ the group's own edge; the hover, pressed and selected shape is drawn inset insid
 exactly one item under it, and hover, click, right click, drag, drop and tooltip all use that same area. The components do this
 themselves: a container never puts a plain `gap` or margin between such items. A divider or a real group break may be dead.
 
+The same holds for the rows of a form (user, 01-02): switches, checkboxes, dropdowns and value, text and pick fields one below the other, in every
+dialog and panel (the Configurations panel, feature dialogs, Preferences). Two neighbours share the space between them, each to its middle, also
+where the kinds differ (a switch above a field). A click there does what a click on that row's control does (flips the switch, opens the dropdown,
+puts the cursor in the field), and its hover and pointer shape show there too. Nothing moves and nothing is drawn larger: only the areas grow.
+
 **Hover shapes never touch** (user, 12-24). The same neighbours always show a gap of 2 px between their hover, pressed and selected shapes
 (token `item-gap`): a hovered row right above a selected one shows the panel between them. It is only drawn: each shape is inset by half of
 it, the item's height and hit area stay whole, so there is still no dead space. Applies to rows, menu and dropdown items, tabs, toolbar, rail
