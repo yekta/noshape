@@ -11199,7 +11199,8 @@ fn a_dimension_on_a_patterns_copy_takes_no_other_edge_when_the_copy_goes() {
 /// as before once the blend is back.
 #[test]
 fn a_dimension_up_to_a_blend_finds_the_corner_that_is_back_when_it_goes() {
-    for (kind, size) in [("fillet", "radius"), ("chamfer", "width")] {
+    // (Beside the front wall's top edge: the fillet's own upright edge, and the chamfer's top one.)
+    for (kind, size, beside, own, without) in [("fillet", "radius", (95.0, 5.0), "10", ("10", true)), ("chamfer", "width", (97.5, 10.0), "5", ("5", false))] {
         let mut ctx = Ctx::new();
         call(&mut ctx, "document_create", json!({ "path": scratch(&format!("dim-{kind}-goes.noshape")).to_str().unwrap() }));
         call(&mut ctx, "sketch_create", json!({ "plane": "plane:top", "name": "Outline" }));
@@ -11212,9 +11213,8 @@ fn a_dimension_up_to_a_blend_finds_the_corner_that_is_back_when_it_goes() {
         let tab = d["drawing"].as_str().unwrap().to_string();
         let front = call(&mut ctx, "drawing_get", json!({ "drawing": tab }))["views"].as_array().unwrap().iter().find(|v| v["orientation"] == "front").cloned().expect("Front");
         let (scale, left, bottom) = (num(&front["scale"]), num(&front["bounds"]["min"][0]), num(&front["bounds"]["min"][1]));
-        // The front wall's top edge, and the blend's.
-        for x in [40.0, 97.5] {
-            let at = [left + x * scale, bottom + 10.0 * scale];
+        for (x, z) in [(40.0, 10.0), beside] {
+            let at = [left + x * scale, bottom + z * scale];
             call(&mut ctx, "drawing_dimension", json!({ "drawing": tab, "picks": [at], "place": [at[0], at[1] + 15.0] }));
         }
         let mut read = |suppressed: bool| -> Vec<(String, bool)> {
@@ -11223,9 +11223,9 @@ fn a_dimension_up_to_a_blend_finds_the_corner_that_is_back_when_it_goes() {
             let g = call(&mut ctx, "drawing_get", json!({ "drawing": tab }));
             g["annotations"].as_array().unwrap().iter().filter(|a| a["kind"] == "LinearDimension").map(|a| (a["text"].as_str().unwrap().to_string(), a.get("lost").is_none())).collect()
         };
-        let all = [("95".to_string(), true), ("5".to_string(), true)];
+        let all = [("95".to_string(), true), (own.to_string(), true)];
         assert_eq!(read(false), all, "{kind}");
-        assert_eq!(read(true), [("100".to_string(), true), ("5".to_string(), false)], "without the {kind}");
+        assert_eq!(read(true), [("100".to_string(), true), (without.0.to_string(), without.1)], "without the {kind}");
         assert_eq!(read(false), all, "the {kind} back");
     }
 }
