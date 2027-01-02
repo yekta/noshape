@@ -9,13 +9,13 @@ use crate::session::Session;
 use noshape_model::assembly::eval::AssemblyEvaluator;
 use noshape_model::custom::shape_hash::ShapeHashes;
 use noshape_model::document::{Document, TabContent, TabId};
-use noshape_model::drawing::build::{BuiltSheet, SheetInfo, assemble_sheet};
+use noshape_model::drawing::build::{self, BuiltSheet, SheetInfo, assemble_sheet};
 use noshape_model::drawing::create::DrawingSource;
 use noshape_model::drawing::occurrences::{self, NumberedView};
 use noshape_model::drawing::templates::DrawingTemplate;
 use noshape_model::drawing::views::{self, SourceKey, Sources, ViewCache, ViewGeometry};
 use noshape_model::drawing::tb_lang::TitleLanguage;
-use noshape_model::drawing::{AsmPosition, DimUnits, Drawing, Projection, SheetFormat, SheetSize, Simplification, TitleBlockStyle, ViewId, ZoneStart};
+use noshape_model::drawing::{AnnotationKind, AsmPosition, DimUnits, Drawing, Projection, SheetFormat, SheetSize, Simplification, TitleBlockStyle, ViewId, ZoneStart};
 use noshape_model::reference::BodyId;
 use noshape_model::regen::Regenerator;
 use noshape_scene::drawing_tools::{Sel, SheetPick, Tool};
@@ -244,6 +244,8 @@ fn carry_moved(session: &Session, drawing: &mut Drawing) {
 
 /// [`name_parts`] of `drawing`, an edit of `before` about to be committed: the views that show what they did.
 fn name_parts_of_edit(session: &Session, before: &Drawing, drawing: &mut Drawing) {
+    let held = hold_callouts(session, before, drawing);
+    let before = held.as_ref().unwrap_or(before);
     let noted = carried_parts::any_noted(&session.doc);
     if occurrences::part_views(drawing, noted).is_empty() {
         return;
@@ -252,6 +254,31 @@ fn name_parts_of_edit(session: &Session, before: &Drawing, drawing: &mut Drawing
     if occurrences::numbered_views(drawing).iter().any(|n| !n.moved_on) {
         occurrences::name_shown(drawing, &shown_sources(session, before).0);
     }
+}
+
+/// Callouts that don't know their part get the one they show in `before`, in `drawing` and in the copy of `before` returned.
+fn hold_callouts(session: &Session, before: &Drawing, drawing: &mut Drawing) -> Option<Drawing> {
+    let sheets = build::sheets_seeking_parts(before);
+    if sheets.is_empty() {
+        return None;
+    }
+    let sources = shown_sources(session, before).0;
+    let mut held = before.clone();
+    occurrences::name_shown(&mut held, &sources);
+    let cache = view_cache();
+    for si in sheets {
+        let views = views::compute_sheet_views(&held, &held.sheets[si], &sources, &cache, true);
+        build::hold_callouts(&mut held, si, &views, &sources);
+        let uid = before.sheets[si].uid;
+        let Some(sheet) = drawing.sheets.iter().position(|s| uid != 0 && s.uid == uid).or((uid == 0).then_some(si)).and_then(|i| drawing.sheets.get_mut(i)) else { continue };
+        for (was, now) in before.sheets[si].annotations.iter().zip(&held.sheets[si].annotations) {
+            let Some(AnnotationKind::Balloon { callout, .. }) = sheet.annotations.iter_mut().find(|a| a.id == was.id && a.kind == was.kind).map(|a| &mut a.kind) else { continue };
+            if let AnnotationKind::Balloon { callout: c, .. } = &now.kind {
+                (callout.part, callout.partless) = (c.part.clone(), c.partless);
+            }
+        }
+    }
+    Some(held)
 }
 
 /// The document a pinned view shows: this one at a version, or another document's version (Insert view › Other

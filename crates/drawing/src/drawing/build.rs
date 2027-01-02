@@ -719,6 +719,64 @@ fn measured_part<'a>(sheet: &'a Sheet, callout: &Annotation) -> Option<&'a crate
     dimension.refs.iter().find(|r| r.slot == slot).map(|r| r.point.body())
 }
 
+/// The part a callout knows: of the point its leader ends on, of the dimension it hangs on, else its own.
+fn callout_part(sheet: &Sheet, a: &Annotation) -> Option<crate::reference::BodyId> {
+    let AnnotationKind::Balloon { callout, .. } = &a.kind else { return None };
+    let on_point = a.refs.iter().find(|r| r.slot == 0).map(|r| r.point.body());
+    on_point.or_else(|| measured_part(sheet, a)).or(callout.part.as_ref()).cloned()
+}
+
+/// Whether callout `a` says something of a part it doesn't know: it hangs on a dimension away from its ends, or was made
+/// before callouts stored their part (qa5 D8). Its part is that of the nearest edge until [`hold_callouts`] stores it.
+fn seeks_part(a: &Annotation) -> bool {
+    let AnnotationKind::Balloon { callout: c, text, .. } = &a.kind else { return false };
+    let item = text.trim().is_empty() || text.trim() == "#";
+    let asks = item || [text, &c.above, &c.below, &c.left, &c.right].iter().any(|t| t.contains('{'));
+    asks && !c.free && !c.partless && c.part.is_none() && !a.refs.iter().any(|r| r.slot == 0)
+}
+
+/// The part of the edge nearest to callout `a`'s end, within [`CALLOUT_REACH`].
+fn nearest_part(placements: &[ViewPlacement], views: &HashMap<ViewId, Arc<ViewGeometry>>, a: &Annotation) -> Option<crate::reference::BodyId> {
+    let AnnotationKind::Balloon { view, anchor, .. } = &a.kind else { return None };
+    let g = views.get(view)?;
+    let pl = placements.iter().find(|pl| pl.id == *view)?;
+    let s = pl.to_sheet(*anchor);
+    let near = |e: &views::ViewEdge| {
+        let part = &g.model_edges.get(e.model? as usize)?.body;
+        let d = e.points.windows(2).map(|w| views::dist_to_segment(s, pl.to_sheet(w[0]), pl.to_sheet(w[1]))).fold(f64::INFINITY, f64::min);
+        (d < CALLOUT_REACH).then_some((d, part))
+    };
+    g.edges.iter().filter(|e| e.visible).filter_map(near).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, part)| part.clone())
+}
+
+/// The sheets with callouts whose part isn't stored yet.
+pub fn sheets_seeking_parts(drawing: &Drawing) -> Vec<usize> {
+    (0..drawing.sheets.len()).filter(|i| drawing.sheets[*i].annotations.iter().any(seeks_part)).collect()
+}
+
+/// Stores the part of each callout on sheet `si` that seeks one, as the sheet shows it (`views`: its geometry), so it
+/// never becomes another's that comes nearer.
+pub fn hold_callouts(drawing: &mut Drawing, si: usize, views: &HashMap<ViewId, Arc<ViewGeometry>>, sources: &Sources) {
+    let Some(sheet) = drawing.sheets.get(si) else { return };
+    let placements = view_placements(&views::resolved_sheet(drawing, sheet, sources), views);
+    let found: Vec<(usize, Option<crate::reference::BodyId>)> = sheet.annotations.iter().enumerate()
+        .filter(|(_, a)| seeks_part(a))
+        .map(|(i, a)| (i, callout_part(sheet, a).or_else(|| nearest_part(&placements, views, a))))
+        .collect();
+    for (i, part) in found {
+        if let AnnotationKind::Balloon { callout, .. } = &mut drawing.sheets[si].annotations[i].kind {
+            callout.partless = part.is_none();
+            callout.part = part;
+        }
+    }
+}
+
+fn view_placements(sheet: &Sheet, views: &HashMap<ViewId, Arc<ViewGeometry>>) -> Vec<ViewPlacement> {
+    // Parent mirrors of linked views have no place on this sheet.
+    let shown = sheet.views.iter().filter(|v| !v.id.is_ghost() || v.id.is_child_ghost());
+    shown.filter_map(|v| placement_of(sheet, v.id, views.get(&v.id)?, &|id| views.get(&id).and_then(|g| g.frame))).collect()
+}
+
 /// Resolve associative annotation inputs against current model geometry.
 pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<ViewId, Arc<ViewGeometry>>, sources: &Sources) -> (Sheet, Vec<u64>, Vec<(u64, u8)>) {
     let _ = drawing;
@@ -735,7 +793,7 @@ pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<Vie
         // (live hm0102-drw-fourA).
         if let AnnotationKind::Balloon { callout, view, .. } = &a.kind
             && !a.refs.iter().any(|r| r.slot == 0)
-            && let Some(part) = callout.part.as_ref().or_else(|| measured_part(sheet, a))
+            && let Some(part) = measured_part(sheet, a).or(callout.part.as_ref())
             && let Some(src) = views::view_source(sheet, *view).and_then(|(key, _)| sources.get(&key))
             && !src.context.bodies.iter().any(|b| b.id == *part)
         {
@@ -1913,12 +1971,7 @@ impl AnnotationEnv for Env<'_> {
     }
     fn balloon_text(&self, a: &Annotation, text: &str) -> String {
         let a = self.held.filter(|h| h.id == a.id).unwrap_or(a);
-        let (part, anchor) = if let AnnotationKind::Balloon { callout, view, anchor, .. } = &a.kind { (callout.part.clone(), Some((*view, *anchor))) } else { (None, None) };
-        // Callouts made before the part was stored (qa5 D8): the part of the
-        // view edge at the anchor.
-        let body = a.refs.iter().find(|r| r.slot == 0).map(|r| r.point.body().clone()).or(part);
-        let at_anchor = || anchor.and_then(|(v, p)| self.part_at(v, p)).map(|near| measured_part(self.sheet, a).cloned().unwrap_or(near));
-        let body = body.or_else(at_anchor);
+        let body = callout_part(self.sheet, a).or_else(|| seeks_part(a).then(|| nearest_part(self.placements, self.views, a)).flatten());
         self.callout_text(a, body.as_ref(), text)
     }
     fn stacked_text(&self, a: &Annotation, st: &super::StackedCallout) -> String {
@@ -1928,24 +1981,6 @@ impl AnnotationEnv for Env<'_> {
 }
 
 impl Env<'_> {
-    /// The part of view `view`'s edge nearest to `p` (view coordinates),
-    /// within [`CALLOUT_REACH`].
-    fn part_at(&self, view: ViewId, p: [f64; 2]) -> Option<crate::reference::BodyId> {
-        let g = self.views.get(&view)?;
-        let pl = self.placements.iter().find(|pl| pl.id == view)?;
-        let s = pl.to_sheet(p);
-        g.edges
-            .iter()
-            .filter(|e| e.visible)
-            .filter_map(|e| {
-                let me = g.model_edges.get(e.model? as usize)?;
-                let d = e.points.windows(2).map(|w| views::dist_to_segment(s, pl.to_sheet(w[0]), pl.to_sheet(w[1]))).fold(f64::INFINITY, f64::min);
-                (d < CALLOUT_REACH).then(|| (d, me.body.clone()))
-            })
-            .min_by(|a, b| a.0.total_cmp(&b.0))
-            .map(|(_, b)| b)
-    }
-
     /// A callout's text: its own (empty: the BOM item number; help
     /// callout_balloon, drawing.md A24), with the properties of its part
     /// `body` (`{part.*}`), its BOM row (`{bom.*}`) and cut list row
@@ -2136,13 +2171,7 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
         .map(|(key, r)| (picks.id(PickTarget::TitleField(key)), r))
         .collect();
 
-    let mut placements: Vec<ViewPlacement> = Vec::new();
-    // Parent mirrors of linked views have no place on this sheet.
-    for v in sheet.views.iter().filter(|v| !v.id.is_ghost() || v.id.is_child_ghost()) {
-        let Some(geo) = views.get(&v.id) else { continue };
-        let Some(pl) = placement_of(sheet, v.id, geo, &|id| views.get(&id).and_then(|g| g.frame)) else { continue };
-        placements.push(pl);
-    }
+    let mut placements = view_placements(sheet, views);
     // The sheet itself, for dimensions on drawing sketch geometry.
     placements.push(ViewPlacement::new(super::SHEET_VIEW, [0.0, 0.0], [0.0, 0.0], 1.0));
     let place = |id: ViewId| placements.iter().find(|p| p.id == id).copied();

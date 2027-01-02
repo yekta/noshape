@@ -216,6 +216,42 @@ fn a_callout_on_a_dimension_numbers_the_measured_part_only() {
     assert_eq!(texts(&mut ctx, FLAT).last().unwrap(), "2", "with it again");
 }
 
+/// A callout on the middle of Rail's length, whose line runs 1.2 mm above Rail: its item number stays Rail's wherever
+/// Rail and the others go, also when it was made before callouts stored such a part.
+#[test]
+fn a_callout_away_from_a_dimensions_ends_keeps_its_part() {
+    for made_before in [false, true] {
+        let (mut ctx, _) = older(&format!("middle-{made_before}"));
+        call(&mut ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3", "name": "D" }));
+        let view = call(&mut ctx, "drawing_insert_view", json!({ "drawing": "D", "source": "Assembly 1", "orientation": "top", "scale": 1, "position": [150, 200] }))["view"].clone();
+        let min = call(&mut ctx, "drawing_get", json!({ "drawing": "D" }))["views"][0]["bounds"]["min"].clone();
+        let at = |x: f64, y: f64| json!([min[0].as_f64().unwrap() + x, min[1].as_f64().unwrap() + y]);
+        call(&mut ctx, "drawing_view_table", json!({ "drawing": "D", "kind": "bom", "view": view, "position": [410, 287] }));
+        call(&mut ctx, "drawing_dimension", json!({ "drawing": "D", "picks": [at(47.0, 52.0)], "place": at(25.0, 53.2) }));
+        call(&mut ctx, "drawing_callout", json!({ "drawing": "D", "anchor": at(15.0, 53.2), "position": at(80.0, 70.0) }));
+        if made_before {
+            // As v0.4.128 stored it: neither its part nor the state the drawing shows.
+            let od = ctx.doc(None).unwrap();
+            let d = od.session.doc.tabs.iter_mut().find(|t| t.name == "D").unwrap();
+            if let TabContent::Drawing(d) = &mut d.content {
+                d.sources_at = None;
+            }
+            od.session.commit_all("As before").unwrap();
+        }
+        let mut item = |tool: &str, args: Value| {
+            call(&mut ctx, tool, args);
+            call(&mut ctx, "drawing_update", json!({ "drawing": "D" }));
+            texts(&mut ctx, "D").pop().unwrap()
+        };
+        let moved = |instance: &str, y: f64| json!({ "tab": "Assembly 1", "instance": instance, "translation": [0, y, 0] });
+        assert_eq!(item("assembly_transform", moved("Bar <1>", 52.0)), "3", "the Bar on the dimension's line");
+        assert_eq!(item("assembly_transform", moved("Rail <1>", 90.0)), "3", "Rail gone from there");
+        let suppressed = |on: bool| json!({ "tab": "Assembly 1", "instances": ["Rail <1>"], "suppressed": on });
+        assert_eq!(item("assembly_set_state", suppressed(true)), "----!");
+        assert_eq!(item("assembly_set_state", suppressed(false)), "3");
+    }
+}
+
 /// Its first view changed to a configuration without the Pin before anything was stored with the parts' own ids.
 #[test]
 fn an_older_drawing_keeps_to_its_parts_in_another_configuration() {

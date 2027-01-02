@@ -664,7 +664,7 @@ impl Session {
         let unsure = |t: &Tab| match &t.content {
             TabContent::Drawing(d) if d.sources_at.is_none() && !tabs.contains(&t.id) => {
                 let mut d = d.clone();
-                !occurrences::numbered_views(&mut d).is_empty() || occurrences::part_views(&mut d, true).iter().any(|v| crate::carried_parts::is_configured(&self.doc, &v.source))
+                !noshape_model::drawing::build::sheets_seeking_parts(&d).is_empty() || !occurrences::numbered_views(&mut d).is_empty() || occurrences::part_views(&mut d, true).iter().any(|v| crate::carried_parts::is_configured(&self.doc, &v.source))
             }
             _ => false,
         };

@@ -379,6 +379,7 @@ pub fn move_leader_end(a: &mut Annotation, leader: usize, view: Option<ViewId>, 
         (*v, *anchor) = view.map_or((SHEET_VIEW, point.map(|x| x / 1000.0)), |v| (v, point));
         callout.free = false;
         callout.part = None;
+        callout.partless = false;
         callout.on = None;
         callout.on_face = false;
         a.refs.retain(|x| x.slot != 0);
