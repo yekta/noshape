@@ -4275,6 +4275,92 @@ fn an_appearance_edit_keeps_what_it_is_not_given() {
     assert_eq!(e.param.as_deref(), Some("transparency"), "{e:?}");
 }
 
+/// A copy of each kind mated while its seed has no mate of its own (the program ended): it moves to the part picked
+/// second, which stays, and the pattern comes along. In a group or fixed instead, and opened again, as well.
+#[test]
+fn a_mate_on_a_copy_of_an_unmated_seed_moves_the_pattern() {
+    let mut ctx = Ctx::new();
+    let path = scratch("asm-copy-mate.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"]], "depth": "10 mm" } }));
+    for name in ["Sub", "Loose"] {
+        call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": name }));
+        call(&mut ctx, "assembly_insert", json!({ "tab": name, "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    call(&mut ctx, "assembly_set_state", json!({ "tab": "Sub", "instances": ["Part 1 <1>"], "fixed": true }));
+    let pick = |ctx: &mut Ctx, tab: &str, instance: &str, edges: bool, to: [i32; 3]| {
+        let (kind, key) = if edges { ("edges", "direction") } else { ("faces", "normal") };
+        call(ctx, "assembly_entities", json!({ "tab": tab, "instance": instance, "kind": kind, key: to }))[kind][0]["id"].clone()
+    };
+    let list = |ctx: &mut Ctx, tab: &str| call(ctx, "assembly_list", json!({ "tab": tab }));
+    let at = |l: &Value, id: &Value| {
+        let i = l["instances"].as_array().unwrap().iter().find(|i| i["id"] == *id).unwrap().clone();
+        (["translation", "rotation"].map(|k| i[k].as_array().unwrap().iter().map(num).collect::<Vec<f64>>()), i["dof"].clone())
+    };
+    let same = |a: &[Vec<f64>; 2], b: &[Vec<f64>; 2]| a.iter().flatten().zip(b.iter().flatten()).all(|(x, y)| (x - y).abs() < 1e-4);
+    for (tab, kind, sub) in [("Linear", "linear", None), ("Circular", "circular", None), ("Mirror", "mirror", None), ("Subs", "linear", Some("Sub")), ("Loose subs", "linear", Some("Loose"))] {
+        call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": tab }));
+        let source = if let Some(sub) = sub { json!({ "tab": tab, "source": sub }) } else { json!({ "tab": tab, "source": "Part Studio 1", "part": "Part 1" }) };
+        let part = json!({ "tab": tab, "source": "Part Studio 1", "part": "Part 1" });
+        for what in [&part, &part, &source] {
+            call(&mut ctx, "assembly_insert", what.clone());
+        }
+        let ids: Vec<Value> = list(&mut ctx, tab)["instances"].as_array().unwrap().iter().map(|i| i["id"].clone()).collect();
+        let (base, other, seed) = (ids[0].clone(), ids[1].clone(), ids[2].clone());
+        call(&mut ctx, "assembly_set_state", json!({ "tab": tab, "instances": [base], "fixed": true }));
+        let along = match kind {
+            "circular" => pick(&mut ctx, tab, "Part 1 <1>", true, [0, 0, 1]),
+            "mirror" => pick(&mut ctx, tab, "Part 1 <1>", false, [1, 0, 0]),
+            _ => pick(&mut ctx, tab, "Part 1 <1>", true, [1, 0, 0]),
+        };
+        let mut pattern = json!({ "tab": tab, "kind": kind, "seeds": [seed], "direction": { "instance": base, "entity": along } });
+        if kind != "mirror" {
+            pattern["count"] = json!(3);
+            pattern["distance"] = json!(if kind == "linear" { "60 mm" } else { "360 deg" });
+        }
+        call(&mut ctx, "assembly_pattern", pattern);
+        let before = list(&mut ctx, tab);
+        let copy = before["instances"].as_array().unwrap().last().unwrap().clone();
+        let inside = if sub.is_some() { format!("{} > Part 1 <1>", copy["name"].as_str().unwrap()) } else { copy["name"].as_str().unwrap().to_string() };
+        let (top, bottom) = (pick(&mut ctx, tab, &inside, false, [0, 0, 1]), pick(&mut ctx, tab, "Part 1 <2>", false, [0, 0, -1]));
+        for (mate, dof) in [("fastened", 0), ("revolute", 1), ("slider", 1), ("planar", 3), ("cylindrical", 2), ("pinslot", 2), ("ball", 3), ("parallel", 4), ("tangent", 3)] {
+            let made = call(&mut ctx, "assembly_mate", json!({ "tab": tab, "type": mate, "a": { "instance": inside, "entity": top }, "b": { "instance": "Part 1 <2>", "entity": bottom } }));
+            let l = list(&mut ctx, tab);
+            assert_eq!(l["mates"][0]["ok"].as_bool(), Some(true), "{tab} {mate}: {made}");
+            assert!(same(&at(&l, &other).0, &at(&before, &other).0), "{tab} {mate}: the part picked second moved");
+            let (was, now) = (at(&before, &copy["id"]).0, at(&l, &copy["id"]).0);
+            if mate == "fastened" {
+                // (A part loose in its subassembly moves in there, in the seed and every copy.)
+                let moved = !same(&was, &now) && !same(&at(&before, &seed).0, &at(&l, &seed).0);
+                assert!(moved || sub == Some("Loose"), "{tab}: the pattern stayed: {l}");
+                let middle = |ctx: &mut Ctx, instance: &str, face: &Value| {
+                    let faces = call(ctx, "assembly_entities", json!({ "tab": tab, "instance": instance, "kind": "faces" }));
+                    faces["faces"].as_array().unwrap().iter().find(|f| f["id"] == *face).unwrap()["centroid"].as_array().unwrap().iter().map(num).collect::<Vec<f64>>()
+                };
+                let (a, b) = (middle(&mut ctx, &inside, &top), middle(&mut ctx, "Part 1 <2>", &bottom));
+                assert!(a.iter().zip(&b).all(|(x, y)| (x - y).abs() < 1e-4), "{tab}: {a:?} {b:?}");
+                call(&mut ctx, "document_close", json!({}));
+                call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+                assert_eq!(list(&mut ctx, tab), l, "{tab}: opened again");
+            }
+            // (The list tells a seed's freedom with the free part it hangs on.)
+            call(&mut ctx, "assembly_set_state", json!({ "tab": tab, "instances": [other], "fixed": true }));
+            let l = list(&mut ctx, tab);
+            assert_eq!(l["mates"][0]["ok"].as_bool(), Some(true), "{tab} {mate} to a fixed part");
+            assert!(at(&l, &seed).1 == json!(dof) || sub == Some("Loose"), "{tab} {mate}: {l}");
+            call(&mut ctx, "history_undo", json!({}));
+            call(&mut ctx, "history_undo", json!({}));
+        }
+        call(&mut ctx, "assembly_group", json!({ "tab": tab, "instances": [copy["id"], other] }));
+        assert_eq!(list(&mut ctx, tab)["instances"].as_array().unwrap().len(), before["instances"].as_array().unwrap().len());
+        call(&mut ctx, "history_undo", json!({}));
+        let fixed = try_call(&mut ctx, "assembly_set_state", json!({ "tab": tab, "instances": [copy["id"]], "fixed": true }));
+        assert_eq!(list(&mut ctx, tab)["instances"].as_array().unwrap().len(), before["instances"].as_array().unwrap().len(), "{fixed:?}");
+    }
+}
+
 /// A block with a pin through it: a linear pattern of the pin along a
 /// block edge (insert, edit, delete), the BOM and interference detection.
 #[test]

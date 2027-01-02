@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui: found while checking the counts (2027-01-02)
+
+- [x] (lands with this fix) P0 **ASM-MATE-ON-A-COPY-ENDS-THE-APP (psui)** (side: ours; found by a count test, 01-02) In an assembly, a mate on a pattern's copy ended the program when the pattern's seed had no mate of its own ("no entry found for key",
+  solver.rs `dof_key`): the copy moves with its seed, which the count of the degrees of freedom didn't know. Since 11-01, with plain counts too. Tests: `solver::a_mate_on_a_copy_of_an_unmated_seed_solves`,
+  `solver::a_mate_on_a_copy_leaves_the_freedom_it_leaves_a_part` (every mate type, linear, turned and mirrored copies), `solver::a_mated_copys_freedom_is_its_own_directions`, e2e `a_mate_on_a_copy_of_an_unmated_seed_moves_the_pattern`.
+- [ ] P1 **ASM-MATE-THAT-TURNS-A-COPY-OVER-GOES-RED (psui)** (side: ours; same check, 01-02) A Revolute, Planar, Cylindrical or Pin slot that has to turn a linear or circular copy over (Flip primary axis) to a fixed part goes red: the half-turn at
+  the start (solver.rs `orient_axial_mates`) is given to the copy, which takes its place from its seed, in place of the seed. Right with Fastened, Slider, Ball, a mirrored copy, or a free part (which then turns itself: see live2's hm0102-asm-copymate).
+- [ ] P3 **ASSEMBLY-LIST-LOOSE-SUBASSEMBLY-COPIES-AT-THE-SEED (psui)** (side: ours; same check, 01-02) `assembly_list` gives the seed's place for the copies of a subassembly whose parts are all loose inside; the parts stand right.
+
 ## skasm 01-02: sketch solving, found while the newer solver was compared
 
 - [ ] P2 **SKETCH-ON-FACE-IDS-CHANGE-WITH-SIZE (skasm, core's names)** (user's bug B8, 01-01; /root/lead-scratch/relay/box-bugs2-0101.md; side: ours) What is built on a sketch that lies on a part's face gets other face and edge ids at another size; with Disable imprinting it keeps them. Made-up part: a 60 × 40 × 10 plate, a 30 × 15 × 8 boss on it, a circle drawn on the boss and extruded 5. With the boss 8, 50 or 55 wide, 5 of 15 faces and 12 to 18 edges go; without imprinting none or one. Cause: the face's edges brought into the sketch are numbered by their places in the face, and the kernel's order changes with the size. Cure: number each by its own name. Files saved before keep the old numbers, so what they pick is still found.

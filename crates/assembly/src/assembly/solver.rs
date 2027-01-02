@@ -2502,20 +2502,32 @@ pub fn clear_dof_cache() {
 }
 
 /// The group's terms (every field of their mates and relations), the poses
-/// of the bodies they read and which are fixed, the free bodies and the
-/// scale, hashed exactly (`Debug` writes floats round-trip). Bodies are
+/// of the bodies they read and which are fixed, the free bodies, how their
+/// copies follow and the scale, hashed exactly (`Debug` writes floats round-trip). Bodies are
 /// numbered by first use in the terms, so the key survives a renumbering
 /// (an instance inserted elsewhere); returns the key and each body's number.
 fn dof_key(p: &Problem, poses: &[Frame], free: &[usize]) -> (u64, HashMap<usize, usize>) {
     use std::fmt::Write;
     use std::hash::{Hash, Hasher};
     let mut ids: HashMap<usize, usize> = HashMap::new();
+    let number = |ids: &mut HashMap<usize, usize>, b: usize| {
+        let n = ids.len();
+        ids.entry(b).or_insert(n);
+    };
     for &t in &p.terms {
         for b in term_bodies(p, t) {
-            let n = ids.len();
-            ids.entry(b).or_insert(n);
+            number(&mut ids, b);
         }
     }
+    // A mated copy moves with its seed and axis, which may have no mate of their own.
+    let mut followers = Vec::new();
+    for &(b, i) in p.driven.order.iter().rev() {
+        if ids.contains_key(&b) {
+            mate_bodies(&p.mates[i]).for_each(|b| number(&mut ids, b));
+            followers.push(i);
+        }
+    }
+    free.iter().for_each(|&b| number(&mut ids, b));
     let canon = |m: &SolverMate| {
         let mut m = m.clone();
         m.a = ids[&m.a];
@@ -2541,6 +2553,9 @@ fn dof_key(p: &Problem, poses: &[Frame], free: &[usize]) -> (u64, HashMap<usize,
             }
             Term::Drag(_) | Term::Stay(_) => {}
         }
+    }
+    for i in followers {
+        let _ = write!(s, "F{:?}", canon(&p.mates[i]));
     }
     let mut by_id: Vec<(usize, usize)> = ids.iter().map(|(&b, &n)| (n, b)).collect();
     by_id.sort_unstable();
@@ -3220,6 +3235,72 @@ mod tests {
                 let off = (bodies[b].pose.origin - from - by).cross(view).length() / mm;
                 assert!(off < 0.01, "{dragged} dragged: {b} is {off} mm off live's place");
             }
+        }
+    }
+
+    /// A mate on a pattern's copy whose seed has none of its own holds the seed and the whole pattern.
+    #[test]
+    fn a_mate_on_a_copy_of_an_unmated_seed_solves() {
+        let step = DVec3::new(0.03, 0.0, 0.0);
+        let up = Frame::from_axes(DVec3::ZERO, DVec3::Z, DVec3::X);
+        let follow = Follow { axis_body: 0, axis_local: Frame::default(), xform: FollowXform::Rigid(Frame::new(step, glam::DQuat::IDENTITY)) };
+        let copy_of = |f: Follow| SolverMate { follow: Some(f), ..mate(MateType::Fastened, 1, Frame::default(), 2, Frame::default()) };
+        for (other, dof) in [(3, 6), (0, 0)] {
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::Y * 0.1, false), body(DVec3::Y * 0.1 + step, false), body(DVec3::ZERO, false)];
+            let r = solve(&mut bodies, &[copy_of(follow), mate(MateType::Fastened, 2, up, other, up)], &[], &[]);
+            assert!(r.converged, "{other}");
+            assert!((bodies[2].pose.origin - bodies[other].pose.origin).length() < 1e-9 && (bodies[2].pose.origin - bodies[1].pose.origin - step).length() < 1e-9, "{other}");
+            assert_eq!(r.body_dof[1], dof, "the seed moves as its copy does: {other}");
+        }
+    }
+
+    /// The seed and its copies move as the mated copy would by itself: every mate type on a linear, a turned and a mirrored
+    /// copy, to a fixed and to a free part.
+    #[test]
+    fn a_mate_on_a_copy_leaves_the_freedom_it_leaves_a_part() {
+        let (z, x) = (Frame::from_axes(DVec3::new(0.01, 0.0, 0.0), DVec3::Z, DVec3::X), Frame::from_axes(DVec3::new(0.01, 0.0, 0.0), DVec3::X, DVec3::Y));
+        let turn = Frame::new(DVec3::ZERO, glam::DQuat::from_rotation_z(1.1));
+        let kinds = [
+            (x, FollowXform::Rigid(Frame::new(DVec3::new(0.0, 0.0, 0.03), glam::DQuat::IDENTITY))),
+            (z, FollowXform::Rigid(turn)),
+            (x, FollowXform::Mirror { local_point: DVec3::new(0.005, 0.002, 0.0), local_normal: DVec3::X }),
+        ];
+        let (la, lb) = (Frame::from_axes(DVec3::new(0.004, 0.0, 0.01), DVec3::Z, DVec3::X), Frame::from_axes(DVec3::new(0.0, 0.05, 0.0), DVec3::NEG_Z, DVec3::X));
+        for kind in MateType::ALL.into_iter().filter(|k| *k != MateType::Width) {
+            for fixed in [true, false] {
+                let mut plain = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, fixed), body(DVec3::ZERO, false)];
+                let by_itself = solve(&mut plain, &[mate(kind, 2, la, 1, lb)], &[], &[]);
+                assert!(by_itself.converged, "{kind:?}");
+                for (axis_local, xform) in kinds {
+                    let follow = Follow { axis_body: 0, axis_local, xform };
+                    let start = follow.expected(&[Frame::default()], &Frame::default());
+                    let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, fixed), SolverBody { pose: start, fixed: false }, body(DVec3::ZERO, false)];
+                    let copied = SolverMate { follow: Some(follow), ..mate(MateType::Fastened, 3, Frame::default(), 2, Frame::default()) };
+                    let r = solve(&mut bodies, &[copied, mate(kind, 2, la, 1, lb)], &[], &[]);
+                    assert!(r.converged && r.mate_ok.iter().all(|ok| *ok), "{kind:?} {xform:?} {fixed}");
+                    assert_eq!((r.dof, r.body_dof[3], r.body_dof[1]), (by_itself.dof, by_itself.body_dof[2], by_itself.body_dof[1]), "{kind:?} {xform:?} {fixed}");
+                    let want = follow.expected(&[Frame::default()], &bodies[3].pose);
+                    assert!((want.origin - bodies[2].pose.origin).length() < 1e-9 && want.rotation.angle_between(bodies[2].pose.rotation) < 1e-7, "{kind:?} {xform:?}: the copy left its seed");
+                }
+            }
+        }
+    }
+
+    /// Two patterns alike but for the part their direction is on: 4 slides, 3 also turns (and the seed about its copy with it).
+    #[test]
+    fn a_mated_copys_freedom_is_its_own_directions() {
+        let step = DVec3::new(0.03, 0.0, 0.0);
+        let (up, down) = (Frame::from_axes(DVec3::ZERO, DVec3::Z, DVec3::X), Frame::from_axes(DVec3::ZERO, DVec3::NEG_Z, DVec3::X));
+        let follow = Follow { axis_body: 0, axis_local: Frame::default(), xform: FollowXform::Rigid(Frame::new(step, glam::DQuat::IDENTITY)) };
+        let copy_of = |f: Follow| SolverMate { follow: Some(f), ..mate(MateType::Fastened, 1, Frame::default(), 2, Frame::default()) };
+        for (axis, dof) in [(3, 1), (4, 0), (3, 1)] {
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, false), body(step, false), body(DVec3::ZERO, false), body(DVec3::ZERO, false)];
+            let (along_x, back) = (Frame::from_axes(DVec3::ZERO, DVec3::X, DVec3::Y), Frame::from_axes(DVec3::ZERO, DVec3::NEG_X, DVec3::Y));
+            let held = mate(MateType::Fastened, 2, up, 0, Frame { origin: step, ..down });
+            let mates = [copy_of(Follow { axis_body: axis, ..follow }), held, mate(MateType::Slider, 4, along_x, 0, back), mate(MateType::Revolute, 3, up, 4, down)];
+            let r = solve(&mut bodies, &mates, &[], &[]);
+            assert!(r.converged, "{axis}");
+            assert_eq!(r.body_dof[1], dof, "direction on {axis}");
         }
     }
 
