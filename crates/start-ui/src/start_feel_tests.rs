@@ -45,6 +45,8 @@ fn page(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<StartVi
 /// The page listing the documents `names` (list view), drawn.
 fn page_of(cx: &mut TestAppContext, name: &str, names: &[String]) -> (AnyWindowHandle, Entity<StartView>) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a fast host measured it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     cx.update(|cx| cx.bind_keys(super::key_bindings()));
     register_test_hooks();
     let gpu = crate::gpu::Gpu::headless().unwrap();

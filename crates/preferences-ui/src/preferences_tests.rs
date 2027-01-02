@@ -30,6 +30,8 @@ fn open(page: Page, cx: &mut TestAppContext) -> AnyWindowHandle {
         apply_kit_theme: |_| {},
     });
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a fast host measured it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
     cx.update(|cx| show(page, cx));
