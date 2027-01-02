@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-02 15:28 UTC; older history: git log of this file)
+## NOW (01-02 15:42 UTC; older history: git log of this file)
 - **0.4.130 (in the land queue by 00:30 UTC 01-03), in this order:**
   1. **psui-newids** f5166dce (worktree psui-oldpic) QUEUED 15:09: an assembly's new items get ids that are never used twice. Red again by a kill from outside: tell the lead, don't queue again.
   2. **psui-twoprog** 856f4d9b32 (TWO-PROGRAMS-AT-ONCE-LOSE-AN-EDIT, own test file two_programs.rs): waits for ymini (twop.sh, psui-fsk9/out/twop.log); then qa's two3.py, rebase, land alone.
@@ -38,10 +38,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
   4. core's part ids (31a5993aa0; core says at 19:30 whether it goes tonight, final sha by 22:30), then **psui-carry3** 4208dd4c1b (drawings and contexts get the new numbers; needs its proper subject): green on spark, three must-fails red. Then qa's six one-part cases. Else both 01-03 16:57.
   5. **Whole bodies** (psui-wbland 22a6e2b25e, worktree psui-older): not before bool says its repeated comparison is clean (22:00 at the earliest), then queue at once. Kept results (psui-keep2 b84d7632bc) the same, alone. Don't touch either branch.
 - **0.4.131 (16:57 UTC 01-03): the merge**, psui-merge 4b865ef34d on psui-carry3, as live's MP1 to MP6 (source wins, Main's new things first): /tmp/psui-ck-merge.out (spark), then qa's merge1.py to merge3.py, live2's mergedel and mergepos.
-- **MERGE-OF-A-SKETCH-BOTH-SIDES-DREW-IN (P1):** written, psui-sketchmerge debe7a1889 on psui-merge (worktree psui-missing; not compiled yet): /tmp/psui-ck-sketch.out (spark), mrg3n.log (ymini2, also writes AGENT_API.md). Live's SM1 to SM3 come as take hm0102-doc-mergesk; whether live unites both sides' curves is one branch in merge.rs `sketches_together`.
-- **DRW-DIMENSION-TAKES-ANOTHER-EDGE-WHEN-A-PATTERN-SHRINKS (P1), after the merge, 01-03 16:57 if small.** Cause and cure: /root/psui-scratch/drwshrink-design.md. Waits for bool's commits on main (not 43556ee187) and live's EP4 to EP7.
+- **MERGE-OF-A-SKETCH-BOTH-SIDES-DREW-IN (P1):** written, psui-sketchmerge 0222792806 on psui-merge (worktree psui-missing; not compiled yet): /tmp/psui-ck-sketch.out (spark), mrg3n.log (ymini2, also writes AGENT_API.md). Live's SM1 to SM3 come as take hm0102-doc-mergesk; whether live unites both sides' curves is one branch in merge.rs `sketches_together`.
+- **DRW-DIMENSION-TAKES-ANOTHER-EDGE-WHEN-A-PATTERN-SHRINKS (P1), 01-03 16:57 if small:** written, psui-drwshrink 6d89d6e9ee on main (not compiled yet). Rebase on bool's commits once they are on main (not 43556ee187); then drwshrink/shr.py and dimj.py; adapt to live's EP4 to EP7.
 - **CONFIGURED-VALUE-AFTER-ITS-INPUT-IS-GONE (P2, mine): not before live's QC1 to QC4** (REQUESTS.md 13559).
-- **Waiting for spark, in this order** (unit psui-ckq, order in psui-scratch/ckq.txt, log ckq.log; outputs /tmp/psui-ck-<name>.out; worktree psui-handoff is theirs): sketch merge, flip3 = **psui-flipmate** 33fdefff4c (was psui-flipcopy), **psui-callpart** 87266087bb (CALLOUT-WITHOUT-ITS-PART-TAKES-THE-NEAREST, on carry3), crash = **psui-crash2** 987ec69224 (crash protection), **psui-patsub** 318affe551 (ASM-PATTERN-DEAD-AFTER-MOVE-TO-SUBASSEMBLY), **psui-apiunit** 3e124ce105 (AGENT-API-KEEPS-A-NUMBER-WITHOUT-ITS-UNIT, on main, worktree psui-rounds). All land after 0.4.130's pieces.
+- **Waiting for spark** (unit psui-ckq runs the lines of psui-scratch/ckq.txt in order, log ckq.log; outputs /tmp/psui-ck-<name>.out; worktree psui-handoff is theirs). None compiled yet, all land after 0.4.130's pieces:
+  sketch merge; psui-drwshrink; **psui-flipmate** 33fdefff4c; **psui-callpart** 87266087bb (CALLOUT-WITHOUT-ITS-PART-TAKES-THE-NEAREST, on carry3); **psui-crash2** 987ec69224 (crash protection); **psui-patsub** 318affe551 (ASM-PATTERN-DEAD-AFTER-MOVE-TO-SUBASSEMBLY);
+  **psui-apiunit** 3e124ce105 (AGENT-API-KEEPS-A-NUMBER-WITHOUT-ITS-UNIT, on main); **psui-dofmin** c17b8b05c6 (ASM-NO-FREEDOM-AT-LOWER-LIMIT, on main; waits for live's E1); **psui-newview** 57c7adb1e8 (DRW-NEW-VIEW-TAKES-THE-OLD-VERSION, on main);
+  **psui-posid** eb4829f670 (2 commits on the sketch merge, worktree psui-rounds: a drawing's view keeps its exploded view or named position whatever changes in the lists; a view whose parent goes keeps its version, position and display state).
 - vibe2's build slot is bool's until about 20:00 (lead): nothing of mine there but landings.
 - **spark 01-02 09:30:** the waiting replays of the stack (drw5/dr6.sh takes7, takes8; ood/again.sh; drw7/dr7.sh a to d) are ended, their scripts and apps are gone there. Landings 1b and 2 need them again, with a new app, after the two P0s.
 - **Landing order (lead 01-02 ~04:00; each alone, all parked as parked/<name>):** the small ones first, kept results after bool's gate. Target for the 16:57 release: 2 to 5 in the queue by 11:00 UTC. vibe2: no agent builds of mine until 12:00.
