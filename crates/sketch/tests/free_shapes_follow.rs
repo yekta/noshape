@@ -725,3 +725,54 @@ fn a_line_sized_onto_its_free_end_keeps_its_length() {
     assert!(r.is_solved(), "{r:?}");
     assert!((a.x + 96.0).abs() < 1e-4 && b.distance(a + DVec2::new(14.0, 0.0)) < 1e-4, "{a:.4} to {b:.4}");
 }
+
+/// The spline goes along whole at any size, and however far the line of the plane beside it runs (c2-impeller-loft's outlet
+/// flange: a plane's line is as long as the model is large).
+#[test]
+fn a_planes_line_doesnt_decide_where_a_spline_goes() {
+    for plane in [None, Some((-20.0, 150.0)), Some((-90.0, 260.0)), Some((5.0, 9.0)), Some((-900.0, 1400.0))] {
+        let (mut c, points) = outlet([true, true], true);
+        if let Some((from, to)) = plane {
+            let [a, b] = [from, to].map(|x| c.sk.add_point(v(x, 0.0)));
+            let line = c.sk.add_line_between(a, b).unwrap();
+            let [up0, down0] = [(17.0, 26.0), (17.0, -26.0)].map(|(x, y)| c.sk.entities().find(|e| c.sk.point(e.id).is_some_and(|p| p.distance(v(x, y)) < 1e-9)).unwrap().id);
+            c.sk.add_constraint(ConstraintKind::Symmetric { a: down0, b: up0, axis: line }).unwrap();
+            for e in [a, b, line] {
+                c.sk.set_external(e, true).unwrap();
+            }
+        }
+        let mut sk = c.sk.clone();
+        for (id, value) in c.values.iter().map(|(id, _)| *id).zip([118.0, 23.0, 441.0]) {
+            sk.set_dimension_value(id, value * MM).unwrap();
+        }
+        let r = sk.solve_with(&SolveOptions { constructive: true, ..Default::default() });
+        assert!(r.is_solved(), "{plane:?}: {r:?}");
+        for (p, (x, y)) in points.into_iter().zip([(428.0, 59.0), (464.0, 0.0), (428.0, -59.0), (441.5, 59.0), (442.0, -59.0)]) {
+            let now = sk.point(p).unwrap();
+            assert!(now.distance(v(x, y)) < 1e-4 * MM, "{plane:?}: {:.4}, not ({x}, {y})", now / MM);
+        }
+    }
+}
+
+/// The spline's handles stay on their sides at any size, also where its line folds over while the sketch is placed.
+#[test]
+fn a_spline_goes_along_whole_at_any_size() {
+    for long in [30.0, 52.0, 118.0, 240.0] {
+        for gap in [5.0, 17.0, 23.0, 70.0] {
+            for reach in [40.0, 87.0, 150.0, 441.0, 700.0] {
+                let (c, points) = outlet([true, true], true);
+                let mut sk = c.sk.clone();
+                for (id, value) in c.values.iter().map(|(id, _)| *id).zip([long, gap, reach]) {
+                    sk.set_dimension_value(id, value * MM).unwrap();
+                }
+                let r = sk.solve_with(&SolveOptions { constructive: true, ..Default::default() });
+                assert!(r.is_solved(), "{long} {gap} {reach}: {r:?}");
+                let (x, y) = (gap + reach, 0.5 * long);
+                for (p, want) in points.into_iter().zip([v(x - 36.0, y), v(x, 0.0), v(x - 36.0, -y), v(x - 22.5, y), v(x - 22.0, -y)]) {
+                    let now = sk.point(p).unwrap();
+                    assert!(now.distance(want) < 1e-4 * MM, "{long} {gap} {reach}: {:.4}, not {:.4}", now / MM, want / MM);
+                }
+            }
+        }
+    }
+}
