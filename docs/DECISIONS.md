@@ -1053,9 +1053,10 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
 - 01-01 (lead) **FILLET-ON-A-WALL-WITHOUT-THICKNESS-MAY-REFUSE** (core 88d2a70b68, against 0.4.127): in our made-up 100 mm square plate, 3 mm thick, with three holes along one arc of radius 20, a saved Fillet on the four rims (8.356|-8.356,17.92,3|0) goes from Ok to Error. 0.4.127 left walls of no thickness between the holes inside the solid, and these rims were theirs; live has nothing there. None of the 943 public files at changed sizes has such a pick.
 - 01-01 (lead) **OPEN-AT-CHANGED-SIZES-TOO**: a change to the model, the kernel or the sketches opens the saved documents at the sizes they were saved with and at qa's changed sizes (943 public files) before it lands. Every difference from main is named.
 - 01-02 (lead) **CHAMFER-WIDER-THAN-HALF-A-NOTCH-BUILDS** (core, box bug B6): live refuses a Chamfer wider than half the width of a narrow notch (live2, 14 made-up shapes: 0.625 mm on a 1.25 mm notch builds, 0.65 doesn't). Ours builds it, the two sides meeting in the notch. That is live's limit, not its behaviour to copy; main already built 2 mm there, and a user's loop needs it. The tests hold values worked out by hand, with a note that live refuses.
-- 01-02 08:56 (lead) **genesis-trunk-hanger-6, Fillet "1.5" may go from Ok to Error** (core, the guard after offsets in core-tip): at the changed size of
-  core's comparison 10 of its 12 picks are missing, and today's Ok is a wrong body (both edges stay sharp, a groove is cut beside them). This feature at
-  that size only; "never Ok to Error" stands for everything else, and the saved size must stay Ok.
+- 01-02 08:56 (lead) **genesis-trunk-hanger-6, Fillet "1.5" may go from Ok to Error at changed size 6** (core, the guard after offsets in box fix d): 10 of
+  its 12 picks are missing there, and today's Ok is a wrong body (both edges stay sharp, a groove is cut beside them; FILLET-CUTS-BESIDE-ITS-EDGE). Only
+  this feature at that one of qa's eight sizes; "never Ok to Error" stands for everything else. At the saved size it is an Error today already, where live
+  builds it (TRUNKHANGER-15-TJUNCTION-CONIC).
 
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
