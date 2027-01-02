@@ -407,56 +407,93 @@ pub enum RenderStyle {
     Shaded,
 }
 
-/// An assembly list a drawing view refers into by position.
+/// The assembly list a [`ListedView`] is in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AssemblyViewList {
     ExplodedViews,
     NamedPositions,
 }
 
-/// A change of one of those lists' order.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ListChange {
-    /// An entry added at this position (a duplicate).
-    Inserted(usize),
-    Removed(usize),
-    Swapped(usize, usize),
+/// An exploded view or a named position of an assembly.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ListedView {
+    /// By its key, which it has for good.
+    Key(String),
+    /// By its place in the list, as versions up to 0.4.130 kept it.
+    At(usize),
 }
 
-impl ListChange {
-    /// Where the entry that was at `k` is now (None: removed).
-    pub fn map(self, k: usize) -> Option<usize> {
+impl ListedView {
+    /// Its place in the list with these keys.
+    pub fn place<'a>(&self, mut keys: impl ExactSizeIterator<Item = &'a str>) -> Option<usize> {
         match self {
-            ListChange::Inserted(i) => Some(if k >= i { k + 1 } else { k }),
-            ListChange::Removed(i) if k == i => None,
-            ListChange::Removed(i) => Some(if k > i { k - 1 } else { k }),
-            ListChange::Swapped(i, j) => Some(if k == i { j } else if k == j { i } else { k }),
+            ListedView::Key(key) => keys.position(|k| k == key),
+            ListedView::At(i) => (*i < keys.len()).then_some(*i),
+        }
+    }
+}
+
+impl crate::assembly::Assembly {
+    pub fn exploded_view_at(&self, v: &ListedView) -> Option<usize> {
+        v.place(self.exploded_views.iter().map(|v| v.key()))
+    }
+
+    pub fn named_position_at(&self, v: &ListedView) -> Option<usize> {
+        v.place(self.named_positions.iter().map(|p| p.key()))
+    }
+
+    /// `p` by its key, also if it was kept by its place.
+    pub fn keyed_position(&self, p: AsmPosition) -> AsmPosition {
+        match p {
+            AsmPosition::Explode(v) => AsmPosition::Explode(self.exploded_view_at(&v).map_or(v, |i| ListedView::Key(self.exploded_views[i].key().to_string()))),
+            AsmPosition::Position(v) => AsmPosition::Position(self.named_position_at(&v).map_or(v, |i| ListedView::Key(self.named_positions[i].key().to_string()))),
+            AsmPosition::Default => p,
         }
     }
 }
 
 impl crate::Document {
-    /// Assembly `asm`'s exploded views or named positions changed order: its drawing views keep showing the same one
-    /// (one that was removed shows none).
-    pub fn remap_assembly_views(&mut self, asm: TabId, list: AssemblyViewList, change: ListChange) {
-        self.move_assembly_views(asm, list, |k| change.map(k));
-    }
-
-    /// As [`Self::remap_assembly_views`], `to`: where the entry at a place is now.
-    pub fn move_assembly_views(&mut self, asm: TabId, list: AssemblyViewList, to: impl Fn(usize) -> Option<usize>) {
+    /// Every exploded view and named position of assembly `asm` that a drawing of this document's own state refers to.
+    pub fn each_drawn_view(&mut self, asm: TabId, mut f: impl FnMut(AssemblyViewList, &mut ListedView)) {
         for t in &mut self.tabs {
             let crate::document::TabContent::Drawing(d) = &mut t.content else { continue };
-            for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
-                if !matches!(&v.kind, ViewKind::Base { source, .. } if *source == asm) {
-                    continue;
-                }
-                let slot = match list {
-                    AssemblyViewList::ExplodedViews => &mut v.explode,
-                    AssemblyViewList::NamedPositions => &mut v.named_position,
+            for s in &mut d.sheets {
+                let of_asm = |v: &DrawingView| {
+                    let root = std::iter::successors(Some(v.id), |v| s.parent_of(*v)).take(64).last().and_then(|v| s.view(v));
+                    root.is_some_and(|v| v.pinned.is_none() && matches!(v.kind, ViewKind::Base { source, .. } if source == asm))
                 };
-                *slot = slot.and_then(&to);
+                let ids: Vec<ViewId> = s.views.iter().filter(|v| of_asm(v)).map(|v| v.id).collect();
+                for v in s.views.iter_mut().filter(|v| ids.contains(&v.id)) {
+                    v.explode.iter_mut().for_each(|v| f(AssemblyViewList::ExplodedViews, v));
+                    v.named_position.iter_mut().for_each(|v| f(AssemblyViewList::NamedPositions, v));
+                    match &mut v.own_position {
+                        Some(AsmPosition::Explode(v)) => f(AssemblyViewList::ExplodedViews, v),
+                        Some(AsmPosition::Position(v)) => f(AssemblyViewList::NamedPositions, v),
+                        _ => {}
+                    }
+                }
+            }
+            for a in d.added_sources.iter_mut().filter(|a| a.tab == asm) {
+                a.explode.iter_mut().for_each(|v| f(AssemblyViewList::ExplodedViews, v));
+                a.position.iter_mut().for_each(|v| f(AssemblyViewList::NamedPositions, v));
             }
         }
+    }
+
+    /// Before assembly `asm`'s exploded views or named positions change: drawings that know them by place know them by key.
+    pub fn key_drawn_views(&mut self, asm: TabId) {
+        let Some(crate::document::TabContent::Assembly(a)) = self.tab(asm).map(|t| &t.content) else { return };
+        let exploded: Vec<String> = a.exploded_views.iter().map(|v| v.key().to_string()).collect();
+        let positions: Vec<String> = a.named_positions.iter().map(|p| p.key().to_string()).collect();
+        self.each_drawn_view(asm, |list, v| {
+            let keys = if list == AssemblyViewList::ExplodedViews { &exploded } else { &positions };
+            if let ListedView::At(i) = v
+                && let Some(key) = keys.get(*i)
+            {
+                *v = ListedView::Key(key.clone());
+            }
+        });
     }
 }
 
@@ -503,10 +540,9 @@ pub struct DrawingView {
     pub crop: Option<Crop>,
     #[serde(default)]
     pub breaks: Vec<ViewBreak>,
-    /// Exploded view (index into the assembly's exploded views) shown by a
-    /// base view of an Assembly.
+    /// Exploded view shown by a base view of an Assembly.
     #[serde(default)]
-    pub explode: Option<usize>,
+    pub explode: Option<ListedView>,
     /// Section views: partial section, the material is removed only along
     /// the cutting line (its ends are not extended past the model).
     #[serde(default)]
@@ -692,7 +728,7 @@ pub struct DrawingView {
     /// Assembly views › Explode/Position › a named position (index into the
     /// assembly's named positions; exclusive with `explode`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub named_position: Option<usize>,
+    pub named_position: Option<ListedView>,
     /// Assembly views › Display state (by name; None: Show all).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_state: Option<String>,
@@ -747,14 +783,13 @@ pub struct DatumOn {
 }
 
 /// An assembly view's Explode/Position choice.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AsmPosition {
     /// The assembly as solved ("Default").
     Default,
-    /// An exploded view (index into the assembly's exploded views).
-    Explode(usize),
-    /// A named position (index into the assembly's named positions).
-    Position(usize),
+    Explode(ListedView),
+    /// A named position.
+    Position(ListedView),
 }
 
 /// An assembly view's Display state choice.
@@ -794,9 +829,9 @@ impl DrawingView {
 
     /// The base view's Explode/Position.
     pub fn asm_position(&self) -> AsmPosition {
-        match (self.explode, self.named_position) {
-            (Some(e), _) => AsmPosition::Explode(e),
-            (None, Some(p)) => AsmPosition::Position(p),
+        match (&self.explode, &self.named_position) {
+            (Some(e), _) => AsmPosition::Explode(e.clone()),
+            (None, Some(p)) => AsmPosition::Position(p.clone()),
             _ => AsmPosition::Default,
         }
     }
@@ -3401,9 +3436,9 @@ pub struct AddedSource {
     #[serde(default, skip_serializing_if = "ConfigValues::is_empty")]
     pub config: ConfigValues,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub explode: Option<usize>,
+    pub explode: Option<ListedView>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub position: Option<usize>,
+    pub position: Option<ListedView>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display: Option<String>,
     pub at: String,

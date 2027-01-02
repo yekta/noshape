@@ -15,7 +15,7 @@ use noshape_model::drawing::occurrences::{self, NumberedView};
 use noshape_model::drawing::templates::DrawingTemplate;
 use noshape_model::drawing::views::{self, SourceKey, Sources, ViewCache, ViewGeometry};
 use noshape_model::drawing::tb_lang::TitleLanguage;
-use noshape_model::drawing::{AsmPosition, DimUnits, Drawing, Projection, SheetFormat, SheetSize, Simplification, TitleBlockStyle, ViewId, ZoneStart};
+use noshape_model::drawing::{AsmPosition, DimUnits, Drawing, ListedView, Projection, SheetFormat, SheetSize, Simplification, TitleBlockStyle, ViewId, ZoneStart};
 use noshape_model::reference::BodyId;
 use noshape_model::regen::Regenerator;
 use noshape_scene::drawing_tools::{Sel, SheetPick, Tool};
@@ -676,17 +676,17 @@ pub fn parse_simplification(kind: Simplification, text: &str, mm: bool) -> Optio
 /// exploded views, then the named positions.
 pub fn asm_positions(asm: &noshape_model::assembly::Assembly) -> Vec<(String, AsmPosition)> {
     let mut out = vec![("Default".to_string(), AsmPosition::Default)];
-    out.extend(asm.exploded_views.iter().enumerate().map(|(i, e)| (e.name.clone(), AsmPosition::Explode(i))));
-    out.extend(asm.named_positions.iter().enumerate().map(|(i, n)| (n.name.clone(), AsmPosition::Position(i))));
+    out.extend(asm.exploded_views.iter().map(|e| (e.name.clone(), AsmPosition::Explode(ListedView::Key(e.key().to_string())))));
+    out.extend(asm.named_positions.iter().map(|n| (n.name.clone(), AsmPosition::Position(ListedView::Key(n.key().to_string())))));
     out
 }
 
 /// The name shown for an Explode/Position choice.
-pub fn asm_position_name(asm: &noshape_model::assembly::Assembly, p: AsmPosition) -> String {
+pub fn asm_position_name(asm: &noshape_model::assembly::Assembly, p: &AsmPosition) -> String {
     match p {
         AsmPosition::Default => "Default".into(),
-        AsmPosition::Explode(i) => asm.exploded_views.get(i).map(|e| e.name.clone()).unwrap_or_default(),
-        AsmPosition::Position(i) => asm.named_positions.get(i).map(|n| n.name.clone()).unwrap_or_default(),
+        AsmPosition::Explode(v) => asm.exploded_view_at(v).map(|i| asm.exploded_views[i].name.clone()).unwrap_or_default(),
+        AsmPosition::Position(p) => asm.named_position_at(p).map(|i| asm.named_positions[i].name.clone()).unwrap_or_default(),
     }
 }
 
@@ -789,7 +789,7 @@ impl ViewPropValues {
             rotation_deg: None,
             tangent: noshape_scene::drawing_tools::view_edit::TangentMode::of(v),
             best_quality: v.best_quality,
-            asm_position: if base { Some(v.asm_position()) } else { v.own_position },
+            asm_position: if base { Some(v.asm_position()) } else { v.own_position.clone() },
             display: if base { Some(v.display_state.clone().map_or(DisplayChoice::ShowAll, DisplayChoice::State)) } else { v.own_display.clone() },
             unaligned: v.unaligned,
             sync_breaks: v.syncs_breaks(),
@@ -845,13 +845,13 @@ pub fn apply_view_props(doc: &Document, d: &mut Drawing, sheet: usize, id: ViewI
     p.tangent.apply(v);
     v.best_quality = p.best_quality;
     if matches!(v.kind, ViewKind::Base { .. }) {
-        v.set_asm_position(p.asm_position.unwrap_or(AsmPosition::Default));
+        v.set_asm_position(p.asm_position.clone().unwrap_or(AsmPosition::Default));
         v.display_state = match &p.display {
             Some(DisplayChoice::State(n)) => Some(n.clone()),
             _ => None,
         };
     } else if !matches!(v.kind, ViewKind::Section { .. } | ViewKind::AlignedSection { .. } | ViewKind::Detail { .. }) {
-        v.own_position = p.asm_position;
+        v.own_position.clone_from(&p.asm_position);
         v.own_display = p.display.clone();
     }
     v.unaligned = p.unaligned;
@@ -909,8 +909,8 @@ pub fn apply_view_props(doc: &Document, d: &mut Drawing, sheet: usize, id: ViewI
     }
     let rebased = rebased_view.is_some();
     if let Some((key, part, n, scale)) = rebased_view {
-        v.kind = ViewKind::Base { source: key.tab, config: key.config, orientation: n, part };
-        v.explode = key.explode;
+        v.kind = ViewKind::Base { source: key.tab, config: key.config.clone(), orientation: n, part };
+        key.shown_by(v);
         v.custom_frame = None;
         v.scale = v.scale.or(Some(scale));
     }

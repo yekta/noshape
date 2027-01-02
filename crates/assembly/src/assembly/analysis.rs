@@ -246,7 +246,7 @@ pub fn auto_exploded_view(result: &AssemblyResult, name: &str, factor: f64) -> E
             steps.push(ExplodeStep::translate(vec![tops[i].0], t.into()));
         }
     }
-    ExplodedView { name: name.into(), steps, start: result.solved.placements.clone() }
+    ExplodedView { name: name.into(), key: None, steps, start: result.solved.placements.clone() }
 }
 
 // ------------------------------------------------------------ matched patterns

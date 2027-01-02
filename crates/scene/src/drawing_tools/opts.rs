@@ -143,7 +143,7 @@ impl SheetPick<'_> {
                 v.sketch_appearances = o.insert.sketch_appearances;
                 v.model_annotations = o.insert.model_annotations;
                 // Assemblies: Explode/Position and Display state.
-                v.set_asm_position(o.insert.asm_position);
+                v.set_asm_position(o.insert.asm_position.clone());
                 v.display_state = o.insert.display_state.clone();
                 // All views of a part use the same version: a pinned
                 // reference pins the new view too.

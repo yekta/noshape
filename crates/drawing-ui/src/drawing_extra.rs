@@ -2092,11 +2092,12 @@ impl DrawingEditor {
                     // positions, Display state ▸ Show all | states; the current
                     // one greyed. A child view gets its own choice.
                     let key = noshape_model::drawing::views::view_source(sheet, id).map(|k| k.0);
-                    let cur = match key.as_ref().map(|k| (k.explode, k.position)) {
+                    let cur = match key.clone().map(|k| (k.explode, k.position)) {
                         Some((Some(e), _)) => AsmPosition::Explode(e),
                         Some((None, Some(p))) => AsmPosition::Position(p),
                         _ => AsmPosition::Default,
                     };
+                    let cur = asm.keyed_position(cur);
                     let target = id;
                     let is_root = rid == target;
                     let mut ex = Vec::new();
@@ -2111,11 +2112,13 @@ impl DrawingEditor {
                             ex.push(MenuEntry::Separator);
                             last_group = group;
                         }
+                        let current = p == cur;
                         ex.push(
                             MenuEntry::item(name, move |t, _, cx| {
+                                let p = p.clone();
                                 t.edit_view("Explode/Position", target, cx, |v| if is_root { v.set_asm_position(p) } else { v.own_position = Some(p) })
                             })
-                            .disabled(p == cur),
+                            .disabled(current),
                         );
                     }
                     out.push(MenuEntry::Submenu("Exploded view".into(), ex));

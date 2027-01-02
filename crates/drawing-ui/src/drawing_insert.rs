@@ -453,11 +453,11 @@ impl DrawingEditor {
         // Assemblies: Explode/Position and Display state (live drawing/1106).
         let asm_rows: Vec<AnyElement> = match self.doc.read(cx).session.doc.tab(source).map(|t| &t.content) {
             Some(TabContent::Assembly(asm)) => {
-                let cur = self.insert.asm_position;
+                let cur = asm.keyed_position(self.insert.asm_position.clone());
                 let mut pos_items: Vec<(String, bool, Act)> = Vec::new();
                 for (name, p) in asm_positions(asm) {
                     pos_items.push((name, p == cur, std::rc::Rc::new(move |t: &mut DrawingEditor, cx: &mut Context<DrawingEditor>| {
-                        t.insert.asm_position = p;
+                        t.insert.asm_position = p.clone();
                         t.update_preview(cx);
                         cx.notify();
                     }) as Act));
@@ -476,7 +476,7 @@ impl DrawingEditor {
                         cx.notify();
                     }) as Act));
                 }
-                let pos_label = asm_position_name(asm, cur);
+                let pos_label = asm_position_name(asm, &cur);
                 vec![
                     row("Explode/Position", select("div-explode", pos_label, pos_items, 1)).into_any_element(),
                     row("Display state", select("div-display", cur_d.unwrap_or_else(|| "Show all".into()), ds_items, 1)).into_any_element(),

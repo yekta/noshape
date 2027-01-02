@@ -2114,7 +2114,7 @@ fn snap_explode_progress_replace_and_config() {
     assert!((origin_of(&res, 2) - DVec3::new(0.0, 0.0, 0.01)).length() < 1e-9, "already in place");
 
     // Exploded view played halfway through its second step.
-    let view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.04]), ExplodeStep::rotate(vec![InstanceId(2)], [0.0, 0.0, 1.0], std::f64::consts::PI, [0.0, 0.0, 0.0])], ..Default::default() };
+    let view = ExplodedView { name: "Explode 1".into(), key: None, steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.04]), ExplodeStep::rotate(vec![InstanceId(2)], [0.0, 0.0, 1.0], std::f64::consts::PI, [0.0, 0.0, 0.0])], ..Default::default() };
     let mut r2 = res.clone();
     r2.apply_placements_progress(res.solved.clone(), Some((&view, 1.5)));
     let o = r2.occurrences[1].transform.transform_point3(DVec3::ZERO);
@@ -2182,7 +2182,7 @@ fn explode_lines_and_step_reorder() {
         ..Default::default()
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
-    let mut view = ExplodedView { name: "Explode 1".into(), steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.05]), ExplodeStep::translate(vec![InstanceId(2)], [0.03, 0.0, 0.0])], ..Default::default() };
+    let mut view = ExplodedView { name: "Explode 1".into(), key: None, steps: vec![ExplodeStep::translate(vec![InstanceId(2)], [0.0, 0.0, 0.05]), ExplodeStep::translate(vec![InstanceId(2)], [0.03, 0.0, 0.0])], ..Default::default() };
     // One line per step and instance, from the start to the exploded position.
     let lines = eval::explode_trails(&res, &view, f64::INFINITY);
     assert_eq!(lines.len(), 2);

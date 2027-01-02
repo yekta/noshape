@@ -674,11 +674,26 @@ impl NamedPosition {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ExplodedView {
     pub name: String,
+    /// What a drawing's view of it holds once it no longer is its name: it stays through renames.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     pub steps: Vec<ExplodeStep>,
     /// Where the instances stood when the view was made, or at its last Reset starting position (live
     /// hm1226-explode-reset); one that isn't here starts from its place in the assembly.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub start: Vec<(InstanceId, Placement)>,
+}
+
+impl ExplodedView {
+    pub fn key(&self) -> &str {
+        self.key.as_deref().unwrap_or(&self.name)
+    }
+
+    pub fn rename(&mut self, name: String) {
+        let key = self.key().to_string();
+        self.key = (key != name).then_some(key);
+        self.name = name;
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -1360,6 +1375,11 @@ pub struct DisplayState {
     pub hidden_occurrences: Vec<Vec<InstanceId>>,
 }
 
+/// The key of a new item called `name`, where another may hold that name as its key (None: its name).
+fn free_key(name: &str, taken: impl Fn(&str) -> bool) -> Option<String> {
+    taken(name).then(|| (2..).map(|k| format!("{name} #{k}")).find(|key| !taken(key)).unwrap_or_default())
+}
+
 impl Assembly {
     pub fn instance(&self, id: InstanceId) -> Option<&Instance> {
         self.instances.iter().find(|i| i.id == id)
@@ -1370,13 +1390,14 @@ impl Assembly {
 
     /// Adds a new position at row `at`, with a key no other one has (a renamed one may hold its name).
     pub fn insert_named_position(&mut self, at: usize, mut np: NamedPosition) {
-        np.key = None;
-        let mut k = 2;
-        while self.named_position(np.key()).is_some() {
-            np.key = Some(format!("{} #{k}", np.name));
-            k += 1;
-        }
+        np.key = free_key(&np.name, |key| self.named_position(key).is_some());
         self.named_positions.insert(at.min(self.named_positions.len()), np);
+    }
+
+    /// [`Self::insert_named_position`] for an exploded view.
+    pub fn insert_exploded_view(&mut self, at: usize, mut view: ExplodedView) {
+        view.key = free_key(&view.name, |key| self.exploded_views.iter().any(|v| v.key() == key));
+        self.exploded_views.insert(at.min(self.exploded_views.len()), view);
     }
 
     pub fn instance_mut(&mut self, id: InstanceId) -> Option<&mut Instance> {

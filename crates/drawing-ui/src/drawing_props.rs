@@ -645,7 +645,7 @@ impl DrawingEditor {
             model_annotations: v.model_annotations,
             tangent: TangentMode::of(&v),
             best_quality: v.best_quality,
-            asm_position: if matches!(v.kind, ViewKind::Base { .. }) { Some(v.asm_position()) } else { v.own_position },
+            asm_position: if matches!(v.kind, ViewKind::Base { .. }) { Some(v.asm_position()) } else { v.own_position.clone() },
             display: if matches!(v.kind, ViewKind::Base { .. }) { Some(v.display_state.clone().map_or(DisplayChoice::ShowAll, DisplayChoice::State)) } else { v.own_display.clone() },
             sheet: self.sheet,
             name: input(name, window, cx),
@@ -821,7 +821,7 @@ impl DrawingEditor {
             rotation_deg: rotation,
             tangent: p.tangent,
             best_quality: p.best_quality,
-            asm_position: p.asm_position,
+            asm_position: p.asm_position.clone(),
             display: p.display.clone(),
             unaligned: p.unaligned,
             cut_from_section: p.parent_cut,
@@ -1072,17 +1072,19 @@ impl DrawingEditor {
         {
             let is_base = matches!(v.kind, ViewKind::Base { .. });
             let follows = matches!(v.kind, ViewKind::Section { .. } | ViewKind::AlignedSection { .. } | ViewKind::Detail { .. });
-            let cur_p = props.asm_position;
+            let cur_p = props.asm_position.clone().map(|p| asm.keyed_position(p));
             let mut pos_items: Vec<(String, bool, PropsAct)> = Vec::new();
             for (name, p) in crate::drawing_insert::asm_positions(asm) {
-                let f: PropsAct = std::rc::Rc::new(move |pr| pr.asm_position = Some(p));
-                pos_items.push((name, cur_p == Some(p), f));
-                if !is_base && p == AsmPosition::Default {
+                let default = p == AsmPosition::Default;
+                let current = cur_p.as_ref() == Some(&p);
+                let f: PropsAct = std::rc::Rc::new(move |pr| pr.asm_position = Some(p.clone()));
+                pos_items.push((name, current, f));
+                if !is_base && default {
                     let f: PropsAct = std::rc::Rc::new(|pr| pr.asm_position = None);
                     pos_items.push(("Follow parent".into(), cur_p.is_none(), f));
                 }
             }
-            let pos_label = match cur_p {
+            let pos_label = match &cur_p {
                 Some(p) => crate::drawing_insert::asm_position_name(asm, p),
                 None => "Follow parent".into(),
             };

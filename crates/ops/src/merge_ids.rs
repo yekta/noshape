@@ -6,7 +6,7 @@ use crate::part_numbers::Reading;
 use crate::session::Session;
 use anyhow::Result;
 use noshape_model::assembly::ids::{Branch, NewIds, Side, any_told, names_apart, told_apart, told_since};
-use noshape_model::drawing::{AssemblyViewList, occurrences};
+use noshape_model::drawing::occurrences;
 use noshape_model::drawing::part_refs::occurrence_id;
 use noshape_model::drawing::views;
 use noshape_model::in_context::{MovedParts, Places, number_alike};
@@ -37,8 +37,10 @@ pub fn edits(s: &Session, from: MicroversionId) -> Result<[Edits; 3]> {
     });
     move_references(&docs, [&mut base.tabs, &mut ours.tabs, &mut theirs.tabs])?;
     let names = states.iter().map(|m| Ok(s.store.branch(s.store.microversion(*m)?.branch)?.name)).collect::<Result<Vec<_>>>()?;
+    for doc in [&mut base, &mut ours, &mut theirs] {
+        doc.tabs.iter().map(|t| t.id).collect::<Vec<_>>().into_iter().for_each(|t| doc.key_drawn_views(t));
+    }
     names_apart(&mut base, &mut ours, &mut theirs, [&names[0], &names[1], &names[2]]);
-    keep_shown_views([&mut base, &mut ours, &mut theirs])?;
     let mut out: [Edits; 3] = Default::default();
     for ((old, new), out) in stored.iter().zip([base, ours, theirs]).zip(&mut out) {
         for (old, new) in old.tabs.iter().zip(&new.tabs) {
@@ -49,35 +51,6 @@ pub fn edits(s: &Session, from: MicroversionId) -> Result<[Edits; 3]> {
         }
     }
     Ok(out)
-}
-
-/// Drawing views name an exploded view or a named position by its place in the assembly's list: on each side by the place
-/// it has in the merged one.
-fn keep_shown_views(mut docs: [&mut Document; 3]) -> Result<()> {
-    let names = |t: &Tab, list: AssemblyViewList| match (&t.content, list) {
-        (TabContent::Assembly(a), AssemblyViewList::ExplodedViews) => a.exploded_views.iter().map(|v| v.name.clone()).collect(),
-        (TabContent::Assembly(a), AssemblyViewList::NamedPositions) => a.named_positions.iter().map(|p| p.key.as_ref().unwrap_or(&p.name).clone()).collect(),
-        _ => Vec::new(),
-    };
-    for id in docs[1].tabs.iter().map(|t| t.id).collect::<Vec<_>>() {
-        let sides: Vec<Tab> = docs.iter().filter_map(|d| d.tab(id).cloned()).collect();
-        let [b, o, t] = &sides[..] else { continue };
-        let lists = [AssemblyViewList::ExplodedViews, AssemblyViewList::NamedPositions];
-        if lists.iter().all(|l| names(b, *l) == names(o, *l) && names(o, *l) == names(t, *l)) {
-            continue;
-        }
-        let [b, o, t] = [b, o, t].map(serde_json::to_vec);
-        let (merged, _) = noshape_model::merge::merge_from_source(Some(&b?), Some(&o?), Some(&t?));
-        let Some(merged) = merged.map(|m| noshape_model::deep_names::read_json::<Tab>(&m)).transpose()? else { continue };
-        for list in lists {
-            let to = names(&merged, list);
-            for (doc, side) in docs.iter_mut().zip(&sides) {
-                let was = names(side, list);
-                doc.move_assembly_views(id, list, |k| to.iter().position(|n| was.get(k) == Some(n)));
-            }
-        }
-    }
-    Ok(())
 }
 
 /// A Part Studio's contexts that are there on all sides number their parts alike, and its references follow their parts.

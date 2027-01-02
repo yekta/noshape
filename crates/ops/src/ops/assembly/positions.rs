@@ -10,7 +10,6 @@ use glam::DVec3;
 use noshape_model::assembly::eval::{AssemblyResult, SolveOptions};
 use noshape_model::assembly::{Assembly, ExplodeStep, ExplodedView, InstanceId, InstanceSource, MateConnectorRef, MateId, NamedPosition};
 use noshape_model::document::{TabContent, TabId};
-use noshape_model::drawing::{AssemblyViewList, ListChange};
 use noshape_units::{Dim, EmptyScope, UnitPrefs};
 use serde_json::{Value, json};
 
@@ -174,16 +173,16 @@ pub(super) fn quantity(v: &Value, dim: Dim, units: &UnitPrefs, field: &str) -> R
 /// Commit with `solved` in place of the current solution (the app's
 /// apply_solved followed by an edit).
 /// An edit that changes the order of the exploded views or named positions: one undo step that also keeps the
-/// document's drawing views of this assembly on the same one (they refer to them by position).
-fn commit_view_list(od: &mut OpenDoc, tab: TabId, desc: &str, result: &AssemblyResult, list: AssemblyViewList, change: ListChange, f: impl FnOnce(&mut Assembly)) -> Result<(), OpError> {
+/// document's drawing views of this assembly on the same one (older ones know it by its place).
+fn commit_view_list(od: &mut OpenDoc, tab: TabId, desc: &str, result: &AssemblyResult, f: impl FnOnce(&mut Assembly)) -> Result<(), OpError> {
     // Labelled as the tab's own edits ("Assembly 1 :: Move down").
     let label = format!("{} :: {desc}", od.doc().tab(tab).map(|t| t.name.as_str()).unwrap_or_default());
     od.session.edit_document(&label, |d| {
+        d.key_drawn_views(tab);
         if let Some(TabContent::Assembly(a)) = d.tab_mut(tab).map(|t| &mut t.content) {
             sa::fold_solved(a, result);
             f(a);
         }
-        d.remap_assembly_views(tab, list, change);
     })?;
     Ok(())
 }
@@ -307,11 +306,11 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let i = pos()?;
             let mut np = asm.named_positions[i].clone();
             np.name = sa::duplicate_position_name(&asm, &np.name);
-            commit_view_list(od, tab, &format!("Duplicate named position : {}", np.name), &result, AssemblyViewList::NamedPositions, ListChange::Inserted(i + 1), |a| a.insert_named_position(i + 1, np))?;
+            commit_view_list(od, tab, &format!("Duplicate named position : {}", np.name), &result, |a| a.insert_named_position(i + 1, np))?;
         }
         "delete" => {
             let i = pos()?;
-            commit_view_list(od, tab, &format!("Delete named position : {}", name_of(i)), &result, AssemblyViewList::NamedPositions, ListChange::Removed(i), |a| {
+            commit_view_list(od, tab, &format!("Delete named position : {}", name_of(i)), &result, |a| {
                 if i < a.named_positions.len() {
                     a.named_positions.remove(i);
                 }
@@ -333,7 +332,7 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if j >= asm.named_positions.len() {
                 return Err(OpError::param("position", if down { "already the last" } else { "already the first" }));
             }
-            commit_view_list(od, tab, if down { "Move down" } else { "Move up" }, &result, AssemblyViewList::NamedPositions, ListChange::Swapped(i, j), |a| a.named_positions.swap(i, j))?;
+            commit_view_list(od, tab, if down { "Move down" } else { "Move up" }, &result, |a| a.named_positions.swap(i, j))?;
         }
         "set_value" => {
             let i = pos()?;
@@ -435,11 +434,11 @@ fn exploded_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     match a.str("action")? {
         "add" => {
             let n = sa::next_exploded_view_name(&asm);
-            let view = ExplodedView { name: n.clone(), steps: vec![], start: result.solved.placements.clone() };
-            commit(od, tab, &format!("Insert : {n}"), &result, |a| a.exploded_views.push(view))?;
+            let view = ExplodedView { name: n.clone(), key: None, steps: vec![], start: result.solved.placements.clone() };
+            commit(od, tab, &format!("Insert : {n}"), &result, |a| a.insert_exploded_view(usize::MAX, view))?;
             if let Some(name) = name {
                 let i = asm.exploded_views.len();
-                commit(od, tab, &format!("Rename : {name}"), &result, |a| a.exploded_views[i].name = name.clone())?;
+                commit(od, tab, &format!("Rename : {name}"), &result, |a| a.exploded_views[i].rename(name.clone()))?;
             }
         }
         "rename" => {
@@ -448,7 +447,7 @@ fn exploded_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let step = step_row(&asm, v, a)?;
             commit(od, tab, &format!("Rename : {name}"), &result, |a| match step {
                 Some(k) => a.exploded_views[v].steps[k].name = Some(name.clone()),
-                None => a.exploded_views[v].name = name.clone(),
+                None => a.exploded_views[v].rename(name.clone()),
             })?;
         }
         "duplicate" => {
@@ -456,7 +455,7 @@ fn exploded_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let mut copy = asm.exploded_views[v].clone();
             copy.name = sa::duplicate_exploded_view_name(&asm, &copy.name);
             let desc = format!("Duplicate : {}", copy.name);
-            commit_view_list(od, tab, &desc, &result, AssemblyViewList::ExplodedViews, ListChange::Inserted(v + 1), |a| a.exploded_views.insert(v + 1, copy))?;
+            commit_view_list(od, tab, &desc, &result, |a| a.insert_exploded_view(v + 1, copy))?;
         }
         "delete" => {
             let v = view_row(&asm, a.opt_str("view")?.ok_or_else(|| OpError::param("view", "required"))?)?;
@@ -464,7 +463,7 @@ fn exploded_view(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 Some(k) => commit(od, tab, "Delete : Explode step", &result, |a| {
                     a.exploded_views[v].steps.remove(k);
                 })?,
-                None => commit_view_list(od, tab, &format!("Delete : {}", asm.exploded_views[v].name), &result, AssemblyViewList::ExplodedViews, ListChange::Removed(v), |a| {
+                None => commit_view_list(od, tab, &format!("Delete : {}", asm.exploded_views[v].name), &result, |a| {
                     a.exploded_views.remove(v);
                 })?,
             }

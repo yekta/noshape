@@ -505,7 +505,7 @@ fn props_json(od: &OpenDoc, t: &Target, id: ViewId, p: &dr::ViewPropValues) -> V
         j["named_view"] = json!(p.named);
     }
     if let Some(asm) = &asm {
-        j["explode_position"] = json!(p.asm_position.map(|x| dr::asm_position_name(asm, x)));
+        j["explode_position"] = json!(p.asm_position.as_ref().map(|x| dr::asm_position_name(asm, x)));
         j["display_state"] = json!(match &p.display {
             Some(DisplayChoice::State(n)) => Some(n.clone()),
             Some(DisplayChoice::ShowAll) => Some("Show all".to_string()),
@@ -602,7 +602,7 @@ fn view_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                     _ => {
                         let n = string(k, x)?;
                         let choices = dr::asm_positions(asm);
-                        Some(choices.iter().find(|c| c.0 == n).map(|c| c.1).ok_or_else(|| err(k, &format!("one of {}{}", choices.iter().map(|c| c.0.as_str()).collect::<Vec<_>>().join(", "), if base { "" } else { ", or null (Follow parent)" })))?)
+                        Some(choices.iter().find(|c| c.0 == n).map(|c| c.1.clone()).ok_or_else(|| err(k, &format!("one of {}{}", choices.iter().map(|c| c.0.as_str()).collect::<Vec<_>>().join(", "), if base { "" } else { ", or null (Follow parent)" })))?)
                     }
                 }
             }

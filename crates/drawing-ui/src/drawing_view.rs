@@ -1400,7 +1400,7 @@ impl DrawingEditor {
         if let Tool::InsertView { source, .. } = &self.tool {
             let k = SourceKey { version: self.insert.pinned.as_ref().map(|p| p.id.clone()), config: self.insert.config.clone(), ..SourceKey::studio(*source) };
             // The preview of an assembly uses the panel's Explode/Position and Display state.
-            let (explode, position) = match self.insert.asm_position {
+            let (explode, position) = match self.insert.asm_position.clone() {
                 AsmPosition::Explode(e) => (Some(e), None),
                 AsmPosition::Position(p) => (None, Some(p)),
                 AsmPosition::Default => (None, None),
@@ -1508,12 +1508,14 @@ impl DrawingEditor {
                                 this.show_message(views::PART_NOT_RESOLVED, crate::os_ui::BubbleKind::Info, None, cx);
                             }
                         }
-                        // A display state or exploded view deleted from the
+                        // A display state, exploded view or named position deleted from the
                         // assembly: its views go blank, with Onshape's blue
                         // info notice (live drawing/1112, request 1638).
                         None => {
                             let why = if key.explode.is_some() {
                                 Some("Failed to resolve exploded view.")
+                            } else if key.position.is_some() {
+                                Some("Failed to resolve named position.")
                             } else if key.display.is_some() {
                                 Some("Failed to resolve display state.")
                             } else {

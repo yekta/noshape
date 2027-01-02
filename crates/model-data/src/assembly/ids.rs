@@ -4,7 +4,7 @@
 use super::config::ConfigTarget;
 use super::{Assembly, InstanceId, InstanceSource, MateConnectorRef, MateId, PatternInstance, PatternKind, SubassemblyLock};
 use crate::document::{Document, TabContent, TabId};
-use crate::drawing::ViewKind;
+use crate::drawing::{AssemblyViewList, ListedView, ViewKind};
 use crate::partstudio::PartStudio;
 use std::collections::{HashMap, HashSet};
 
@@ -371,12 +371,12 @@ enum Named {
 
 /// Each with a hash of what it is.
 fn named(t: &TabContent, kind: Named) -> Vec<(String, u64)> {
-    fn all<T: serde::Serialize>(list: &[T], name: impl Fn(&T) -> &String) -> Vec<(String, u64)> {
-        list.iter().map(|x| (name(x).clone(), crate::stable_hash::stable_hash(&serde_json::to_string(x).unwrap_or_default()))).collect()
+    fn all<T: serde::Serialize>(list: &[T], name: impl Fn(&T) -> &str) -> Vec<(String, u64)> {
+        list.iter().map(|x| (name(x).to_string(), crate::stable_hash::stable_hash(&serde_json::to_string(x).unwrap_or_default()))).collect()
     }
     match (t, kind) {
-        (TabContent::Assembly(a), Named::Position) => all(&a.named_positions, |p| p.key.as_ref().unwrap_or(&p.name)),
-        (TabContent::Assembly(a), Named::Exploded) => all(&a.exploded_views, |v| &v.name),
+        (TabContent::Assembly(a), Named::Position) => all(&a.named_positions, |p| p.key()),
+        (TabContent::Assembly(a), Named::Exploded) => all(&a.exploded_views, |v| v.key()),
         (TabContent::Assembly(a), Named::Display) => all(&a.display_states, |d| &d.name),
         (TabContent::Assembly(a), Named::View) => all(&a.named_views, |v| &v.name),
         (TabContent::PartStudio(ps), Named::View) => all(&ps.named_views, |v| &v.name),
@@ -419,17 +419,33 @@ fn rename_named(doc: &mut Document, tab: TabId, kind: Named, new: &HashMap<Strin
     match (doc.tab_mut(tab).map(|t| &mut t.content), kind) {
         (Some(TabContent::Assembly(a)), Named::Position) => {
             for p in &mut a.named_positions {
-                if let Some(new) = new.get(p.key.as_ref().unwrap_or(&p.name)) {
+                if let Some(new) = new.get(p.key()) {
                     (p.name, p.key) = (new.clone(), None);
                 }
             }
         }
-        (Some(TabContent::Assembly(a)), Named::Exploded) => a.exploded_views.iter_mut().for_each(|v| to(&mut v.name)),
+        (Some(TabContent::Assembly(a)), Named::Exploded) => {
+            for v in &mut a.exploded_views {
+                if let Some(new) = new.get(v.key()) {
+                    (v.name, v.key) = (new.clone(), None);
+                }
+            }
+        }
         (Some(TabContent::Assembly(a)), Named::Display) => a.display_states.iter_mut().for_each(|d| to(&mut d.name)),
         (Some(TabContent::Assembly(a)), Named::View) => a.named_views.iter_mut().for_each(|v| to(&mut v.name)),
         (Some(TabContent::PartStudio(ps)), Named::View) => ps.named_views.iter_mut().for_each(|v| to(&mut v.name)),
         _ => return,
     }
+    let list = match kind {
+        Named::Position => Some(AssemblyViewList::NamedPositions),
+        Named::Exploded => Some(AssemblyViewList::ExplodedViews),
+        Named::Display | Named::View => None,
+    };
+    doc.each_drawn_view(tab, |of, v| {
+        if let ListedView::Key(key) = v && Some(of) == list {
+            to(key);
+        }
+    });
     for t in &mut doc.tabs {
         match (&mut t.content, kind) {
             (TabContent::Assembly(a), Named::Position) => {

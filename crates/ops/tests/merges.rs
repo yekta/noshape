@@ -191,7 +191,7 @@ fn a_drawing_view_keeps_its_exploded_view_and_its_position() {
     for shown in ["Explode A", "Position A", "Explode B", "Position B"] {
         let Some(TabContent::Drawing(d)) = doc.tabs.iter().find(|t| t.name == shown).map(|t| &t.content) else { panic!("no drawing {shown}") };
         let v = &d.sheets[0].views[0];
-        let names = (v.explode.map(|k| &asm.exploded_views[k].name), v.named_position.map(|k| &asm.named_positions[k].name));
+        let names = (v.explode.as_ref().map(|k| &asm.exploded_views[asm.exploded_view_at(k).unwrap()].name), v.named_position.as_ref().map(|k| &asm.named_positions[asm.named_position_at(k).unwrap()].name));
         assert_eq!(names.0.or(names.1).map(String::as_str), Some(shown));
     }
 }

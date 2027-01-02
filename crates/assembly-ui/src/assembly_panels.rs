@@ -3273,7 +3273,7 @@ impl AssemblyView {
             RenameTarget::Explode(i) => {
                 self.edit(&format!("Rename : {name}"), cx, |a| {
                     if let Some(v) = a.exploded_views.get_mut(i) {
-                        v.name = name;
+                        v.rename(name);
                     }
                 });
             }

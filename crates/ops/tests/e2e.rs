@@ -14812,8 +14812,9 @@ fn two_parts_of_a_flexible_subassembly_mate_in_its_parent() {
     assert_eq!((&whole["tabs"][0]["name"], &whole["tabs"][0]["failed"]), (&json!("Assembly 1"), &failed), "{whole}");
 }
 
-/// A drawing view showing an exploded view keeps showing it when an earlier one is deleted, and a named position
-/// when the list is reordered (the view refers to them by position: they're re-pointed in the same undo step).
+/// A drawing's views of an exploded view and of a named position, a projected view with one of its own among them, keep
+/// to them whatever happens to the lists: renamed, moved, others deleted, on an out-of-date drawing and in one from
+/// before they had keys. One whose exploded view is deleted is empty once updated (live request 1638).
 #[test]
 fn a_drawing_view_keeps_its_exploded_view_and_named_position() {
     let mut ctx = Ctx::new();
@@ -14823,26 +14824,69 @@ fn a_drawing_view_keeps_its_exploded_view_and_named_position() {
     let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
     let regions: Vec<Value> = d["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
     call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": regions, "depth": "10 mm" } }));
-    call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    // In Explode k and in Named position k the second Part 1 stands 100 k and 1000 k mm beside the first.
+    for _ in 0..2 {
+        call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    }
     for _ in 0..2 {
         call(&mut ctx, "assembly_exploded_view", json!({ "action": "add" }));
+    }
+    for k in 1..=2 {
+        call(&mut ctx, "assembly_transform", json!({ "instance": "Part 1 <2>", "translation": [1000 * k, 0, 0] }));
         call(&mut ctx, "assembly_named_position", json!({ "action": "add" }));
     }
-    let made = call(&mut ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3" }));
-    let drawing = made["drawing"].as_str().unwrap().to_string();
-    call(&mut ctx, "drawing_insert_view", json!({ "drawing": drawing, "source": "Assembly 1", "position": [100, 120], "explode_position": "Explode 2" }));
-    call(&mut ctx, "drawing_insert_view", json!({ "drawing": drawing, "source": "Assembly 1", "position": [250, 120], "explode_position": "Named position 1" }));
-    let views = |ctx: &mut Ctx| -> Vec<(Option<usize>, Option<usize>)> {
-        let doc = ctx.doc(path.to_str()).unwrap().doc().clone();
-        doc.tabs.iter().filter_map(|t| match &t.content { noshape_model::TabContent::Drawing(d) => Some(d), _ => None }).flat_map(|d| d.sheets.iter().flat_map(|s| s.views.iter())).map(|v| (v.explode, v.named_position)).collect()
+    call(&mut ctx, "assembly_transform", json!({ "instance": "Part 1 <2>", "translation": [0, 0, 0] }));
+    let asm = ctx.doc(None).unwrap().doc().tabs.iter().find(|t| t.name == "Assembly 1").unwrap().id;
+    ctx.doc(None).unwrap().session.edit_tab(asm, "Steps", |c| {
+        let noshape_model::TabContent::Assembly(a) = c else { unreachable!() };
+        let second = a.instances[1].id;
+        for (k, v) in a.exploded_views.iter_mut().enumerate() {
+            v.steps.push(noshape_model::assembly::ExplodeStep::translate(vec![second], [0.1 * (k + 1) as f64, 0.0, 0.0]));
+        }
+    }).unwrap();
+    let drawing = call(&mut ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3" }))["drawing"].as_str().unwrap().to_string();
+    let mut shown = Vec::new();
+    for (y, position) in [(60, "Explode 2"), (160, "Named position 1")] {
+        let v = call(&mut ctx, "drawing_insert_view", json!({ "drawing": drawing, "source": "Assembly 1", "orientation": "front", "scale": 0.1, "position": [60, y], "explode_position": position }))["view"].clone();
+        shown.push(v);
+    }
+    let child = call(&mut ctx, "drawing_projected_view", json!({ "drawing": drawing, "parent": shown[0], "position": [60, 20] }))["view"].clone();
+    call(&mut ctx, "drawing_view_properties", json!({ "drawing": drawing, "view": child, "set": { "explode_position": "Named position 2" } }));
+    shown.push(child);
+    // How wide each view's model is, in mm.
+    let widths = |ctx: &mut Ctx| -> Vec<i64> {
+        let g = call(ctx, "drawing_get", json!({ "drawing": drawing }));
+        let wide = |v: &Value| ((num(&v["bounds"]["max"][0]) - num(&v["bounds"]["min"][0])) / 0.1).round() as i64;
+        shown.iter().map(|id| wide(g["views"].as_array().unwrap().iter().find(|v| v["id"] == *id).unwrap())).collect()
     };
-    assert_eq!(views(&mut ctx), vec![(Some(1), None), (None, Some(0))]);
-    call(&mut ctx, "assembly_exploded_view", json!({ "action": "delete", "view": "Explode 1" }));
-    call(&mut ctx, "assembly_named_position", json!({ "action": "move_down", "position": "Named position 1" }));
-    assert_eq!(views(&mut ctx), vec![(Some(0), None), (None, Some(1))]);
-    // One undo step each: the view follows back.
-    call(&mut ctx, "history_undo", json!({}));
-    assert_eq!(views(&mut ctx), vec![(Some(0), None), (None, Some(0))]);
+    let all = [240, 1040, 2040];
+    assert_eq!(widths(&mut ctx), all);
+    let explode = |ctx: &mut Ctx, args: Value| call(ctx, "assembly_exploded_view", args);
+    let position = |ctx: &mut Ctx, args: Value| call(ctx, "assembly_named_position", args);
+    explode(&mut ctx, json!({ "action": "rename", "view": "Explode 2", "name": "Open" }));
+    position(&mut ctx, json!({ "action": "move_down", "position": "Named position 1" }));
+    explode(&mut ctx, json!({ "action": "delete", "view": "Explode 1" }));
+    assert_eq!(widths(&mut ctx), all, "out of date");
+    call(&mut ctx, "drawing_update", json!({ "drawing": drawing }));
+    assert_eq!(widths(&mut ctx), all, "updated");
+    // As versions up to 0.4.130 saved it: by their places.
+    let tab = ctx.doc(None).unwrap().doc().tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::Drawing(_))).unwrap().id;
+    ctx.doc(None).unwrap().session.edit_tab(tab, "Older", |c| {
+        use noshape_model::drawing::{AsmPosition, ListedView};
+        let noshape_model::TabContent::Drawing(d) = c else { unreachable!() };
+        let views = &mut d.sheets[0].views;
+        (views[0].explode, views[1].named_position, views[2].own_position) = (Some(ListedView::At(0)), Some(ListedView::At(1)), Some(AsmPosition::Position(ListedView::At(0))));
+    }).unwrap();
+    assert_eq!(widths(&mut ctx), all, "by place");
+    position(&mut ctx, json!({ "action": "move_up", "position": "Named position 1" }));
+    explode(&mut ctx, json!({ "action": "duplicate", "view": "Open" }));
+    call(&mut ctx, "drawing_update", json!({ "drawing": drawing }));
+    assert_eq!(widths(&mut ctx), all, "an older drawing, updated");
+    explode(&mut ctx, json!({ "action": "delete", "view": "Open" }));
+    call(&mut ctx, "drawing_update", json!({ "drawing": drawing }));
+    let g = call(&mut ctx, "drawing_get", json!({ "drawing": drawing }));
+    let edges: Vec<bool> = g["views"].as_array().unwrap().iter().map(|v| v["edges"].as_array().is_some_and(|e| !e.is_empty())).collect();
+    assert_eq!(edges, [false, true, true], "its exploded view is gone");
 }
 
 /// The BOM in configurations: a part's configured Part number per configuration (two instances, Small and Large, are

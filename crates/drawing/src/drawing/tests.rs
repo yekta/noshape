@@ -1179,7 +1179,7 @@ fn assembly_views_and_exploded_views() {
     let mut drawing = Drawing::default();
     drawing.sheets[0].views.push(base_view(1, asm, ViewOrientation::Front, [120.0, 150.0]));
     let mut ex = base_view(2, asm, ViewOrientation::Front, [300.0, 150.0]);
-    ex.explode = Some(0);
+    ex.explode = Some(ListedView::At(0));
     drawing.sheets[0].views.push(ex);
     let sources = regenerate_sources(&doc, &drawing);
     let cache = ViewCache::new();
@@ -3268,7 +3268,7 @@ fn a_view_of_a_deleted_explode_or_display_state_is_blank() {
     let asm = assembly_tab(&doc);
     let si = drawing.add_sheet(0);
     let mut v = base_view(1, asm, ViewOrientation::Isometric, [150.0, 160.0]);
-    v.explode = Some(7);
+    v.explode = Some(ListedView::At(7));
     drawing.sheets[si].views.push(v);
     let mut w = base_view(2, asm, ViewOrientation::Front, [300.0, 160.0]);
     w.display_state = Some("Gone".into());

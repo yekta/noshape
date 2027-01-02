@@ -81,8 +81,8 @@ impl ViewMoves for Drawing {
                         v.position = [v.position[0] + d[0], v.position[1] + d[1]];
                     }
                 }
-                v.kind = ViewKind::Base { source: key.tab, config: key.config, orientation: root_orientation, part };
-                v.explode = key.explode;
+                v.kind = ViewKind::Base { source: key.tab, config: key.config.clone(), orientation: root_orientation, part };
+                key.shown_by(&mut v);
                 v.custom_frame = Some([frame.dir.to_array(), frame.up.to_array()]);
                 v.scale = Some(scale);
                 v.rotation = rotation;

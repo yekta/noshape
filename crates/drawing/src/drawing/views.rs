@@ -35,12 +35,12 @@ use std::sync::Arc;
 pub struct SourceKey {
     pub tab: TabId,
     pub config: ConfigValues,
-    pub explode: Option<usize>,
+    pub explode: Option<ListedView>,
     /// Pinned to a version (its id as text): the source comes from the
     /// document at that version; None: the live workspace.
     pub version: Option<String>,
-    /// Assemblies: a named position (index) instead of the solved assembly.
-    pub position: Option<usize>,
+    /// Assemblies: a named position instead of the solved assembly.
+    pub position: Option<ListedView>,
     /// Assemblies: a display state (by name); None: Show all.
     pub display: Option<String>,
 }
@@ -51,7 +51,7 @@ impl SourceKey {
     }
 
     pub fn of_added(a: &super::AddedSource) -> Self {
-        Self { tab: a.tab, config: a.config.clone(), explode: a.explode, version: None, position: a.position, display: a.display.clone() }
+        Self { tab: a.tab, config: a.config.clone(), explode: a.explode.clone(), version: None, position: a.position.clone(), display: a.display.clone() }
     }
 
     pub(super) fn added_at(&self, at: &str) -> super::AddedSource {
@@ -63,10 +63,15 @@ impl SourceKey {
     pub fn of_view(v: &super::DrawingView) -> Option<(Self, Option<BodyId>)> {
         match &v.kind {
             ViewKind::Base { source, config, part, .. } => {
-                Some((Self { tab: *source, config: config.clone(), explode: v.explode, version: v.pinned.as_ref().map(|p| p.id.clone()), position: v.named_position, display: v.display_state.clone() }, part.clone()))
+                Some((Self { tab: *source, config: config.clone(), explode: v.explode.clone(), version: v.pinned.as_ref().map(|p| p.id.clone()), position: v.named_position.clone(), display: v.display_state.clone() }, part.clone()))
             }
             _ => None,
         }
+    }
+
+    /// Has `v`, a base view of this source from now on, show what of the assembly this one shows.
+    pub fn shown_by(self, v: &mut super::DrawingView) {
+        (v.explode, v.named_position, v.display_state) = (self.explode, self.position, self.display);
     }
 }
 
@@ -234,7 +239,7 @@ pub fn shape_hash_in(shapes: &mut ShapeHashes, doc: &Document, key: &SourceKey) 
             if asm.has_configured() {
                 key.config.hash(&mut h);
             }
-            (key.explode, key.position, &key.display, units).hash(&mut h);
+            (&key.explode, &key.position, &key.display, units).hash(&mut h);
         }
         _ => return None,
     }
@@ -477,7 +482,12 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
             let asm = &*crate::assembly::eval::configured(doc, stored, &key.config);
             // A named position: its placements and mate values; a display
             // state that no longer exists can't be resolved (the view fails).
-            let opts = match key.position.and_then(|i| asm.named_positions.get(i)) {
+            // (An exploded view or named position that is gone neither: live request 1638.)
+            let position = match &key.position {
+                Some(p) => Some(&asm.named_positions[asm.named_position_at(p)?]),
+                None => None,
+            };
+            let opts = match position {
                 Some(np) => SolveOptions { start: Some(np.placements.iter().cloned().collect()), locks: np.mate_values.clone(), ..Default::default() },
                 None => SolveOptions::default(),
             };
@@ -485,11 +495,11 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
                 Some(name) => Some(asm.display_states.iter().find(|d| &d.name == name)?.hidden_instances.clone()),
                 None => None,
             };
-            // An exploded view deleted from the assembly (live request 1638).
-            if key.explode.is_some_and(|i| i >= asm.exploded_views.len()) {
-                return None;
-            }
-            let result = assemblies.evaluate(doc, asm, &opts, key.explode);
+            let explode = match &key.explode {
+                Some(v) => Some(asm.exploded_view_at(v)?),
+                None => None,
+            };
+            let result = assemblies.evaluate(doc, asm, &opts, explode);
             let settings = crate::assembly::bom::BomSettings { bom_type: crate::assembly::bom::BomType::Flattened, show_excluded: false, ..asm.bom.clone() };
             let mut lines: Vec<crate::assembly::bom::BomLine> = crate::assembly::bom::lines_of(doc, key.tab, asm, &result, &settings).into_iter().filter(|l| !l.excluded && !l.top_level).collect();
             // Subassemblies set to "Show Assembly only" are one row each
@@ -1068,15 +1078,15 @@ pub fn free_projected_children(drawing: &mut Drawing, si: usize, id: ViewId) {
             let orientation = standard_orientation(drawing, sheet, v.id).unwrap_or(ViewOrientation::Isometric);
             let own = orientation_frame(orientation);
             let custom = (own.dir.distance(frame.dir) > 1e-9 || own.up.distance(frame.up) > 1e-9).then(|| [frame.dir.to_array(), frame.up.to_array()]);
-            let kind = ViewKind::Base { source: key.tab, config: key.config, orientation, part };
-            Some((v.id, kind, key.explode, custom, view_scale(sheet, v.id), view_rotation(sheet, v.id)))
+            let kind = ViewKind::Base { source: key.tab, config: key.config.clone(), orientation, part };
+            Some((v.id, kind, key, custom, view_scale(sheet, v.id), view_rotation(sheet, v.id)))
         })
         .collect();
     let sheet = &mut drawing.sheets[si];
-    for (vid, kind, explode, custom, scale, rotation) in freed {
+    for (vid, kind, key, custom, scale, rotation) in freed {
         if let Some(v) = sheet.view_mut(vid) {
             v.kind = kind;
-            v.explode = explode;
+            key.shown_by(v);
             v.custom_frame = custom;
             v.scale = Some(scale);
             v.rotation = rotation;
@@ -1173,11 +1183,11 @@ pub fn view_source(sheet: &Sheet, id: ViewId) -> Option<(SourceKey, Option<BodyI
     let mut cur = Some(id);
     for _ in 0..64 {
         let Some(v) = cur.and_then(|c| sheet.view(c)) else { break };
-        if !pos && let Some(p) = v.own_position {
+        if !pos && let Some(p) = &v.own_position {
             (key.explode, key.position) = match p {
                 super::AsmPosition::Default => (None, None),
-                super::AsmPosition::Explode(e) => (Some(e), None),
-                super::AsmPosition::Position(n) => (None, Some(n)),
+                super::AsmPosition::Explode(e) => (Some(e.clone()), None),
+                super::AsmPosition::Position(n) => (None, Some(n.clone())),
             };
             pos = true;
         }
@@ -2528,9 +2538,9 @@ pub fn compute_view(drawing: &Drawing, sheet: &Sheet, id: ViewId, sources: &Sour
     let exact = exact || always_exact(sheet, id, sources);
     let fail = |msg: &str| Arc::new(ViewGeometry { id, error: Some(msg.to_string()), ..Default::default() });
     let Some(key) = view_key(drawing, sheet, id, sources, exact) else {
-        // Its display state or exploded view deleted from the assembly: the
+        // Its display state, exploded view or named position deleted from the assembly: the
         // view goes blank, not red (live request 1638; the UI says why).
-        if view_source(sheet, id).is_some_and(|(k, _)| k.display.is_some() || k.explode.is_some()) {
+        if view_source(sheet, id).is_some_and(|(k, _)| k.display.is_some() || k.explode.is_some() || k.position.is_some()) {
             return Arc::new(ViewGeometry { id, ..Default::default() });
         }
         return fail("The view's source is not available");

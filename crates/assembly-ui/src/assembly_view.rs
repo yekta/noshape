@@ -763,7 +763,8 @@ impl AssemblyView {
     /// drawing/1106; asb).
     pub fn drawing_prefill(&self, cx: &App) -> (noshape_model::drawing::AsmPosition, Option<String>) {
         let asm = self.assembly(cx);
-        let pos = self.ui.np_applied.filter(|i| asm.is_some_and(|a| *i < a.named_positions.len())).map_or(noshape_model::drawing::AsmPosition::Default, noshape_model::drawing::AsmPosition::Position);
+        let applied = self.ui.np_applied.and_then(|i| asm?.named_positions.get(i));
+        let pos = applied.map_or(noshape_model::drawing::AsmPosition::Default, |p| noshape_model::drawing::AsmPosition::Position(noshape_model::drawing::ListedView::Key(p.key().to_string())));
         let ds = self.ui.ds_selected.and_then(|i| asm.and_then(|a| a.display_states.get(i)).map(|d| d.name.clone()));
         (pos, ds)
     }
@@ -2304,15 +2305,15 @@ impl AssemblyView {
 
     /// Commit a change to the assembly, folding in the latest solved placements.
     /// An edit that changes the order of the exploded views or named positions: one undo step that also keeps the
-    /// document's drawing views of this assembly on the same one (they refer to them by position).
-    fn edit_view_list(&mut self, desc: &str, list: noshape_model::drawing::AssemblyViewList, change: noshape_model::drawing::ListChange, cx: &mut Context<Self>, f: impl FnOnce(&mut Assembly)) {
+    /// document's drawing views of this assembly on the same one (older ones know it by its place).
+    fn edit_view_list(&mut self, desc: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut Assembly)) {
         // Labelled as the tab's own edits ("Assembly 1 :: Move down").
         let label = format!("{} :: {desc}", self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.as_str()).unwrap_or_default());
         self.edit_doc(&label, cx, |doc, tab| {
+            doc.key_drawn_views(tab);
             if let Some(TabContent::Assembly(a)) = doc.tab_mut(tab).map(|t| &mut t.content) {
                 f(a);
             }
-            doc.remap_assembly_views(tab, list, change);
         });
     }
 
@@ -3465,8 +3466,8 @@ impl AssemblyView {
     fn add_exploded_view(&mut self, cx: &mut Context<Self>) {
         let n = self.assembly(cx).map(|a| a.exploded_views.len()).unwrap_or(0);
         let name = format!("Explode {}", n + 1);
-        let view = ExplodedView { name: name.clone(), steps: vec![], start: self.result.solved.placements.clone() };
-        self.edit(&format!("Insert : {name}"), cx, |a| a.exploded_views.push(view));
+        let view = ExplodedView { name: name.clone(), key: None, steps: vec![], start: self.result.solved.placements.clone() };
+        self.edit(&format!("Insert : {name}"), cx, |a| a.insert_exploded_view(usize::MAX, view));
         self.select_only(Vec::new());
         self.selected_mate = None;
         self.explode_edit = true;
@@ -3493,7 +3494,7 @@ impl AssemblyView {
         let Some(mut v) = asm.exploded_views.get(i).cloned() else { return };
         v.name = noshape_ops::assembly::duplicate_exploded_view_name(asm, &v.name);
         let name = v.name.clone();
-        self.edit_view_list(&format!("Duplicate : {name}"), noshape_model::drawing::AssemblyViewList::ExplodedViews, noshape_model::drawing::ListChange::Inserted(i + 1), cx, |a| a.exploded_views.insert(i + 1, v));
+        self.edit_view_list(&format!("Duplicate : {name}"), cx, |a| a.insert_exploded_view(i + 1, v));
         if let Some(e) = self.explode.filter(|e| *e > i) {
             self.explode = Some(e + 1);
         }
@@ -3501,7 +3502,7 @@ impl AssemblyView {
 
     fn delete_exploded_view(&mut self, i: usize, cx: &mut Context<Self>) {
         let name = self.assembly(cx).and_then(|a| a.exploded_views.get(i).map(|v| v.name.clone())).unwrap_or_default();
-        self.edit_view_list(&format!("Delete : {name}"), noshape_model::drawing::AssemblyViewList::ExplodedViews, noshape_model::drawing::ListChange::Removed(i), cx, |a| {
+        self.edit_view_list(&format!("Delete : {name}"), cx, |a| {
             if i < a.exploded_views.len() {
                 a.exploded_views.remove(i);
             }

@@ -289,8 +289,8 @@ impl Items {
     fn of(field: &str) -> Option<Items> {
         Some(match field {
             // Renamed, a position keeps its first name as its key.
-            "named_positions" => Items::Either(&["key", "name"]),
-            "exploded_views" | "display_states" | "named_views" => Items::Fields(&["name"]),
+            "named_positions" | "exploded_views" => Items::Either(&["key", "name"]),
+            "display_states" | "named_views" => Items::Fields(&["name"]),
             "configured" => Items::Fields(&["feature", "target", "variable", "param", "field"]),
             "variables" => Items::Fields(&["name"]),
             // A pattern's copies.

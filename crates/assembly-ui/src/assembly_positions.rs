@@ -8,7 +8,6 @@
 //! toolbar; "Edit named position driver mate…" (mate menu) opens the
 //! "Driving mate selector" dialog.
 
-use noshape_model::drawing::{AssemblyViewList, ListChange};
 use super::*;
 use gpui_kit::component::input::InputEvent;
 
@@ -350,7 +349,7 @@ impl AssemblyView {
         let source = np.name.clone();
         np.name = noshape_ops::assembly::duplicate_position_name(asm, &np.name);
         let name = np.name.clone();
-        self.edit_view_list(&format!("Duplicate named position : {name}"), AssemblyViewList::NamedPositions, ListChange::Inserted(i + 1), cx, |a| a.insert_named_position(i + 1, np));
+        self.edit_view_list(&format!("Duplicate named position : {name}"), cx, |a| a.insert_named_position(i + 1, np));
         self.np_toast(format!("{source} has been duplicated"), 4400, cx);
     }
 
@@ -360,7 +359,7 @@ impl AssemblyView {
         if i >= count || j >= count {
             return;
         }
-        self.edit_view_list(if down { "Move down" } else { "Move up" }, AssemblyViewList::NamedPositions, ListChange::Swapped(i, j), cx, |a| a.named_positions.swap(i, j));
+        self.edit_view_list(if down { "Move down" } else { "Move up" }, cx, |a| a.named_positions.swap(i, j));
         for slot in [&mut self.ui.np_applied, &mut self.ui.np_editing] {
             if *slot == Some(i) {
                 *slot = Some(j);
@@ -372,7 +371,7 @@ impl AssemblyView {
 
     fn delete_np(&mut self, i: usize, cx: &mut Context<Self>) {
         let name = self.assembly(cx).and_then(|a| a.named_positions.get(i).map(|n| n.name.clone())).unwrap_or_default();
-        self.edit_view_list(&format!("Delete named position : {name}"), AssemblyViewList::NamedPositions, ListChange::Removed(i), cx, |a| {
+        self.edit_view_list(&format!("Delete named position : {name}"), cx, |a| {
             if i < a.named_positions.len() {
                 a.named_positions.remove(i);
             }

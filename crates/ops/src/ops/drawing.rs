@@ -1188,7 +1188,7 @@ fn insert_panel(od: &mut OpenDoc, a: &Args, source: TabId, o: &mut noshape_scene
     if let Some(p) = a.opt_str("explode_position")? {
         let Some(TabContent::Assembly(asm)) = doc.tab(source).map(|t| &t.content) else { return Err(OpError::param("explode_position", "assemblies only")) };
         let choices = dr::asm_positions(asm);
-        o.asm_position = choices.iter().find(|c| c.0 == p).map(|c| c.1).ok_or_else(|| OpError::param("explode_position", &format!("one of {}", choices.iter().map(|c| c.0.as_str()).collect::<Vec<_>>().join(", "))))?;
+        o.asm_position = choices.iter().find(|c| c.0 == p).map(|c| c.1.clone()).ok_or_else(|| OpError::param("explode_position", &format!("one of {}", choices.iter().map(|c| c.0.as_str()).collect::<Vec<_>>().join(", "))))?;
     }
     if let Some(d) = a.opt_str("display_state")? {
         let Some(TabContent::Assembly(asm)) = doc.tab(source).map(|t| &t.content) else { return Err(OpError::param("display_state", "assemblies only")) };
