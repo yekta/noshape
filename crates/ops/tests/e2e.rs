@@ -17098,3 +17098,35 @@ fn a_whole_sketch_without_a_region_is_nothing_picked() {
         assert_eq!((&f["feature_status"]["status"], &f["feature_status"]["message"]), (&json!("Error"), &json!(message)), "{ty}: {f}");
     }
 }
+
+/// A sketch picked whole takes the regions drawn in it later (live hm0102-sk-region1, -region3): another rectangle is
+/// extruded too, a circle in the first is a hole, one inside that circle changes nothing. Its code is the sketch's query.
+#[test]
+fn a_sketch_picked_whole_takes_its_later_regions() {
+    let mut ctx = Ctx::new();
+    let path = scratch("whole-sketch-later-regions.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    let draw = |ctx: &mut Ctx, tool: &str, points: Value| call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": tool, "points": points }));
+    draw(&mut ctx, "corner_rectangle", json!([[0, 0], [40, 30]]));
+    let f = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [format!("sketch:{sk}")], "depth": "10 mm" } }));
+    let mut got = vec![];
+    let volumes = |ctx: &mut Ctx| {
+        let parts = call(ctx, "query_parts", json!({}));
+        let mut v: Vec<f64> = parts["parts"].as_array().unwrap().iter().map(|p| num(&p["volume"])).collect();
+        v.sort_by(f64::total_cmp);
+        v
+    };
+    got.push(volumes(&mut ctx));
+    for (tool, points) in [("corner_rectangle", json!([[50, 0], [70, 10]])), ("circle", json!([[20, 15], [25, 15]])), ("circle", json!([[20, 15], [22, 15]]))] {
+        draw(&mut ctx, tool, points);
+        got.push(volumes(&mut ctx));
+    }
+    let bored = 12000.0 - 250.0 * std::f64::consts::PI;
+    let want = [vec![12000.0], vec![2000.0, 12000.0], vec![2000.0, bored], vec![2000.0, bored]];
+    assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| g.len() == w.len() && g.iter().zip(w).all(|(a, b)| (a - b).abs() < 0.01)), "{got:?}");
+    let params = call(&mut ctx, "feature_get", json!({ "feature": f["feature"] }))["params"].clone();
+    assert_eq!(params["entities"], json!([format!("sketch:{sk}")]), "{params}");
+    let code = call(&mut ctx, "tab_show_code", json!({}))["code"].as_str().unwrap().to_string();
+    assert!(code.contains("\"entities\" : qUnion([qSketchRegion(id + \"F"), "{code}");
+}

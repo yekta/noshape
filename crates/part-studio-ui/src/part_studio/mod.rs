@@ -3224,6 +3224,7 @@ impl PartStudioView {
         } else if let Some(sk) = sketch.filter(|_| filter.intersects(QueryFilter::SKETCH_REGION)) {
             dialog.update(cx, |d, _| {
                 d.whole_sketches.insert(id);
+                d.kept_whole.insert(id);
                 // Kept with the feature: reopened, a row-picked sketch still reads "Faces of Sketch N", one region or
                 // many (live b32-ext-add-scope-pick s73; regions clicked one by one: "Face of", used22-upstream-depth).
                 let ids = d.whole_sketches.clone();
@@ -4415,6 +4416,7 @@ impl PartStudioView {
             d.configurable_inputs = configurable_inputs;
             let row_regions_open = row_regions.clone();
             d.sketch_row_regions = Arc::new(move |id| row_regions.get(&id).cloned().unwrap_or_default());
+            d.open_whole_sketches();
             // A reopened feature holding all of a sketch's vertices shows
             // them as "Vertices of Sketch N", as picked from its row.
             let picked = d.selected_refs();
@@ -4448,8 +4450,12 @@ impl PartStudioView {
                 // A deleted sketch picked from its row stays whole: its regions read as one "Missing Faces" chip (live2
                 // ev1214-probe-missing-sketch-chips: two circles or one alike).
                 whole.extend(kept.iter().copied().filter(|id| !row_regions_open.contains_key(id) && picked.iter().any(|r| matches!(r, Reference::SketchRegion { sketch, .. } if sketch == id))));
+                whole.extend(&d.kept_whole);
                 whole
             };
+            if is_new {
+                d.kept_whole = d.whole_sketches.clone();
+            }
             d.width = crate::part_studio_hooks::feature_dialog_width(&d.feature.type_id).map(|w| px(w as f32));
             d.variables = vars;
             d.final_available = later;
@@ -4576,7 +4582,7 @@ impl PartStudioView {
             (self.hover, self.ui.hover_pick, self.ui.hover_raw, self.ui.midpoint_armed) = (None, None, None, None);
         }
         self.sync_manipulator(cx);
-        let mut feature = e.dialog.read(cx).feature.clone();
+        let mut feature = e.dialog.read(cx).stored_feature();
         // Ticked with nothing changed, a sketch a variable moved keeps the shape it was drawn with (live2
         // hm0101-sk-slotedit3); any change stores the whole shape shown.
         if was_sketch && !e.is_new && let Some(stored) = e.history.sketch_left_alone(&feature).cloned() {
