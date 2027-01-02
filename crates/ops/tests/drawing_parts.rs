@@ -30,7 +30,7 @@ fn older(name: &str) -> (Ctx, PathBuf) {
 /// Each annotation's text; a lost one's with "!".
 fn texts(ctx: &mut Ctx, drawing: &str) -> Vec<String> {
     let g = call(ctx, "drawing_get", json!({ "drawing": drawing, "edges": false }));
-    let text = |a: &Value| format!("{}{}", a["text"].as_str().unwrap_or("-"), if a["lost"] == true { "!" } else { "" });
+    let text = |a: &Value| format!("{}{}", a["text"].as_str().unwrap_or("-"), if a["lost"].is_array() { "!" } else { "" });
     g["annotations"].as_array().unwrap().iter().map(text).collect()
 }
 
