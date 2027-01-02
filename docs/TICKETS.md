@@ -6,7 +6,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 01-02: small made-up assemblies against hand values
 
-- [ ] P1 **DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART (psui)** (side: ours, a wrong number without a warning; qa 01-02, a7add503db, the same in 0.4.126 and 0.4.128) A drawing of an assembly knows a part only by its place in the instance list (drawing/views.rs: occurrence `i` gets index `(i + 1) << 16`).
+- [ ] P0 **DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART (psui)** (lead: after B3, its own early release) (side: ours, a wrong number without a warning; qa 01-02, a7add503db, the same in 0.4.126 and 0.4.128) A drawing of an assembly knows a part only by its place in the instance list (drawing/views.rs: occurrence `i` gets index `(i + 1) << 16`).
   Suppress, delete or move an instance and Update: every dimension and callout on a part listed after it goes to the next one. Where that is another copy of the same part it stays black and is wrong: 73,5 to Screw <2> reads 9,5 once the pin is suppressed. On other parts it is lost and keeps its
   old number (12 at a latch now 15 long), a callout reads "----" though its part has a row in the table. Wanted: the instance's own id (path), and saved drawings read over to it. To check with it: hidden parts, line formats, hatches, section and detail views of such a view.
   Example: /root/qa-scratch/asm/drawing-jump.noshape (suppress Pin <1>, Update). Scripts beside it: jump.py, calld.py, call.py.
