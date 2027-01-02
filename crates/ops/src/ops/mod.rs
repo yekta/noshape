@@ -4,6 +4,7 @@ mod about;
 mod analysis;
 mod appearance;
 mod assembly;
+mod checks;
 mod configuration;
 mod document;
 mod documents;
@@ -60,6 +61,7 @@ pub fn all() -> Vec<Op> {
     v.extend(sketch_edit::ops());
     v.extend(variables::ops());
     v.extend(configuration::ops());
+    v.extend(checks::ops());
     v.extend(assembly::ops());
     v.extend(context::ops());
     v.extend(drawing::ops());
@@ -180,14 +182,14 @@ pub(crate) fn regen_report_with(od: &mut OpenDoc, tab: TabId, keep: &[noshape_mo
     let ps = doc::studio(od.doc(), tab)?;
     let mut features = Vec::new();
     let mut ok = 0;
-    let mut failed = Vec::new();
+    let (mut failed, warnings) = checks::to_look_at(ps, &r.display);
     let tab_name = od.doc().tab(tab).map(|t| t.name.clone()).unwrap_or_default();
     for f in &ps.features {
         let st = r.display.feature_state(f.id);
         let status = st.map(|s| format!("{:?}", api_status(s))).unwrap_or_else(|| "NotEvaluated".into());
         let mut v = json!({ "id": f.id.to_string(), "name": f.name, "type": f.type_id, "status": status });
         if let Some(s) = st {
-            if let Some(m) = &s.message {
+            if let Some(m) = checks::message(s) {
                 v["message"] = json!(m);
             }
             if !s.faulty.is_empty() {
@@ -200,21 +202,17 @@ pub(crate) fn regen_report_with(od: &mut OpenDoc, tab: TabId, keep: &[noshape_mo
             if s.missing > 0 {
                 v["missing_selections"] = json!(s.missing);
             }
+            if let Some(ids) = checks::missing_ids(f, s) {
+                v["missing_ids"] = ids;
+            }
             // A custom feature's FeatureScript notices (the notices panel's Monitor) say why.
             let fs = custom_output(od.doc(), &tab_name, f);
             if let Some(o) = &fs {
                 v["notices"] = o["notices"].clone();
                 v["output"] = o["output"].clone();
             }
-            if api_status(s) == noshape_model::display::FeatureStatus::Error {
-                let mut x = json!({ "feature": f.id.to_string(), "name": f.name, "message": s.message, "faulty_params": s.faulty });
-                if s.missing > 0 {
-                    x["missing_selections"] = json!(s.missing);
-                }
-                if let Some(o) = fs {
-                    x["notices"] = o["notices"].clone();
-                }
-                failed.push(x);
+            if let (Some(o), Some(x)) = (fs, failed.iter_mut().find(|x| x["feature"] == v["id"])) {
+                x["notices"] = o["notices"].clone();
             }
         }
         if f.suppressed {
@@ -234,7 +232,7 @@ pub(crate) fn regen_report_with(od: &mut OpenDoc, tab: TabId, keep: &[noshape_mo
         .iter()
         .map(|b| json!({ "id": crate::refs::body_id(&b.id), "name": b.name, "kind": format!("{:?}", b.kind), "hidden": b.hidden }))
         .collect();
-    Ok(json!({ "features": features, "features_ok": ok, "parts": parts, "failed": failed, "rollback_index": ps.rollback_index() }))
+    Ok(json!({ "features": features, "features_ok": ok, "parts": parts, "failed": failed, "warnings": warnings, "rollback_index": ps.rollback_index() }))
 }
 
 /// A tab as navigation replies give it: id, name and kind.
