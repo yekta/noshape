@@ -292,6 +292,7 @@ struct Params {
     ent_base: Vec<u32>,
     aux_base: HashMap<ConstraintId, u32>,
     held_base: HashMap<EntityId, u32>,
+    zeroed: HashSet<EntityId>,
     zero: u32,
 }
 
@@ -304,6 +305,7 @@ impl Params {
             ent_base: vec![NONE; sk.max_entity_id() as usize + 1],
             aux_base: HashMap::new(),
             held_base: HashMap::new(),
+            zeroed: HashSet::new(),
             zero: NONE,
         };
         for e in sk.entities() {
@@ -333,7 +335,11 @@ impl Params {
         }
         // A line a sketch fillet consumed: the direction it keeps.
         for e in sk.entities() {
-            let Some((_, dir)) = sk.held_line(e.id) else { continue };
+            let zero = sk.zero_line(e.id);
+            let Some(dir) = zero.or_else(|| sk.held_line(e.id).map(|(_, dir)| dir)) else { continue };
+            if zero.is_some() {
+                p.zeroed.insert(e.id);
+            }
             if p.zero == NONE {
                 p.zero = p.values.len() as u32;
                 p.values.push(0.0);
@@ -378,6 +384,9 @@ impl Lookup for Lk<'_> {
     }
     fn held_dir(&self, id: EntityId) -> Option<([u32; 2], u32)> {
         self.p.held_base.get(&id).map(|b| ([*b, b + 1], self.p.zero))
+    }
+    fn zeroed(&self, id: EntityId) -> bool {
+        self.p.zeroed.contains(&id)
     }
     fn same(&self, a: EntityId, b: EntityId) -> bool {
         if a == b {
@@ -3261,7 +3270,7 @@ impl Sketch {
             _ => false,
         };
         self.entities()
-            .filter(|e| matches!(e.kind(), EntityKind::Line | EntityKind::Circle) && !tip_held(e))
+            .filter(|e| matches!(e.kind(), EntityKind::Line | EntityKind::Circle) && !tip_held(e) && !self.zero_length(e.id))
             .filter(|e| matches!((len(before, e.id), len(self, e.id)), (Some(b), Some(a)) if b > 1e-9 && a <= 1e-9))
             .map(|e| e.id)
             .collect()

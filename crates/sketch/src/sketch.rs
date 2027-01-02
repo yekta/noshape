@@ -909,6 +909,41 @@ impl Sketch {
         Ok(())
     }
 
+    /// The direction line `id` keeps while a Length of 0 holds it: the one it has or had last, else the one its
+    /// constraints give it.
+    pub(crate) fn zero_line(&self, id: EntityId) -> Option<DVec2> {
+        let e = self.entities.get(&id)?;
+        let Geometry::Line { start, end } = &e.geometry else { return None };
+        if !self.zero_length(id) {
+            return None;
+        }
+        let along = self.point(*end)? - self.point(*start)?;
+        if along.length() >= crate::entities::HELD_LENGTH {
+            return Some(along.normalize());
+        }
+        e.held_direction.or_else(|| self.direction_given(id))
+    }
+
+    /// Does a driving Length of 0 hold line `id`?
+    pub(crate) fn zero_length(&self, id: EntityId) -> bool {
+        self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Length { curve, value } if curve == id && value.abs() < crate::entities::HELD_LENGTH))
+    }
+
+    fn direction_given(&self, id: EntityId) -> Option<DVec2> {
+        let other = |a: EntityId, b: EntityId| {
+            let o = if a == id { b } else if b == id { a } else { return None };
+            let (s, e) = self.endpoints(o)?;
+            (self.kind(o)? == EntityKind::Line).then(|| (self.point(e)? - self.point(s)?).try_normalize())?
+        };
+        self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
+            ConstraintKind::Vertical { a, b: None } if a == id => Some(DVec2::Y),
+            ConstraintKind::Horizontal { a, b: None } if a == id => Some(DVec2::X),
+            ConstraintKind::Parallel { a, b } => other(a, b),
+            ConstraintKind::Perpendicular { a, b } => other(a, b).map(DVec2::perp),
+            _ => None,
+        })
+    }
+
     /// Line `id`'s start and the direction it keeps, while it is shorter than [`crate::entities::HELD_LENGTH`].
     pub fn held_line(&self, id: EntityId) -> Option<(EntityId, DVec2)> {
         let e = self.entities.get(&id)?;

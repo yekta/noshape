@@ -22,3 +22,4 @@ mod solve_time;
 mod solver_basic;
 mod text_and_tools;
 mod tools;
+mod zero_length_line;
