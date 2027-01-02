@@ -691,8 +691,12 @@ impl Sketch {
     fn steady_lowest_first(&self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> Vec<EntityId> {
         let unheld = self.unheld_constraints(1e-9);
         let steady = |u: EntityId| !cons.iter().any(|(c, us)| us.contains(&u) && unheld.contains(c));
+        self.lowest_first(comp.iter().copied().filter(|u| steady(*u)).collect())
+    }
+
+    /// `units` by their lowest points, level ones from the left.
+    fn lowest_first(&self, mut units: Vec<EntityId>) -> Vec<EntityId> {
         let low = |u: EntityId| self.anchor(u).and_then(|p| self.point(p)).unwrap_or(DVec2::splat(f64::MAX));
-        let mut base: Vec<EntityId> = comp.iter().copied().filter(|u| steady(*u)).collect();
         // Lowest first: each unit's lowest point; level ones (within 1e-9 m: a solve's noise) leftmost first
         // (live s993: a chamfered rectangle's growing bottom keeps its left end).
         let bottom = |u: EntityId| -> DVec2 {
@@ -702,11 +706,11 @@ impl Sketch {
             };
             pts.into_iter().min_by(|a, b| if (a.y - b.y).abs() <= 1e-9 { a.x.total_cmp(&b.x) } else { a.y.total_cmp(&b.y) }).unwrap_or_else(|| low(u))
         };
-        base.sort_by(|a, b| {
+        units.sort_by(|a, b| {
             let (pa, pb) = (bottom(*a), bottom(*b));
             if (pa.y - pb.y).abs() <= 1e-9 { pa.x.total_cmp(&pb.x) } else { pa.y.total_cmp(&pb.y) }
         });
-        base
+        units
     }
 
     /// A component the pass couldn't place: its unchanged units held,
@@ -803,9 +807,22 @@ impl Sketch {
             let mut with = held.clone();
             with.insert(u);
             let Some(mut sub) = self.sub_sketch(comp, cons, &|_| true, &with) else { continue };
-            if sub.solve_trial(&opts) {
+            if sub.solve_trial(&opts) && !sub.turned_round(comp, self) {
                 held = with;
                 done = Some(sub);
+            }
+        }
+        // With nothing to hold whole and no line free to turn the lowest point that can stay does; then the lines without a length of their own keep
+        // theirs, lowest first, so the sized ones take the change (live2 six24).
+        let turns = |u: EntityId| self.kind(u) == Some(EntityKind::Line) && self.lines_turning_with(u).is_some();
+        if held.is_empty() && !comp.iter().any(|u| turns(*u)) {
+            for p in self.lowest_first(comp.to_vec()).into_iter().filter_map(|u| self.anchor(u)) {
+                let with = BTreeSet::from([p]);
+                let Some(mut sub) = self.sub_sketch(comp, cons, &|_| true, &with) else { continue };
+                if sub.solve_trial(&opts) {
+                    done = Some(self.free_lengths_kept(comp, cons, &with, sub, &opts));
+                    break;
+                }
             }
         }
         let Some(sub) = done else { return false };
@@ -821,6 +838,22 @@ impl Sketch {
         }
         self.touch();
         true
+    }
+
+    /// `solved`, with `held` held, or what the lines of `comp` without a length of their own keep theirs in, lowest first.
+    fn free_lengths_kept(&self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], held: &BTreeSet<EntityId>, mut solved: Sketch, opts: &SolveOptions) -> Sketch {
+        let mut kept: Vec<EntityId> = Vec::new();
+        for u in self.lowest_first(comp.iter().copied().filter(|u| self.kind(*u) == Some(EntityKind::Line) && !self.size_is_given(*u)).collect()) {
+            if (solved.size(u) - self.size(u)).abs() <= 1e-9 {
+                continue;
+            }
+            let Some(mut sub) = self.sub_sketch(comp, cons, &|_| true, held) else { continue };
+            if kept.iter().chain([&u]).all(|x| self.hold_size(&mut sub, *x)) && sub.solve_trial(opts) {
+                kept.push(u);
+                solved = sub;
+            }
+        }
+        solved
     }
 
     /// Whether an arc or circle of `comp` that nothing gives a size has another radius than in `before`.
@@ -845,6 +878,12 @@ impl Sketch {
         let along = |s: &Sketch, u: EntityId| s.end_places(u).and_then(|(p, q)| (q - p).try_normalize());
         let counts = |u: EntityId| before.kind(u) == Some(EntityKind::Line) && (!free || before.lines_turning_with(u).is_some() && before.runs_on_into_an_arc(u));
         comp.iter().filter(|u| counts(**u)).any(|u| along(before, *u).zip(along(self, *u)).is_some_and(|(was, now)| was.perp_dot(now).abs() > 1e-7 || was.dot(now) < 0.0))
+    }
+
+    /// Whether a line of `comp` runs the other way than in `before`.
+    fn turned_round(&self, comp: &[EntityId], before: &Sketch) -> bool {
+        let along = |s: &Sketch, u: EntityId| s.end_places(u).and_then(|(p, q)| (q - p).try_normalize());
+        comp.iter().filter(|u| before.kind(**u) == Some(EntityKind::Line)).any(|u| along(before, *u).zip(along(self, *u)).is_some_and(|(was, now)| was.dot(now) < -0.999))
     }
 
     /// Whether a line of `comp` lies elsewhere than in `before` that `other` leaves where it was (live2 quartd: a floor keeps its
