@@ -274,6 +274,9 @@ impl Sketch {
                     }
                 }
             }
+            if self.carry_splines(&comp, &comp_cons, &before) {
+                continue;
+            }
             if self.flung(&was, &comp_cons) {
                 left.extend(own);
                 continue;
@@ -345,6 +348,43 @@ impl Sketch {
             *self = placed;
         }
         flung
+    }
+
+    /// A spline running Tangent out of a line goes along whole with its one point in between (live, behaviours "Spline whose
+    /// neighbours' sizes follow a variable"): its ends slide along their lines as far as that point went with their
+    /// handles as they were, and the lines grow. Only when everything then holds; whether any did.
+    fn carry_splines(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], before: &HashMap<EntityId, Geometry>) -> bool {
+        let drawn = |p: EntityId| match before.get(&p) {
+            Some(Geometry::Point { pos }) => Some(*pos),
+            _ => None,
+        };
+        let mut carried = false;
+        for &u in comp {
+            let Some(Geometry::FitSpline { points, handles: Some((h0, h1)) }) = self.entity(u).map(|e| e.geometry.clone()) else { continue };
+            let &[first, mid, last] = points.as_slice() else { continue };
+            let tangent = |l: EntityId| self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Tangent { a, b } if (a, b) == (u, l) || (a, b) == (l, u)));
+            let Some(by) = self.point(mid).zip(drawn(mid)).map(|(now, was)| now - was) else { continue };
+            let mut to = HashMap::new();
+            let (mut lines, mut tangents) = (0, 0);
+            for (end, tip) in [(first, h0), (last, h1)] {
+                let class = self.coincident_class(end);
+                let Some(line) = comp.iter().copied().find(|l| {
+                    self.entity(*l).is_some_and(|e| e.handle_of.is_none() && matches!(e.geometry, Geometry::Line { start, end } if class.contains(&start) || class.contains(&end)))
+                }) else { continue };
+                let Some(along) = self.curve(line).and_then(|c| if let crate::geom::Curve2::Line { a, b } = c { (b - a).try_normalize() } else { None }) else { continue };
+                lines += 1;
+                tangents += usize::from(tangent(line));
+                let (Some(was), Some(tip_was), Some(at)) = (drawn(end), drawn(tip), self.point(end)) else { continue };
+                let Some(Geometry::Line { start: a, end: b }) = self.entity(line).map(|e| e.geometry.clone()) else { continue };
+                let Some(turn) = drawn(a).zip(drawn(b)).and_then(|(a, b)| (b - a).try_normalize()).map(|d| DVec2::new(d.dot(along), d.perp_dot(along))) else { continue };
+                let at = at + along * (by - (at - was)).dot(along);
+                for (p, x) in [(end, at), (tip, at + turn.rotate(tip_was - was))] {
+                    to.extend(self.coincident_class(p).into_iter().chain([p]).map(|q| (q, x)));
+                }
+            }
+            carried |= lines == 2 && tangents > 0 && self.put_if_held(&to, cons);
+        }
+        carried
     }
 
     /// This sketch with only `cons`, solved from where it stands with nothing held, in steps where one solve doesn't do (a
