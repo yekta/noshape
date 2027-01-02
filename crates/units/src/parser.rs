@@ -34,6 +34,7 @@ pub fn parse(src: &str) -> Result<Expr, ParseError> {
         toks,
         pos: 0,
         src_len: src.len(),
+        depth: 0,
     };
     let e = p.expr()?;
     if let Some((tok, span)) = p.toks.get(p.pos) {
@@ -52,9 +53,30 @@ struct Parser {
     toks: Vec<Spanned>,
     pos: usize,
     src_len: usize,
+    depth: usize,
 }
 
+/// Levels of brackets, signs and powers an expression may have: it is read and worked out by recursion.
+const MOST_LEVELS: usize = 100;
+/// Terms in a row ("1+1+1…") it may have, each a level of its tree.
+const MOST_TERMS: usize = 1000;
+
 impl Parser {
+    fn too_long(&self) -> ParseError {
+        ParseError::new(ParseErrorKind::TooLong, self.span())
+    }
+
+    /// `read` one level further in.
+    fn deeper(&mut self, read: fn(&mut Self) -> Result<Expr, ParseError>) -> Result<Expr, ParseError> {
+        if self.depth == MOST_LEVELS {
+            return Err(self.too_long());
+        }
+        self.depth += 1;
+        let e = read(self);
+        self.depth -= 1;
+        e
+    }
+
     fn peek(&self) -> Option<&Tok> {
         self.toks.get(self.pos).map(|(t, _)| t)
     }
@@ -110,9 +132,9 @@ impl Parser {
         let cond = self.or()?;
         if self.peek() == Some(&Tok::Question) {
             self.bump();
-            let then = self.expr()?;
+            let then = self.deeper(Self::expr)?;
             self.expect(Tok::Colon, "`:`")?;
-            let otherwise = self.expr()?;
+            let otherwise = self.deeper(Self::expr)?;
             return Ok(Expr::Ternary(
                 Box::new(cond),
                 Box::new(then),
@@ -148,9 +170,14 @@ impl Parser {
         ops: &[(Tok, BinaryOp)],
     ) -> Result<Expr, ParseError> {
         let mut l = next(self)?;
+        let mut terms = 1;
         'outer: loop {
             for (tok, op) in ops {
                 if self.peek() == Some(tok) {
+                    if terms == MOST_TERMS {
+                        return Err(self.too_long());
+                    }
+                    terms += 1;
                     self.bump();
                     let r = next(self)?;
                     l = Expr::Binary(*op, Box::new(l), Box::new(r));
@@ -199,6 +226,10 @@ impl Parser {
     }
 
     fn unary(&mut self) -> Result<Expr, ParseError> {
+        self.deeper(Self::signed)
+    }
+
+    fn signed(&mut self) -> Result<Expr, ParseError> {
         match self.peek() {
             Some(Tok::Minus) => {
                 self.bump();
