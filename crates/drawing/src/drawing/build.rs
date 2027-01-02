@@ -217,6 +217,8 @@ pub struct SheetInfo {
     /// The callout whose arrow is held, as it was before the drag: its texts change on release only (live
     /// hm1227-drw-calloutbare).
     pub held_callout: Option<Annotation>,
+    /// Views are still being made: what belongs to one that isn't there yet waits for it, neither drawn nor lost.
+    pub waiting: bool,
 }
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -3117,7 +3119,13 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
     }
 
     // Annotations with resolved references.
-    let (mut resolved, mut dangling, lost) = resolve_annotations(drawing, sheet, views, sources);
+    let (mut resolved, mut dangling, mut lost) = resolve_annotations(drawing, sheet, views, sources);
+    if info.waiting {
+        resolved.annotations.retain(|a| a.kind.view().is_none_or(|v| views.contains_key(&v) || !sheet.views.iter().any(|x| x.id == v)));
+        let here = |id: u64| resolved.annotations.iter().any(|a| a.id == id);
+        dangling.retain(|id| here(*id));
+        lost.retain(|(id, _)| here(*id));
+    }
     // MBD datums from the Part Studio: anchored on their face in their view.
     let to_sheet_in = |id: ViewId, p: [f64; 2]| placements.iter().find(|pl| pl.id == id).map(|pl| pl.to_sheet(p)).unwrap_or(p);
     super::mbd::resolve_model_annotations(&mut resolved, views, sources, &to_sheet_in);

@@ -326,6 +326,7 @@ pub fn sheet_info(session: &crate::session::Session, tab: TabId) -> SheetInfo {
         revisions: noshape_model::drawing::tables::revision_rows(&log, tab),
         custom_tables: Default::default(),
         held_callout: None,
+        waiting: false,
     }
 }
 
