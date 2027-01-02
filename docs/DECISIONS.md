@@ -1062,9 +1062,9 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   its own, never by its place in a list, a file or a feature's results, and an id is never given to another part. If the part is gone or can't be told for
   sure, the reference shows as missing. This holds even if live mixes parts up in such a case; what live decides is which default names are shown and which
   changed part still counts as the same one. Saved documents open unchanged: old references are carried over at the saved state.
-- 01-02 09:46 (lead) **OLD-FILE-CUT-PIECES-SWAP-ON-OPENING** (c7f25b017f): a file whose last saved step is older than 0.4.92's release (8 December) gets its cut
+- 01-02 09:46 (lead) **OLD-FILE-CUT-PIECES-SWAP-ON-OPENING** (c7f25b017f): a file whose last saved step is older than 0.4.92's release (10 December 15:26 UTC) gets its cut
   pieces carried over, so names, materials and assembly stay on the right piece. A file saved later stays as it is: its user may have put the parts right by
-  hand, and a cure would swap them again. Onshape's order of the pieces (4c4e18c4bd) stays for new cuts.
+  hand, and a cure would swap them again. The carry-over itself is saved, or the next opening after an edit would swap the pieces after all. Onshape's order of the pieces (4c4e18c4bd) stays for new cuts.
 
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
