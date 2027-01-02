@@ -657,6 +657,7 @@ fn a_press_beside_the_shortcut_sheet_nudges_it(cx: &mut TestAppContext) {
         return;
     }
     let (w, view) = page(cx, "nudge");
+    cx.update(|cx| cx.set_reduce_motion(false));
     cx.update_window(w, |_, window, cx| view.update(cx, |v, cx| v.toggle_shortcut_sheet(window, cx))).unwrap();
     draw(cx, w);
     let sheet = |cx: &mut TestAppContext| bounds(cx, w, "shortcut-panel");
