@@ -1291,6 +1291,7 @@ impl Render for PreferencesView {
                             .pr(noshape_ui::spaced(55.))
                             .pt(noshape_ui::spaced(34.))
                             .map(noshape_ui::page_sheet)
+                            .shares_rows()
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
                             .children(content)

@@ -116,7 +116,7 @@ pub fn toast_overlay(cx: &App) -> Option<AnyElement> {
 
 /// A section: heading, then the body 15 px in (as Decimal format).
 pub(crate) fn section(title: &str, extra: Option<AnyElement>, body: impl IntoElement) -> Div {
-    v_flex().mb(noshape_ui::section_gap(38.)).child(PreferencesView::heading(tr(title), extra)).child(v_flex().shares_rows().pl(noshape_ui::room(15.)).pt(noshape_ui::room(14.)).child(body))
+    v_flex().mb(noshape_ui::section_gap(38.)).child(PreferencesView::heading(tr(title), extra)).child(v_flex().pl(noshape_ui::room(15.)).pt(noshape_ui::room(14.)).child(body))
 }
 
 /// A grey (?) with a hover text (live: the headings' help popovers).
