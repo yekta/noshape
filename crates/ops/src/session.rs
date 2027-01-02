@@ -649,6 +649,10 @@ impl Session {
         let mut tries = 0;
         let (after, moved) = loop {
             let (merged, moved, head) = self.rebase(changes.clone())?;
+            if moved && self.held.is_none() && REMAKE.get() == Remake::May && self.both_changed_a_tab(&changes, head)? {
+                REMAKE.set(Remake::Now);
+                anyhow::bail!("Another program changed the document at the same time.");
+            }
             if let Err(e) = ensure_readable(merged.iter().filter_map(|(name, data)| Some((name.as_str(), data.as_deref()?)))) {
                 // `doc` holds the change already: kept there, it would fail every edit after it too.
                 self.reload(head)?;
@@ -664,6 +668,9 @@ impl Session {
                 _ => self.undo.commit(&mut self.store, &merged, description),
             };
             self.store.expect_head(None);
+            if r.is_ok() {
+                REMAKE.set(Remake::No);
+            }
             match r {
                 Err(noshape_store::StoreError::HeadMoved) if tries < 50 => tries += 1,
                 r => break (r?, moved || tries > 0),
@@ -674,6 +681,17 @@ impl Session {
         }
         self.seen = after;
         Ok(after)
+    }
+
+    /// Whether `changes` and the other program's since `doc` was read are in one tab.
+    fn both_changed_a_tab(&self, changes: &Changes, head: MicroversionId) -> Result<bool> {
+        for (name, ours) in changes.iter().filter(|(name, _)| name.starts_with("tab/")) {
+            let base = self.store.read(self.seen, name)?;
+            if base != *ours && base != self.store.read(head, name)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// `changes` against the head: as given when the head is the one `doc`
@@ -1078,6 +1096,40 @@ impl Session {
             self.reload(outcome.microversion)?;
         }
         Ok(outcome)
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Remake {
+    No,
+    /// An edit that meets another program's in one tab is not stored but made again.
+    May,
+    Now,
+}
+
+thread_local! {
+    static REMAKE: std::cell::Cell<Remake> = const { std::cell::Cell::new(Remake::No) };
+}
+
+/// Runs `edit`, and runs it again on the document as it is then when another program changed the same tab meanwhile (joining
+/// the two could lose one). Only while nothing of it is stored; after 20 seconds of that the two are joined.
+pub fn made_again_when_met<C, T>(ctx: &mut C, mut edit: impl FnMut(&mut C) -> T, mut catch_up: impl FnMut(&mut C) -> Result<(), T>) -> T {
+    let began = std::time::Instant::now();
+    let around = REMAKE.get();
+    loop {
+        REMAKE.set(if began.elapsed().as_secs() < 20 { Remake::May } else { Remake::No });
+        let out = edit(ctx);
+        let end = REMAKE.replace(around);
+        if end != Remake::Now {
+            // (Stored within another edit: that one can't be made again either.)
+            if end == Remake::No {
+                REMAKE.set(Remake::No);
+            }
+            return out;
+        }
+        if let Err(e) = catch_up(ctx) {
+            return e;
+        }
     }
 }
 

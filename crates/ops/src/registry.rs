@@ -328,10 +328,13 @@ pub fn run(ctx: &mut Ctx, op: &'static Op, args: &Value) -> Result<OpOutput, OpE
     }
     ctx.sync_external()?;
     learn_ids(ctx, args);
-    let (parts, others) = part_names(ctx, op, args).unwrap_or_default();
-    // Window actions are the last call's (the app takes them after it).
-    ctx.ui_requests.clear();
-    crate::refs::with_part_names(parts, others, || (op.run)(ctx, &Args { op, value: args }))
+    let edit = |ctx: &mut Ctx| {
+        let (parts, others) = part_names(ctx, op, args).unwrap_or_default();
+        // Window actions are the last call's (the app takes them after it).
+        ctx.ui_requests.clear();
+        crate::refs::with_part_names(parts, others, || (op.run)(ctx, &Args { op, value: args }))
+    };
+    crate::session::made_again_when_met(ctx, edit, |ctx| ctx.sync_external().map_err(Err))
         .map(|mut out| {
             tidy_numbers(&mut out.value);
             out
