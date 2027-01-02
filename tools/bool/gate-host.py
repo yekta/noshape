@@ -413,12 +413,17 @@ def without_result(rows, expected, doc=0, text=2):
 
 
 def picks_moved(main, branch, near=0.05):
-    """Whether any pick of two "picks" values finds another number of faces, edges or vertices, or one elsewhere or of
+    """The picks of two "picks" values that find another number of faces, edges or vertices, or one elsewhere or of
     another size (by over NEAR mm; an area by a thousandth too): a saved pick that jumps to another piece stays Ok."""
     pm, pn = main.split(" | "), branch.split(" | ")
     if len(pm) != len(pn):
-        return True
-    for a, b in zip(pm, pn):
+        return [f"{len(pm)} picks -> {len(pn)}"]
+    return [f"pick {i}: main '{a[:120]}' -> '{b[:120]}'" for i, (a, b) in enumerate(zip(pm, pn)) if pick_moved(a, b, near)]
+
+
+def pick_moved(a, b, near):
+    """One pick of [`picks_moved`]."""
+    if a != b:
         kind, _, fa = a.partition(" ")
         other, _, fb = b.partition(" ")
         fa, fb = ([[float(x) for x in f.split()] for f in v.split(", ") if f] for v in (fa, fb))
@@ -435,8 +440,8 @@ def picks_moved(main, branch, near=0.05):
 
 def compare_saved(base, new):
     """Main's documents as saved, main's build against the branch's: a feature Ok with all its picks on main that loses
-    one, stops being Ok or finds another face or edge with one fails; another status change is said; parts that change
-    are a hint (the suite judges them)."""
+    one, stops being Ok or finds another face or edge with one fails, and so does a part that changes (clamp-hms's four
+    holes in one place: no pick of theirs was counted missing); another status change is said."""
     b = {(r[0], r[1]): r[2] for r in base}
     n = {(r[0], r[1]): r[2] for r in new}
     lost, changed, parts = [], [], []
@@ -447,8 +452,9 @@ def compare_saved(base, new):
             continue
         line = f"{key[0]} {key[1]}: main '{vb}' -> '{vn}'"
         if re.match(r"\d+ \d+: picks$", key[1]):
-            if all(told) and ("absent" in (vb, vn) or picks_moved(vb, vn)):
-                lost.append(f"{key[0]} {key[1]}: main '{vb[:200]}' -> '{vn[:200]}'")
+            moved = [f"main '{vb[:120]}' -> '{vn[:120]}'"] if "absent" in (vb, vn) else picks_moved(vb, vn)
+            if all(told) and moved:
+                lost.append(f"{key[0]} {key[1]}: {len(moved)} moved: {'; '.join(moved[:3])}")
             continue
         if re.match(r"\d+ parts$", key[1]):
             num = lambda v: [float(x) for x in re.findall(r"(\d+(?:\.\d+)?) mm³", v)]
@@ -469,7 +475,7 @@ def compare_saved(base, new):
         # (A build from before the lines were printed: say so, never pass over it.)
         lost.append(f"what the picks find wasn't compared: {'main' if told[1] else 'the branch'}'s build doesn't print it")
     info += ["  lost: " + x for x in lost[:20]] + ["  changed: " + x for x in changed[:20]] + ["  parts: " + x for x in parts[:10]]
-    return lost, changed, info
+    return lost, changed, parts, info
 
 
 # ---- running -------------------------------------------------------------------------------------------------------
@@ -1208,12 +1214,15 @@ def main():
                 if lack:
                     why.append(f"{len(lack)} saved documents without a result: {named(sorted(lack))}")
                     verdict = "FAIL"
-                lost, changed, sinfo = compare_saved(rb_, rn_)
+                lost, changed, parts, sinfo = compare_saved(rb_, rn_)
                 info += sinfo
                 if lost:
                     why.append(f"{len(lost)} features of main's saved documents lose a pick, find another face or edge with it or stop being Ok")
                     verdict = "FAIL"
-                elif changed and verdict == "PASS":
+                if parts:
+                    why.append(f"the parts of {len(parts)} of main's saved documents change")
+                    verdict = "FAIL"
+                if changed and verdict == "PASS":
                     why.append(f"{len(changed)} features of main's saved documents change status")
                     verdict = "CHECK"
         for role in sorted(os.listdir(a.out)) if os.path.isdir(a.out) else []:

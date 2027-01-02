@@ -988,6 +988,7 @@ fn named_picks(params: &ParamValues, out: &mut Vec<(LookupKind, TopoName)>) {
         match v {
             ParamValue::Query(q) => out.extend(q.iter().filter_map(named)),
             ParamValue::Array(items) => items.iter().for_each(|i| named_picks(i, out)),
+            ParamValue::Sketch(s) => out.extend(s.external_refs.values().chain(s.intersections.iter().map(|l| &l.face)).filter_map(named)),
             _ => {}
         }
     }
@@ -1027,7 +1028,8 @@ fn found_pick(bodies: &Bodies, kind: LookupKind, n: &TopoName) -> String {
 /// bool's gate, documents saved by main's build (NOSHAPE_SAVED_DIR; NOSHAPE_SAVED_ONLY: a comma list of names) regenerated
 /// as saved, not translated again: a stored pick a build stops resolving shows here, not in the parity count. Prints
 /// "SAVED <doc> <tab> <k> <feature>: <status> missing <n>" for each feature, "SAVED <doc> <tab> <k> picks: <found>" for
-/// what its face, edge and vertex selections find ([`found_pick`]), and each tab's parts at the end.
+/// what its face, edge and vertex selections find ([`found_pick`]; a sketch's used geometry and the connectors inside a
+/// feature too), and each tab's parts at the end.
 #[test]
 #[ignore = "T2 tool: NOSHAPE_SAVED_DIR"]
 fn saved_documents() {
@@ -1056,6 +1058,7 @@ fn saved_documents() {
                 for (k, (f, st)) in ps.features.iter().zip(&r.display.features).enumerate() {
                     let mut picks = Vec::new();
                     named_picks(&f.params, &mut picks);
+                    f.sub_features.iter().for_each(|sub| named_picks(&sub.params, &mut picks));
                     if picks.is_empty() || matches!(st.status, FeatureStatus::RolledBack | FeatureStatus::Suppressed) {
                         continue;
                     }
