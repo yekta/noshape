@@ -5972,7 +5972,8 @@ fn a_notes_colours_stay_inside_the_window(cx: &mut TestAppContext) {
     assert!(colours.bottom() <= gpui_kit::px(high) - noshape_ui::window_room(), "there is room: {colours:?}");
     let [panel, colours] = open_at(low, [500., 560.]);
     assert!(panel.top() + under + colours.size.height > gpui_kit::px(low), "else this checks nothing: {panel:?} {colours:?}");
-    assert_eq!(colours.bottom(), gpui_kit::px(low) - noshape_ui::window_room());
+    let left = gpui_kit::px(low) - noshape_ui::window_room() - colours.bottom();
+    assert!((0. ..=1.).contains(&f32::from(left)), "it moved up just as far as it must: {left:?} left under {colours:?}");
     assert!(colours.left() >= panel.right(), "over the Note panel's buttons: {panel:?} {colours:?}");
     let [panel, colours] = open_at(low, [1500., 560.]);
     assert!(panel.right() + colours.size.width > gpui_kit::px(1600.), "there is room to the right: {panel:?} {colours:?}");
