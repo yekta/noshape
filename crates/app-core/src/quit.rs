@@ -1,6 +1,6 @@
 //! Quitting waits for a change that is still being worked out and belongs in its document (the value an arrow was let
 //! go at just before ✓): the windows say so, and after [`LIMIT`] the app quits without it.
-//! What a view keeps of its own as its document closes ([`before_leaving`]: an open sketch) goes in on every way out:
+//! What a view keeps of its own as its document closes ([`before_leaving`]: an open sketch or feature) goes in on every way out:
 //! the app quitting, by whatever asked for it, a window closing, the start page.
 
 use gpui_kit::*;
@@ -70,11 +70,7 @@ pub(crate) fn watch(cx: &mut App) {
     }
     let closing = cx.on_window_closing(leave);
     let quitting = cx.on_app_quit(|cx| {
-        for window in cx.windows() {
-            if let Err(e) = window.update(cx, |_, window, cx| leave(window, cx)) {
-                log::warn!("quit: a window couldn't keep what was open in it: {e:#}");
-            }
-        }
+        leave_all(cx);
         async {}
     });
     cx.default_global::<Quit>().watched = Some([closing, quitting]);
@@ -89,6 +85,18 @@ pub fn leave(window: &mut Window, cx: &mut App) {
     }
 }
 
+/// Whether every window could be asked: one whose own key or button is being handled can't.
+fn leave_all(cx: &mut App) -> bool {
+    let mut all = true;
+    for window in cx.windows() {
+        if let Err(e) = window.update(cx, |_, window, cx| leave(window, cx)) {
+            log::info!("quit: a window wasn't asked for what is open in it: {e:#}");
+            all = false;
+        }
+    }
+    all
+}
+
 /// The app quits once what is on its way is stored.
 pub fn quit(cx: &mut App) {
     when_stored(cx, |cx| cx.quit());
@@ -96,10 +104,11 @@ pub fn quit(cx: &mut App) {
 
 /// Whether the app may end at once. If not, `then` runs once it may, as in [`when_stored`].
 pub fn may_end(cx: &mut App, then: impl FnOnce(&mut App) + 'static) -> bool {
+    leave_all(cx);
     if !is_coming(cx) {
         return true;
     }
-    when_stored(cx, then);
+    once_stored(cx, then);
     false
 }
 
@@ -111,8 +120,18 @@ pub fn answer_the_system(cx: &App) {
 }
 
 /// Runs `then` (it ends the app) at once, or when no change is on its way any more, at the latest after [`LIMIT`].
-/// Asked again meanwhile, the newer `then` runs.
+/// Asked again meanwhile, the newer `then` runs. What is open is kept first: storing it may start such a change.
 pub fn when_stored(cx: &mut App, then: impl FnOnce(&mut App) + 'static) {
+    if leave_all(cx) {
+        return once_stored(cx, then);
+    }
+    cx.defer(|cx| {
+        leave_all(cx);
+        once_stored(cx, then);
+    });
+}
+
+fn once_stored(cx: &mut App, then: impl FnOnce(&mut App) + 'static) {
     if !is_coming(cx) {
         return then(cx);
     }

@@ -3928,7 +3928,7 @@ pub(crate) fn panel_tab_menu(view: Entity<Workspace>, id: TabId, m: crate::os_me
 }
 
 
-/// The logo: the documents page in front, this window behind it with its open sketch accepted (live2
+/// The logo: the documents page in front, this window behind it with what is open in it accepted (live2
 /// hm0102-ps-leaveopen).
 fn to_documents(window: &mut Window, cx: &mut App) {
     crate::quit::leave(window, cx);

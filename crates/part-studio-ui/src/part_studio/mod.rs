@@ -749,7 +749,7 @@ impl PartStudioView {
 
     pub fn new(doc: Entity<DocModel>, tab: TabId, gpu: Gpu, window: &mut Window, cx: &mut Context<Self>) -> Self {
         OPEN_VIEWS.with(|m| m.borrow_mut().insert((doc.entity_id(), tab), cx.entity().downgrade()));
-        noshape_app_core::quit::before_leaving(window, cx, Self::keep_open_sketch);
+        noshape_app_core::quit::before_leaving(window, cx, Self::keep_open_edit);
         let view = cx.entity().downgrade();
         let viewport = cx.new(|cx| {
             let mut vp = Viewport::new(gpu.clone(), window, cx);
@@ -4534,15 +4534,18 @@ impl PartStudioView {
         }
     }
 
-    /// The document is left: an open sketch is accepted, and nobody is asked (live2 hm0102-ps-leaveopen); one only looked
-    /// at closes as it was.
-    fn keep_open_sketch(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// The document is left: the open sketch or feature dialog is accepted, and nobody is asked (live2
+    /// hm0102-ps-leaveopen; also what ✓ would refuse, as the error it is); one only looked at closes as it was.
+    fn keep_open_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // (Configure features has stored each change already.)
+        let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()).filter(|d| !d.read(cx).configure_mode) else { return };
         if self.sketch.is_none() {
-            return;
+            dialog.update(cx, |d, cx| d.drop_typed(window, cx));
         }
         if self.edit.as_ref().is_some_and(|e| e.is_changed(cx)) {
             self.accept_edit_as(false, Some(noshape_ops::studio::SAVED_ON_LEAVING), window, cx);
-        } else {
+        }
+        if self.edit.is_some() {
             self.cancel_edit(window, cx);
         }
     }
@@ -4551,16 +4554,17 @@ impl PartStudioView {
         self.accept_edit_as(repeat, None, window, cx);
     }
 
-    /// ✓, its step in the history named `step` instead of after the feature.
+    /// ✓; with a `step` the document is left: nothing is refused, and that is its name in the history.
     fn accept_edit_as(&mut self, repeat: bool, step: Option<&str>, window: &mut Window, cx: &mut Context<Self>) {
+        let leaving = step.is_some();
         self.end_sketch_solve(window, cx);
         // Live (ui (10-26 c), VAR-INVALID): a value of the wrong type keeps
         // the dialog open; nothing is created. Nor does one out of range (live errors-1123: Hole depth 0).
-        if self.edit.as_ref().is_some_and(|e| { let d = e.dialog.read(cx); d.value_error(cx).is_some() || d.range_error().is_some() }) {
+        if !leaving && self.edit.as_ref().is_some_and(|e| { let d = e.dialog.read(cx); d.value_error(cx).is_some() || d.range_error().is_some() }) {
             return;
         }
         // Live (EMPTY-COMMIT): nor does one that isn't dirty yet (a new Extrude with nothing picked).
-        if self.sketch.is_none() && self.edit.as_ref().is_some_and(|e| { let d = e.dialog.read(cx); !d.can_submit() || d.accept_refused() }) {
+        if !leaving && self.sketch.is_none() && self.edit.as_ref().is_some_and(|e| { let d = e.dialog.read(cx); !d.can_submit() || d.accept_refused() }) {
             return;
         }
         // A Remove or Intersect whose tool misses every part commits, its note gone (live feat19-followup-1129: the block,
@@ -4569,8 +4573,8 @@ impl PartStudioView {
         // Onshape (live): a feature with an error can be committed (Enter;
         // the ✓ button is disabled); the model falls back to the state
         // before it and the row shows the error.
-        // (Left open, the sketch is kept and the user's options stay: live saves them as its ✓ runs.)
-        if step.is_none() && let Some(ed) = &self.sketch {
+        // (Left open, it is kept and the user's options and last values stay: live saves them as its ✓ runs.)
+        if !leaving && let Some(ed) = &self.sketch {
             ed.save_options_if_changed();
         }
         // A Transform still pending applies (live tf203-origin-coincident: the dragged line stored moved).
@@ -4629,7 +4633,9 @@ impl PartStudioView {
         let (index, is_new) = (e.index, e.is_new);
         let touched = !is_new && !e.history.undo.is_empty();
         let units = self.doc.read(cx).session.doc.settings.units;
-        self.remember_values(&feature, &units);
+        if !leaving {
+            self.remember_values(&feature, &units);
+        }
         let config_values = self.config_values.clone();
         let (accepted, undo_before) = (feature.clone(), manipulators::undo_mark(&self.doc.read(cx).session));
         self.doc.update(cx, |doc, cx| {

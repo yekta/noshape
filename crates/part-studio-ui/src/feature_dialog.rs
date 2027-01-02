@@ -2345,6 +2345,23 @@ impl FeatureDialog {
         cx.notify();
     }
 
+    /// Takes back what is typed in the focused field and neither applied with Enter nor left: the document is left
+    /// without it (live2 hm0102 OS3: 17 typed, the Extrude is kept with 25 mm).
+    pub(crate) fn drop_typed(&mut self, window: &Window, cx: &App) {
+        if !self.typed_pending {
+            return;
+        }
+        let Some(path) = self.inputs.iter().find(|(_, st)| st.read(cx).focus_handle(cx).is_focused(window)).map(|(p, _)| p.clone()) else { return };
+        let Some(before) = self.baselines.get(&path).cloned() else { return };
+        match self.stored_retyped(&path, &before) {
+            Some(v) => self.put_back(&path, v),
+            None => {
+                self.set_text_value(&path, before);
+            }
+        }
+        self.typed_pending = false;
+    }
+
     /// Enter inserted an autofill entry: the text only, as typed (live ui-parity extrude-depth-variable-enter-twice:
     /// nothing applied, Undo off; the next Enter applies it); no list opens for it.
     fn note_inserted(&mut self, state: &Entity<InputState>, cx: &mut Context<Self>) {

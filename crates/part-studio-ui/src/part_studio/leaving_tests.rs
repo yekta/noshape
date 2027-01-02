@@ -12,11 +12,17 @@ enum Way {
     CloseWindow,
 }
 
-/// What a document left that way holds, and the steps its history got by it, newest first.
+/// What a new document left that way from inside a sketch holds, and the steps its history got by it, newest first.
 fn left(cx: &mut TestAppContext, name: &str, way: Way, sketch: impl Fn(&mut TestAppContext, AnyWindowHandle, &Entity<PartStudioView>)) -> (Vec<Feature>, Vec<String>) {
-    let (window, view) = part_studio(cx, &format!("leave-{name}-{way:?}"));
-    sketch(cx, window, &view);
-    assert!(cx.update(|cx| view.read(cx).sketch.is_some()), "{name}: in the sketch");
+    left_from(cx, name, None, way, |cx, window, view| {
+        sketch(cx, window, view);
+        assert!(cx.update(|cx| view.read(cx).sketch.is_some()), "{name}: in the sketch");
+    })
+}
+
+fn left_from(cx: &mut TestAppContext, name: &str, start: Option<serde_json::Value>, way: Way, act: impl Fn(&mut TestAppContext, AnyWindowHandle, &Entity<PartStudioView>)) -> (Vec<Feature>, Vec<String>) {
+    let (window, view) = part_studio_from(cx, &format!("leave-{name}-{way:?}"), start);
+    act(cx, window, &view);
     let (path, before) = cx.update(|cx| {
         let session = &view.read(cx).doc.read(cx).session;
         (session.path.clone(), steps(session).len())
@@ -187,16 +193,171 @@ fn a_sketch_that_cant_be_solved_is_kept_when_left_open(cx: &mut TestAppContext) 
     });
 }
 
-/// Nothing to keep: no plane picked yet, so there is no sketch.
+/// No plane picked yet: the sketch stays, as an error (live2 hm0102 OS5), here with the documents page in front.
 #[gpui::test]
-fn a_sketch_without_a_plane_leaves_nothing(cx: &mut TestAppContext) {
+fn a_new_sketch_without_a_plane_is_kept_as_an_error(cx: &mut TestAppContext) {
     let (window, view) = part_studio(cx, "leave-planeless");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sketch", w, cx))).unwrap();
-    wait_until(cx, window, |cx| view.read(cx).edit.is_some());
+    wait_until(cx, window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
+    assert!(cx.update(|cx| view.read(cx).sketch.is_none()), "no plane yet");
+    cx.update_window(window, |_, w, cx| noshape_app_core::quit::leave(w, cx)).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (open, kept, steps) = view.read_with(cx, |v, cx| {
+        let kept = v.studio(cx).unwrap().features.iter().map(|f| (f.name.clone(), v.display.feature_state(f.id).map(|s| s.status))).collect::<Vec<_>>();
+        (v.edit.is_some(), kept, steps(&v.doc.read(cx).session))
+    });
+    assert!(!open, "its dialog is closed");
+    assert_eq!(kept, [("Sketch 1".to_string(), Some(noshape_model::display::FeatureStatus::Error))]);
+    assert_eq!(steps.first().map(String::as_str), Some(LEFT));
+}
+
+/// A block under the Top plane and a circle on its top.
+fn block_and_circle() -> Option<serde_json::Value> {
+    Some(serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 40]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW", "oppositeDirection": true } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[20, 20], [25, 20]] }] }
+    ] }))
+}
+
+fn settle(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+    super::late_arrow::wait_a_bit(cx, window);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+}
+
+fn extrude_the_circle(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    settle(cx, window, view);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let s = v.display.sketches.last().expect("Sketch 2");
+            v.selection = vec![Reference::SketchRegion { sketch: s.feature, key: s.regions[0].key.clone() }];
+            v.start_feature("extrude", w, cx);
+        })
+    })
+    .unwrap();
+}
+
+fn edit_the_extrude(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    settle(cx, window, view);
+    let id = view.read_with(cx, |v, cx| v.studio(cx).unwrap().features[1].id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    settle(cx, window, view);
+}
+
+/// The depth the open dialog holds: a new Extrude's default is the one last used.
+fn open_depth(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> String {
+    view.read_with(cx, |v, cx| v.edit.as_ref().expect("the dialog").dialog.read(cx).feature.params.expr("depth").unwrap().text.clone())
+}
+
+fn type_depth(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, typed: &[&str]) {
+    let dialog = view.read_with(cx, |v, _| v.edit.as_ref().expect("the dialog").dialog.clone());
     draw(cx, window);
-    assert!(cx.update(|cx| view.read(cx).sketch.is_none()));
-    let doc = view.read_with(cx, |v, _| v.doc.clone());
-    drop(view);
-    cx.quit();
-    assert_eq!(doc.read_with(cx, |d, _| d.session.undo_len()), 0);
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, typed);
+    settle(cx, window, view);
+}
+
+fn depths(features: &[Feature]) -> Vec<(&str, &str)> {
+    features.iter().filter(|f| f.type_id == "extrude").map(|f| (f.name.as_str(), f.params.expr("depth").map_or("", |e| e.text.as_str()))).collect()
+}
+
+/// Live2 hm0102 OS3: a new Extrude with its depth typed, not accepted, is there as the tick stores it, in one step; text
+/// neither applied nor left is not in it.
+#[gpui::test]
+fn a_new_extrude_left_open_is_kept(cx: &mut TestAppContext) {
+    let opened = std::cell::RefCell::new(String::new());
+    let act = |typed: &'static [&'static str]| {
+        let opened = &opened;
+        move |cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>| {
+            extrude_the_circle(cx, window, view);
+            settle(cx, window, view);
+            opened.replace(open_depth(cx, view));
+            type_depth(cx, window, view, typed);
+        }
+    };
+    let ticked = left_from(&mut cx.new_app(), "extrude", block_and_circle(), Way::Tick, act(&["1", "7", "enter"])).0;
+    assert_eq!(depths(&ticked), [("Extrude 1", "10 mm"), ("Extrude 2", "17 mm")]);
+    let others = |f: &[Feature]| f[3].params.0.iter().filter(|(_, v)| !matches!(v, noshape_model::ParamValue::Query(_))).map(|(k, v)| (k.clone(), v.clone())).collect::<Vec<_>>();
+    for way in [Way::Quit, Way::CloseWindow] {
+        let (features, steps) = left_from(&mut cx.new_app(), "extrude", block_and_circle(), way, act(&["1", "7", "enter"]));
+        assert_eq!((others(&features), steps), (others(&ticked), vec![LEFT.to_string()]), "{way:?}");
+        for (typed, depth) in [(&["1", "4"] as &[&str], None), (&["1", "7", "enter", "3"], Some("17 mm")), (&["0", "enter"], Some("0 mm"))] {
+            let (features, steps) = left_from(&mut cx.new_app(), "extrude", block_and_circle(), way, act(typed));
+            let before = opened.borrow().clone();
+            assert!(!before.starts_with("14") && before != "0 mm", "the last one's value isn't the next one's default: {before}");
+            assert_eq!((depths(&features), steps), (vec![("Extrude 1", "10 mm"), ("Extrude 2", depth.unwrap_or(&before))], vec![LEFT.to_string()]), "{way:?}, {typed:?}");
+        }
+    }
+}
+
+#[gpui::test]
+fn a_change_to_an_extrude_left_open_is_kept(cx: &mut TestAppContext) {
+    for way in [Way::Quit, Way::CloseWindow] {
+        for (typed, depth) in [(&["2", "3", "enter"] as &[&str], "23 mm"), (&["0", "enter"], "0 mm")] {
+            let (features, steps) = left_from(&mut cx.new_app(), "extrude-edit", block_and_circle(), way, |cx, window, view| {
+                edit_the_extrude(cx, window, view);
+                type_depth(cx, window, view, typed);
+            });
+            assert_eq!((depths(&features), steps), (vec![("Extrude 1", depth)], vec![LEFT.to_string()]), "{way:?}");
+        }
+    }
+}
+
+/// Live2 hm0102 OS3: a new Extrude with nothing picked stays, with its default depth; red, as a depth of 0 is.
+#[gpui::test]
+fn what_the_tick_would_refuse_is_kept_as_an_error(cx: &mut TestAppContext) {
+    for typed in [None, Some(&["0", "enter"] as &[&str])] {
+        let (window, view) = part_studio_from(cx, "leave-refused", block_and_circle());
+        if let Some(typed) = typed {
+            extrude_the_circle(cx, window, &view);
+            settle(cx, window, &view);
+            type_depth(cx, window, &view, typed);
+        } else {
+            settle(cx, window, &view);
+            cx.update_window(window, |_, w, cx| {
+                view.update(cx, |v, cx| {
+                    v.selection.clear();
+                    v.start_feature("extrude", w, cx);
+                })
+            })
+            .unwrap();
+            settle(cx, window, &view);
+        }
+        let depth = open_depth(cx, &view);
+        cx.update_window(window, |_, w, cx| noshape_app_core::quit::leave(w, cx)).unwrap();
+        settle(cx, window, &view);
+        let (open, kept) = view.read_with(cx, |v, cx| {
+            let f = v.studio(cx).unwrap().features.get(3).cloned();
+            (v.edit.is_some(), f.map(|f| (depths(std::slice::from_ref(&f)).iter().map(|d| d.1.to_string()).collect::<String>(), v.display.feature_state(f.id).map(|s| s.status))))
+        });
+        assert!(typed.is_none() || depth == "0 mm", "{depth}");
+        assert_eq!((open, kept), (false, Some((depth, Some(noshape_model::display::FeatureStatus::Error)))), "{typed:?}");
+    }
+}
+
+#[gpui::test]
+fn an_extrude_only_looked_at_leaves_no_step(cx: &mut TestAppContext) {
+    for way in [Way::Quit, Way::CloseWindow] {
+        let (features, steps) = left_from(&mut cx.new_app(), "extrude-looked-at", block_and_circle(), way, edit_the_extrude);
+        assert_eq!((depths(&features), steps.len()), (vec![("Extrude 1", "10 mm")], 0), "{way:?}");
+    }
+}
+
+/// An Extrude just opened on the block's top: that it adds to the block is worked out after it is stored, and the quit
+/// waits for it.
+#[gpui::test]
+fn a_quit_waits_for_what_a_kept_feature_still_works_out(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_from(cx, "leave-late", block_and_circle());
+    extrude_the_circle(cx, window, &view);
+    let operation = |cx: &mut TestAppContext| view.read_with(cx, |v, cx| v.studio(cx).unwrap().features.get(3).and_then(|f| f.params.get("operationType").cloned()));
+    assert_eq!(operation(cx), None, "not stored yet");
+    let quits = std::rc::Rc::new(std::cell::Cell::new(false));
+    let q = quits.clone();
+    cx.update(|cx| noshape_app_core::quit::when_stored(cx, move |_| q.set(true)));
+    assert!(operation(cx).is_some() && !quits.get(), "stored, and the quit waits");
+    wait_until(cx, window, |_| quits.get());
+    assert_eq!(operation(cx), Some(noshape_model::ParamValue::Enum("ADD".into())));
 }
