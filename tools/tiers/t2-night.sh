@@ -9,6 +9,13 @@
 cd "$(dirname "$0")/../.." || exit 1
 out=${1:?a folder for the logs}; shift
 mkdir -p "$out" && out=$(cd "$out" && pwd) || exit 1
+# The Boolean tests over several corpora (brep_replay::) read these, where the host has them.
+if [ -z "${NOSHAPE_BOOL_CORPORA:-}" ]; then
+  for c in parity56 bool-corpus corpus5; do
+    d=$HOME/agents/bool-corpora/$c; [ -d "$d" ] && NOSHAPE_BOOL_CORPORA=${NOSHAPE_BOOL_CORPORA:+$NOSHAPE_BOOL_CORPORA:}$d
+  done
+  export NOSHAPE_BOOL_CORPORA
+fi
 slot=${T2_SLOT-$([ -x "$HOME/bin/slot" ] && echo "$HOME/bin/slot")}
 parts=("$@"); [ $# -gt 0 ] || parts=($(python3 tools/tiers/t2-names.py --parts)) || exit 1
 sha=$(git rev-parse --short HEAD)
