@@ -4892,7 +4892,7 @@ fn edit_in_context_snapshot_is_referenced_by_part_studio_features() {
     let asm_tab = f.doc.add_tab("Assembly 1", TabContent::Assembly(Box::new(asm.clone())));
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     let name = |p: &super::eval::InstancePath| asm.instance(p[0]).map(|i| i.name.clone()).unwrap_or_default();
-    let c = in_context::snapshot(&res, asm_tab, 1, "Assembly 1 context 1", &vec![InstanceId(1)], &name).expect("snapshot");
+    let c = in_context::snapshot(&res, asm_tab, 1, "Assembly 1 context 1", &vec![InstanceId(1)], &name, false).expect("snapshot");
     assert_eq!(c.bodies.len(), 1, "the other instance");
     assert_eq!(c.bodies[0].instance, "Block <2>");
     let bodies = c.regen_bodies();

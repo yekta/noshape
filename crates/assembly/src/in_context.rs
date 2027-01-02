@@ -5,6 +5,7 @@ pub use noshape_model_core::in_context::*;
 use crate::assembly::eval::{AssemblyResult, InstancePath};
 use crate::display::BodyKind;
 use crate::document::TabId;
+use noshape_model_data::stable_hash::stable_hash;
 use glam::DMat4;
 use noshape_kernel as k;
 
@@ -14,10 +15,10 @@ fn path_u64(p: &InstancePath) -> Vec<u64> {
 
 /// Snapshot of an evaluated assembly around the primary instance `primary`
 /// (top-level path): every other visible part, placed in the coordinates
-/// of the primary part's Part Studio.
-pub fn snapshot(result: &AssemblyResult, assembly: TabId, id: u32, name: &str, primary: &InstancePath, instance_name: &dyn Fn(&InstancePath) -> String) -> Option<AssemblyContext> {
+/// of the primary part's Part Studio. `hidden`: the hidden ones too.
+pub fn snapshot(result: &AssemblyResult, assembly: TabId, id: u32, name: &str, primary: &InstancePath, instance_name: &dyn Fn(&InstancePath) -> String, hidden: bool) -> Option<AssemblyContext> {
     let own = result.occurrences.iter().find(|o| o.path.starts_with(primary))?;
-    let mut c = snapshot_with(result, assembly, id, name, own.transform.inverse(), Some(primary), instance_name);
+    let mut c = snapshot_with(result, assembly, (id, name), own.transform.inverse(), Some(primary), instance_name, hidden);
     c.primary_body = Some(own.body.clone());
     c.state = state_hash(result, primary).unwrap_or(0);
     Some(c)
@@ -43,17 +44,27 @@ pub fn state_hash(result: &AssemblyResult, primary: &InstancePath) -> Option<u64
     Some(h.finish())
 }
 
-/// Snapshot of every visible part except the primary instance's, mapped by
-/// `to_studio` (assembly → Part Studio coordinates). Create Part Studio in
-/// context has no primary instance.
-pub fn snapshot_with(result: &AssemblyResult, assembly: TabId, id: u32, name: &str, to_studio: DMat4, primary: Option<&InstancePath>, instance_name: &dyn Fn(&InstancePath) -> String) -> AssemblyContext {
+/// Snapshot of every visible part (`hidden`: and the hidden ones) except the
+/// primary instance's, mapped by `to_studio` (assembly → Part Studio
+/// coordinates). Create Part Studio in context has no primary instance.
+pub fn snapshot_with(result: &AssemblyResult, assembly: TabId, (id, name): (u32, &str), to_studio: DMat4, primary: Option<&InstancePath>, instance_name: &dyn Fn(&InstancePath) -> String, hidden: bool) -> AssemblyContext {
     let mut bodies = Vec::new();
-    for o in result.occurrences.iter().filter(|o| !primary.is_some_and(|p| o.path.starts_with(p)) && !o.hidden && matches!(o.kind, BodyKind::Solid | BodyKind::Surface)) {
+    for o in result.occurrences.iter().filter(|o| !primary.is_some_and(|p| o.path.starts_with(p)) && (hidden || !o.hidden) && matches!(o.kind, BodyKind::Solid | BodyKind::Surface)) {
         let Some(src) = o.context.bodies.iter().find(|b| b.id == o.body) else { continue };
         let m = to_studio * o.transform;
         let Ok(shape) = src.shape.transformed(&k::Transform::Matrix(m)) else { continue };
         let Ok(bytes) = shape.to_brep_bytes() else { continue };
-        bodies.push(ContextBody { path: path_u64(&o.path), instance: instance_name(&o.path), part: o.body_name.clone(), color: o.color, brep: String::from_utf8_lossy(&bytes).into() });
+        bodies.push(ContextBody {
+            path: path_u64(&o.path),
+            instance: instance_name(&o.path),
+            part: o.body_name.clone(),
+            color: o.color,
+            brep: String::from_utf8_lossy(&bytes).into(),
+            body: Some(o.body.clone()),
+            faces: Vec::new(),
+            face_names: src.faces.iter().map(stable_hash).collect(),
+            hidden: o.hidden,
+        });
     }
     AssemblyContext { id, name: name.to_string(), assembly, primary: primary.map(path_u64).unwrap_or_default(), primary_body: None, bodies, revision: 0, hidden: Vec::new(), state: 0, origin: None }
 }

@@ -16,8 +16,21 @@ pub struct ContextBody {
     pub part: String,
     /// Display color (linear RGBA).
     pub color: [f32; 4],
-    /// The geometry (OCCT BREP text, already placed).
+    /// The geometry (OCCT BREP text, already placed); empty: a part that is no longer there ([`AssemblyContext::parts`]).
     pub brep: Arc<str>,
+    /// The part in its Part Studio (None: a snapshot by an older version).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body: Option<BodyId>,
+    /// The numbers references know its faces by, in the order of `brep` (empty: 0, 1, 2…).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub faces: Vec<u32>,
+    /// What the faces with those numbers were called in their Part Studio (`stable_hash` of the names; empty: a snapshot
+    /// by an older version).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub face_names: Vec<u64>,
+    /// Hidden in the assembly since a feature refers to it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hidden: bool,
 }
 
 /// An Assembly context of a Part Studio (the "Assembly contexts" list
@@ -31,6 +44,7 @@ pub struct AssemblyContext {
     pub primary: Vec<u64>,
     #[serde(default)]
     pub primary_body: Option<BodyId>,
+    /// References know a part by its place here, so a part that goes keeps it.
     pub bodies: Vec<ContextBody>,
     /// Bumped by Update context (features referencing it regenerate).
     #[serde(default)]
@@ -46,4 +60,11 @@ pub struct AssemblyContext {
     /// in the assembly (Insert and go to assembly places its parts there).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub origin: Option<crate::assembly::Placement>,
+}
+
+impl AssemblyContext {
+    /// The parts there are, each with the number references know it by.
+    pub fn parts(&self) -> impl Iterator<Item = (u32, &ContextBody)> {
+        (0..).zip(&self.bodies).filter(|(_, b)| !b.brep.is_empty())
+    }
 }

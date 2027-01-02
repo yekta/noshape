@@ -6,6 +6,7 @@ mod big_assembly_perf;
 mod big_plate_perf;
 mod bool_sweep;
 mod config_dir;
+mod context_parts;
 mod coverage;
 mod crop_fixtures;
 mod deep_names;
