@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-02 13:46)
+# QA handoff (agent qa; current state only, updated 2027-01-02 14:57)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and edits code only for player fixes the lead orders. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -6,17 +6,19 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-docs (detached at origin/main):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-02 13:46 UTC)
+## START HERE (2027-01-02 14:57 UTC)
 
 - **RULE FOR EVERY VERDICT (lead 01-02, and 12-14 before that; I missed it for 27fc90e0b0): every saved document, public and private, opened by the candidate AND by the last release, compared by status, missing picks, bodies and places.** `dcheck.py` does NOT do this (it only tests the app's
   own fault list). Nothing may go from Ok to Error. Public: 261 saved + 943 changed sizes (skasm's `opensaved.py`, `o943b.py` in vibe2 ~/keep/skasm/bn), or `cure/patdocs.sh <label> <program>` with LIST=<file of paths> (patterns, mirrors, Derived: cure/pat.lst, 98). Private: `priv129/run.sh <label> <program>` (here only, folder 700).
   All by /root/keep/core/opencheck.py, whose answers of the older program are kept. Also `asm/plrun.sh <program>` (patterns, then a fillet, chamfer or shell; built by the last release, changed on the candidate).
-- **Release 0.4.129, 16:57 UTC, commit 518740dbf5 (branch release/v0.4.129) = 27fc90e0b0 without bool's 39bd268d7b. GO or HOLD by 16:30; if more time is needed, say so by 16:00.** Program: skasm's, vibe2 ~/keep/skasm/bn/r129 (x86; skasm writes when it's complete).
-  Why: cf-sheet-metal-hem as saved, Transform 1 Ok -> Error (also at six changed sizes), and hunting-knife-8's Split 4; a Derived copies parts without the links from a wall's old names to its new ones.
-  Right on 27fc90e0b0 (program asm/g7; stays valid): skasm's five sketch changes in both looks, the round through the tabs in both looks, chosen configuration values (also after the update from 0.4.128), STEP Update…, STL, grooved board, hands.sh, the 42 files but hunting-knife-8, Undo chains and kills.
-  Again on the new program: hem, hunting-knife-8 (`cure/knife.py <file> <program…>`), private documents, patdocs.sh, plrun.sh, the 72 box comparisons (`boxchk/run2.sh`; B7's cases fall back to 0.4.128's, nothing else may get worse), the 42 files (`cure/run42c.sh`, `cure/diff42.py`), hands.sh, undo10.py, a short round by hand.
-  Then the install and update check on three systems.
-- **At most three app windows or document programs of mine on this machine, 6 GB free (lead 01-02 13:34, after it ran out of memory):** start everything through `/root/qa-scratch/bin/when3.sh <command…>`.
+- **Release 0.4.129, 16:57 UTC, commit 518740dbf5 (branch release/v0.4.129, CI run 53305047871). GO or HOLD by 16:30; if more time is needed, say so by 16:00.** Programs: `asm/g9` (CI's own Linux app, stripped), `asm/r9` (skasm's CLI), 0.4.128 `encl/noshape128`.
+  Nothing worse than 0.4.128 so far: 98 saved documents with patterns (2 better), the 42 files, 39 private documents (38 same, 1 better), box 41 right (0.4.128: 18), hands.sh 257/0, undo10 40/40, killmid and killnow right, plrun 28/28 and da.py 7 shapes (same as 0.4.128, not by hand),
+  tab round New 18/20 and Classic 18/20 (the two known misses each), three documents by hand with mates and dimensions.
+  Intended: hunting-knife-7 and -8 Part 1 (solver, skasm), display_mesh_fillet (stub gone, by hand 261.44), cli-72L-died. Still to come: the goggles reference model (needs more than 4 GB in both versions; vibe2 ~/tmp/qa-gog, run.log), bool's comparison (mates, dimensions, names; infento's 257-face Part 19 and
+  Part 17's 2 lost faces) and skasm's list of 261 + 943, both by 16:15. Then the install and update check on three systems after 16:57.
+- **Memory (lead 01-02 14:21, after the second time it ran out): at most TWO programs of mine here, each with 4 GB and no swap:** `/root/qa-scratch/bin/lim.sh <command…>` (waits for a place, limits, prints the peak). The lead logs the five biggest programs to /tmp/lead/mem.log below 8 GB.
+- **Found beside it:** DRW-DIMENSION-TAKES-ANOTHER-EDGE-WHEN-A-PATTERN-SHRINKS (psui, 3 Jan 16:57; `asm/dimj.py`; live asked EP4). In `drawing_get` a dangling dimension has `lost`, `attached` stays true. The bore round (core, 0.4.130): by hand 2.9306, 26.2005, 72.3394 mm3 at 1, 3, 5 mm (`asm/bus.py`, bus2.py; bushing2-0-joshua).
+  `query_entities` stops at 200 faces without `limit`. Core's P3: two flat ledges at the vent's blunt corners (`priv129/dmi3.py`).
 - **0.4.130 as well:** SKETCH-SLOT-ONE-BAD-PICK-MAKES-NONE (skasm, P1, cure written): take hm0101-sk-slotapart--t1 must match at s87.
 - **Undo and kills (01-02):** `undo10.py` (74 chains) and `killmid.py`, `killnow.py` (140 kills) right. An open sketch or dialog is dropped on Quit without a question: QUIT-WITH-A-SKETCH-OPEN-LOSES-IT (design, 03 Jan; live asked OS1 to OS4; `gui/killapp.sh`, `gui/openedit.sh`, `oedump.py`).
 - **Dissolve (look, 0.4.130):** right on look's build (dissol, dissol2, diswa, diswb, subx, lvl); again on green. Dissolve can't be undone in live either. After it look's MOVED-SUBASSEMBLY-LEAVES-ITS-PATTERN-AXIS-BEHIND: `patsub.py <program>` must be 0 BAD (7 today); live asked PO1 to PO3. look's import stack for 0.4.130 right too (samename, splitway; US1 asked).
