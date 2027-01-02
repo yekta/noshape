@@ -9248,6 +9248,88 @@ fn tabs_an_older_version_moved_are_linked_again() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A link to another document finds it after a rename or a move, in Noshape or outside, and never takes a copy for it.
+#[test]
+fn links_follow_a_renamed_or_moved_document() {
+    let mut ctx = Ctx::new();
+    let dir = scratch("links-follow");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("other")).unwrap();
+    let (clamp, frame) = (dir.join("Clamp.noshape"), dir.join("Frame.noshape"));
+    call(&mut ctx, "document_create", json!({ "path": clamp.to_str().unwrap() }));
+    let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": [[0, 0], [20, 10]] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [format!("sketch:{sketch}")], "depth": "5 mm" } }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    call(&mut ctx, "document_close", json!({}));
+    call(&mut ctx, "document_create", json!({ "path": frame.to_str().unwrap() }));
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "document": clamp.to_str().unwrap(), "version": "V1", "source": "Part Studio 1" }));
+    call(&mut ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "importDerived", "params": { "partStudio": { "document": clamp.to_str().unwrap(), "version": "V1", "tab": "Part Studio 1" } } }));
+    call(&mut ctx, "document_close", json!({}));
+    // What the assembly and the derived part show in a new session.
+    let mut shown = |frame: &std::path::Path| {
+        noshape_ops::derived::forget_other_documents();
+        call(&mut ctx, "document_open", json!({ "path": frame.to_str().unwrap() }));
+        let a = call(&mut ctx, "assembly_list", json!({ "tab": "Assembly 1" })).to_string();
+        let p = call(&mut ctx, "query_parts", json!({ "tab": "Part Studio 1" }));
+        call(&mut ctx, "document_close", json!({}));
+        let derived = p["parts"].as_array().unwrap().iter().any(|p| (num(&p["volume"]) - 1000.0).abs() < 1e-6);
+        assert_eq!(derived, !a.contains("could not be read"), "{a}\n{p}");
+        derived
+    };
+    assert!(shown(&frame));
+    let renamed = noshape_ops::doc_library::rename_doc(&clamp, "Clamp: new").unwrap();
+    assert!(!clamp.exists() && shown(&frame), "renamed in Noshape");
+    // Its copy under the old name is another document.
+    let copy = noshape_ops::doc_library::copy_document_named(&renamed, &dir, "Clamp").unwrap();
+    assert_eq!(copy, clamp);
+    assert!(shown(&frame), "the copy stands at the old path");
+    let away = dir.join("other").join("Clamp.noshape");
+    std::fs::rename(&renamed, &away).unwrap();
+    assert!(shown(&frame), "not the copy, but the one in the folder under it");
+    let gone = dir.join("gone");
+    std::fs::rename(&away, &gone).unwrap();
+    assert!(!shown(&frame), "only its copy is left");
+    std::fs::rename(&gone, &away).unwrap();
+    std::fs::remove_file(&copy).unwrap();
+    assert!(shown(&frame), "in a folder under it");
+    std::fs::rename(&away, dir.join("Jaw.noshape")).unwrap();
+    assert!(shown(&frame), "renamed outside");
+    let (jaw, frame_moved) = (dir.join("other").join("Jaw.noshape"), dir.join("other").join("Frame.noshape"));
+    std::fs::rename(dir.join("Jaw.noshape"), &jaw).unwrap();
+    std::fs::rename(&frame, &frame_moved).unwrap();
+    assert!(shown(&frame_moved), "both in another folder");
+    std::fs::copy(&jaw, dir.join("other").join("Jaw 2.noshape")).unwrap();
+    assert!(shown(&frame_moved), "a copy made outside beside it");
+    let gone = dir.join("other").join("gone");
+    std::fs::rename(&jaw, &gone).unwrap();
+    assert!(!shown(&frame_moved), "only the copy made outside is left");
+    let elsewhere = scratch("links-follow-elsewhere");
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    let far = elsewhere.join("Clamp 3.noshape");
+    std::fs::rename(&gone, &far).unwrap();
+    assert!(!shown(&frame_moved), "where nobody looks");
+    // The user says where it is.
+    noshape_ops::derived::forget_other_documents();
+    let mut ctx2 = Ctx::new();
+    call(&mut ctx2, "document_open", json!({ "path": frame_moved.to_str().unwrap() }));
+    let listed = call(&mut ctx2, "document_update_references", json!({}));
+    assert_eq!(listed["missing"].as_array().unwrap().len(), 1, "{listed}");
+    assert_eq!(listed["missing"][0]["document"], "Clamp");
+    let wrong = try_call(&mut ctx2, "document_update_references", json!({ "documents": [{ "document": "Clamp", "file": frame_moved.to_str().unwrap() }] })).unwrap_err().to_json().to_string();
+    assert!(wrong.contains("doesn't have the version"), "{wrong}");
+    call(&mut ctx2, "document_update_references", json!({ "documents": [{ "document": "Clamp", "file": far.to_str().unwrap() }] }));
+    assert!(call(&mut ctx2, "document_update_references", json!({}))["missing"].is_null());
+    let a = call(&mut ctx2, "assembly_list", json!({ "tab": "Assembly 1" })).to_string();
+    assert!(!a.contains("could not be read"), "{a}");
+    call(&mut ctx2, "document_close", json!({}));
+    assert!(shown(&frame_moved), "chosen once, found from then on");
+    let moved = noshape_ops::doc_library::rename_folder(&elsewhere, "links-follow-elsewhere-2").unwrap();
+    assert!(shown(&frame_moved), "its folder renamed in Noshape");
+    let _ = std::fs::remove_dir_all(&moved);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Copy to clipboard, then Paste tab (live2 hm0101-ref-paste): in another document the tabs it uses come along with new
 /// ids; in its own the copy uses the same ones. Neither document gets a version.
 #[test]

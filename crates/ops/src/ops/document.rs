@@ -41,8 +41,8 @@ pub fn ops() -> Vec<Op> {
             group: "document",
             verb: "update_references",
             summary: "References to other documents' versions with a newer version (the Reference manager's Update to latest), and updating them",
-            description: "Lists the Derived features and inserted Variable Studios that use an older version of another document than its newest one (`outdated`: what, its version, the newest). With `apply`, points them all at their newest version in one edit, as the Reference manager's Update all. `linked` lists every document referred to with its version and the ones it offers (Selective update); `documents` moves only those, each to its `version` or the newest.",
-            fields: vec![doc_field(), opt("apply", json!({ "type": "boolean", "default": false }), "Update them all."), opt("documents", json!({ "type": "array", "items": { "type": "object", "properties": { "document": { "type": "string" }, "version": { "type": "string" } }, "required": ["document"] } }), "Selective update: only these documents (by name), each to a version of its Version graph (default: the newest).")],
+            description: "Lists the Derived features and inserted Variable Studios that use an older version of another document than its newest one (`outdated`: what, its version, the newest). With `apply`, points them all at their newest version in one edit, as the Reference manager's Update all. `linked` lists every document referred to with its version and the ones it offers (Selective update); `documents` moves only those, each to its `version` or the newest. `missing` lists the linked documents that weren't found where they were, beside this document or in the library, or that more than one file could be: give each its `file` in `documents` (the notice's Choose file…).",
+            fields: vec![doc_field(), opt("apply", json!({ "type": "boolean", "default": false }), "Update them all."), opt("documents", json!({ "type": "array", "items": { "type": "object", "properties": { "document": { "type": "string" }, "version": { "type": "string" }, "file": { "type": "string" } }, "required": ["document"] } }), "Selective update: only these documents (by name), each to a version of its Version graph (default: the newest). With `file`: where a missing document is now.")],
             mutates: true,
             destructive: false,
             run: update_references,
@@ -684,6 +684,13 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let list = wu::outdated(od.doc());
     let linked: Vec<wu::LinkedDocument> = wu::linked_documents(wu::links(od.doc())).into_iter().chain(wu::library_documents(od.doc())).collect();
     if let Some(picks) = a.opt_array("documents")? {
+        let (files, picks): (Vec<&Value>, Vec<&Value>) = picks.iter().partition(|p| p["file"].is_string());
+        if !files.is_empty() {
+            let found = choose_files(od, &files)?;
+            if picks.is_empty() {
+                return Ok(json!({ "found": found }).into());
+            }
+        }
         let mut moves = Vec::new();
         for p in picks {
             let name = p["document"].as_str().ok_or_else(|| OpError::param("documents", "name each document"))?;
@@ -714,8 +721,27 @@ fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let linked: Vec<Value> = linked.iter().map(|d| json!({ "document": d.name, "version": d.current, "versions": d.version_names(), "newer": d.newer.is_some() })).collect();
     let mut v = json!({ "outdated": rows, "linked": linked });
-    if list.is_empty() {
+    let missing = crate::links::missing(&crate::links::places(od.doc()));
+    if !missing.is_empty() {
+        v["missing"] = missing.iter().map(|p| json!({ "document": crate::links::name_at(p), "path": p.display().to_string() })).collect();
+    } else if list.is_empty() {
         v["note"] = json!("All references to other documents are up to date.");
     }
     Ok(v.into())
+}
+
+/// Points the links to documents that weren't found at the files the user names.
+fn choose_files(od: &mut crate::OpenDoc, picks: &[&Value]) -> Result<Vec<Value>, OpError> {
+    let missing = crate::links::missing(&crate::links::places(od.doc()));
+    let mut out = Vec::new();
+    for p in picks {
+        let (name, file) = (p["document"].as_str().unwrap_or_default(), p["file"].as_str().unwrap_or_default());
+        let of: Vec<_> = missing.iter().filter(|m| crate::links::name_at(m) == name || m.to_str() == Some(name)).collect();
+        let [path] = of[..] else {
+            return Err(OpError::param("documents", &if of.is_empty() { format!("no missing document {name:?}") } else { format!("{} missing documents are called {name:?}: give its path", of.len()) }));
+        };
+        od.session.choose_linked_file(path, std::path::Path::new(file)).map_err(|e| OpError::param("documents", &format!("{e:#}")))?;
+        out.push(json!({ "document": name, "file": file }));
+    }
+    Ok(out)
 }

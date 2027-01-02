@@ -221,6 +221,7 @@ impl Session {
         let mut store = Store::create(&path, &initial).with_context(|| format!("creating {}", path.display()))?;
         let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Untitled".into());
         store.set_name(&name)?;
+        crate::links::note_new(&mut store, &doc, initial.iter().map(|(_, data)| data.as_slice()));
         let branch = store.default_branch()?;
         let seen = store.head(branch)?;
         // The document's features may need the FeatureScript host (custom features, std-run features).
@@ -247,10 +248,12 @@ impl Session {
         let path = path.as_ref().to_path_buf();
         // One line for the user (qa OPEN-ERROR-SILENT): the store error's own
         // text, not its cause chain, which repeats SQLite's message.
-        let store = Store::open(&path).map_err(|e| anyhow::anyhow!("{e}")).with_context(|| format!("opening {}", path.display()))?;
+        let mut store = Store::open(&path).map_err(|e| anyhow::anyhow!("{e}")).with_context(|| format!("opening {}", path.display()))?;
         let branch = store.default_branch()?;
         let head = store.head(branch)?;
-        let doc = Document::from_blobs(&store.read_all(head)?)?;
+        let blobs = store.read_all(head)?;
+        let doc = Document::from_blobs(&blobs)?;
+        crate::links::note(&mut store, &doc, &blobs);
         // The document's features may need the FeatureScript host (custom features, std-run features); recovery
         // below regenerates.
         noshape_model::custom::register();
@@ -476,6 +479,11 @@ impl Session {
         Ok(())
     }
 
+    /// The document linked as `path` is the one at `file` ([`crate::links::choose`]).
+    pub fn choose_linked_file(&mut self, path: &Path, file: &Path) -> Result<()> {
+        crate::links::choose(&mut self.store, &self.doc, path, file)
+    }
+
     /// Commit changed tabs (and settings) as one microversion.
     pub fn commit(&mut self, tabs: &[TabId], settings: bool, description: &str) -> Result<MicroversionId> {
         self.commit_tabs(tabs, settings, description, Undo::Yes)
@@ -660,6 +668,7 @@ impl Session {
             self.reload(after)?;
         }
         self.seen = after;
+        crate::links::note_new(&mut self.store, &self.doc, changes.iter().filter_map(|(_, data)| data.as_deref()));
         Ok(after)
     }
 

@@ -2899,7 +2899,10 @@ impl AssemblyEvaluator {
             let r = Regenerator::new().regenerate(ps, &cfg, &doc.settings.units, &opts);
             Some((tab, Arc::new(r)))
         });
-        self.external_studios.insert(ck, r.clone());
+        // (A document that wasn't found may be found later.)
+        if r.is_some() {
+            self.external_studios.insert(ck, r.clone());
+        }
         r
     }
 

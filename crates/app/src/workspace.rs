@@ -41,6 +41,8 @@ pub struct Workspace {
     behind: std::collections::HashSet<TabId>,
     behind_refs: Vec<(TabId, crate::derived::ExternalRef)>,
     behind_task: Option<Task<()>>,
+    /// The linked documents' files that aren't found.
+    missing: Vec<std::path::PathBuf>,
     /// Whether a Feature Studio's source has compile errors (the notices icon), for the studios' key
     /// (`DocImports::key`), and the compile running for a newer key: off the UI thread (a document with 50+ studios
     /// took 300-500 ms a draw).
@@ -182,7 +184,7 @@ impl Workspace {
         let thumbnailer = cx.new(|cx| crate::start_thumbnail::Thumbnailer::new(doc.clone(), gpu.clone(), cx));
         let tab_thumbs = cx.new(|_| crate::tab_thumbs::TabThumbs::new(doc.clone()));
         noshape_render::perf::milestone("workspace: thumbnailers");
-        let mut this = Self { left_panel: Default::default(), behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, add_menu: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, reference_manager: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
+        let mut this = Self { left_panel: Default::default(), behind: Default::default(), behind_refs: Vec::new(), behind_task: None, missing: Vec::new(), fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, add_menu: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, reference_manager: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
         this._subs.push(focus_lost);
         this._subs.push(noshape_preferences_ui::theming::follow_system(window, cx));
         // Another document may have a new version when the window comes back.
@@ -1307,27 +1309,61 @@ impl Workspace {
             let s = &self.doc.read(cx).session;
             noshape_ops::workspace_update::version_refs(&s.doc).into_iter().filter(|(_, r)| r.path != s.path).collect()
         };
-        if !force && refs == self.behind_refs {
+        if !force && refs == self.behind_refs && self.missing.is_empty() {
             return;
         }
         self.behind_refs = refs.clone();
         if refs.is_empty() {
             self.behind_task = None;
+            self.tell_missing(Vec::new(), cx);
             if !self.behind.is_empty() {
                 self.behind.clear();
                 cx.notify();
             }
             return;
         }
+        let linked = noshape_ops::links::places(&self.doc.read(cx).session.doc);
         self.behind_task = Some(cx.spawn(async move |this, cx| {
-            let behind = cx.background_spawn(async move { noshape_ops::workspace_update::behind_tabs(&refs) }).await;
+            let (behind, missing) = cx.background_spawn(async move { (noshape_ops::workspace_update::behind_tabs(&refs), noshape_ops::links::missing(&linked)) }).await;
             let _ = this.update(cx, |t, cx| {
+                t.tell_missing(missing, cx);
                 if t.behind != behind {
                     t.behind = behind;
                     cx.notify();
                 }
             });
         }));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn missing_links(&self) -> &[std::path::PathBuf] {
+        &self.missing
+    }
+
+    /// The document linked as `path` is the one at `file` (the notice's Choose file…).
+    pub(crate) fn choose_linked_file(doc: &Entity<DocModel>, path: &std::path::Path, file: &std::path::Path, cx: &mut App) {
+        doc.update(cx, |d, cx| match d.session.choose_linked_file(path, file) {
+            Ok(()) => d.reloaded(cx),
+            Err(e) => cx.emit(DocEvent::Error(format!("{e:#}"))),
+        });
+    }
+
+    /// A notice for each linked document that isn't found any more, with a link to choose its file.
+    fn tell_missing(&mut self, missing: Vec<std::path::PathBuf>, cx: &mut Context<Self>) {
+        let notice = |path: &std::path::PathBuf| format!("The linked document \"{}\" could not be found.", noshape_ops::links::name_at(path));
+        let (over, new): (Vec<_>, Vec<_>) = (self.missing.iter().filter(|p| !missing.contains(p)).map(notice).collect(), missing.iter().filter(|p| !self.missing.contains(p)).cloned().collect::<Vec<_>>());
+        self.missing = missing;
+        self.doc.update(cx, |_, cx| over.into_iter().for_each(|n| cx.emit(DocEvent::NoticeOver(n))));
+        for path in new {
+            let (text, doc) = (notice(&path), self.doc.clone());
+            let choose = move |window: &mut Window, cx: &mut App| {
+                let (doc, path) = (doc.clone(), path.clone());
+                noshape_app_core::file_dialogs::request_open_path("Choose the linked document", "Noshape document", &["noshape"], window, cx, move |file, cx| {
+                    Self::choose_linked_file(&doc, &path, &file, cx);
+                });
+            };
+            self.doc.update(cx, |d, cx| d.warning_with_link(text, "Choose file…", choose, cx));
+        }
     }
 
     /// ☰ › Workspace units…: Onshape's panel at the feature dialog's place.

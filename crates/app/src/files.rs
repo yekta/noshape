@@ -144,6 +144,7 @@ pub fn open_document_window(path: PathBuf, create_with: Option<noshape_model::Do
 
 /// [`open_document_window`] where its window was before a restart.
 pub fn open_document_window_at(path: PathBuf, create_with: Option<noshape_model::Document>, place: Option<crate::window_place::WindowPlace>, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
+    let path = if create_with.is_none() { noshape_ops::links::now_at(&path) } else { path };
     if let Some(h) = cx.try_global::<OpenDocs>().and_then(|o| o.0.get(&canonical(&path)).copied())
         && h.update(cx, |_, window, _| window.activate_window()).is_ok() {
             return Ok(());
@@ -320,7 +321,7 @@ pub fn versions_page(path: PathBuf, name: String, window: &mut Window, cx: &mut 
 /// a version in a new browser tab): another window on the same file, not the
 /// document's registered one. Returns the window and its workspace.
 pub fn open_version_window(path: PathBuf, version: noshape_store::MicroversionId, gpu: Gpu, cx: &mut App) -> anyhow::Result<(AnyWindowHandle, Entity<workspace::Workspace>)> {
-    let mut session = session::Session::open(&path)?;
+    let mut session = session::Session::open(noshape_ops::links::now_at(&path))?;
     session.view_microversion(Some(version))?;
     open_session_window(session, gpu, cx)
 }
@@ -416,6 +417,7 @@ fn build_workspace(session: session::Session, gpu: Gpu, window: &mut Window, cx:
 /// document's workspace, the document it showed closes here. Also when `path` is open in another window (live: the
 /// tab navigates all the same).
 pub fn navigate_in_place(window: &mut Window, path: PathBuf, gpu: Gpu, cx: &mut App) -> anyhow::Result<Entity<workspace::Workspace>> {
+    let path = noshape_ops::links::now_at(&path);
     let session = session::Session::open(&path)?;
     add_recent(&path);
     let ws = build_workspace(session, gpu, window, cx);

@@ -169,6 +169,7 @@ impl ExternalRef {
 pub fn same_document(a: &std::path::Path, b: &std::path::Path) -> bool {
     let plain = |p: &std::path::Path| p.to_str().and_then(|s| s.strip_prefix(r"\\?\")).map(std::path::PathBuf::from);
     let name = |p: &std::path::Path| p.file_name().map(|n| n.to_string_lossy().to_lowercase());
+    let (a, b) = (&*crate::links::now_at(a), &*crate::links::now_at(b));
     if a == b || plain(a).as_deref().unwrap_or(a) == plain(b).as_deref().unwrap_or(b) {
         return true;
     }
@@ -196,7 +197,7 @@ pub struct ExternalDocInfo {
 
 type SnapshotKey = (std::path::PathBuf, noshape_store::MicroversionId);
 static SNAPSHOTS: std::sync::LazyLock<Mutex<HashMap<SnapshotKey, Arc<Document>>>> = std::sync::LazyLock::new(Default::default);
-static EXT_CONTEXTS: std::sync::LazyLock<Mutex<HashMap<String, Option<Arc<Context>>>>> = std::sync::LazyLock::new(Default::default);
+static EXT_CONTEXTS: std::sync::LazyLock<Mutex<HashMap<String, Arc<Context>>>> = std::sync::LazyLock::new(Default::default);
 
 thread_local! {
     /// Nesting depth of external regenerations (guards against pathological chains).
@@ -209,8 +210,15 @@ pub fn external_snapshot(path: &std::path::Path, mv: noshape_store::Microversion
     if let Some(d) = SNAPSHOTS.lock().get(&key) {
         return Ok(d.clone());
     }
-    let store = noshape_store::Document::open_read_only(path)?;
-    let mut doc = Document::from_blobs(&store.read_all(mv)?)?;
+    let file = match crate::links::file_of(path, mv) {
+        Some(file) => file,
+        None if path.exists() => anyhow::bail!("{} isn't the document this link was made to", path.display()),
+        None => path.to_path_buf(),
+    };
+    let store = noshape_store::Document::open_read_only(file)?;
+    let blobs = store.read_all(mv)?;
+    let mut doc = Document::from_blobs(&blobs)?;
+    crate::links::read_from(&store, &doc, &blobs);
     crate::version_props::read_from(&store, mv).apply(&mut doc);
     let doc = Arc::new(doc);
     SNAPSHOTS.lock().insert(key, doc.clone());
@@ -220,6 +228,14 @@ pub fn external_snapshot(path: &std::path::Path, mv: noshape_store::Microversion
 /// Version state `mv` read again where it is used next: its own properties changed.
 pub fn forget_snapshots(mv: noshape_store::MicroversionId) {
     SNAPSHOTS.lock().retain(|(_, m), _| *m != mv);
+}
+
+/// Reads every other document anew from here on, as a new session would.
+pub fn forget_other_documents() {
+    SNAPSHOTS.lock().clear();
+    EXT_CONTEXTS.lock().clear();
+    DOCUMENT_IDS.lock().clear();
+    crate::links::forget();
 }
 
 /// Saves a part's metadata at the version `r` pins (its whole Properties, as the dialog's Save writes them; live 2464:
@@ -236,7 +252,7 @@ pub fn save_version_assembly_properties(r: &ExternalRef, props: noshape_model::a
 
 fn edit_version_props(r: &ExternalRef, edit: impl FnOnce(&mut crate::version_props::VersionProps, noshape_model::document::TabId)) -> anyhow::Result<()> {
     let tab = external_snapshot(&r.path, r.microversion)?.tabs.iter().find(|t| t.id.to_string() == r.tab).map(|t| t.id).ok_or_else(|| anyhow::anyhow!("its tab is not in that version"))?;
-    let mut store = noshape_store::Document::open(&r.path)?;
+    let mut store = noshape_store::Document::open(crate::links::file_of(&r.path, r.microversion).unwrap_or_else(|| r.path.clone()))?;
     let mut all = crate::version_props::read_from(&store, r.microversion);
     edit(&mut all, tab);
     crate::version_props::write_to(&mut store, r.microversion, &all)
@@ -254,7 +270,7 @@ pub fn external_assembly(r: &ExternalRef) -> anyhow::Result<Option<(String, nosh
 
 /// Document files by document id ([`document_id`]), found by scanning the
 /// local documents once per unknown id.
-static DOCUMENT_IDS: std::sync::LazyLock<Mutex<HashMap<String, std::path::PathBuf>>> = std::sync::LazyLock::new(Default::default);
+static DOCUMENT_IDS: std::sync::LazyLock<Mutex<HashMap<String, Vec<std::path::PathBuf>>>> = std::sync::LazyLock::new(Default::default);
 
 /// Lists the local document files (the app registers its document library
 /// scan; headless callers may register their own or open documents by path).
@@ -267,7 +283,14 @@ pub fn set_document_scanner(f: fn() -> Vec<std::path::PathBuf>) {
 
 /// The local document files the app lists.
 pub(crate) fn library_documents() -> Vec<std::path::PathBuf> {
-    DOCUMENT_SCANNER.get().map(|f| f()).unwrap_or_default()
+    if let Some(f) = DOCUMENT_SCANNER.get() {
+        return f();
+    }
+    let mut out = Vec::new();
+    for dir in std::iter::once(crate::documents_dir()).chain(crate::doc_library::watched_folders()) {
+        crate::doc_library::documents_under(&dir, &mut out);
+    }
+    out
 }
 
 /// A document's id: its first microversion (stable across copies of the file).
@@ -279,7 +302,14 @@ pub fn document_id(path: &std::path::Path) -> Option<noshape_store::Microversion
 /// Remember where a document with a known id lives.
 pub fn note_document(path: &std::path::Path) {
     if let Some(id) = document_id(path) {
-        DOCUMENT_IDS.lock().insert(id.as_uuid().simple().to_string(), path.to_path_buf());
+        note_id(&mut DOCUMENT_IDS.lock(), id, path.to_path_buf());
+    }
+}
+
+fn note_id(ids: &mut HashMap<String, Vec<std::path::PathBuf>>, id: noshape_store::MicroversionId, path: std::path::PathBuf) {
+    let files = ids.entry(id.as_uuid().simple().to_string()).or_default();
+    if !files.contains(&path) {
+        files.push(path);
     }
 }
 
@@ -293,20 +323,19 @@ pub fn import_ref(path: &str) -> Option<ExternalRef> {
     let mut it = path.splitn(3, '/');
     let (doc, mv, tab) = (it.next()?, it.next()?, it.next()?);
     let microversion = mv.parse().ok()?;
-    let known = DOCUMENT_IDS.lock().get(doc).cloned();
-    let file = match known {
-        Some(f) => f,
-        None => {
-            let files = library_documents();
-            let mut ids = DOCUMENT_IDS.lock();
-            for path in files {
-                if let Some(id) = document_id(&path) {
-                    ids.insert(id.as_uuid().simple().to_string(), path);
-                }
-            }
-            ids.get(doc).cloned()?
+    // A copy of the file shares its id: the one that has the version.
+    let known = || {
+        let files: Vec<_> = DOCUMENT_IDS.lock().get(doc)?.iter().filter(|f| f.exists()).cloned().collect();
+        if let [one] = &files[..] {
+            return Some(one.clone());
         }
+        files.into_iter().find(|f| noshape_store::Document::open_read_only(f).is_ok_and(|s| s.microversion(microversion).is_ok()))
     };
+    let file = known().or_else(|| {
+        let files = library_documents().into_iter().filter_map(|path| Some((document_id(&path)?, path)));
+        files.collect::<Vec<_>>().into_iter().for_each(|(id, path)| note_id(&mut DOCUMENT_IDS.lock(), id, path));
+        known()
+    })?;
     Some(ExternalRef { path: file, microversion, tab: tab.to_string() })
 }
 
@@ -333,6 +362,7 @@ pub fn named_version(document: &str, version: &str) -> Result<(std::path::PathBu
 }
 
 pub fn external_doc_info(path: &std::path::Path) -> anyhow::Result<ExternalDocInfo> {
+    let path = &*crate::links::now_at(path);
     let store = noshape_store::Document::open_read_only(path)?;
     let graph = store.graph()?;
     let mut versions: Vec<VersionChoice> = graph.versions.iter().rev().map(|v| VersionChoice { label: v.name.clone(), microversion: v.microversion }).collect();
@@ -346,14 +376,14 @@ pub fn external_doc_info(path: &std::path::Path) -> anyhow::Result<ExternalDocIn
 /// The newest named version of a document, if it differs from `pinned`
 /// (Onshape's "update available").
 pub fn newer_version(r: &ExternalRef) -> Option<VersionChoice> {
-    let info = external_doc_info(&r.path).ok()?;
+    let info = external_doc_info(&crate::links::file_of(&r.path, r.microversion)?).ok()?;
     let newest = info.versions.first().filter(|v| v.label != "Current state")?;
     (newest.microversion != r.microversion).then(|| newest.clone())
 }
 
 /// Human-readable description of an external source: "Doc · V2 · Part Studio 1".
 pub fn describe_external(r: &ExternalRef) -> String {
-    let info = external_doc_info(&r.path).ok();
+    let info = crate::links::file_of(&r.path, r.microversion).and_then(|f| external_doc_info(&f).ok());
     let doc = info.as_ref().map(|i| i.name.clone()).unwrap_or_else(|| r.path.display().to_string());
     let version = info
         .as_ref()
@@ -369,7 +399,7 @@ pub fn describe_external(r: &ExternalRef) -> String {
 pub fn external_context(r: &ExternalRef) -> Option<Arc<Context>> {
     let key = r.key();
     if let Some(c) = EXT_CONTEXTS.lock().get(&key) {
-        return c.clone();
+        return Some(c.clone());
     }
     if EXT_DEPTH.with(|d| d.get()) >= 8 {
         return None;
@@ -380,7 +410,9 @@ pub fn external_context(r: &ExternalRef) -> Option<Arc<Context>> {
         provider.context(&r.tab)
     });
     EXT_DEPTH.with(|d| d.set(d.get() - 1));
-    EXT_CONTEXTS.lock().insert(key, ctx.clone());
+    if let Some(c) = &ctx {
+        EXT_CONTEXTS.lock().insert(key, c.clone());
+    }
     ctx
 }
 
@@ -389,7 +421,7 @@ pub fn external_context(r: &ExternalRef) -> Option<Arc<Context>> {
 pub fn external_context_configured(r: &ExternalRef, values: &noshape_model::configuration::ConfigValues) -> Option<Arc<Context>> {
     let key = format!("{}#{}", r.key(), serde_json::to_string(&values.0).unwrap_or_default());
     if let Some(c) = EXT_CONTEXTS.lock().get(&key) {
-        return c.clone();
+        return Some(c.clone());
     }
     if EXT_DEPTH.with(|d| d.get()) >= 8 {
         return None;
@@ -400,7 +432,9 @@ pub fn external_context_configured(r: &ExternalRef, values: &noshape_model::conf
         provider.context_configured(&r.tab, values)
     });
     EXT_DEPTH.with(|d| d.set(d.get() - 1));
-    EXT_CONTEXTS.lock().insert(key, ctx.clone());
+    if let Some(c) = &ctx {
+        EXT_CONTEXTS.lock().insert(key, c.clone());
+    }
     ctx
 }
 

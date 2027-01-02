@@ -340,6 +340,21 @@ pub fn recent_raw() -> Vec<PathBuf> {
     std::fs::read(noshape_scene::config_dir().join("recent.json")).ok().and_then(|b| serde_json::from_slice::<Vec<PathBuf>>(&b).ok()).unwrap_or_default()
 }
 
+/// Every document under `dir` and its folders (not hidden ones).
+pub fn documents_under(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for p in rd.filter_map(|e| e.ok().map(|e| e.path())) {
+        if p.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.')) {
+            continue;
+        }
+        if p.is_dir() {
+            documents_under(&p, out);
+        } else if p.extension().is_some_and(|e| e == EXT) {
+            out.push(p);
+        }
+    }
+}
+
 /// Extra folders the start window lists `.noshape` files from (besides
 /// the documents folder). Persisted in the config dir.
 pub fn watched_folders() -> Vec<PathBuf> {
@@ -373,6 +388,7 @@ pub fn move_doc(path: &Path, dir: &Path) -> anyhow::Result<PathBuf> {
 
 fn followed(from: &Path, to: &Path) {
     replace_recent(from, to);
+    crate::links::note_move(from, to);
     let mut labels = Labels::load();
     labels.moved(from, to);
     labels.save();
@@ -411,8 +427,9 @@ pub fn rename_folder(folder: &Path, name: &str) -> anyhow::Result<PathBuf> {
     if dest.exists() {
         bail!("\"{clean}\" already exists in this folder");
     }
+    let old = canon(folder);
     std::fs::rename(folder, &dest).context("Rename failed")?;
-    folder_moved(&canon(folder), &canon(&dest));
+    folder_moved(&old, &canon(&dest));
     Ok(dest)
 }
 
@@ -434,6 +451,7 @@ pub fn move_folder(folder: &Path, dir: &Path) -> anyhow::Result<PathBuf> {
 
 /// What follows a folder's move: the recent entries and labels of the documents in it, a watched folder.
 pub fn folder_moved(old: &Path, new: &Path) {
+    crate::links::note_move(old, new);
     let moved = |p: &Path| p.strip_prefix(old).ok().map(|rest| new.join(rest));
     for r in recent_raw() {
         if let Some(dest) = moved(&r) {

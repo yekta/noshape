@@ -685,7 +685,7 @@ impl AssemblyView {
         let Some(own) = self.result.occurrences.iter().find(|o| o.path.starts_with(&path)) else { return };
         let to_studio = own.transform.inverse();
         // The source's Main: the context goes into its Part Studio there.
-        let head = noshape_store::Document::open_read_only(&r.path).ok().and_then(|s| s.head(s.default_branch().ok()?).ok());
+        let head = noshape_store::Document::open_read_only(noshape_ops::links::now_at(&r.path)).ok().and_then(|s| s.head(s.default_branch().ok()?).ok());
         let Some(src) = head.and_then(|h| crate::derived::external_snapshot(&r.path, h).ok()) else {
             self.message = Some((true, "The linked document could not be opened.".into()));
             cx.notify();

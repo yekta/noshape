@@ -28,6 +28,7 @@
 
 mod document;
 mod error;
+mod file_key;
 mod ids;
 mod manifest;
 mod schema;
@@ -43,6 +44,7 @@ pub use document::{
     StoreStats, Timestamp, VersionGraph, VersionInfo, connect, local_user_name, os_login, os_user_name, owner_and_last_author, document_created, set_default_author,
 };
 pub use error::{Result, StoreError};
+pub use file_key::{file_key, same_volume};
 pub use ids::{BlobHash, BranchId, MicroversionId, VersionId};
 pub use manifest::{ChangeKind, Manifest, NameChange, diff};
 pub use schema::{APPLICATION_ID, SCHEMA_VERSION};

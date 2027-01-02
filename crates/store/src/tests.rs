@@ -1433,6 +1433,26 @@ fn an_older_file_takes_a_second_workspace_of_the_same_name() {
     assert_ne!(doc.branch_by_name("Main").unwrap().unwrap().id, twin);
 }
 
+/// A file keeps its key and its document its identity wherever it goes; a copy has another key, one Noshape made another
+/// identity too.
+#[test]
+fn a_copy_is_another_file_and_another_document() {
+    let dir = TempDir::new();
+    let (path, renamed, outside, copy) = (dir.file("a.noshape"), dir.file("b.noshape"), dir.file("c.noshape"), dir.file("d.noshape"));
+    Document::create(&path, &[("tab/a", b"one".as_slice())]).unwrap();
+    let id = |p: &std::path::Path| Document::open_read_only(p).unwrap().identity().unwrap().unwrap();
+    let (key, of) = (crate::file_key(&path), id(&path));
+    assert!(key.is_some());
+    std::fs::rename(&path, &renamed).unwrap();
+    assert_eq!((crate::file_key(&renamed), id(&renamed)), (key.clone(), of.clone()));
+    std::fs::copy(&renamed, &outside).unwrap();
+    assert_ne!(crate::file_key(&outside), key);
+    assert!(crate::same_volume(&outside, &renamed));
+    Document::open_read_only(&renamed).unwrap().backup_to(&copy).unwrap();
+    assert_ne!(id(&copy), of);
+    assert_eq!(crate::file_key(&path), None);
+}
+
 /// A document file copied or renamed in Finder or Explorer is named after its file; one renamed in Noshape keeps the
 /// characters its file name can't hold (lead P0 11-22: "Mac mini M6 Fan Hat - Copy" showed the original's name).
 #[test]

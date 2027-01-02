@@ -238,6 +238,37 @@ fn the_versions_flyouts_open_state_carries_over_to_the_next_document(cx: &mut Te
     assert!(!cx.update(|cx| ws3.read(cx).history_open()), "closed there, closed in the one after");
 }
 
+/// A linked document that went where nobody looks has a notice with a link to choose its file, which ends it.
+#[gpui::test]
+fn a_linked_document_that_isnt_found_is_chosen_from_its_notice(cx: &mut TestAppContext) {
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-missing-link-files");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("far")).unwrap();
+    let (clamp, far) = (dir.join("Clamp.noshape"), dir.join("far").join("Jaw.noshape"));
+    let (w, ws, [studio, ..]) = workspace_with(cx, "missing-link", |ctx| {
+        let own = call(ctx, "document_info", json!({}))["path"].as_str().unwrap().to_string();
+        call(ctx, "document_create", json!({ "path": clamp.to_str().unwrap() }));
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+        call(ctx, "document_open", json!({ "path": own }));
+        call(ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "importDerived", "params": { "partStudio": { "document": clamp.to_str().unwrap(), "version": "V1", "tab": "Part Studio 1" } } }));
+        std::fs::rename(&clamp, &far).unwrap();
+        noshape_ops::derived::forget_other_documents();
+    });
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(studio, window, cx))).unwrap();
+    draw(cx, w);
+    let doc = cx.update(|cx| ws.read(cx).doc.clone());
+    let notice = "The linked document \"Clamp\" could not be found.";
+    assert!(doc.read_with(cx, |d, _| d.notice_link(notice).is_some_and(|l| l.label == "Choose file…" && l.kind == Some(crate::os_ui::BubbleKind::Warning))));
+    let missing = |cx: &mut TestAppContext| cx.update(|cx| ws.read(cx).missing_links().to_vec());
+    let linked = missing(cx);
+    assert_eq!(linked.len(), 1);
+    cx.update(|cx| Workspace::choose_linked_file(&doc, &linked[0], &far, cx));
+    cx.run_until_parked();
+    draw(cx, w);
+    assert!(missing(cx).is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Import (live import-export-1118): the files are translated off the UI thread (the document unchanged until then);
 /// the Part Studio goes right after the active tab, the view stays, the file is kept in CAD Imports, and the bubble
 /// reads "<file> has been imported." with "Open document"; a file that doesn't translate is kept too, its bubble

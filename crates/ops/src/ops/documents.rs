@@ -334,21 +334,6 @@ fn my_names() -> [String; 3] {
     [noshape_store::local_user_name(), noshape_store::os_user_name(), noshape_store::os_login()]
 }
 
-/// Every document under `dir` and its folders (not hidden ones).
-fn documents_under(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
-    for p in rd.filter_map(|e| e.ok().map(|e| e.path())) {
-        if p.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.')) {
-            continue;
-        }
-        if p.is_dir() {
-            documents_under(&p, out);
-        } else if p.extension().is_some_and(|e| e == lib::EXT) {
-            out.push(p);
-        }
-    }
-}
-
 /// The page's search box and column sort over a place's documents.
 fn shown_docs(paths: Vec<PathBuf>, a: &Args, labels: &lib::Labels) -> Result<Vec<Value>, OpError> {
     let mut rows: Vec<DocRow> = paths.iter().map(|p| doc_row(p)).collect();
@@ -396,7 +381,7 @@ fn list(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         "created" => {
             let mut paths = Vec::new();
             for dir in std::iter::once(documents(ctx)).chain(lib::watched_folders()) {
-                documents_under(&dir, &mut paths);
+                lib::documents_under(&dir, &mut paths);
             }
             let canon = |p: &PathBuf| p.canonicalize().unwrap_or_else(|_| p.clone());
             paths.sort_by_key(canon);

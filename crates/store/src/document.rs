@@ -573,7 +573,13 @@ fn insert_microversion(conn: &Connection, mv: NewMicroversion<'_>) -> Result<Mic
         .execute(params![id, mv.branch])?;
     conn.prepare_cached("INSERT OR REPLACE INTO meta (key, value) VALUES ('modified', ?1)")?
         .execute([now.to_string().into_bytes()])?;
+    conn.prepare_cached("INSERT OR IGNORE INTO meta (key, value) VALUES ('identity', ?1)")?
+        .execute([new_identity()])?;
     Ok(id)
+}
+
+fn new_identity() -> Vec<u8> {
+    uuid::Uuid::new_v4().simple().to_string().into_bytes()
 }
 
 fn live_head(conn: &Connection, branch: BranchId) -> Result<MicroversionId> {
@@ -929,6 +935,9 @@ impl Document {
         if let Err(e) = Tidying::default().run(dest) {
             log::debug!("{}: not tidied: {e}", dest.display());
         }
+        // A copy is another document.
+        let copy = connect(dest, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
+        copy.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('identity', ?1)", [new_identity()])?;
         Ok(())
     }
 
@@ -1639,6 +1648,17 @@ impl Document {
             .get_meta(key)?
             .map(|v| String::from_utf8_lossy(&v).into_owned())
             .unwrap_or_default())
+    }
+
+    /// The document's own id: the same wherever its file goes, another one in a copy Noshape made. None while only
+    /// older versions have written it.
+    pub fn identity(&self) -> Result<Option<String>> {
+        Ok(Some(self.meta_string("identity")?).filter(|id| !id.is_empty()))
+    }
+
+    /// The name given in Noshape and the file it was given to (without its extension).
+    pub fn given_name(&self) -> Result<(String, String)> {
+        Ok((self.meta_string("name")?, self.meta_string("name_file")?))
     }
 
     /// Document metadata. Its name is the file's once the file was renamed or copied outside Noshape (Finder,
