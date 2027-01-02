@@ -4108,6 +4108,51 @@ fn documents_import_splits_a_step_assembly_into_linked_documents() {
     assert_eq!(e.param.as_deref(), Some("combine"));
 }
 
+/// Update… in a split import's document: each part's own Parasolid file changes that part's Part Studio, and the whole
+/// assembly's file none of them (it's imported anew, as a file imported nowhere).
+#[test]
+fn a_split_imports_part_is_updated_from_its_own_file() {
+    use noshape_kernel as k;
+    let dir = scratch("docs-split-update");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let dir = dir.canonicalize().unwrap();
+    let write = |file: &str, parts: &[(&str, f64)]| {
+        let shapes: Vec<k::ExportShape> = parts
+            .iter()
+            .enumerate()
+            .map(|(i, (n, w))| {
+                let y = i as f64 * 0.02;
+                let shape = k::make_box_corners(glam::DVec3::new(0.0, y, 0.0), glam::DVec3::new(w / 1e3, y + 0.01, 0.01)).unwrap();
+                k::ExportShape { shape, name: Some(n.to_string()), color: None }
+            })
+            .collect();
+        let p = dir.join(file);
+        k::write_step(&p, &shapes, k::LengthUnit::Meter).unwrap();
+        p
+    };
+    let (set, wider) = (write("set.step", &[("A", 10.0), ("B", 20.0)]), write("wider.step", &[("A", 15.0)]));
+    let mut ctx = Ctx::new();
+    ctx.documents = Some(dir.clone());
+    let made = call(&mut ctx, "documents_import", json!({ "files": [set.to_str().unwrap()], "mode": "split" }));
+    call(&mut ctx, "document_open", json!({ "path": made["open"] }));
+    let parts = |ctx: &mut Ctx, tab: &str| -> Vec<(Value, f64)> {
+        let l = call(ctx, "query_parts", json!({ "tab": tab }));
+        l["parts"].as_array().unwrap().iter().map(|p| (p["name"].clone(), num(&p["volume"]).round())).collect()
+    };
+    let update = |ctx: &mut Ctx, tab: &str, file: &std::path::Path| -> Vec<Value> {
+        let u = call(ctx, "import_update", json!({ "tab": tab, "file": file.to_str().unwrap() }));
+        u["updated"].as_array().unwrap().iter().map(|s| s["tab"].clone()).collect()
+    };
+    let (a, b) = ((json!("A"), 1000.0), (json!("B"), 2000.0));
+    assert_eq!((parts(&mut ctx, "A"), parts(&mut ctx, "B")), (vec![a.clone()], vec![b.clone()]));
+    let anew = update(&mut ctx, "set.step", &set);
+    assert!(!anew.contains(&json!("A")) && !anew.contains(&json!("B")), "{anew:?}");
+    assert_eq!((parts(&mut ctx, "A"), parts(&mut ctx, "B")), (vec![a], vec![b.clone()]), "the whole file updated");
+    assert_eq!(update(&mut ctx, "A.x_t", &wider), ["A"]);
+    assert_eq!((parts(&mut ctx, "A"), parts(&mut ctx, "B")), (vec![(json!("A"), 1500.0)], vec![b]), "A's file updated");
+}
+
 /// Split into multiple documents of a STEP with loose parts (live 2511 (1), live's own file): a folder named after
 /// the file with one document "parts3.step": its Assembly "parts3" placing each part once, a Part Studio per part.
 #[test]

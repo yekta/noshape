@@ -82,10 +82,10 @@ pub fn import_split(path: &Path, choice: &ImportChoice, per_part: bool, place: &
         for p in used {
             let mut doc = ctx.empty();
             let Some((studio, body)) = ctx.part_studio(&mut doc, p) else { continue };
-            ctx.keep_files(&mut doc, false, &[p]);
+            ctx.keep_files(&mut doc, false, &[(p, studio)]);
             models_first(&mut doc);
             // (Live 2424 (4): "Part 1.x_t", after the Parasolid file it holds.)
-            let target = free_document_path(&folder, &format!("{}.x_t", ctx.part_name(p)));
+            let target = free_document_path(&folder, &ctx.part_file(p));
             let mv = save_versioned(&target, doc)?;
             part_keys.insert(p, (external_key(&target, mv, studio), body));
             made.documents.push(target);
@@ -99,7 +99,7 @@ pub fn import_split(path: &Path, choice: &ImportChoice, per_part: bool, place: &
         let name = ctx.sub_name(s);
         let mut doc = ctx.empty();
         let (tab, studios) = ctx.assembly(&mut doc, Some(s), &name, &part_keys, &sub_keys);
-        ctx.keep_files(&mut doc, false, &studios.iter().map(|x| x.0).collect::<Vec<_>>());
+        ctx.keep_files(&mut doc, false, &studios.iter().map(|x| (x.0, x.1)).collect::<Vec<_>>());
         models_first(&mut doc);
         let target = free_document_path(&folder, &name);
         let mv = save_versioned(&target, doc)?;
@@ -111,7 +111,7 @@ pub fn import_split(path: &Path, choice: &ImportChoice, per_part: bool, place: &
     }
     let mut doc = ctx.empty();
     let (_, studios) = ctx.assembly(&mut doc, None, if root.is_empty() { "Assembly 1" } else { &root }, &part_keys, &sub_keys);
-    ctx.keep_files(&mut doc, true, &studios.iter().map(|x| x.0).collect::<Vec<_>>());
+    ctx.keep_files(&mut doc, true, &studios.iter().map(|x| (x.0, x.1)).collect::<Vec<_>>());
     models_first(&mut doc);
     let target = free_document_path(&folder, &file);
     save_versioned(&target, doc)?;
@@ -217,6 +217,11 @@ impl Split<'_> {
         self.parts.get(p).and_then(|x| x.name.clone()).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("Part {}", p + 1))
     }
 
+    /// The Parasolid file kept of the part, what its Part Studio's Import is from.
+    fn part_file(&self, p: usize) -> String {
+        format!("{}.x_t", self.part_name(p))
+    }
+
     /// The part's own Part Studio (named after it, one Import feature holding it): its tab and its body.
     fn part_studio(&self, doc: &mut Document, p: usize) -> Option<(TabId, BodyId)> {
         use noshape_kernel as k;
@@ -225,7 +230,7 @@ impl Split<'_> {
         let shape = k::Shape::compound(std::slice::from_ref(&part.shape));
         let foreign = import::Foreign { brep: String::from_utf8_lossy(&shape.to_brep_bytes().ok()?).to_string(), parts: serde_json::to_string(&info).ok()? };
         let mut ps = PartStudio::new();
-        import::add_import_feature(&mut ps, self.file, foreign, &self.units);
+        import::add_import_feature(&mut ps, &self.part_file(p), foreign, &self.units);
         let f = ps.features.last_mut()?;
         for (k, v) in [("importAppearances", self.choice.appearances), ("yAxisIsUp", self.choice.y_up), ("createComposite", self.choice.composite), ("joinAdjacentSurfaces", self.choice.join)] {
             f.params.set(k, ParamValue::Bool(v));
@@ -283,14 +288,15 @@ impl Split<'_> {
 
     /// "CAD Imports" (live 2424 (5)): a Parasolid file per part whose Part Studio this document has ("Part 2.x_t"),
     /// and the imported file itself in the top document only (`whole`).
-    fn keep_files(&self, doc: &mut Document, whole: bool, parts: &[usize]) {
+    fn keep_files(&self, doc: &mut Document, whole: bool, parts: &[(usize, TabId)]) {
         let folder = import::cad_imports_folder(doc);
         if whole {
             import::add_file_tab(doc, FileTab::new(self.file, self.bytes, noshape_model::file_tab::now()), Some(folder), None);
         }
-        for &p in parts {
+        for &(p, studio) in parts {
             let Some(bytes) = self.parts.get(p).and_then(|x| parasolid_bytes(&x.shape)) else { continue };
-            import::add_file_tab(doc, FileTab::new(&format!("{}.x_t", self.part_name(p)), &bytes, noshape_model::file_tab::now()), Some(folder), None);
+            let file = import::add_file_tab(doc, FileTab::new(&self.part_file(p), &bytes, noshape_model::file_tab::now()), Some(folder), None);
+            import::link_imports(doc, studio, Some(file));
         }
     }
 }

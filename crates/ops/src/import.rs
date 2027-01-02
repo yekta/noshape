@@ -4,7 +4,7 @@
 //! as file tabs in "CAD Imports". GUI-free; from
 //! `crates/app/src/import_dialog.rs`, `workspace.rs` and `file_tab_view.rs`.
 
-use noshape_model::document::{Document, TabContent, TabId};
+use noshape_model::document::{Document, Tab, TabContent, TabId};
 use noshape_model::file_tab::FileTab;
 use noshape_model::features::importing::{ImportNumbers, ImportPartInfo, file_tab_of, set_file_tab};
 use noshape_model::params::ParamValues;
@@ -555,7 +555,7 @@ struct ImportOf {
     studio: TabId,
     feature: FeatureId,
     params: ParamValues,
-    /// It may be from another file tab of the same name (an Import up to 0.4.129 knows only the name).
+    /// It may be from another file tab (an Import up to 0.4.129 knows only a file's name).
     may_be_anothers: bool,
 }
 
@@ -569,18 +569,28 @@ impl ImportOf {
 /// What file tab `tab` is imported as, for [`read_update`].
 pub fn imports_of(d: &Document, tab: TabId) -> Option<ImportsOf> {
     let Some(TabContent::File(old)) = d.tab(tab).map(|t| &t.content) else { return None };
-    let has_twin = d.tabs.iter().any(|t| t.id != tab && matches!(&t.content, TabContent::File(f) if f.file_name == old.file_name));
     let mut imports = Vec::new();
     for t in &d.tabs {
         let TabContent::PartStudio(ps) = &t.content else { continue };
         for f in ps.features.iter().filter(|f| f.type_id == "importForeign") {
-            let own = file_tab_of(&f.params);
-            if own.map_or_else(|| f.params.text("foreignId") == old.file_name, |own| own == tab) {
-                imports.push(ImportOf { studio: t.id, feature: f.id, params: f.params.clone(), may_be_anothers: own.is_none() && has_twin });
+            let from = file_tab_of(&f.params).map_or_else(|| possible_files(d, t, f), |own| vec![own]);
+            if from.contains(&tab) {
+                imports.push(ImportOf { studio: t.id, feature: f.id, params: f.params.clone(), may_be_anothers: from.len() > 1 });
             }
         }
     }
     Some(ImportsOf { old: old.clone(), imports })
+}
+
+/// The file tabs an Import that doesn't say its own may be from: those with its file's name, and those of the Parasolid
+/// file a split import kept of its one part ("Part 2.x_t").
+fn possible_files(d: &Document, studio: &Tab, import: &noshape_model::partstudio::Feature) -> Vec<TabId> {
+    let of_part = match &part_names(import.params.text("partInfo"))[..] {
+        [name] => format!("{}.x_t", name.as_ref().unwrap_or(&studio.name)),
+        _ => String::new(),
+    };
+    let fits = |f: &FileTab| f.file_name == import.params.text("foreignId") || f.file_name == of_part;
+    d.tabs.iter().filter(|t| matches!(&t.content, TabContent::File(f) if fits(f))).map(|t| t.id).collect()
 }
 
 fn part_names(info: &str) -> Vec<Option<String>> {
@@ -638,7 +648,7 @@ fn read_placed(path: &Path, units: &UnitPrefs) -> Option<Foreign> {
     read_foreign(path, &units).ok()
 }
 
-/// The Imports made from the file tab: with another tab of the same name, those that hold the parts of this one's file.
+/// The Imports made from the file tab: of those that may be another's, the ones that hold the parts of its file.
 fn its_own<'a>(was: &'a ImportsOf, units: &UnitPrefs) -> Vec<&'a ImportOf> {
     let mut read = None;
     let mut holds_its_parts = |i: &ImportOf| {
@@ -987,7 +997,7 @@ pub fn add_kept_files(d: &mut Document, files: Vec<Option<FileTab>>) -> Vec<Opti
 }
 
 /// The Imports of Part Studio `studio` are from file tab `file`.
-fn link_imports(d: &mut Document, studio: TabId, file: Option<TabId>) {
+pub(crate) fn link_imports(d: &mut Document, studio: TabId, file: Option<TabId>) {
     let (Some(file), Some(TabContent::PartStudio(ps))) = (file, d.tab_mut(studio).map(|t| &mut t.content)) else { return };
     for f in ps.features.iter_mut().filter(|f| f.type_id == "importForeign") {
         set_file_tab(&mut f.params, file);
@@ -1182,6 +1192,27 @@ mod tests {
             assert_eq!(update(file_tabs[1], &files[0]), (1, vec![10, 20]), "legacy {legacy}");
         }
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// Whose a split import's Part Studio may be in a document from before 0.4.130, where it names the whole file: the
+    /// file's or that of its one part (the parts read from both tell). One of several parts is the whole file's.
+    #[test]
+    fn a_split_imports_old_part_may_be_its_own_files() {
+        use noshape_model::file_tab::FileTab;
+        use noshape_model::{Document, PartStudio, TabContent};
+        let mut d = Document::new();
+        let units = d.settings.units;
+        let mut file = |name: &str| d.add_tab(name, TabContent::File(FileTab::new(name, b"", 0)));
+        let (whole, of_a) = (file("set.step"), file("A.x_t"));
+        for parts in [&["A"][..], &["A", "B"]] {
+            let mut ps = PartStudio::new();
+            let info: Vec<_> = parts.iter().map(|n| super::ImportPartInfo { name: Some(n.to_string()), ..Default::default() }).collect();
+            super::add_import_feature(&mut ps, "set.step", super::Foreign { brep: String::new(), parts: serde_json::to_string(&info).unwrap() }, &units);
+            d.add_tab(&parts.join(""), TabContent::PartStudio(ps));
+        }
+        let of = |tab| super::imports_of(&d, tab).unwrap().imports.iter().map(|i| (d.tab(i.studio).unwrap().name.clone(), i.may_be_anothers)).collect::<Vec<_>>();
+        assert_eq!(of(whole), [("A".to_string(), true), ("AB".to_string(), false)]);
+        assert_eq!(of(of_a), [("A".to_string(), true)]);
     }
 
     /// Which Imports of an assembly file hold its parts each once: not a combined one, and not one that an earlier
