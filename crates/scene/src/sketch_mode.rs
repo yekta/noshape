@@ -14,7 +14,8 @@
 use glam::{DVec2, DVec3};
 use noshape_model::display::PlaneFrame;
 use noshape_model::reference::FeatureId;
-use noshape_model::sketch_feature::SketchData;
+use noshape_model::sketch_feature::{PatternTexts, SketchData, SketchPattern};
+use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, LINEAR_COUNTS, count_text, leading_point, spacing_side};
 use noshape_render::{LineData, LineSegment, PointData, PointSprite};
 use noshape_sketch::{AutoConstraint, ConstraintId, ConstraintKind, Curve2, DistanceMode, DragHandle, EntityId, EntityKind, Inference, InferenceContext, InferenceKind, Sketch, SketchTool, Transform};
 use noshape_units::{Dim, ExprValue, Quantity, UnitPrefs};
@@ -1422,9 +1423,9 @@ pub struct SketchEditor {
     /// A finished pattern's retyped spacing scales its seeds by this, about the first copy (live
     /// sk38-linear-spacing-edit-later s48).
     pattern_seed_move: Option<Transform>,
-    /// The spacings typed in the pattern tool's boxes (each direction's value and text): their dimensions' expressions
-    /// once made (live sk38-linear-spacing-typed s37: "15 mm").
-    pattern_typed: [Option<(f64, String)>; 2],
+    /// What was typed in the pattern tool's boxes (each direction's spacing, then its count: value and text): the
+    /// expressions of the spacings' dimensions once made (live sk38-linear-spacing-typed s37: "15 mm"), and of the counts.
+    pattern_typed: [Option<(f64, String)>; 4],
     /// World units per pixel when the pattern tool started: its labels' offsets (live sketch-gaps3).
     pattern_label_wpp: f64,
     /// Insert image: the chosen file (name, bytes, width / height) waiting for its rectangle.
@@ -1865,7 +1866,7 @@ const XF_ROTATE_BOX_DEG: f64 = 18.0;
 const XF_ARROW_MIN_DRAG_PX: f64 = 10.0;
 const XF_SCALE_BOX_AFTER: (f64, f64) = (138.5, 46.0);
 /// `e` is a side of the polygon `q` or the circle its first side touches or ends on.
-fn polygon_holds(sk: &Sketch, q: &noshape_model::sketch_feature::SketchPattern, e: EntityId) -> bool {
+fn polygon_holds(sk: &Sketch, q: &SketchPattern, e: EntityId) -> bool {
     let centre = DVec2::from_array(q.center);
     let own_circle = || match sk.curve(e) {
         Some(Curve2::Circle { center, .. }) => (center - centre).length() < 1e-9 && sk.constraints().any(|c| {
@@ -2594,7 +2595,7 @@ impl SketchEditor {
             dxf_use_origin: false,
             editing_pattern: None,
             pattern_seed_move: None,
-            pattern_typed: [None, None],
+            pattern_typed: Default::default(),
             pattern_label_wpp: 0.0,
             otf: None,
             otf_typing: false,
@@ -9601,12 +9602,11 @@ impl SketchEditor {
             }
         }
         let last = data.sketch.constraints().map(|c| c.id.0).max();
-        let sk = &mut data.sketch;
         let groups = match self.tool {
-            Tool::LinearPattern => Some(linear_grid_pattern(data, &ids,
+            Tool::LinearPattern => Some(data.make_linear_pattern(&ids,
                 (DVec2::from_angle(self.pattern_angle) * self.pattern_distance, self.pattern_count.max(1)),
-                (DVec2::from_angle(self.pattern_second_angle) * self.pattern_second_distance, self.pattern_second_count.max(1)), self.label_wpp())),
-            Tool::CircularPattern => Some(sk.circular_pattern_linked_groups(&ids, self.pattern_center, self.circular_count.max(1), self.circular_angle)),
+                (DVec2::from_angle(self.pattern_second_angle) * self.pattern_second_distance, self.pattern_second_count.max(1)), self.label_wpp() * PATTERN_DIM_PX)),
+            Tool::CircularPattern => Some(data.sketch.circular_pattern_linked_groups(&ids, self.pattern_center, self.circular_count.max(1), self.circular_angle)),
             _ => None,
         };
         if let Some(groups) = groups {
@@ -9615,12 +9615,23 @@ impl SketchEditor {
                     let created: Vec<EntityId> = groups.iter().flatten().copied().collect();
                     let id = data.patterns.iter().map(|p| p.id + 1).max().unwrap_or(1);
                     let circular = self.tool == Tool::CircularPattern;
-                    data.patterns.push(noshape_model::sketch_feature::SketchPattern {
+                    let count = if circular { self.circular_count } else { self.pattern_count };
+                    let now = [self.pattern_distance, self.pattern_second_distance, count as f64, self.pattern_second_count as f64];
+                    let mut typed = std::mem::take(&mut self.pattern_typed).into_iter().zip(now).map(|(t, now)| t.filter(|(v, _)| (v - now).abs() < 1e-12).map(|t| t.1));
+                    let [distance, second_distance, first, second] = std::array::from_fn(|_| typed.next().flatten());
+                    let spacing = |text: &Option<String>, count: usize| text.as_ref().filter(|_| !circular && count < 2).map(ExprValue::new);
+                    let texts = PatternTexts {
+                        distance: spacing(&distance, count),
+                        second_distance: spacing(&second_distance, self.pattern_second_count),
+                        count: first.and_then(|t| count_text(&t)),
+                        second_count: second.filter(|_| !circular).and_then(|t| count_text(&t)),
+                    };
+                    data.patterns.push(SketchPattern {
                         id,
                         circular,
                         seeds: ids.iter().map(|e| e.0).collect(),
                         instances: groups.iter().map(|g| g.iter().map(|e| e.0).collect()).collect(),
-                        count: if circular { self.circular_count } else { self.pattern_count },
+                        count,
                         distance: self.pattern_distance,
                         angle: if circular { self.circular_angle } else { self.pattern_angle },
                         center: [self.pattern_center.x, self.pattern_center.y],
@@ -9628,18 +9639,18 @@ impl SketchEditor {
                         second_distance: self.pattern_second_distance,
                         second_angle: self.pattern_second_angle,
                         polygon: false,
+                        texts,
                     });
-                    let typed = std::mem::take(&mut self.pattern_typed);
                     if !circular {
-                        let made = pattern_dimensions_after(data, last);
-                        for ((t, now), cid) in typed.into_iter().zip([self.pattern_distance, self.pattern_second_distance]).zip(made) {
-                            if let Some((_, text)) = t.filter(|(v, _)| (v - now).abs() < 1e-12) {
-                                data.dimension_exprs.insert(cid.0, ExprValue::new(&text));
+                        let dimensioned = [(distance, count), (second_distance, self.pattern_second_count)].into_iter().filter(|(_, n)| *n > 1);
+                        for ((text, _), cid) in dimensioned.zip(pattern_dimensions_after(data, last)) {
+                            if let Some(text) = text {
+                                data.dimension_exprs.insert(cid.0, ExprValue::new(text));
                             }
                         }
                     }
                     if let Some(level) = self.pattern_center_level.take().filter(|_| circular)
-                        && let Some(center) = pattern_centre_point(data, &created)
+                        && let Some(center) = data.pattern_centre_point(&created)
                     {
                         let (a, b) = (origin_point(&mut data.sketch), Some(center));
                         let _ = data.sketch.add_constraint(if level { ConstraintKind::Horizontal { a, b } } else { ConstraintKind::Vertical { a, b } });
@@ -9751,11 +9762,9 @@ impl SketchEditor {
     /// A finished pattern's count or spacing typed in its label: patterned again, one step, no tool left on and
     /// nothing selected (live sk38-linear-count-edit-later s48).
     pub fn edit_finished_pattern(&mut self, data: &mut SketchData, id: u32, h: PatternHandle, v: f64, typed: Option<&str>) -> EditOutcome {
-        if data.patterns.iter().any(|p| p.id == id && p.polygon) {
-            return match h {
-                PatternHandle::CircularCount => self.set_polygon_count(data, id, v.round().max(3.0) as usize),
-                _ => EditOutcome::redraw(),
-            };
+        let counts = matches!(h, PatternHandle::LinearCount | PatternHandle::LinearSecondCount | PatternHandle::CircularCount);
+        if counts && let Some(out) = self.set_finished_count(data, id, h == PatternHandle::LinearSecondCount, v, typed) {
+            return out;
         }
         if !self.edit_pattern(data, id) {
             return EditOutcome::redraw();
@@ -9768,8 +9777,11 @@ impl SketchEditor {
             _ => None,
         };
         match h {
-            PatternHandle::LinearCount | PatternHandle::LinearSecondCount | PatternHandle::CircularCount => self.set_pattern_count(h, v.round().max(1.0) as usize),
-            _ => self.set_pattern_value(h, v),
+            _ if counts => self.type_pattern_value(h, v, typed.unwrap_or_default()),
+            _ => match typed {
+                Some(text) => self.type_pattern_value(h, v, text),
+                None => self.set_pattern_value(h, v),
+            },
         }
         let last = data.sketch.constraints().map(|c| c.id.0).max();
         let dims_before: Vec<ConstraintId> = data.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Length { .. })).map(|c| c.id).collect();
@@ -9799,36 +9811,45 @@ impl SketchEditor {
         out
     }
 
-    /// A polygon's side count typed on its label: its sides after the first made again, `n` in all, and solved closed
-    /// about its centre (live sk39-polygon-count-label-6 s37: 44 -> 6, the vertices kept on their circle).
-    fn set_polygon_count(&mut self, data: &mut SketchData, id: u32, n: usize) -> EditOutcome {
-        let Some(i) = data.patterns.iter().position(|p| p.id == id) else { return EditOutcome::redraw() };
-        let p = &data.patterns[i];
-        let seed = p.seeds.first().map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some());
-        let (Some(seed), Some(cp)) = (seed, polygon_centre_point(data, p)) else { return EditOutcome::redraw() };
-        if n == p.count {
-            return EditOutcome::none();
+    /// A finished pattern's count typed on its label: its other copies keep their ids. Nothing when its copies can't be told
+    /// apart (the tool makes the pattern again).
+    fn set_finished_count(&mut self, data: &mut SketchData, id: u32, second: bool, v: f64, typed: Option<&str>) -> Option<EditOutcome> {
+        let p = data.patterns.iter().find(|p| p.id == id)?;
+        let range = p.counts();
+        let n = (v.round().max(0.0) as usize).clamp(*range.start(), *range.end());
+        let (first, other) = if second { (p.count, n) } else { (n, p.second_count) };
+        let same = (first, other) == (p.count, p.second_count);
+        if !same && !data.set_pattern_counts(id, first, other, self.label_wpp() * PATTERN_DIM_PX) {
+            return None;
         }
-        let gone: Vec<EntityId> = p.instances.iter().flatten().map(|e| EntityId(*e)).filter(|e| data.sketch.entity(*e).is_some()).collect();
-        data.sketch.remove_entities(&gone);
-        if data.sketch.regular_polygon_seed(seed, cp, n).is_err() {
-            return EditOutcome::redraw();
+        if !same {
+            data.sketch.solve();
         }
-        let Ok(sides) = data.sketch.polygon_sides(seed, cp, n, &mut noshape_sketch::ShapeIds::default()) else { return EditOutcome::redraw() };
-        if data.sketch.entity(seed).is_some_and(|e| e.construction) {
-            for [line, ..] in &sides {
-                let _ = data.sketch.set_construction(*line, true);
-            }
-        }
-        let p = &mut data.patterns[i];
-        p.count = n;
-        p.instances = sides.iter().map(|s| s.iter().map(|e| e.0).collect()).collect();
-        data.sketch.solve();
+        let texts = &mut data.patterns.iter_mut().find(|p| p.id == id)?.texts;
+        let kept = if second { &mut texts.second_count } else { &mut texts.count };
+        let before = std::mem::replace(kept, typed.and_then(count_text));
+        let changed = !same || *kept != before;
         self.selection.clear();
         self.editing_pattern = None;
         self.message = None;
         self.set_tool(Tool::Select);
-        EditOutcome::changed()
+        Some(if changed { EditOutcome::changed() } else { EditOutcome::redraw() })
+    }
+
+    /// What a count's box opens with: the text typed for it, else the count.
+    pub fn pattern_count_text(&self, data: &SketchData, finished: Option<u32>, h: PatternHandle) -> String {
+        let second = h == PatternHandle::LinearSecondCount;
+        if let Some(p) = finished.and_then(|id| data.patterns.iter().find(|p| p.id == id)) {
+            let (text, n) = if second { (&p.texts.second_count, p.second_count) } else { (&p.texts.count, p.count) };
+            return text.as_ref().map_or_else(|| n.to_string(), |t| t.text.clone());
+        }
+        let n = match h {
+            PatternHandle::LinearSecondCount => self.pattern_second_count,
+            PatternHandle::CircularCount => self.circular_count,
+            _ => self.pattern_count,
+        };
+        let typed = self.pattern_typed[if second { 3 } else { 2 }].as_ref();
+        typed.filter(|t| t.0 == n as f64).map_or_else(|| n.to_string(), |t| t.1.clone())
     }
 
     /// Edit pattern: the pattern tool with the pattern's seeds and values.
@@ -9846,6 +9867,9 @@ impl SketchEditor {
         self.selection = seeds;
         self.editing_pattern = Some(id);
         self.pattern_label_wpp = self.world_per_px;
+        let typed = |text: &Option<ExprValue>, v: f64| text.as_ref().map(|t| (v, t.text.clone()));
+        let t = &p.texts;
+        self.pattern_typed = [typed(&t.distance, p.distance), typed(&t.second_distance, p.second_distance), typed(&t.count, p.count as f64), typed(&t.second_count, p.second_count as f64)];
         if p.circular {
             self.circular_count = p.count;
             self.circular_angle = p.angle;
@@ -10052,8 +10076,13 @@ impl SketchEditor {
         let k = match h {
             PatternHandle::LinearStep => 0,
             PatternHandle::LinearSecondStep => 1,
+            PatternHandle::LinearCount | PatternHandle::CircularCount => 2,
+            PatternHandle::LinearSecondCount => 3,
             _ => return,
         };
+        if k > 1 {
+            self.set_pattern_count(h, v.round().max(0.0) as usize);
+        }
         self.pattern_typed[k] = Some((v, text.to_string()));
     }
 
@@ -10165,9 +10194,9 @@ impl SketchEditor {
     /// Set a pattern direction's instance count (typed into its `Nx` label).
     pub fn set_pattern_count(&mut self, h: PatternHandle, n: usize) {
         match h {
-            PatternHandle::LinearCount => self.pattern_count = n.clamp(1, 100),
-            PatternHandle::LinearSecondCount => self.pattern_second_count = n.clamp(1, 100),
-            PatternHandle::CircularCount => self.circular_count = n.clamp(2, 100),
+            PatternHandle::LinearCount => self.pattern_count = n.clamp(*LINEAR_COUNTS.start(), *LINEAR_COUNTS.end()),
+            PatternHandle::LinearSecondCount => self.pattern_second_count = n.clamp(*LINEAR_COUNTS.start(), *LINEAR_COUNTS.end()),
+            PatternHandle::CircularCount => self.circular_count = n.clamp(*CIRCULAR_COUNTS.start(), *CIRCULAR_COUNTS.end()),
             _ => {}
         }
     }
@@ -13163,17 +13192,9 @@ fn level_tied(sk: &Sketch, a: EntityId, b: EntityId, h: bool, skip: Option<Entit
 }
 
 /// A circular pattern's centre: the point its links turn about, else where it was made.
-fn pattern_centre(data: &SketchData, p: &noshape_model::sketch_feature::SketchPattern) -> DVec2 {
+fn pattern_centre(data: &SketchData, p: &SketchPattern) -> DVec2 {
     let copies: Vec<EntityId> = p.instances.iter().flatten().map(|e| EntityId(*e)).collect();
-    pattern_centre_point(data, &copies).and_then(|c| data.sketch.point(c)).unwrap_or(DVec2::new(p.center[0], p.center[1]))
-}
-
-/// The point the circular pattern that made `copies` turns about.
-fn pattern_centre_point(data: &SketchData, copies: &[EntityId]) -> Option<EntityId> {
-    data.sketch.constraints().find_map(|c| match c.kind {
-        ConstraintKind::CircularPatternLink { inst, center, .. } if copies.contains(&inst) => Some(center),
-        _ => None,
-    })
+    data.pattern_centre_point(&copies).and_then(|c| data.sketch.point(c)).unwrap_or(DVec2::new(p.center[0], p.center[1]))
 }
 
 pub fn is_origin(sk: &Sketch, e: EntityId) -> bool {
@@ -13222,32 +13243,6 @@ fn retarget_auto(c: AutoConstraint, from: EntityId, to: EntityId) -> AutoConstra
         ConcentricTo(e) => ConcentricTo(m(e)),
         other => other,
     }
-}
-
-/// Constrain a linear pattern's instances to their seeds (Onshape's linear
-/// pattern constraint): every instance point = seed point + k * step, the
-/// step's length is a spacing dimension and an axis-aligned step keeps its
-/// direction. Instance points are found by position (seed + k * step).
-fn linear_grid_pattern(data: &mut SketchData, seeds: &[EntityId], x: (DVec2, usize), y: (DVec2, usize), wpp: f64) -> Result<Vec<Vec<EntityId>>, noshape_sketch::SketchError> {
-    // A direction line goes with the pattern's instances (an edit replaces it with them).
-    let with_line = |data: &SketchData, groups: &mut [Vec<EntityId>], line: Option<EntityId>| {
-        if let (Some(line), Some(first)) = (line, groups.first_mut()) {
-            first.push(line);
-            first.extend(data.sketch.endpoints(line).map(|(a, b)| [a, b]).into_iter().flatten());
-        }
-    };
-    let mut groups = data.sketch.linear_pattern_groups(seeds, x.0, x.1)?;
-    let line = link_linear_pattern(data, seeds, &groups, x.0, false, wpp);
-    if y.1 > 1 {
-        let mut row = seeds.to_vec();
-        row.extend(groups.iter().flatten().copied());
-        let mut rows = data.sketch.linear_pattern_groups(&row, y.0, y.1)?;
-        let second = link_linear_pattern(data, &row, &rows, y.0, true, wpp);
-        with_line(data, &mut rows, second);
-        groups.extend(rows);
-    }
-    with_line(data, &mut groups, line);
-    Ok(groups)
 }
 
 /// Points the links made so far relate (a link between two of one group would only repeat what the others imply:
@@ -13354,7 +13349,7 @@ pub fn link_circular_pattern(data: &mut SketchData, instances: &[Vec<EntityId>],
     }
     let angle = if full { TAU } else { *angles.last()? };
     let ids = |g: &[EntityId]| g.iter().map(|e| e.0).collect::<Vec<u32>>();
-    Some(record_pattern(data, noshape_model::sketch_feature::SketchPattern {
+    Some(record_pattern(data, SketchPattern {
         id: 0,
         circular: true,
         seeds: ids(&seeds),
@@ -13367,6 +13362,7 @@ pub fn link_circular_pattern(data: &mut SketchData, instances: &[Vec<EntityId>],
         second_distance: 0.0,
         second_angle: 0.0,
         polygon: false,
+        texts: PatternTexts::default(),
     }))
 }
 
@@ -13429,7 +13425,7 @@ pub fn link_linear_pattern_grid(data: &mut SketchData, grid: &[Vec<Vec<EntityId>
     for k in links {
         let _ = data.sketch.add_constraint(k);
     }
-    Some(record_pattern(data, noshape_model::sketch_feature::SketchPattern {
+    Some(record_pattern(data, SketchPattern {
         id: 0,
         circular: false,
         seeds: seeds.iter().map(|e| e.0).collect(),
@@ -13442,6 +13438,7 @@ pub fn link_linear_pattern_grid(data: &mut SketchData, grid: &[Vec<Vec<EntityId>
         second_distance: d2.length(),
         second_angle: d2.y.atan2(d2.x),
         polygon: false,
+        texts: PatternTexts::default(),
     }))
 }
 
@@ -13451,7 +13448,7 @@ fn record_polygon(data: &mut SketchData, sides: &[EntityId]) {
     let Some((seed, rest)) = sides.split_first() else { return };
     let sk = &data.sketch;
     let instances: Vec<Vec<u32>> = rest.iter().map(|l| std::iter::once(*l).chain(sk.entity(*l).and_then(|e| e.endpoints()).map(|(a, b)| [a, b]).into_iter().flatten()).map(|e| e.0).collect()).collect();
-    let mut p = noshape_model::sketch_feature::SketchPattern {
+    let mut p = SketchPattern {
         id: 0,
         circular: true,
         seeds: vec![seed.0],
@@ -13464,22 +13461,15 @@ fn record_polygon(data: &mut SketchData, sides: &[EntityId]) {
         second_distance: 0.0,
         second_angle: 0.0,
         polygon: true,
+        texts: PatternTexts::default(),
     };
-    let Some(c) = polygon_centre_point(data, &p).and_then(|cp| data.sketch.point(cp)) else { return };
+    let Some(c) = data.pattern_centre_point(&p.instances.iter().flatten().map(|e| EntityId(*e)).collect::<Vec<_>>()).and_then(|cp| data.sketch.point(cp)) else { return };
     p.center = [c.x, c.y];
     record_pattern(data, p);
 }
 
-/// The centre point a circular pattern's instances turn about.
-fn polygon_centre_point(data: &SketchData, p: &noshape_model::sketch_feature::SketchPattern) -> Option<EntityId> {
-    data.sketch.constraints().find_map(|c| match c.kind {
-        ConstraintKind::CircularPatternLink { inst, center, .. } if p.instances.iter().flatten().any(|e| *e == inst.0) => Some(center),
-        _ => None,
-    })
-}
-
 /// A pattern's record (Edit pattern from its glyph), as the tool keeps it, under a new id.
-fn record_pattern(data: &mut SketchData, mut p: noshape_model::sketch_feature::SketchPattern) -> u32 {
+fn record_pattern(data: &mut SketchData, mut p: SketchPattern) -> u32 {
     p.id = data.patterns.iter().map(|p| p.id + 1).max().unwrap_or(1);
     let id = p.id;
     data.patterns.push(p);
@@ -13493,82 +13483,10 @@ fn pattern_dimensions_after(data: &SketchData, last: Option<u32>) -> Vec<Constra
     made
 }
 
-/// The side of a linear pattern's direction its spacing stands on, in the tool and once made (live sketch-gaps3,
-/// sk38-linear-spacing-edit-later s43).
-fn spacing_side(dir: DVec2, second: bool) -> DVec2 {
-    if second { dir.perp() } else { -dir.perp() }
-}
-
 /// The dimension that holds a finished linear pattern's first spacing: its direction line's length.
-pub fn spacing_dimension(data: &SketchData, p: &noshape_model::sketch_feature::SketchPattern) -> Option<ConstraintId> {
-    let copies = p.instances.first()?;
+pub fn spacing_dimension(data: &SketchData, p: &SketchPattern) -> Option<ConstraintId> {
+    let copies = p.instances.first().filter(|_| p.count > 1)?;
     data.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { curve, .. } if copies.contains(&curve.0))).map(|c| c.id)
-}
-
-/// The point a linear pattern of `seeds` starts from: their leftmost, the lowest of a tie (live2 hm1218-patdir 1-6,
-/// patclick a-g).
-fn leading_point(sk: &Sketch, seeds: &[EntityId]) -> Option<DVec2> {
-    let points = seeds.iter().flat_map(|e| if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() });
-    let own = points.filter(|p| sk.entity(*p).is_some_and(|x| !x.external)).filter_map(|p| sk.point(p));
-    own.reduce(|a, b| if b.x < a.x - 1e-9 || (b.x <= a.x + 1e-9 && b.y < a.y) { b } else { a })
-}
-
-fn link_linear_pattern(data: &mut SketchData, seeds: &[EntityId], groups: &[Vec<EntityId>], step: DVec2, second: bool, wpp: f64) -> Option<EntityId> {
-    let sk = &mut data.sketch;
-    let mut seed_points: Vec<EntityId> = seeds
-        .iter()
-        .flat_map(|e| if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() })
-        .fold(Vec::new(), |mut acc, p| {
-            if !acc.contains(&p) && sk.entity(p).is_some_and(|x| !x.external) {
-                acc.push(p);
-            }
-            acc
-        });
-    let tol = step.length().max(1e-9) * 1e-7;
-    let find = |sk: &Sketch, g: &[EntityId], at: DVec2| g.iter().copied().find(|e| is_point(sk, *e) && sk.point(*e).is_some_and(|q| (q - at).length() <= tol));
-    let at = leading_point(sk, seeds)?;
-    let lead = seed_points.iter().position(|p| sk.point(*p) == Some(at))?;
-    seed_points.swap(0, lead);
-    let s0 = seed_points[0];
-    let p0 = sk.point(s0)?;
-    let first0 = groups.first().and_then(|g| find(sk, g, p0 + step))?;
-    for (k, g) in groups.iter().enumerate() {
-        let kk = (k + 1) as f64;
-        for (j, seed) in seed_points.iter().enumerate() {
-            if k == 0 && j == 0 {
-                continue;
-            }
-            let Some(ps) = sk.point(*seed) else { continue };
-            if let Some(inst) = find(sk, g, ps + step * kk) {
-                let _ = sk.add_constraint(ConstraintKind::PatternLink { seed: *seed, inst, ref_seed: s0, ref_inst: first0, k: kk });
-            }
-        }
-        // Circles keep the seed's radius.
-        let circles: Vec<EntityId> = seeds.iter().copied().filter(|e| matches!(sk.kind(*e), Some(EntityKind::Circle))).collect();
-        for seed in &circles {
-            let Some(Curve2::Circle { center, .. }) = sk.curve(*seed) else { continue };
-            let target = center + step * kk;
-            let inst = g.iter().copied().find(|e| matches!(sk.curve(*e), Some(Curve2::Circle { center: c, .. }) if (c - target).length() <= tol));
-            if let Some(inst) = inst {
-                let _ = sk.add_constraint(ConstraintKind::PatternLink { seed: *seed, inst, ref_seed: s0, ref_inst: first0, k: kk });
-            }
-        }
-    }
-    // Live's direction (a pattern's `direction1` / `direction2`): a construction line from the seed to its first
-    // instance, its ends on them, horizontal / vertical along an axis, its length the spacing dimension.
-    let line = sk.add_line(p0, p0 + step);
-    let _ = sk.set_construction(line, true);
-    let (a, b) = sk.endpoints(line)?;
-    let _ = sk.add_constraint(ConstraintKind::Coincident { a, b: s0 });
-    let _ = sk.add_constraint(ConstraintKind::Coincident { a: b, b: first0 });
-    if step.y.abs() < 1e-12 {
-        let _ = sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None });
-    } else if step.x.abs() < 1e-12 {
-        let _ = sk.add_constraint(ConstraintKind::Vertical { a: line, b: None });
-    }
-    let label = p0 + step * 0.5 + spacing_side(step.try_normalize().unwrap_or(DVec2::X), second) * wpp * PATTERN_DIM_PX;
-    add_own_dimension(data, ConstraintKind::Length { curve: line, value: step.length() }, Some(label));
-    Some(line)
 }
 
 /// The text whose letters cover `p` (inside a letter's outline, its counter too, as the hover's regions take them):

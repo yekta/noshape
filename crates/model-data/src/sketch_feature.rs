@@ -106,6 +106,22 @@ pub struct SketchPattern {
     /// line and a circular pattern); a count typed on its label makes it closed again with that many sides.
     #[serde(default)]
     pub polygon: bool,
+    #[serde(default, skip_serializing_if = "PatternTexts::is_empty")]
+    pub texts: PatternTexts,
+}
+
+/// What was typed for a pattern's counts, and for its spacings while it has one instance that way and so no dimension
+/// to hold them.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct PatternTexts {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub count: Option<ExprValue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub second_count: Option<ExprValue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distance: Option<ExprValue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub second_distance: Option<ExprValue>,
 }
 
 fn one_pattern_row() -> usize { 1 }

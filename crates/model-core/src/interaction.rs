@@ -87,7 +87,7 @@ fn used_variables(f: &Feature) -> BTreeSet<String> {
             }
             ParamValue::Array(items) => items.iter().flat_map(|i| i.0.values()).for_each(|x| walk(x, out)),
             // A sketch's dimensions (live hm1221-userflow2 s306: #depth's cell lights Sketch 1, a dimension "#depth").
-            ParamValue::Sketch(sk) => sk.dimension_exprs.values().filter_map(|e| e.parse().ok()).for_each(|x| out.extend(x.variables())),
+            ParamValue::Sketch(sk) => sk.expressions().filter_map(|e| e.parse().ok()).for_each(|x| out.extend(x.variables())),
             _ => {}
         }
     }

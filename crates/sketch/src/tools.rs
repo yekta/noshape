@@ -1285,26 +1285,34 @@ impl Sketch {
         let full = (total_angle.abs() - TAU).abs() < 1e-9;
         let step = if full { total_angle / count as f64 } else { total_angle / (count - 1) as f64 };
         for k in 1..count {
-            let t = Transform::Rotate { center, angle: step * k as f64 };
-            let mut res = EditResult::default();
-            let (points, entities) = self.copy_entities(ids, &move |p| t.apply(p), &move |v| t.apply_vec(v), false, &|_| false, &mut res)?;
-            let _ = self.mark_use_copies(&entities);
-            if let Some(center) = center_id {
-                for (seed, inst) in points {
-                    self.add_c(&mut res, ConstraintKind::CircularPatternLink { seed, inst, center, angle: step * k as f64 });
-                }
-                for (seed, inst) in entities {
-                    if matches!(self.kind(seed), Some(EntityKind::Circle | EntityKind::Ellipse | EntityKind::EllipticalArc)) {
-                        self.add_c(&mut res, ConstraintKind::CircularPatternLink { seed, inst, center, angle: step * k as f64 });
-                    }
-                }
-                if k == 1 {
-                    res.created.push(center);
-                }
-            }
-            out.push(res.created);
+            let mut created = self.turned_copy(ids, center, step * k as f64, center_id)?;
+            created.extend(center_id.filter(|_| k == 1));
+            out.push(created);
         }
         Ok(out)
+    }
+
+    /// One more instance of a circular pattern about its centre point, `angle` from the seeds and linked to them.
+    pub fn circular_pattern_copy(&mut self, ids: &[EntityId], center: EntityId, angle: f64) -> Result<Vec<EntityId>> {
+        let about = self.point(center).ok_or(SketchError::UnknownEntity(center))?;
+        self.turned_copy(ids, about, angle, Some(center))
+    }
+
+    fn turned_copy(&mut self, ids: &[EntityId], about: DVec2, angle: f64, linked_to: Option<EntityId>) -> Result<Vec<EntityId>> {
+        let t = Transform::Rotate { center: about, angle };
+        let mut res = EditResult::default();
+        let (points, entities) = self.copy_entities(ids, &move |p| t.apply(p), &move |v| t.apply_vec(v), false, &|_| false, &mut res)?;
+        let _ = self.mark_use_copies(&entities);
+        let Some(center) = linked_to else { return Ok(res.created) };
+        for (seed, inst) in points {
+            self.add_c(&mut res, ConstraintKind::CircularPatternLink { seed, inst, center, angle });
+        }
+        for (seed, inst) in entities {
+            if matches!(self.kind(seed), Some(EntityKind::Circle | EntityKind::Ellipse | EntityKind::EllipticalArc)) {
+                self.add_c(&mut res, ConstraintKind::CircularPatternLink { seed, inst, center, angle });
+            }
+        }
+        Ok(res.created)
     }
 
     /// Flags each (seed, copy) pair's copy [`Entity::use_copy`] when its seed is Use'd or such a copy: a circular

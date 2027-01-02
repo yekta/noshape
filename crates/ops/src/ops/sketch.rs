@@ -383,13 +383,16 @@ pub(super) fn target(od: &mut OpenDoc, tab: TabId, a: &Args) -> Result<SketchTar
     // As the opened sketch in the app (`take_solved_draft`): its Uses where the model has them now, its dimensions as
     // their variables give them (user strong-hook: #height 80 -> 85 mm), its curves where the regeneration solved them.
     let labels = LabelPlaces::of(&data);
+    let units = od.doc().settings.units;
+    if data.patterns.iter().any(|p| !p.texts.is_empty()) {
+        data.follow_count_texts(&units, &variables_with(od, tab, &regen.context.variables)?);
+    }
     if let Some(s) = regen.context.sketch(id) {
         data.sketch.adopt_values(&s.sketch);
         data.sketch.adopt_geometry(&s.sketch);
         data.sketch.update_driven_dimensions();
     }
     let frame = regen.context.sketch(id).map(|s| s.frame).unwrap_or(PlaneFrame::TOP);
-    let units = od.doc().settings.units;
     Ok(SketchTarget { tab, id, index, name, data, frame, regen, units, labels })
 }
 
@@ -1243,13 +1246,17 @@ pub(super) fn value_text(v: &Value) -> Result<String, OpError> {
 /// Variables visible to a sketch's dimensions (Part Studio, Variable Studio
 /// and configuration variables at the sketch).
 pub(super) fn variables_at(od: &mut OpenDoc, tab: TabId) -> Result<std::collections::BTreeMap<String, noshape_units::Quantity>, OpError> {
-    // As regeneration layers them: Variable Studio and configuration
-    // variables, then the Part Studio's own.
+    let own = od.regenerate(tab, None)?.context.variables.clone();
+    variables_with(od, tab, &own)
+}
+
+/// As regeneration layers them: Variable Studio and configuration variables, then the Part Studio's `own`.
+fn variables_with(od: &mut OpenDoc, tab: TabId, own: &std::collections::BTreeMap<String, noshape_units::Quantity>) -> Result<std::collections::BTreeMap<String, noshape_units::Quantity>, OpError> {
     let config = od.current_config(tab)?;
     let units = od.doc().settings.units;
     let mut vars = od.regen_options(tab).document_variables;
     vars.extend(doc::studio(od.doc(), tab)?.configuration.variable_values(&config, &units));
-    vars.extend(od.regenerate(tab, None)?.context.variables.clone());
+    vars.extend(own.clone());
     Ok(vars)
 }
 

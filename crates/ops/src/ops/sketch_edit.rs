@@ -10,6 +10,7 @@ use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, refs, sketch_use};
 use glam::DVec2;
+use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, LINEAR_COUNTS, POLYGON_SIDES, whole_count};
 use noshape_scene::sketch_mode::{self as sm, PatternHandle, SketchEditor, Tool};
 use noshape_sketch::{EntityId, EntityKind};
 use noshape_units::{Dim, Quantity};
@@ -113,10 +114,10 @@ pub fn ops() -> Vec<Op> {
             "Copies the entities `count` times (the seed included) `distance` apart along `angle`, optionally in a second direction (`second_count`, `second_distance`, `second_angle`, default 90 deg). Counts are 1 to 100. Give `pattern` (an id from the reply or sketch_get) to edit an existing pattern instead.",
             vec![
                 opt("entities", ids(), "Seed entities (not needed when editing)."),
-                opt("count", json!({ "type": "integer", "minimum": 1, "maximum": 100 }), "Instances in the first direction (default 3)."),
+                opt("count", value(), "Instances in the first direction, 1 to 100: a number or an expression, e.g. `max(#rows - 1, 1)`, kept with the pattern and followed (default 3)."),
                 opt("distance", value(), "Spacing (default 25 mm / 1 in)."),
                 opt("angle", value(), "First direction (default 0 deg: +x)."),
-                opt("second_count", json!({ "type": "integer", "minimum": 1, "maximum": 100 }), "Instances in the second direction (default 1)."),
+                opt("second_count", value(), "Instances in the second direction, 1 to 100: a number or an expression (default 1)."),
                 opt("second_distance", value(), "Second spacing."),
                 opt("second_angle", value(), "Second direction (default 90 deg)."),
                 opt("pattern", json!({ "type": "integer" }), "Pattern id to edit."),
@@ -130,7 +131,7 @@ pub fn ops() -> Vec<Op> {
             vec![
                 opt("entities", ids(), "Seed entities (not needed when editing)."),
                 opt("center", json!({ "type": ["array", "string"] }), "Center: [x, y], a point entity id or `origin` (default: the origin)."),
-                opt("count", json!({ "type": "integer", "minimum": 2, "maximum": 100 }), "Instances (default 3)."),
+                opt("count", value(), "Instances, 2 to 100: a number or an expression, e.g. `#holes`, kept with the pattern and followed (default 3). A polygon's: its sides, 3 to 1000."),
                 opt("angle", value(), "Total angle, clockwise from the seed as Onshape's (default 360 deg; a negative angle runs counter-clockwise)."),
                 opt("pattern", json!({ "type": "integer" }), "Pattern id to edit."),
             ],
@@ -510,6 +511,17 @@ fn mirror(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     finish(od, t, &ed, changed, &before)
 }
 
+/// A count as the tools' boxes take it: a whole number, or an expression that gives one; with its text.
+fn count_value(a: &Args, name: &str, counts: std::ops::RangeInclusive<usize>, t: &SketchTarget, vars: &BTreeMap<String, Quantity>) -> Result<Option<(f64, String)>, OpError> {
+    let Some(v) = a.get(name) else { return Ok(None) };
+    let text = value_text(v).map_err(|e| e.with_param(name))?;
+    let value = noshape_units::evaluate_as(&text, Dim::UNITLESS, &t.units, vars).map_err(|e| OpError::param(name, &format!("`{text}`: {e}")))?.value;
+    match whole_count(value, &counts) {
+        Some(n) => Ok(Some((n as f64, text))),
+        None => Err(OpError::param(name, &format!("`{text}` must come to a whole number from {} to {}", counts.start(), counts.end()))),
+    }
+}
+
 /// The pattern tools: select the seeds (or open the pattern to edit), set
 /// the values the manipulators and their labels set, accept.
 fn pattern(ctx: &mut Ctx, a: &Args, tool: Tool, set: impl FnOnce(&mut SketchEditor, &mut SketchTarget, &BTreeMap<String, Quantity>) -> Result<(), OpError>) -> Result<OpOutput, OpError> {
@@ -527,11 +539,8 @@ fn pattern(ctx: &mut Ctx, a: &Args, tool: Tool, set: impl FnOnce(&mut SketchEdit
             }
             // A polygon's sides: its count retyped, as on its "Nx" label.
             if t.data.patterns.iter().any(|p| p.id == pid && p.polygon) {
-                let n = count_arg(a, "count")?.ok_or_else(|| OpError::param("count", "a polygon's number of sides is required"))?;
-                if n < 3 {
-                    return Err(OpError::param("count", "a polygon needs at least 3 sides"));
-                }
-                let changed = ed.edit_finished_pattern(&mut t.data, pid, PatternHandle::CircularCount, n as f64, None).changed;
+                let (n, text) = count_value(a, "count", POLYGON_SIDES, &t, &vars)?.ok_or_else(|| OpError::param("count", "a polygon's number of sides is required"))?;
+                let changed = ed.edit_finished_pattern(&mut t.data, pid, PatternHandle::CircularCount, n, Some(&text)).changed;
                 let mut out = finish(od, t, &ed, changed, &before)?;
                 out.value["pattern"] = json!(pid);
                 return Ok(out);
@@ -558,17 +567,12 @@ fn pattern(ctx: &mut Ctx, a: &Args, tool: Tool, set: impl FnOnce(&mut SketchEdit
     Ok(out)
 }
 
-fn count_arg(a: &Args, name: &str) -> Result<Option<usize>, OpError> {
-    Ok(a.opt_u64(name)?.map(|n| n as usize))
-}
-
 fn linear_pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     pattern(ctx, a, Tool::LinearPattern, |ed, t, vars| {
-        if let Some(n) = count_arg(a, "count")? {
-            ed.set_pattern_count(PatternHandle::LinearCount, n);
-        }
-        if let Some(n) = count_arg(a, "second_count")? {
-            ed.set_pattern_count(PatternHandle::LinearSecondCount, n);
+        for (name, h) in [("count", PatternHandle::LinearCount), ("second_count", PatternHandle::LinearSecondCount)] {
+            if let Some((n, text)) = count_value(a, name, LINEAR_COUNTS, t, vars)? {
+                ed.type_pattern_value(h, n, &text);
+            }
         }
         for (name, h) in [("distance", PatternHandle::LinearStep), ("second_distance", PatternHandle::LinearSecondStep)] {
             if let Some(v) = a.get(name) {
@@ -576,7 +580,7 @@ fn linear_pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 if d <= 0.0 {
                     return Err(OpError::param(name, "must be greater than zero (set the direction with the angle)"));
                 }
-                ed.set_pattern_value(h, d);
+                ed.type_pattern_value(h, d, &value_text(v)?);
             }
         }
         if let Some(v) = a.get("angle") {
@@ -591,8 +595,8 @@ fn linear_pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 
 fn circular_pattern(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     pattern(ctx, a, Tool::CircularPattern, |ed, t, vars| {
-        if let Some(n) = count_arg(a, "count")? {
-            ed.set_pattern_count(PatternHandle::CircularCount, n);
+        if let Some((n, text)) = count_value(a, "count", CIRCULAR_COUNTS, t, vars)? {
+            ed.type_pattern_value(PatternHandle::CircularCount, n, &text);
         }
         if let Some(v) = a.get("angle") {
             let ang = quantity(v, Dim::ANGLE, t, vars, "angle")?;
