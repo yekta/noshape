@@ -1294,7 +1294,7 @@ fn sketch_mirror_patterns_transform() {
 fn sketch_pattern_counts_follow_their_variable() {
     let mut ctx = Ctx::new();
     call(&mut ctx, "document_create", json!({ "path": scratch("pattern-count.noshape").to_str().unwrap() }));
-    call(&mut ctx, "variable_create", json!({ "name": "n", "value": "4" }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "kind": "NUMBER", "value": "4" }));
     let sk = call(&mut ctx, "sketch_create", json!({ "plane": "Top" }))["sketch"].clone();
     let circle = |ctx: &mut Ctx, x: f64, y: f64| {
         let c = call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[x, y], [x + 2.0, y]] }));
@@ -1356,7 +1356,7 @@ fn sketch_pattern_counts_follow_their_variable() {
 fn copies_hidden_by_a_smaller_count_come_back_with_what_was_on_them() {
     let mut ctx = Ctx::new();
     call(&mut ctx, "document_create", json!({ "path": scratch("pattern-hidden.noshape").to_str().unwrap() }));
-    call(&mut ctx, "variable_create", json!({ "name": "n", "value": "4" }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "kind": "NUMBER", "value": "4" }));
     call(&mut ctx, "variable_create", json!({ "name": "gap", "value": "17 mm", "type": "LENGTH" }));
     let text = |v: &Value| v.as_str().unwrap_or_else(|| panic!("{v}")).to_string();
     let sk = text(&call(&mut ctx, "sketch_create", json!({ "plane": "Top" }))["sketch"]);
