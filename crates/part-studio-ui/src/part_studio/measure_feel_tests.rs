@@ -618,6 +618,26 @@ fn the_section_dialog_opens_right_of_and_below_the_feature_dialogs_spot(cx: &mut
     assert_eq!((f32::from(dialog.left() - area.left()), f32::from(dialog.top() - area.top())), if noshape_ui::floating() { (158.0, 100.0) } else { (150.0, 103.0) }, "(px right of, px under the graphics' corner)");
 }
 
+/// Where the feature dialogs stand low, all of the Section view dialog is still over the tabs, from its first frame on.
+#[gpui::test]
+fn the_section_dialog_opens_whole_in_the_window(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_section_dialog_opens_whole_in_the_window", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let b = Bench::open(cx, "section-low", 1.0);
+    let area = gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds("viewport-area").expect("the graphics area");
+    crate::part_studio::behaviors::set_feature_dialog_pos(point(px(8.), area.size.height - px(160.)));
+    cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| {
+        v.selection.clear();
+        v.toggle_section(w, cx);
+    }))
+    .unwrap();
+    draw(cx, b.window);
+    let dialog = gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds("section-dialog-place").expect("the Section view dialog");
+    crate::part_studio::behaviors::reset_feature_dialog_pos();
+    assert!(dialog.size.height > px(200.) && dialog.top() > area.top() && dialog.bottom() <= area.bottom(), "{dialog:?} in {area:?}");
+}
+
 /// Live (behaviours "number and unit display rules", 11-18): a click on a Mass properties value shows it at the unit's
 /// highest precision (mm 5, mm³ 8), a second click as before (3).
 #[gpui::test]
