@@ -5533,6 +5533,49 @@ fn in_the_new_look_the_hole_tables_lists_end_in_line_in_every_language(cx: &mut 
     crate::i18n::set_current("en");
 }
 
+/// The Hole table's Origin takes clicks as the fields under it do: a set one is dropped and picked again, one not set
+/// takes the focus back from X direction; the same for a further view's.
+#[gpui::test]
+fn the_hole_tables_origins_take_clicks(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{PickedPoint, TableTool, Tool};
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_hole_tables_origins_take_clicks", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "hole-table-origins");
+    real_sheet(cx, window, &editor);
+    let (first, second) = cx.update(|cx| editor.update(cx, |e, cx| {
+        let view = e.current_sheet().views.first().expect("a view").clone();
+        let (first, second) = (view.id, e.current_sheet().next_view_id());
+        e.edit_sheet("Insert view", cx, |s| s.views.push(noshape_model::drawing::DrawingView { id: second, ..view }));
+        (first, second)
+    }));
+    draw(cx, window);
+    let point = |view| Some(PickedPoint { view, p: [0., 0.], r: None });
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.set_tool(Tool::Table { kind: TableTool::Hole, view: Some(first), origin: point(first) }, cx);
+        e.hole_dlg.as_mut().expect("its panel").more.push((second, point(second)));
+        cx.notify();
+    }));
+    draw(cx, window);
+    let origins = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        let set = matches!(e.tool, Tool::Table { origin: Some(_), .. });
+        (set, e.hole_dlg.as_ref().is_some_and(|d| d.more[0].1.is_some()), e.hole_origins_done())
+    });
+    assert_eq!(origins(cx), (true, true, true));
+    press(cx, window, "hole-table-more-origin-0");
+    assert_eq!(origins(cx), (true, false, false), "the further view's is dropped");
+    press(cx, window, "hole-table-origin");
+    assert_eq!(origins(cx), (false, false, false), "the first view's is dropped");
+    for origin in ["hole-table-origin", "hole-table-more-origin-0"] {
+        press(cx, window, "hole-table-x-dir");
+        let picks_direction = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).hole_dlg.as_ref().is_some_and(|d| d.x_picking));
+        assert!(picks_direction(cx));
+        press(cx, window, origin);
+        assert!(!picks_direction(cx), "{origin} takes the next click");
+    }
+}
+
 /// Tables: "2 Characters" fits before its arrow, and the shape beside it gives up the room.
 #[gpui::test]
 fn in_the_new_look_the_revision_callouts_size_has_room_for_its_longest_choice(cx: &mut TestAppContext) {
