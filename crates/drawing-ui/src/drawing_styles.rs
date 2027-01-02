@@ -75,7 +75,7 @@ impl DrawingEditor {
         let floating = noshape_ui::floating();
         let arrows = [stepper(("st-up", k), "▲", step, cx), stepper(("st-down", k), "▼", -step, cx)];
         let field = h_flex()
-            .w(noshape_ui::text_width(200.))
+            .map(|d| if floating { d.w_full() } else { d.w(noshape_ui::text_width(200.)) })
             .h(noshape_ui::md(26.))
             .border_b_1()
             .border_color(noshape_ui::role::border_divider())
@@ -83,7 +83,7 @@ impl DrawingEditor {
             .children(input.map(|g| crate::ui_script::mark(div(), move || format!("field:{}", ["Text gap", "Geometry gap", "Extension past line"][k.min(2)])).flex_1().child(Input::new(&g).appearance(false).small())));
         if floating {
             // The arrows stand over the field's right end, which nothing is typed in.
-            return div().relative().child(field.pr(noshape_ui::field_arrows_room())).child(noshape_ui::field_arrows(arrows)).into_any_element();
+            return div().w_full().relative().child(field.pr(noshape_ui::field_arrows_room())).child(noshape_ui::field_arrows(arrows)).into_any_element();
         }
         field
             .child(v_flex().children(arrows))
@@ -320,14 +320,14 @@ impl DrawingEditor {
         let first = sel[0].clone();
         let own = first.style.clone().map(|b| *b).unwrap_or_default();
         let ed = cx.entity();
-        let ink = noshape_ui::role::text_primary();
+        let (ink, floating) = (noshape_ui::role::text_primary(), noshape_ui::floating());
         // Live 474 (dom/drawing-styles-*): label left, the control at 145 px; a
         // select is underlined with a ▾; sizes are a number ▾ then the unit.
         // (Found by its value, as live's runner finds a <select>.)
         let select = |id: &'static str, label: String, w: f32, items: Vec<(String, bool, Edit)>| -> AnyElement {
             let ed = ed.clone();
             let name = format!("dropdown:{label}");
-            let button = Button::new(id).label(label).ghost().small().w(px(w)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            let button = Button::new(id).label(label).ghost().small().map(|b| if floating { b.w_full() } else { b.w(px(w)) }).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_styles(f.clone(), cx))));
@@ -336,7 +336,9 @@ impl DrawingEditor {
             });
             crate::ui_script::wrap(button.into_any_element(), move || name)
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().w(noshape_ui::text_width(122.)).flex_none().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(ink).child(label)).child(body).into_any_element();
+        // In the new look every field ends where its row does.
+        let filled = |body: AnyElement| if floating { div().flex_1().min_w_0().child(body).into_any_element() } else { body };
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().w(noshape_ui::text_width(122.)).flex_none().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(ink).child(noshape_ui::cut_name(label))).child(filled(body)).into_any_element();
         let st = |f: fn(&mut AnnStyle)| -> Edit {
             std::rc::Rc::new(move |a: &mut Annotation| f(a.style.get_or_insert_with(Default::default)))
         };
@@ -344,7 +346,7 @@ impl DrawingEditor {
         let u = noshape_model::drawing::format::length_units(&self.drawing, &noshape_model::drawing::DimFormat::default());
         let digits = if self.drawing.units_mm { 2 } else { 4 };
         let num = |mm: f64| noshape_model::drawing::format::format_number(mm / 1000.0 / u.meters(), Some(digits), 4);
-        let unit = |e: AnyElement| h_flex().gap(noshape_ui::between(10.)).child(e).child(div().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(u.symbol())).into_any_element();
+        let unit = |e: AnyElement| h_flex().gap(noshape_ui::between(10.)).child(filled(e)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(u.symbol())).into_any_element();
         // Font (plain value).
         let font_items: Vec<(String, bool, Edit)> = FONT_FAMILIES
             .iter()
@@ -432,7 +434,7 @@ impl DrawingEditor {
             .child(row("Font", select("st-font", font_label.clone(), 220., font_items)))
             .child(row("Text height", unit(select("st-height", h_label, 80., presets(own.height, base_h, set_height)))))
             .child(row("Color", swatch))
-            .child(row("Arrowhead", h_flex().joined().gap(noshape_ui::between(10.)).child(unit(select("st-arrow", a_label, 80., presets(own.arrow, base_arrow, set_arrow)))).child(arrow_picker).into_any_element()));
+            .child(row("Arrowhead", h_flex().joined().gap(noshape_ui::between(10.)).child(filled(unit(select("st-arrow", a_label, 80., presets(own.arrow, base_arrow, set_arrow))))).child(arrow_picker).into_any_element()));
         if dims {
             // Text justification keeps "(Drawing)" on the inherited value
             // (live 474: "Center (Drawing)"); alignment shows plain values.
