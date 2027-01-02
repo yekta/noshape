@@ -142,7 +142,7 @@ fn fail(msg: &str) -> ! {
 }
 
 /// The run.py this app's recordings need (its own `PLAYER`).
-const PLAYER: u32 = 1;
+const PLAYER: u32 = 2;
 
 /// Why the scenario can't be played as live did it: an older run.py (`player`, its number) started this app, or a script
 /// of live's (`js`) came with neither our own step for it nor run.py's word that it only read the page (`reads`).

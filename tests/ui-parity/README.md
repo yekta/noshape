@@ -169,8 +169,9 @@ A script of live's runner (`{"do": "js", "file": ...}`) stops our run with `NOT 
 only read live's page, had nothing to do there, or run.py does the same by itself (a value double-clicked, a tab dragged).
 `tools/ui-parity/scripts.json` says which scripts read and which act: run `python3 tools/ui-parity/scripts.py` after
 recording with a new one. A new rewrite in run.py raises `PLAYER`, there and in the app, which refuses an older run.py;
-`--compare-only` refuses what an older one recorded. Such a step carries the same action for ours as a
-whole step in `ours`, run in its place (psui 12-14: live2's c147 box drags as ours' drag steps, the moves and interval
+`--compare-only` refuses what an older one recorded. run.py plays the scripts that several recordings use as what they
+did (`acting_script_as_live`: an Offset's arrow, a hidden row's eye, Show all, a drawing's rows …); for the rest the step
+carries the same action for ours as a whole step in `ours`, or a list of steps, run in its place (psui 12-14: live2's c147 box drags as ours' drag steps, the moves and interval
 the script's):
 
     {"do": "js", "file": "/root/live2-scratch/l24/c147/box-rtl.js", "ours": {"do": "drag", "from": {"px": [1288, 580]}, "to": {"px": [1058, 415]}, "moves": 12, "interval_ms": 60}}

@@ -637,6 +637,43 @@ assert _plays([_js(_said)])[1], "without a take nothing says that the script had
 for _name, _take, _ours in (("dimopen.js", {"px": [10, 20, 3]}, {"do": "dblclick", "on": {"px": [10, 20]}}), ("hidmenu.js", {"wasOpen": True}, {"do": "key", "key": "Escape"}), ("slotundo.js", {"undos": 1}, {"do": "key", "key": "mod+z"})):
     _steps, _why = _plays([_js(_name)], {"js": _take})
     assert _why is None and _steps[0]["ours"] == _ours, (_name, _steps, _why)
+# Live's scripts that clicked a row, an icon or an arrow of its page are played as those clicks, several as several steps.
+_held = {"m": [{"dir": [0.6, -0.8], "at": [10, 20]}]}
+_rows = [["Sheet1 (1)", 79, 118], ["Front", 113, 169], ["Section  A - A", 158, 247]]
+for _name, _take, _ours in (
+    ("ofsarrow_8.js", {"hit": [300, 200], "k": 10, "held": _held, "tr": [[0, None], [1, 4.0], [10, 7.5]]}, {"do": "drag", "from": {"px": [300, 200]}, "to": {"path_px": [[6.0, 8.0]], "pause_ms": 150}}),
+    ("ofsarrow_m8.js", {"hit": [300, 200], "k": 10, "held": _held, "tr": [[1, 4.0], [10, -3.5]]}, {"do": "drag", "from": {"px": [300, 200]}, "to": {"path_px": [[-6.0, -8.0]], "pause_ms": 150}}),
+    ("ofsarrow.js", {"hit": [300, 200]}, {"do": "click", "on": {"px": [300, 200]}}),
+    ("viewrow-Front.js", {"rows": _rows, "at": [153, 209]}, {"do": "rclick", "on": {"sheet_view": "Front"}}),
+    ("viewrow-Section.js", {"rows": _rows, "at": [198, 287]}, {"do": "rclick", "on": {"sheet_view": "Section A - A"}}),
+    ("rowctl-Front.js", {"rows": _rows, "at": [153, 209]}, {"do": "click", "on": {"sheet_view": "Front"}, "mods": "ctrl"}),
+    ("cfgflag.js", {"clicked": {"t": "Flag"}}, {"do": "click", "on": {"checkbox": "Flag"}}),
+    ("appmenu.js", {"rows": ["Edit…", "Delete"], "clicked": "Delete"}, {"do": "click", "on": {"menu": "Delete"}}),
+    ("hidshow.js", {"clicked": ["Part 2"]}, [{"do": "hover", "on": {"part": "Part 2"}, "ms": 350}, {"do": "click", "on": {"part": "Part 2", "button": "eye"}}]),
+):
+    _steps, _why = _plays([_js(_name)], {"js": _take})
+    assert _why is None and _steps[0]["ours"] == _ours, (_name, _steps, _why)
+assert _plays([_js("appmenu.js")], {"js": {"rows": ["Delete", "Delete"], "clicked": "Delete"}})[1], "two rows with the same words: which one isn't known"
+assert _plays([_js("ofsarrow_8.js")], {"js": {"hit": [300, 200], "k": 10, "held": _held, "tr": [[1, 4.0], [10, 4.0]]}})[1], "no way to tell the drag's side"
+assert _plays([_js("viewrow-Top.js")], {"js": {"error": "no row"}}) == ([_js("viewrow-Top.js", reads=True)], None)
+# The arrow in the sketch's own millimetres, from a click on a known sketch point in the same view.
+_view = {"state": {"camera": {"mmPerPixel": 0.5}}}
+_steps, _why = _plays([_wait, _js("ofsarrow.js")], dict(_view, do={"on": {"sketch_point": [10, 20]}}, at=[100, 100]), dict(_view, js={"hit": [120, 90]}))
+assert _why is None and _steps[1]["ours"]["on"] == {"sketch_point": [20.0, 25.0]}, (_steps, _why)
+# A step of several is played as that many and recorded under its own number.
+_several = [_wait, _js("hidshow.js", ours=[{"do": "hover"}, {"do": "click"}]), _wait]
+_unfolded, _of = run.unfolded(_several)
+assert [s.get("ours") for s in _unfolded] == [None, {"do": "hover"}, {"do": "click"}, None] and _of == [1, 2, 2, 3]
+assert run.unfolded_list([None, [5, 6], [7, 8]], _of) == [None, [5, 6], None, [7, 8]]
+assert run.unfolded_list([False, True, True], _of) == [False, True, False, True]
+with tempfile.TemporaryDirectory() as d:
+    for k in range(1, 5):
+        Path(d, f"{k:02}.png").write_text(str(k))
+    _ran = {"steps": [{"step": k, "do": {}, "ok": k != 2, "state": k, **({"error": "no row"} if k == 2 else {})} for k in range(1, 5)]}
+    _folded = run.folded(_ran, _several, _of, d)["steps"]
+    assert [(s["step"], s["state"], s["ok"], s.get("error")) for s in _folded] == [(1, 1, True, None), (2, 3, False, "no row"), (3, 4, True, None)], _folded
+    assert [s["do"] for s in _folded] == _several
+    assert [Path(d, f"{k:02}.png").read_text() for k in (1, 2, 3)] == ["1", "3", "4"]
 # A recording of ours made before its script was played says so; one of this player counts.
 with tempfile.TemporaryDirectory() as d:
     take = Path(d, "take.json")

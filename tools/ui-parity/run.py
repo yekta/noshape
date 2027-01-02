@@ -433,7 +433,7 @@ def script_steps(steps, live):
         taken = {s.get("step"): s for s in json.loads(Path(live).read_text()).get("steps") or []} if live else {}
     except (OSError, ValueError):
         taken = {}
-    return [(i, s, taken.get(i) or {}) for i, s in enumerate(steps, 1) if isinstance(s, dict) and s.get("do") == "js" and not isinstance(s.get("ours"), dict)]
+    return [(i, s, taken.get(i) or {}) for i, s in enumerate(steps, 1) if isinstance(s, dict) and s.get("do") == "js" and not isinstance(s.get("ours"), (dict, list))]
 
 
 def small_scripts_as_live(steps, live):
@@ -454,10 +454,129 @@ def small_scripts_as_live(steps, live):
     return out if out != steps else None
 
 
+def offset_arrow_drag(js):
+    """Live's drag of an Offset's preview arrow (`ofsarrow_*.js`): `k` px along the arrow, out when the offset grew (the
+    arrow stands at its base + its direction * the offset). None when nothing was dragged."""
+    held = (js.get("held") or {}).get("m") if isinstance(js.get("held"), dict) else None
+    read = [t[1] for t in js.get("tr") or [] if t[1] is not None]
+    if not held or not js.get("k") or len(read) < 2 or read[0] == read[-1]:
+        return None
+    x, y = held[0]["dir"][0], -held[0]["dir"][1]
+    k = js["k"] * (1 if read[-1] > read[0] else -1) / math.hypot(x, y)
+    return [round(x * k, 2), round(y * k, 2)]
+
+
+def sketch_point_at(px, i, takes):
+    """A window pixel of step `i` as a sketch point: from the nearest step that clicked a sketch point at a known pixel
+    in the same view. The pixel itself when no step did."""
+    camera = lambda s: (s.get("state") or {}).get("camera") if isinstance(s.get("state"), dict) else None
+    view = camera(takes.get(i) or {})
+    if not view or not view.get("mmPerPixel"):
+        return {"px": px}
+    for n in sorted(takes, key=lambda n: abs(n - i)):
+        on, at = (takes[n].get("do") or {}).get("on"), takes[n].get("atExact") or takes[n].get("at")
+        point = on.get("sketch_point") if isinstance(on, dict) else None
+        if point and at and isinstance(at[0], (int, float)) and camera(takes[n]) == view:
+            mm = view["mmPerPixel"]
+            return {"sketch_point": [round(point[0] + (px[0] - at[0]) * mm, 4), round(point[1] - (px[1] - at[1]) * mm, 4)]}
+    return {"px": px}
+
+
+def sheet_row_clicked(js):
+    """The row of a drawing's Sheets panel that live's script clicked (`viewrow-*.js`, `rowclk-*.js`, `rowctl-*.js`: the
+    pixel `at`, its rows' places in the drawing's own frame, 40 px down), in our single spaces."""
+    near = [r for r in js.get("rows") or [] if js.get("at") and abs(r[2] + 40 - js["at"][1]) < 8]
+    return " ".join(near[0][0].split()) if len(near) == 1 else None
+
+
+def acting_script_as_live(step, js, i, takes):
+    """What live's script at step `i` did (`js`, its answer), as one or more steps of ours; None when this player can't say."""
+    name = Path(step.get("file") or "").name
+    click = lambda on, **more: dict({"do": "click", "on": on}, **more)
+    hit = js.get("hit") if isinstance(js.get("hit"), list) else None
+    if name == "ofsarrow.js" and hit:
+        return click(sketch_point_at(hit, i, takes))
+    if re.fullmatch(r"ofsarrow(drag|_\w+)\.js", name) and hit and (by := offset_arrow_drag(js)):
+        return {"do": "drag", "from": sketch_point_at(hit, i, takes), "to": {"path_px": [by], "pause_ms": 150}}
+    if name == "ofslabclk.js" and js.get("px"):
+        on = {"px": js["px"][:2]}
+        return [{"do": "dblclick", "on": on}, {"do": "key", "key": "Escape"}, {"do": "wait", "until": "ms", "ms": 400}, {"do": "hover", "on": {"px": [on["px"][0] - 60, on["px"][1] - 60]}, "ms": 300}, click(on)]
+    if name == "hidshow.js" and js.get("clicked"):
+        rows = [{"part" if re.match(r"Part \d", row) else "feature": row} for row in js["clicked"]]
+        return [s for on in rows for s in ({"do": "hover", "on": on, "ms": 350}, click(dict(on, button="eye")))]
+    if name == "asmshowall.js" and "showAll" in js:
+        return [{"do": "rclick", "on": {"px": [1500, 820]}}, {"do": "wait", "until": "ms", "ms": 1000}, click({"menu": "Show all"}) if js["showAll"] else {"do": "key", "key": "Escape"}]
+    if name == "locksub.js" and js.get("clicked"):
+        sub = re.fullmatch(r"Lock (.+) at current position", str((js.get("tips") or [None])[0]))
+        return sub and [{"do": "rclick", "on": {"instance": sub[1]}}, click({"menu": "Lock/follow position to…"}), click({"menu": "Lock current position"})]
+    if re.fullmatch(r"(viewrow|rowclk|rowctl)-\w+\.js", name) and (row := sheet_row_clicked(js)):
+        return dict({"do": "rclick" if name.startswith("viewrow") else "click", "on": {"sheet_view": row}}, **({"mods": "ctrl"} if name.startswith("rowctl") else {}))
+    if name == "reppart1.js" and js.get("row"):
+        return click({"list_row": js["row"][0]})
+    if name == "cfgflag.js" and js.get("clicked"):
+        return click({"checkbox": js["clicked"]["t"]})
+    if name == "cfgopen.js" and js.get("p"):
+        return click({"config_param": "Configuration"})
+    if name in ("appedit3.js", "appmenu.js", "appmenu2.js", "appeditlast.js") and (js.get("rows") or []).count(js.get("clicked")) == 1:
+        return click({"menu": js["clicked"]})
+    return None
+
+
+def acting_scripts_as_live(steps, live):
+    """Each script of live's that did something ours can do, with an `ours` (`acting_script_as_live`). None when none did."""
+    out = list(steps)
+    taken = script_steps(steps, live)
+    takes = {s.get("step"): s for s in json.loads(Path(live).read_text()).get("steps") or []} if taken and live else {}
+    for i, step, take in taken:
+        ours = acting_script_as_live(step, take["js"], i, takes) if isinstance(take.get("js"), dict) else None
+        if ours:
+            out[i - 1] = dict(step, ours=ours)
+    return out if out != steps else None
+
+
+def unfolded(steps):
+    """(the steps as the app plays them, the number of the scenario's step each belongs to): a step whose `ours` is a list
+    becomes that many steps."""
+    out, of = [], []
+    for i, s in enumerate(steps, 1):
+        ours = s.get("ours") if isinstance(s, dict) else None
+        ours = [dict(s, ours=o) for o in ours] if isinstance(ours, list) else [s]
+        out += ours
+        of += [i] * len(ours)
+    return out, of
+
+
+def unfolded_list(per_step, of):
+    """A list with one entry per scenario step for the unfolded steps: a step's entry goes to its first one."""
+    empty = False if any(isinstance(x, bool) for x in per_step) else None
+    return [(per_step[i - 1] if i <= len(per_step) else empty) if k == 0 or of[k - 1] != i else empty for k, i in enumerate(of)]
+
+
+def folded(recording, steps, of, shots=None):
+    """Our recording of unfolded steps under the scenario's own numbers: of a step's several the last one's state, and the
+    first error. Its pictures (`shots`, their folder) likewise."""
+    out = {}
+    for s in recording.get("steps") or []:
+        i = of[s["step"] - 1]
+        last = dict(s, step=i, do=steps[i - 1])
+        before = out.get(i)
+        if before:
+            last["ok"] = before.get("ok") is not False and s.get("ok")
+            if before.get("error"):
+                last["error"] = before["error"]
+        out[i] = last
+    for k, i in enumerate(of, 1) if shots else ():
+        for kind in ("png", "shapes"):
+            picture = Path(shots, f"{k:02}.{kind}")
+            if k != i and picture.exists():
+                picture.replace(Path(shots, f"{i:02}.{kind}"))
+    return dict(recording, steps=list(out.values()))
+
+
 SCRIPTS = json.loads(Path(__file__).with_name("scripts.json").read_text())
 # Raised with every new rewrite in `steps_as_live`, here and in the app (crates/app/src/ui_script.rs `PLAYER`): an app
 # refuses a run.py older than its own.
-PLAYER = 1
+PLAYER = 2
 
 
 def scripts_played(steps, live):
@@ -472,7 +591,9 @@ def scripts_played(steps, live):
         if name in SCRIPTS["acts"]:
             said = SCRIPTS["acts"][name]
             opened_none = VALUE_SCRIPTS.fullmatch(name) and take and ((take.get("state") or {}).get("focus") or {}).get("tag") != "input"
-            if not opened_none and not (said and take and not js.get(said)):
+            no_row = name.startswith(("viewrow-", "rowclk-", "rowctl-", "reppart1.")) and js.get("error")
+            ready = name == "drwready.js" and js.get("ready")
+            if not opened_none and not no_row and not ready and not (said and take and not js.get(said)):
                 return out, f"step {i} of {len(steps)}: {name} did something in live that this player can't do"
         elif name not in SCRIPTS["reads"]:
             return out, f"step {i} of {len(steps)}: this player doesn't know {name} (an old run.py, or tools/ui-parity/scripts.py wasn't run)"
@@ -713,7 +834,7 @@ def held_pixels_as_live(steps, live):
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, small_scripts_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, small_scripts_as_live, acting_scripts_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
@@ -745,6 +866,7 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     if unplayed:
         out.unlink(missing_ok=True)
         return f"NOT PLAYED, {unplayed}"
+    asked, (steps, of) = steps, unfolded(steps)
     env = dict(os.environ, NOSHAPE_UI_PLAYER=str(PLAYER))
     if height:
         env["NOSHAPE_UI_WINDOW_HEIGHT"] = str(height)
@@ -771,6 +893,9 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     if any(r is not None for r in rests):
         env["NOSHAPE_UI_LIVE_PRESS_MS"] = json.dumps(rests)
     config = tempfile.mkdtemp(prefix="noshape-uip-config-")
+    if len(steps) != len(asked):
+        for k in [k for k in env if k.startswith("NOSHAPE_UI_LIVE_")]:
+            env[k] = json.dumps(unfolded_list(json.loads(env[k]), of))
     # Linux caps one variable at 128 KB: a long take's list goes in a file the app reads (`@<file>`).
     for k, v in list(env.items()):
         if k.startswith("NOSHAPE_UI_LIVE_") and len(v) > 100_000:
@@ -849,7 +974,10 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         why = [" ".join(lines[i:i + 2]) for i, l in enumerate(lines) if "panicked" in l][:1] + [l for l in lines if "UI-SCRIPT FAIL" in l]
         return "no recording: " + " | ".join(why + [l for l in lines if "UI-SCRIPT" in l and "UI-SCRIPT FAIL" not in l])[:600]
     try:
-        out.write_text(json.dumps(dict(json.loads(out.read_text()), player=PLAYER)))
+        ours = json.loads(out.read_text())
+        if len(of) != len(asked):
+            ours = folded(ours, asked, of, os.environ.get("NOSHAPE_UI_SHOTS"))
+        out.write_text(json.dumps(dict(ours, player=PLAYER)))
     except (OSError, ValueError) as e:
         return f"no recording: {e}"
     return None
