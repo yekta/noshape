@@ -2904,41 +2904,41 @@ impl Sketch {
         Some(rep)
     }
 
-    /// A free part held by two or more projected points that all moved alike since `drawn` is carried along whole, before
+    /// A free part held by two or more projected points that moved alike since `drawn` is carried along whole, before
     /// anything is solved (live snaph-madeup: a snap's hook goes along with the two points it hangs on, nothing bends).
+    /// What else holds it may stay where it is, as long as it still holds then: level with the Origin, say.
     pub fn carry_with_projected(&mut self, drawn: &Sketch) {
-        let moved = |e: EntityId| Some(self.point(e)? - drawn.point(e)?);
-        let external = |e: EntityId| self.entity(e).is_some_and(|x| x.external);
-        if !self.entities().any(|e| e.external && moved(e.id).is_some_and(|d| d.length() > 1e-9)) {
+        let moved = |sk: &Sketch, e: EntityId| Some(sk.point(e)? - drawn.point(e)?).filter(|d| d.length() > 1e-9);
+        if !self.entities().any(|e| e.external && moved(self, e.id).is_some()) {
             return;
         }
+        let unheld = drawn.unheld_constraints(1e-9);
         let mut seen: HashSet<EntityId> = HashSet::new();
-        let mut carried: Vec<(EntityId, DVec2)> = Vec::new();
-        for start in self.entities().filter(|e| !e.external).map(|e| e.id) {
+        let free: Vec<EntityId> = self.entities().filter(|e| !e.external).map(|e| e.id).collect();
+        for start in free {
             if seen.contains(&start) {
                 continue;
             }
             let piece = self.free_piece(start);
             seen.extend(&piece);
-            let on = |e: &EntityId| piece.contains(e);
-            let held = self.constraints().filter(|c| c.driving).map(|c| (c.kind.entities(), matches!(c.kind, ConstraintKind::Fix { .. }))).filter(|(of, _)| of.iter().any(on));
-            let mut holders: HashSet<EntityId> = HashSet::new();
-            let mut fixed = false;
-            for (of, fix) in held {
-                fixed |= fix;
-                holders.extend(of.into_iter().filter(|e| external(*e)));
-            }
-            holders.extend(self.entities().filter(|e| piece.contains(&e.id)).flat_map(|e| e.point_refs()).filter(|p| external(*p)));
-            let points: HashSet<EntityId> = holders.iter().flat_map(|e| self.entity(*e).map(|x| x.point_refs()).unwrap_or_default().into_iter().chain([*e])).filter(|e| self.point(*e).is_some()).collect();
-            let Some(by) = points.iter().next().and_then(|p| moved(*p)) else { continue };
-            let alike = points.iter().all(|p| moved(*p).is_some_and(|d| d.distance(by) < 1e-9));
-            if fixed || !alike || by.length() <= 1e-9 || holders.iter().filter(|e| self.point(**e).is_some()).count() < 2 {
+            let ties: Vec<_> = self.constraints().filter(|c| c.driving && c.kind.entities().iter().any(|e| piece.contains(e))).collect();
+            let of_curves = self.entities().filter(|e| piece.contains(&e.id)).flat_map(|e| e.point_refs());
+            let holders: HashSet<EntityId> = ties.iter().flat_map(|c| c.kind.entities()).chain(of_curves).filter(|e| !piece.contains(e)).collect();
+            let went: Vec<DVec2> = holders.iter().filter_map(|e| moved(self, *e)).collect();
+            let fixed = ties.iter().any(|c| matches!(c.kind, ConstraintKind::Fix { .. }));
+            if fixed || went.len() < 2 || went.iter().any(|d| d.distance(went[0]) > 1e-9) {
                 continue;
             }
-            carried.extend(piece.iter().filter_map(|e| Some((*e, self.point(*e)? + by))));
-        }
-        for (e, p) in carried {
-            let _ = self.set_point(e, p);
+            let ties: HashSet<ConstraintId> = ties.iter().map(|c| c.id).collect();
+            let mut along = self.clone();
+            for e in &piece {
+                if let Some(at) = self.point(*e) {
+                    let _ = along.set_point(*e, at + went[0]);
+                }
+            }
+            if along.unheld_constraints(1e-9).iter().all(|c| !ties.contains(c) || unheld.contains(c)) {
+                *self = along;
+            }
         }
     }
 
