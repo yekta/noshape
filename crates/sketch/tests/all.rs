@@ -15,6 +15,7 @@ mod led_by_a_line;
 mod live_fuzz;
 mod misc;
 mod moved_projected_corner;
+mod offset_arcs_stay_concentric;
 mod offset_chains;
 mod offset_curves;
 mod offset_of_used;
