@@ -321,7 +321,7 @@ impl AssemblyView {
 
     /// No dialog previews anything (the result is the document's own).
     fn idle_for_cache(&self) -> bool {
-        self.mate.is_none() && self.pattern.is_none() && self.replace_panel.is_none() && self.placing.is_none() && self.drag.is_none()
+        self.mate.is_none() && self.pattern.is_none() && self.replace_panel.is_none() && self.placing.is_none() && self.drag.is_none() && !self.result.prepared.left_out
     }
 
     /// While the cached result stands in: `action` waits for the real one, and the user is told at once. Returns

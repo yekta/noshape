@@ -83,6 +83,9 @@ pub fn refreshed(old: &AssemblyContext, result: &AssemblyResult, assembly: &Asse
 /// "dx (2026-10-26, P2) Modeling in context": the inserted cover follows the
 /// plate and isn't in its own context).
 pub fn refreshed_in(old: &AssemblyContext, result: &AssemblyResult, assembly: &Assembly, fallback: Option<InstanceId>, studio: Option<TabId>) -> Option<AssemblyContext> {
+    if result.crashed {
+        return None;
+    }
     let name_of = |p: &InstancePath| assembly.instance(p[0]).map(|i| i.name.clone()).unwrap_or_default();
     let primary: Option<Vec<InstanceId>> = match old.primary.first() {
         Some(p) if assembly.instance(InstanceId(*p)).is_some() => Some(old.primary.iter().map(|i| InstanceId(*i)).collect()),

@@ -11,6 +11,8 @@
 //!   drag targets or a driven mate value (dragging, animation) and is a pure
 //!   function of its inputs, so it can run on any thread.
 
+pub mod crash;
+
 use super::limited_drag::LimitedDrag;
 use super::solver::{self, DragTarget, Follow, FollowXform, Frame, RelationKind, SolverBody, SolverMate, SolverRelation, TangentFace, TangentGeom, TangentPair};
 use super::{AsmMateConnector, Assembly, ExplodedView, InstanceId, InstanceSource, MateConnectorRef, MateId, MateType, MirrorPlacement, NamedPosition, PatternKind, Placement, Relation, RelationType};
@@ -265,6 +267,8 @@ pub struct Solved {
     /// Flexible subassembly children, by path from the top-level subassembly instance (deeper through flexible
     /// subassemblies inside it) -> placement relative to that instance.
     pub nested: HashMap<Vec<InstanceId>, Placement>,
+    /// The solve crashed: everything stands where it started.
+    pub crashed: bool,
 }
 
 impl Solved {
@@ -373,6 +377,10 @@ pub struct Prepared {
     /// The flexible subassemblies' own mates in this solve: (the subassembly's path from here, the mate, its id in
     /// [`Solved::mate_frames`]).
     pub flex_mates: Vec<(Vec<InstanceId>, super::Mate, MateId)>,
+    /// Items left out after a crash ([`crash`]), in error.
+    pub left_out: bool,
+    /// Its solve crashes ([`crash::crash_on_purpose`]).
+    pub(super) faulty: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -852,8 +860,7 @@ impl Prepared {
         })
     }
 
-    /// Solve from the stored (or `opts.start`) placements.
-    pub fn solve(&self, opts: &SolveOptions) -> Solved {
+    fn solve_from(&self, opts: &SolveOptions) -> Solved {
         let pose_of = |id: InstanceId, stored: &Placement| -> Frame {
             let p = opts.start.as_ref().and_then(|s| s.get(&id)).unwrap_or(stored);
             placement_to_frame(p)
@@ -1117,6 +1124,8 @@ pub struct AssemblyResult {
     pub explode_trails: Vec<(DVec3, DVec3)>,
     /// Parts from other documents: their key's pinned document and Part Studio tab.
     pub external_docs: Arc<HashMap<String, (Arc<Document>, TabId)>>,
+    /// The evaluation crashed beyond [`crash`]'s repair: nothing else is in here.
+    pub crashed: bool,
 }
 
 impl AssemblyResult {
@@ -1525,6 +1534,8 @@ pub struct AssemblyEvaluator {
     /// While a subassembly's content is prepared: the positions an occurrence above stores for instances inside
     /// it (`Instance::nested_deep`), by path from that content's instances.
     deep: Vec<(Vec<InstanceId>, Placement)>,
+    /// What crashed an evaluation before ([`crash`]): left out first when one crashes again.
+    crashers: Vec<crash::Item>,
     /// Mate connector frames of parts (see [`ConnectorMemo`]).
     connectors: ConnectorMemo,
     /// The sources' regeneration options made once for the current `evaluate` (making them clones the document and
@@ -3003,40 +3014,41 @@ impl AssemblyEvaluator {
         Some(r)
     }
 
+    /// What one evaluation remembers.
+    fn forget_evaluation(&mut self) {
+        self.studios_checked.clear();
+        self.sources_opts = None;
+        self.subs_done.clear();
+        self.subs_dof.clear();
+        self.deep.clear();
+        self.origins_stay = false;
+    }
+
     pub fn retain_tabs(&mut self, doc: &Document) {
         self.flats.retain(|(t, _, _), _| doc.tab(*t).is_some());
         self.studios.retain(|(t, _), _| doc.tab(*t).is_some());
         self.mirrored.retain(|(t, _, _, _), _| doc.tab(*t).is_some());
     }
 
-    /// Full evaluation: prepare, solve, build display.
-    pub fn evaluate(&mut self, doc: &Document, assembly: &Assembly, opts: &SolveOptions, explode: Option<usize>) -> AssemblyResult {
+    fn evaluate_inner(&mut self, doc: &Document, assembly: &Assembly, opts: &SolveOptions, explode: Option<usize>) -> AssemblyResult {
         let t0 = Instant::now();
-        let mut visited = Vec::new();
         self.evaluating = true;
-        self.studios_checked.clear();
-        self.sources_opts = None;
-        self.subs_done.clear();
-        self.subs_dof.clear();
+        self.forget_evaluation();
         self.connectors.prune(&doc.settings.units);
         self.prewarm_studios(doc, assembly);
-        let (mut leaves, mut nodes, mut prepared) = self.prepare_inner(doc, assembly, &mut visited);
+        let ((mut leaves, mut nodes, mut prepared), mut solved) = self.prepare_and_solve(doc, assembly, opts);
         if assembly.origins_left_behind && prepared.patterns_loose_origin {
             self.origins_stay = true;
             self.subs_done.clear();
-            let (_, _, before) = self.prepare_inner(doc, assembly, &mut visited);
+            let ((_, _, before), places) = self.prepare_and_solve(doc, assembly, &SolveOptions { skip_dof: true, ..Default::default() });
             self.origins_stay = false;
             self.subs_done.clear();
             let mut shown = assembly.clone();
-            store_places(&mut shown, &before, &before.solve(&SolveOptions { skip_dof: true, ..Default::default() }));
-            (leaves, nodes, prepared) = self.prepare_inner(doc, &shown, &mut visited);
+            store_places(&mut shown, &before, &places);
+            ((leaves, nodes, prepared), solved) = self.prepare_and_solve(doc, &shown, opts);
         }
         self.evaluating = false;
-        self.studios_checked.clear();
-        self.sources_opts = None;
-        self.subs_done.clear();
-        self.subs_dof.clear();
-        let solved = prepared.solve(opts);
+        self.forget_evaluation();
         let mut occurrences = Vec::new();
         let best: std::collections::HashSet<InstanceId> = assembly.instances.iter().filter(|i| i.best_tessellation).map(|i| i.id).collect();
         let best_occ = |path: &[InstanceId]| assembly.occurrences.iter().any(|(p, s)| s.best_tessellation && path.starts_with(p));
@@ -3287,7 +3299,7 @@ impl AssemblyEvaluator {
             None => {
                 visited.push(visit);
                 let above = std::mem::replace(&mut self.deep, deeper.clone());
-                let (sub_leaves, sub_nodes, sub_prep) = self.prepare_inner(doc, sub, visited);
+                let (sub_leaves, sub_nodes, sub_prep) = self.prepare(doc, sub, visited);
                 self.deep = above;
                 visited.pop();
                 // Positions of the subassembly's instances: its named position
@@ -3402,7 +3414,7 @@ impl AssemblyEvaluator {
                 n
             })
             .collect();
-        if !sub_prep.failed_mates.is_empty() {
+        if !sub_prep.failed_mates.is_empty() || solved.crashed {
             node.error = Some("Subassembly contains mate error".into());
         }
     }
