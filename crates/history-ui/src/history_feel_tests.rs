@@ -38,6 +38,8 @@ fn panel_versions(cx: &mut TestAppContext, name: &str, edits: usize, versions: [
 /// [`panel_versions`] as the panel, or as the documents page's Versions and history page (`page`).
 fn history_view(cx: &mut TestAppContext, name: &str, edits: usize, versions: [&str; 2], page: bool) -> (AnyWindowHandle, Entity<HistoryPanel>, Entity<DocModel>) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-history-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("versions.noshape");
@@ -218,6 +220,7 @@ fn the_history_scrolls_as_one_under_a_pinned_header(cx: &mut TestAppContext) {
     assert!(moved > 100., "the search box scrolls away: {moved}");
     assert_eq!(f32::from(v1.origin.y - v12.origin.y), moved, "with the rows");
     assert!(cx.update(|cx| view.read(cx).header_out.get()), "the header is pinned");
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut VisualTestContext::from_window(window, cx), "history-head");
     let change = cx.update(|cx| view.read(cx).rows.as_ref().and_then(|r| r.iter().find(|r| r.kind == super::RowKind::Version).and_then(|r| r.changes.first().copied())));
     if let Some(mv) = change {
         let row = VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(format!("hist-change c{mv}").into_boxed_str()));
@@ -517,6 +520,32 @@ fn a_compared_checkbox_has_its_switch_at_the_rows_end(cx: &mut TestAppContext) {
     assert!(track.right() < row.right() && row.right() - track.right() < inset, "the switch at the end of {row:?}: {track:?}");
     let editing: gpui_kit::Hsla = noshape_ui::role::border_editing().into();
     assert!(quads.iter().any(|(b, color, line)| *line > 0. && *color == editing && row.contains(&b.center()) && b.size.width > row.size.width - px(1.)), "V1 has no Extrude 2: the row is outlined");
+    cx.update(|cx| crate::compare_mode::stop(&doc, cx));
+}
+
+/// In the new look the compared feature's fields, the switch's row and the lines start where the rows of the list light
+/// up, so that every text starts under "Features".
+#[gpui::test]
+fn the_compare_panel_has_one_edge(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_compare_panel_has_one_edge", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, doc, _, extrude2) = compare_panel(cx, "cmp-edge");
+    cx.update(|cx| crate::compare_mode::select_feature(&doc, Some(extrude2), cx));
+    draw(cx, window);
+    let (scale, quads, inks) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let text = |name: &str| inks.iter().find(|(text, ..)| *text == name).unwrap_or_else(|| panic!("no {name}")).1;
+    let (head, only) = (text("Features"), text("Only show differences"));
+    assert!((head.left() - only.left()).abs() < px(1.), "Features {head:?}, the switch's name {only:?}");
+    let row = bounds(cx, window, "compare-only-diffs");
+    let lines: Vec<_> = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).filter(|b| b.size.height <= px(1.) && b.size.width > row.size.width / 2.).filter(|b| (b.top() - row.top()).abs() < px(8.) || (b.bottom() - row.bottom()).abs() < px(8.)).collect();
+    assert!(lines.len() >= 2, "a line over and one under {row:?}: {lines:?}");
+    for line in lines {
+        assert!((line.left() - row.left()).abs() < px(1.) && (line.right() - row.right()).abs() < px(1.), "the line {line:?} is as wide as the row {row:?}");
+    }
+    let field = noshape_ui::t().size.control;
+    let left = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).filter(|b| b.top() > row.bottom() && (b.size.height - px(field)).abs() < px(0.5) && b.right() < row.center().x).map(|b| b.left()).min().expect("the base's fields");
+    assert!((left - row.left()).abs() < px(1.), "the first field at {left:?}, the row {row:?}");
     cx.update(|cx| crate::compare_mode::stop(&doc, cx));
 }
 
@@ -898,4 +927,32 @@ fn a_taller_window_shows_the_compared_lines_that_came_into_view(cx: &mut TestApp
     draw(cx, window);
     let rows: Vec<String> = (0..300).map(|i| format!("fs-compare-row {i}")).collect();
     noshape_ui_test_support::assert_a_taller_list_shows_its_rows(&mut VisualTestContext::from_window(window, cx), "fs-compare-rows", &rows, [500., 1500.].map(|h| size(px(1200.), px(h))));
+}
+
+/// The name in "Create version" stands as far from its field as a name in every other window.
+#[gpui::test]
+fn a_versions_name_stands_clear_of_its_field(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_versions_name_stands_clear_of_its_field", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    struct Body(Entity<super::InputState>, Entity<super::TextareaState>);
+    impl Render for Body {
+        fn render(&mut self, _: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+            div().size_full().child(super::version_dialog_body(&self.0, &self.1, None, false, cx))
+        }
+    }
+    cx.update(gpui_kit::init);
+    let window = cx.update(|cx| {
+        let bounds = Bounds { origin: Point::default(), size: size(px(1000.), px(600.)) };
+        let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+        crate::os_menu::open_window(options, cx, |window, cx| {
+            let (name, text) = (cx.new(|cx| super::InputState::new(window, cx)), cx.new(|cx| super::TextareaState::new(window, cx)));
+            cx.new(|_| Body(name, text))
+        })
+        .unwrap()
+        .0
+    });
+    draw(cx, window);
+    let [name, field] = ["version-name-label", "version-name"].map(|id| bounds(cx, window, id));
+    assert_eq!(field.left() - name.right(), noshape_ui::name_gap());
 }

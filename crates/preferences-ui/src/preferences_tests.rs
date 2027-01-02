@@ -6,6 +6,7 @@ use crate::prefs_general::EnvProfilePrefsView;
 use crate::shortcuts::{self, Tab};
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, CursorStyle, Modifiers, PaintedItem, TestAppContext, VisualTestContext, Window, point, px, size};
+use noshape_model::export_rules::{ExportElement, ExportRule, ExportRules};
 use noshape_ui_test_support::ruler::Ruler;
 use noshape_ui_test_support::{run_in_each_theme, run_in_every_look};
 
@@ -29,6 +30,8 @@ fn open(page: Page, cx: &mut TestAppContext) -> AnyWindowHandle {
         apply_kit_theme: |_| {},
     });
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a fast host measured it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
     cx.update(|cx| show(page, cx));
@@ -124,6 +127,54 @@ fn the_units_note_starts_where_the_names_do(cx: &mut TestAppContext) {
     assert_eq!(left("Change the default units"), left("Length default unit"));
 }
 
+/// The export rules start where the material libraries do, the note in their place too, and the buttons of both lists end
+/// with the lines between their rows.
+#[gpui::test]
+fn the_lists_of_preferences_share_their_edges(cx: &mut TestAppContext) {
+    if run_in_each_theme(module_path!(), "the_lists_of_preferences_share_their_edges", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let window = open(Page::Preferences, cx);
+    let items = |cx: &mut TestAppContext| cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_in_order())).unwrap();
+    let text = |items: &[PaintedItem], name: &str| {
+        let found = items.iter().find_map(|item| match item {
+            PaintedItem::Text { text, bounds, .. } if text == name => Some(*bounds),
+            _ => None,
+        });
+        found.unwrap_or_else(|| panic!("{name} isn't on the page"))
+    };
+    let none = items(cx).1;
+    let library = text(&none, "Noshape Material Library").left();
+    assert_eq!(text(&none, "You have not added any export rules.").left(), library, "the note");
+    let rule = ExportRule { element: ExportElement::Part, format: "STEP".into(), template: "${name}-made".into() };
+    crate::export_naming::set_rules(&ExportRules { rules: vec![rule] });
+    change(cx, window, |_, _, cx| cx.notify());
+    cx.update_window(window, |_, w, _| w.refresh()).unwrap();
+    draw(cx, window);
+    let (scale, ruled) = items(cx);
+    assert_eq!([text(&ruled, "Scope").left(), text(&ruled, "Part").left()], [library; 2], "the rules");
+    // The shape round `at`, and the line across the page under it.
+    let round = |at: gpui_kit::Point<gpui_kit::Pixels>| {
+        let quads = ruled.iter().filter_map(|item| match item {
+            PaintedItem::Quad(q) => Some(q),
+            _ => None,
+        });
+        let quads: Vec<_> = quads.map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.border_widths.bottom.0 > 0.)).collect();
+        let button = quads.iter().filter(|(b, _)| b.contains(&at) && b.size.width < px(200.)).map(|(b, _)| b.right()).max().unwrap_or_else(|| panic!("no button at {at:?}"));
+        let line = quads.iter().find(|(b, lined)| *lined && b.contains(&at) && b.size.width > px(400.)).map(|(b, _)| b.right());
+        (button, line)
+    };
+    let (rule, rule_line) = round(text(&ruled, "Edit").center());
+    let removes: Vec<_> = ruled.iter().filter_map(|item| match item {
+        PaintedItem::Text { text, bounds, .. } if text == "Remove" => Some(round(bounds.center()).0),
+        _ => None,
+    }).collect();
+    assert_eq!(removes.len(), 2, "one Remove in each list: {removes:?}");
+    assert_eq!(removes[0], removes[1], "both lists' buttons end at the same place");
+    assert_eq!(Some(removes[0]), rule_line, "and with the line under a rule");
+    assert!(rule < removes[0], "Edit before Remove");
+}
+
 /// The lines only one of two printed frames has, or where their order parts.
 fn difference(one: &str, other: &str) -> String {
     let only = |a: &str, b: &str| a.lines().filter(|l| !b.lines().any(|o| o == *l)).take(6).map(String::from).collect::<Vec<_>>().join("\n");
@@ -204,6 +255,49 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
     assert_eq!(cx.windows().len(), 1, "no window opened");
 }
 
+/// Add export rule: the list of properties lies over the count under the field.
+#[gpui::test]
+fn the_list_of_properties_lies_over_the_dialog(cx: &mut TestAppContext) {
+    if run_in_each_theme(module_path!(), "the_list_of_properties_lies_over_the_dialog", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let window = open(Page::ExportRules, cx);
+    let rules = cx.update(|cx| cx.global::<PrefsWindow>().view.upgrade().expect("the page").read(cx).export_rules.clone());
+    cx.update_window(window, |_, w, cx| crate::prefs_export_rules::open_dialog(rules, None, w, cx)).unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let field = vcx.debug_bounds("er-convention").expect("the convention");
+    let painted = vcx.update(|window, _| window.painted_in_order());
+    let starts = |words: &str| -> Vec<f32> {
+        let start = |item: &PaintedItem| match item {
+            PaintedItem::Text { text, bounds, .. } if text == words => Some(f32::from(bounds.left())),
+            _ => None,
+        };
+        painted.iter().filter_map(start).collect()
+    };
+    let (value, convention) = (starts("Part"), starts("${name}"));
+    assert!(!value.is_empty() && !convention.is_empty(), "{value:?} {convention:?}");
+    assert!(convention.iter().all(|x| (x - value[0]).abs() < 0.6), "the convention starts at {convention:?}, the scope at {value:?}");
+    vcx.simulate_click(field.center(), Modifiers::none());
+    vcx.simulate_keystrokes("end");
+    vcx.simulate_input("${");
+    draw(cx, window);
+    noshape_ui_test_support::assert_lies_over(&mut VisualTestContext::from_window(window, cx), "er-complete", "characters remaining");
+
+    // The keys go on below what shows at first, and the list follows them.
+    let last = noshape_model::export_rules::ExportElement::Part.variables().last().expect("a property").0;
+    let whole = |cx: &mut TestAppContext| {
+        let painted = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        painted.iter().any(|item| matches!(item, PaintedItem::Text { text, bounds, seen } if text == last && bounds.intersect(seen) == *bounds))
+    };
+    assert!(!whole(cx), "{last} shows before the keys go there");
+    for _ in 0..noshape_model::export_rules::ExportElement::Part.variables().len() {
+        cx.simulate_keystrokes(window, "down");
+    }
+    draw(cx, window);
+    assert!(whole(cx), "the keys went to {last}, the list didn't");
+}
+
 /// So has every item of what Preferences opens: Edit shortcut and its dialogs.
 #[gpui::test]
 fn every_box_of_preferences_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
@@ -226,7 +320,9 @@ fn every_box_of_preferences_dialogs_stands_on_the_scale(cx: &mut TestAppContext)
 
     let profiles = cx.update(|cx| cx.global::<PrefsWindow>().view.upgrade().expect("the page").read(cx).env_profile.clone());
     type Open = Box<dyn FnOnce(&mut Window, &mut App)>;
-    let dialogs: [(&str, Open); 2] = [
+    let rules = cx.update(|cx| cx.global::<PrefsWindow>().view.upgrade().expect("the page").read(cx).export_rules.clone());
+    let dialogs: [(&str, Open); 3] = [
+        ("Add export rule", Box::new(|window, cx| crate::prefs_export_rules::open_dialog(rules, None, window, cx))),
         ("Add material library", Box::new(|window, cx| crate::material_libraries::open(|_, _, _| {}, window, cx))),
         ("New environment profile", Box::new(|window, cx| EnvProfilePrefsView::create_dialog(profiles, window, cx))),
     ];

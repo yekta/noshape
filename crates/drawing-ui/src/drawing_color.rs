@@ -68,8 +68,17 @@ pub fn parse_hex(s: &str) -> Option<[u8; 3]> {
     Some([(n >> 16) as u8, (n >> 8) as u8, n as u8])
 }
 
+/// What the code's field holds: the new look has the sign before it.
 fn hex(c: [u8; 3]) -> String {
-    format!("#{:02X}{:02X}{:02X}", c[0], c[1], c[2])
+    let sign = if noshape_ui::floating() { "" } else { "#" };
+    format!("{sign}{:02X}{:02X}{:02X}", c[0], c[1], c[2])
+}
+
+/// A number of the colour with its sign, in the new look as Appearance has it.
+pub(crate) fn colour_number(sign: &'static str, input: &Entity<InputState>, width: f32, window: &Window, cx: &App) -> Div {
+    let focused = input.read(cx).focus_handle(cx).is_focused(window);
+    let typed = div().debug_selector(move || format!("colour-{sign}")).flex_none().w(px(width)).map(|d| noshape_ui::appearance_field(d, focused)).child(noshape_ui::appearance_input(Input::new(input).appearance(false)));
+    noshape_ui::appearance_named(h_flex().flex_none(), sign, typed)
 }
 
 fn rgba(c: [u8; 3]) -> Hsla {
@@ -160,7 +169,7 @@ impl DrawingEditor {
         cx.notify();
     }
 
-    pub fn render_color_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub fn render_color_dialog(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.color_dlg.as_ref()?;
         let (color, mixer, mix) = (d.color, d.mixer, d.mix);
         let swatch = |id: SharedString, c: [u8; 3], size: f32, cx: &mut Context<Self>| {
@@ -221,14 +230,17 @@ impl DrawingEditor {
                 h_flex()
                     .gap(noshape_ui::between(6.))
                     .child(div().size(noshape_ui::sm(28.)).bg(rgba(color)).border_1().border_color(noshape_ui::role::border_strong()).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
-                    .child(div().text_size(noshape_ui::text_step(12.)).child("Hex"))
-                    .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(2.)).map(noshape_ui::kit_field)))
-                    .child(div().text_size(noshape_ui::text_step(12.)).child("R"))
-                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[0]).xsmall().map(noshape_ui::kit_number)))
-                    .child(div().text_size(noshape_ui::text_step(12.)).child("G"))
-                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[1]).xsmall().map(noshape_ui::kit_number)))
-                    .child(div().text_size(noshape_ui::text_step(12.)).child("B"))
-                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[2]).xsmall().map(noshape_ui::kit_number))),
+                    .map(|row| {
+                        if noshape_ui::floating() {
+                            return row
+                                .child(colour_number("#", &d.hex, noshape_ui::appearance_code_width(0.), window, cx))
+                                .children(["R", "G", "B"].into_iter().zip(&d.rgb).map(|(sign, input)| colour_number(sign, input, noshape_ui::appearance_channel_width(0.), window, cx)));
+                        }
+                        let name = |name: &'static str| div().text_size(noshape_ui::text_step(12.)).child(name);
+                        row.child(name("Hex"))
+                            .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(2.))))
+                            .children(["R", "G", "B"].into_iter().zip(&d.rgb).flat_map(|(sign, input)| [name(sign), div().w(noshape_ui::text_width(40.)).child(Input::new(input).xsmall())]))
+                    }),
             );
         // Custom colors, "+" saves the current one.
         let mut custom_row = h_flex().joined().gap(noshape_ui::between(2.)).child(div().text_size(noshape_ui::text_step(12.)).mr(noshape_ui::spaced(4.)).child("Custom colors"));
@@ -252,10 +264,11 @@ impl DrawingEditor {
                 .bg(noshape_ui::role::surface_backdrop())
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     v_flex()
+                        .debug_selector(|| "dr-color".into())
                         .w(noshape_ui::text_width(330.))
                         .bg(noshape_ui::role::surface_panel())
                         .rounded(px(noshape_ui::t().radius.popup))

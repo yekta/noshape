@@ -224,6 +224,7 @@ impl ReferencePanel {
                 ),
             )
             .child(noshape_ui::padded_help(4., 3.).child(crate::ui::help_sign("References", 15.6, noshape_ui::role::icon_help_strong())))
+            .map(noshape_ui::form_outline)
             .into_any_element()
     }
 }

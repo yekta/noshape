@@ -61,6 +61,8 @@ fn part_studio_with(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&std:
         }
         cx.set_global(KeysBound);
         gpui_kit::init(cx);
+        // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
+        cx.set_reduce_motion(true);
         // The app's default key bindings (Esc → Cancel, tool keys), without the user's customizations.
         cx.bind_keys(crate::actions::default_key_bindings());
         // The value box's own keys (the app binds them once per process).
@@ -8480,6 +8482,8 @@ fn edit_healthy_moment_opens_the_moment_before_the_break(cx: &mut TestAppContext
     view.update(cx, |v, cx| v.edit_healthy_moment(fillet, edge, cx));
     wait_until(cx, window, |cx| crate::repair_mode::is_open(&view.read(cx).doc, cx));
     assert!(cx.update(|cx| crate::repair_mode::is_open(&view.read(cx).doc, cx)), "the Repair panel at the moment before the move");
+    draw(cx, window);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "repair-sync");
 }
 
 /// Live 1993 (c): the Extrude a Fillet's edge came from deleted, its chip reads "Missing Edge", in the error state.
@@ -16772,6 +16776,21 @@ fn a_cut_list_header_sticks_to_the_panel_top(cx: &mut TestAppContext) {
     let bar = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("table-hscroll:Cut list");
     let panel = cx.update(|cx| view.read(cx).ui.ct.panel_scroll.bounds());
     let laid = cx.update(|cx| view.read(cx).ui.ct.grid_tops.borrow().clone());
+    // The header takes the pointer from the row that passes under it; a wheel over it still scrolls the panel.
+    let lit_at = |cx: &mut TestAppContext, y: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui::point(panel.left() + px(40.), px(y)), None, gpui::Modifiers::default());
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).ui.ct.hover.is_some())
+    };
+    let (on_row, on_head) = (lit_at(cx, scrolled + 80.), lit_at(cx, scrolled + 17.));
+    assert_eq!((on_row, on_head), (true, false), "(a row lights its members, the header over a row none)");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui::ScrollWheelEvent {
+        position: gpui::point(panel.left() + px(40.), px(scrolled + 17.)),
+        delta: gpui::ScrollDelta::Pixels(gpui::point(px(0.), px(40.))),
+        ..Default::default()
+    });
+    let wheeled = cx.update(|cx| f32::from(view.read(cx).ui.ct.panel_scroll.offset().y));
+    assert!(wheeled > offset + 20., "a wheel over the header scrolls the panel: {offset} -> {wheeled}");
     scroll(cx, 0.);
     let back = head(cx).expect("the header scrolled back");
     let near = |a: f32, b: f32| (a - b).abs() < 1.5;
@@ -21698,4 +21717,23 @@ fn editing_the_inputs_resets_only_the_value_that_no_longer_fits(cx: &mut TestApp
         cx.update(|cx| view.update(cx, |v, cx| v.switch_config(&size, large.clone(), cx)));
         assert_eq!(shown(cx), chosen);
     }
+}
+
+/// The menu of a pattern's sign at the window's lower right corner.
+#[gpui::test]
+fn a_sketch_patterns_menu_stays_whole_in_the_corner(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_sketch_patterns_menu_stays_whole_in_the_corner", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = sketch_with(cx, "pattern-menu-corner", Tool::Select);
+    view.update(cx, |v, cx| {
+        let size = v.viewport.read(cx).size();
+        v.ui_mut().expect("the sketch").pattern_menu = Some((0, size.x as f32 - 20., size.y as f32 - 4.));
+        cx.notify();
+    });
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let whole = gpui_kit::Bounds { origin: Default::default(), size: cx.update(|window, _| window.viewport_size()) };
+    noshape_ui_test_support::assert_stands_inside(&mut cx, "sk-pattern-menu", whole);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut cx, "sk-pattern-menu");
 }

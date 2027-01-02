@@ -129,9 +129,11 @@ impl PartStudioView {
                 .child(
                     div()
                         .id("wu-version")
+                        .debug_selector(|| "wu-version".into())
                         .relative()
                         .h(noshape_ui::md(24.))
-                        .px(noshape_ui::spaced(8.))
+                        .pl(noshape_ui::field_side(8.))
+                        .pr(noshape_ui::spaced(8.))
                         .flex()
                         .items_center()
                         .gap(noshape_ui::between(4.))
@@ -141,7 +143,7 @@ impl PartStudioView {
                         .map(|d| noshape_ui::answering(d, version_open))
                         .text_size(noshape_ui::text_step(12.))
                         .cursor_pointer()
-                        .child(version.clone())
+                        .child(div().debug_selector(|| "wu-version-words".into()).child(version.clone()))
                         .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(w) = &mut this.ui.where_used {

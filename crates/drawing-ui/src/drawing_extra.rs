@@ -909,7 +909,9 @@ impl DrawingEditor {
                 (label, newer && !p.locked)
             });
             // (Kept while the row's menu is open: live drw-sheet-ref-switch s2.)
-            let card = (this.sheets_ref_hover.as_deref() == Some(key.as_str())).then(|| {
+            // (Never over the dialog that renames a row.)
+            let renaming = noshape_ui::floating() && this.row_rename.is_some();
+            let card = (!renaming && this.sheets_ref_hover.as_deref() == Some(key.as_str())).then(|| {
                 let version = other.as_ref().map(|(label, _)| label.clone()).or_else(|| version.clone());
                 reference_card(&name, version.as_deref(), other.is_some() || version.is_none(), config, cx)
             });
@@ -2312,12 +2314,14 @@ impl DrawingEditor {
         let Some((_, st)) = &self.row_rename else { return div().into_any_element() };
         let body = gpui_kit::component::v_flex()
             .id("dr-row-rename")
+            .occlude()
+            .debug_selector(|| "dr-row-rename".into())
             .w(noshape_ui::text_width(205.))
             .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::drawing_card)
             .text_color(noshape_ui::role::text_primary())
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+            .map(|d| Self::over_sheet(d, cx))
             .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(|_, _, cx| cx.stop_propagation())
             .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
@@ -2336,7 +2340,7 @@ impl DrawingEditor {
                     .child(div().id("row-rename-ok").map(|d| if noshape_ui::floating() { noshape_ui::drawing_apply(d, false) } else { d.w(noshape_ui::length::slot_lg()).h(noshape_ui::md(27.)).flex().items_center().justify_center().bg(noshape_ui::role::drawing_rename_ok()) }).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
                     .child(div().id("row-rename-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(false, cx)))),
             )
-            .child(div().p(noshape_ui::spaced(4.)).child(Input::new(st).small().map(noshape_ui::kit_field)));
+            .child(div().p(px(noshape_ui::side_room(4.))).child(div().debug_selector(|| "row-rename-field".into()).child(Input::new(st).small().map(noshape_ui::kit_field))));
         // Live: the panel spans x 40..300 and the popup starts at 260.
         div().absolute().left(noshape_ui::spaced(220.)).top_0().child(deferred(anchored().child(body)).with_priority(1)).into_any_element()
     }

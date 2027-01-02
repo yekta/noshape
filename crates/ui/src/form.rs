@@ -53,6 +53,16 @@ pub fn form_edge_look<E: Styled>(frame: E) -> E {
     if floating() { frame.rounded(px(t.form.radius)).border_color(gpui_kit::transparent_black()) } else { frame }
 }
 
+/// A modal's outline on a floating dialog that can stand over a page of its own colour, where dark themes' shadows
+/// don't show. Added last, so it lies over the dialog's rows; Classic has none.
+pub fn form_outline<E: ParentElement>(dialog: E) -> E {
+    if !floating() {
+        return dialog;
+    }
+    let t = t();
+    dialog.child(div().debug_selector(|| "form-outline".into()).absolute().inset_0().rounded(px(t.form.radius)).border(px(t.size.border)).border_color(paint(t.modal.line)))
+}
+
 /// What a floating dialog is filled with.
 pub fn form_fill() -> Hsla {
     paint(t().form.fill)
@@ -1406,6 +1416,11 @@ pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyEleme
         .when(picking != Picking::Active, |d| d.cursor_pointer())
         .when(!empty, |d| d.items_start().p(inner).child(div().flex().flex_wrap().joined().w_full().min_w_0().gap(px(t.space.xs)).children(picks)))
         .map(|d| crate::answering_with(d, PICKS, picking == Picking::Active))
+}
+
+/// `field` under its `name`, which Classic has inside the box.
+pub fn named_above(name: &'static str, field: Div) -> Div {
+    if floating() { form_field(Some(name.into_any_element()), None, field, Vec::new()) } else { field }
 }
 
 /// Beside a pick's name, so that it starts where the text of every other field does.

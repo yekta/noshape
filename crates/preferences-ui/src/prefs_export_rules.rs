@@ -44,15 +44,17 @@ impl Render for ExportRulesPrefsView {
         let view = cx.entity();
         let body: AnyElement = if rules.is_empty() {
             // Live (prefs/1919): the note 43 px under the rule, the button 107.
-            div().pl(px(if noshape_ui::floating() { 0. } else { 6. })).pt(noshape_ui::room(16.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
+            div().pl(px(if noshape_ui::floating() { noshape_ui::t().form.text_inset } else { 6. })).pt(noshape_ui::room(16.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
         } else {
             // Live 1877: Scope | Format | Convention | [Edit] [Remove], creation order.
-            let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(10.)).truncate().child(t);
+            let new = noshape_ui::floating();
+            let side = noshape_ui::room(if new { 8. } else { 10. });
+            let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(side).truncate().child(t);
             let small = |id: SharedString, label: SharedString| match noshape_ui::floating() {
                 true => noshape_ui::page_row_button(div().id(id)).child(label),
                 false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::accent_fill()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_on_accent()).cursor_pointer().child(label),
             };
-            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_label).child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
+            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_label).child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(side).child(tr("Convention"))));
             for (i, r) in rules.iter().enumerate() {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
@@ -63,12 +65,12 @@ impl Render for ExportRulesPrefsView {
                         .map(noshape_ui::page_line)
                         .child(cell(180., tr(r.element.label())))
                         .child(cell(220., tr(&r.format)))
-                        .child(div().flex_1().min_w_0().px(noshape_ui::room(10.)).truncate().child(r.template.clone()))
+                        .child(div().flex_1().min_w_0().px(side).truncate().child(r.template.clone()))
                         .child(
                             h_flex()
                                 .joined()
                                 .gap(noshape_ui::room(4.))
-                                .pr(noshape_ui::room(10.))
+                                .when(!new, |d| d.pr(noshape_ui::room(10.)))
                                 .child(small(SharedString::from(format!("er-edit-{i}")), tr("Edit")).map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Edit {}", i + 1))))).on_click(move |_, window, cx| open_dialog(v1.clone(), Some(i), window, cx)))
                                 .child(small(SharedString::from(format!("er-remove-{i}")), tr("Remove")).map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Remove {}", i + 1))))).on_click(move |_, _, cx| {
                                     // Live: removed at once, no confirmation.
@@ -107,14 +109,15 @@ struct Edit {
     format: usize,
     /// The autocomplete list: open, and the highlighted entry.
     complete: Option<usize>,
+    list: ScrollHandle,
 }
 
 /// "Add export rule" (`editing` None) or "Edit export rule" (live er-902, 911).
-fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, window: &mut Window, cx: &mut App) {
+pub(crate) fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, window: &mut Window, cx: &mut App) {
     let existing = editing.and_then(|i| saved_rules().get(i).cloned());
     let scope = existing.as_ref().map_or(ExportElement::Part, |r| r.element);
     let format = existing.as_ref().and_then(|r| scope.formats().iter().position(|f| *f == r.format)).unwrap_or(0);
-    let state = Rc::new(RefCell::new(Edit { scope, format, complete: None }));
+    let state = Rc::new(RefCell::new(Edit { scope, format, complete: None, list: ScrollHandle::new() }));
     let conv = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).default_value(existing.as_ref().map_or("${name}".to_string(), |r| r.template.clone())));
     {
         let st = state.clone();
@@ -169,46 +172,50 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         // The convention: a one-line monospace field whose placeholders are
         // blue when valid for the scope and red otherwise (an overlay over
         // the field's own, transparent, text).
-        let mono = SharedString::from("Roboto Mono");
+        let mono = noshape_ui::mono("Roboto Mono");
         let runs = colored_runs(&text, scope);
         let overlay = StyledText::new(text.clone()).with_highlights(runs);
         // Live er-902: an ACE line 40 high, #999 border, 12 px text 17 px in.
         let field = div()
             .relative()
-            .h(noshape_ui::lg(40.))
+            .h(noshape_ui::md(40.))
             .rounded(noshape_ui::corner(3.))
             .border_1()
             .border_color(if error.is_some() { noshape_ui::role::text_invalid() } else { noshape_ui::role::prefs_rule_line() })
             .bg(noshape_ui::role::surface_panel())
             .map(|d| noshape_ui::page_input(d, error.is_some()))
             .font_family(mono.clone())
-            .text_size(noshape_ui::text_step(12.))
-            .child(div().absolute().top_0().bottom_0().left(noshape_ui::spaced(17.)).right(noshape_ui::spaced(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(noshape_ui::role::text_primary()).child(overlay))
-            .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(noshape_ui::text_step(12.)).pl(noshape_ui::room(16.)).h(noshape_ui::md(38.)));
+            .text_size(noshape_ui::typed_size(12.))
+            .child(div().absolute().top_0().bottom_0().left(noshape_ui::field_side(17.)).right(noshape_ui::spaced(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(noshape_ui::role::text_primary()).child(overlay))
+            .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(noshape_ui::typed_size(12.)).pl(noshape_ui::field_side(16.)).h_full());
         // The completion list under the field.
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
             let sel = sel.min(candidates.len() - 1);
-            let mut col = noshape_ui::under(v_flex().id("er-complete").absolute(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(noshape_ui::t().prefs.complete)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
+            let mut col = noshape_ui::under(v_flex().id("er-complete").debug_selector(|| "er-complete".into()).absolute().occlude(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(noshape_ui::t().prefs.complete)).overflow_y_scroll().track_scroll(&state.borrow().list).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_menu).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
             for (k, (name, meta)) in candidates.iter().enumerate() {
                 let (c2, n2) = (conv.clone(), name.to_string());
                 col = col.child(
                     h_flex()
                         .id(("er-c", k))
                         .h(noshape_ui::md(22.))
-                        .px(noshape_ui::room(6.))
+                        .px(noshape_ui::menu_text_side(6.))
                         .cursor_pointer()
+                        .map(noshape_ui::menu_row)
                         .when(k == sel, |d| d.bg(noshape_ui::role::prefs_complete_on()))
+                        .map(|d| noshape_ui::answering(d, k == sel))
                         .child(div().flex_1().child(name.to_string()))
                         .child(div().text_color(noshape_ui::role::text_hint()).child(tr(meta)))
                         .on_click(move |_, window, cx| accept(&c2, &n2, window, cx)),
                 );
             }
-            col.into_any_element()
+            // Over the dialog, or the count under the field is drawn across it.
+            deferred(col).with_priority(gpui_kit::base::POPUP_PRIORITY).into_any_element()
         });
         let (st_keys, conv_keys, cands) = (state.clone(), conv.clone(), candidates.clone());
         let field_box = div()
             .relative()
+            .debug_selector(|| "er-convention".into())
             // Up / Down / Enter / Esc drive the open list; Ctrl+Space opens it.
             .capture_key_down(move |e: &KeyDownEvent, window, cx| {
                 let k = e.keystroke.key.as_str();
@@ -220,9 +227,13 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                     return;
                 }
                 let Some(sel) = s.complete.filter(|_| !cands.is_empty()) else { return };
+                let mut go = |to: usize| {
+                    s.complete = Some(to);
+                    s.list.scroll_to_item(to);
+                };
                 match k {
-                    "down" => s.complete = Some((sel + 1).min(cands.len() - 1)),
-                    "up" => s.complete = Some(sel.saturating_sub(1)),
+                    "down" => go((sel + 1).min(cands.len() - 1)),
+                    "up" => go(sel.saturating_sub(1)),
                     "escape" => s.complete = None,
                     "enter" | "tab" => {
                         drop(s);

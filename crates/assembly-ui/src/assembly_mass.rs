@@ -519,16 +519,10 @@ impl AssemblyView {
             m.warning_shown = warning_shown;
         }
         if warning_shown {
+            let dialog_end = self.dialog_end();
             // Live (part-studio/82): a yellow warning bubble under the toolbar.
             out.push(
-                div()
-                    .absolute()
-                    .top(noshape_ui::spaced(9.))
-                    .left_0()
-                    .right_0()
-                    .flex()
-                    .justify_center()
-                    .child(crate::os_ui::message_bubble(
+                crate::os_ui::message_row(px(0.), dialog_end, crate::os_ui::message_bubble(
                         "amass-warning",
                         crate::ui::AlertKind::Warning,
                         div().child(NO_MATERIAL),

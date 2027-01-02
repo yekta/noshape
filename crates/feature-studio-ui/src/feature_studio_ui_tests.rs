@@ -1160,6 +1160,26 @@ fn every_box_of_a_profiled_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+#[gpui::test]
+fn a_second_click_on_module_outline_closes_it(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_module_outline_closes_it", crate::theme::set_dark) {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let (session, tab, _) = failing_document("noshape-ui-fs-outline-twice");
+    let bounds = Bounds { origin: Point::default(), size: size(px(1600.), px(900.)) };
+    let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+    let doc = cx.update(|cx| cx.new(|_| DocModel::new(session)));
+    let window = cx.update(|cx| {
+        let open = |window: &mut Window, cx: &mut gpui_kit::App| {
+            let view = cx.new(|cx| FeatureStudioView::new(doc.clone(), tab, window, cx));
+            cx.new(|_| Workspace(view))
+        };
+        gpui_kit::open_window(options, cx, open).unwrap().0
+    });
+    noshape_ui_test_support::assert_field_toggles_its_list(&mut gpui_kit::VisualTestContext::from_window(window, cx), "fs-outline-btn", "fs-outline", |cx| draw(cx, window));
+}
+
 /// The element called `id`, clicked in its middle.
 fn click_on(cx: &mut TestAppContext, window: AnyWindowHandle, id: &'static str) {
     let mut on_it = gpui_kit::VisualTestContext::from_window(window, cx);

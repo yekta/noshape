@@ -69,7 +69,7 @@ fn item<E: Styled>(row: E) -> E {
 }
 
 /// How far before the end of its row a switch ends.
-fn switch_inset() -> Pixels {
+pub fn switch_inset() -> Pixels {
     let size = &t().size;
     px((size.row - size.xs.height) / 2.)
 }

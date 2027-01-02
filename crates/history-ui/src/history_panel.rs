@@ -1142,7 +1142,7 @@ fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, 
     os::note_modal_input(Some("Description"), &desc.read(cx).value());
     os::modal_body()
         .gap(noshape_ui::room(10.))
-        .child(h_flex().gap(noshape_ui::room(4.)).child(label("Name:")).child(div().w(noshape_ui::length::pane()).child(os::input_h(name_input, noshape_ui::md(34.).into()).text_size(noshape_ui::text_step(14.)))))
+        .child(h_flex().gap(noshape_ui::after_page_name(4.)).child(label("Name:").debug_selector(|| "version-name-label".into())).child(div().debug_selector(|| "version-name".into()).w(noshape_ui::length::pane()).child(os::input_h(name_input, noshape_ui::md(34.).into()).text_size(noshape_ui::text_step(14.)))))
         // The name rule (live ws-1118 b2, docver-1121): a red line under the field, both Create buttons off.
         .when(bad, |d| {
             d.child(div().map(noshape_ui::bare_text).mt(noshape_ui::spaced(-6.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::form_error()).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
@@ -2194,7 +2194,6 @@ impl Render for HistoryPanel {
                                                         .child(
                                                             div()
                                                                 .id("hist-filter-caret")
-                                                                .debug_selector(|| "hist-filter-caret".into())
                                                                 .map(|d| crate::ui_script::mark(d, || "button:Search history filter".into()))
                                                                 .w(noshape_ui::length::slot_md())
                                                                 .h_full()
@@ -2203,6 +2202,7 @@ impl Render for HistoryPanel {
                                                                 .justify_center()
                                                                 .cursor_pointer()
                                                                 .map(|d| noshape_ui::field_end(d, 0., os::glyph(os::GLYPH_CARET, 10., noshape_ui::role::text_primary())))
+                                                                .debug_selector(|| "hist-filter-caret".into())
                                                                 .on_click(toggle_filter),
                                                         )
                                                         .when(self.filter.read(cx).is_open(), |d| d.child(deferred(crate::ui::popup_under_right(29., -1.).child(self.filter.clone())).with_priority(2))),
@@ -2281,7 +2281,7 @@ impl Render for HistoryPanel {
                                     ))
                             ),
                     )
-                    .when(self.header_out.get(), |d| d.child(header().mt_0().absolute().top_0().left_0().w_full().bg(if paged { noshape_ui::role::surface_app() } else { noshape_ui::role::surface_panel() })))
+                    .when(self.header_out.get(), |d| d.child(header().debug_selector(|| "history-head".into()).block_mouse_except_scroll().mt_0().absolute().top_0().left_0().w_full().bg(if paged { noshape_ui::role::surface_app() } else { noshape_ui::role::surface_panel() })))
             })
             .when(!paged, |d| d.child(
                 h_flex()

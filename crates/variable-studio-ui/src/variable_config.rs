@@ -947,6 +947,7 @@ impl VariableStudioView {
         Some(
             v_flex()
                 .id("vs-input-dialog")
+                .debug_selector(|| "vs-input-dialog".into())
                 .occlude()
                 .absolute()
                 .top(noshape_ui::spaced(3.))
@@ -977,6 +978,7 @@ impl VariableStudioView {
                         }))),
                 )
                 .child(body)
+                .map(noshape_ui::form_outline)
                 .into_any_element(),
         )
     }

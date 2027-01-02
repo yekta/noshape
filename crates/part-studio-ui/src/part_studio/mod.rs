@@ -7021,7 +7021,7 @@ impl PartStudioView {
     fn render_folder_prompt(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let Some(popup) = self.name_prompt(cx) else { return div().into_any_element() };
         // A zero-height box under the anchor row; the popup rises beside it.
-        div().relative().w_full().h_0().child(div().absolute().left_full().top(px(-crate::ui::row_h())).size_0().child(deferred(anchored().snap_to_window().child(popup)).with_priority(5))).into_any_element()
+        div().relative().w_full().h_0().child(div().absolute().left_full().ml(noshape_ui::beside_row()).top(px(-crate::ui::row_h())).size_0().child(deferred(anchored().snap_to_window().child(popup)).with_priority(5))).into_any_element()
     }
 
     /// The popup itself: "Folder name", or "Rename" for a part.
@@ -7030,6 +7030,7 @@ impl PartStudioView {
         let title = if matches!(target, FolderTarget::Part(_) | FolderTarget::Appearance(_)) { "Rename" } else { "Folder name" };
         let popup = v_flex()
             .id("folder-prompt")
+            .debug_selector(|| "folder-prompt".into())
             .occlude()
             .bg(noshape_ui::role::surface_panel())
             .shadow(noshape_ui::menu_shadow())

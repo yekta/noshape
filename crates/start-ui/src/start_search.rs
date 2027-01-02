@@ -563,7 +563,7 @@ impl Render for AdvancedSearch {
         let at_field = select("adv-at", RESULTS_AT[at].into(), false, &anchors[4])
             .on_click(move |_: &ClickEvent, window, cx| AdvancedSearch::pick_from(RESULTS_AT.iter().map(|s| s.to_string()).collect(), Some(at), under(&a4), v5.clone(), |t, i, _, _| t.results_at = i, window, cx))
             .into_any_element();
-        let group = || v_flex().mx(noshape_ui::room(6.)).pt(noshape_ui::room(10.)).border_t_1().border_color(noshape_ui::rule(noshape_ui::role::border_field()));
+        let group = || v_flex().mx(noshape_ui::room(6.)).pt(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.mt(noshape_ui::text_inset()).pt(noshape_ui::text_inset())).border_t_1().border_color(noshape_ui::rule(noshape_ui::role::border_field()));
         let mut added = v_flex();
         for (i, (c, st, on)) in self.extra.iter().enumerate() {
             let c: &'static str = c;
@@ -612,17 +612,18 @@ impl Render for AdvancedSearch {
             .child(v_flex().mx(noshape_ui::room(6.)).child(row("Type", type_field)).child(row("Name", input(&self.name))).child(row("Description", input(&self.description))))
             .child(group().child(row("Part number", input(&self.part_number))).child(row("State", state_field)).child(row("Revision", input(&self.revision))))
             .child(group().child(added).child(row("Add criteria", add_field)))
-            .child(group().child(row("Results from", from_field)).child(row("", at_field)))
+            .child(group().debug_selector(|| "adv-results".into()).child(row("Results from", from_field)).child(row("", at_field)))
             .child(
                 h_flex()
                     .joined()
                     .p(noshape_ui::room(10.))
+                    .when(noshape_ui::floating(), |d| d.p(px(noshape_ui::t().form.pad)))
                     .gap(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 3. }))
                     // Live: the search help page (here the guide's Documents section).
                     .child(div().id("adv-help").map(|d| crate::ui_script::mark(d, || "button:Advanced search help".into())).cursor_pointer().opacity(noshape_ui::muted(0.6)).map(noshape_ui::quiet_icon).child(crate::assets::icon("help", 20., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Documents", cx)))
                     .child(div().flex_1())
                     .child(os::secondary_button("adv-reset", "Reset", cx).on_click(cx.listener(|t, _: &ClickEvent, window, cx| t.reset(window, cx))))
-                    .child(os::primary_button("adv-go", "Search").on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
+                    .child(os::primary_button("adv-go", "Search").debug_selector(|| "adv-go".into()).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                         let q = t.query(cx);
                         cx.emit(SearchEvent::Search(q));
                     }))),
@@ -667,6 +668,27 @@ mod tests {
             let focused = cx.update_window(window, |_, w, cx| view.read(cx).selects[i].is_focused(w)).unwrap();
             assert!(focused, "{field}: the field keeps the keyboard");
         }
+    }
+
+    /// The lines between the groups stand in the middle between their fields, and Search ends where the fields do.
+    #[gpui_kit::test]
+    fn in_the_new_look_the_lines_stand_between_the_fields_and_search_ends_with_them(cx: &mut gpui_kit::TestAppContext) {
+        use gpui_kit::{px, size, AppContext as _, Bounds, Point, WindowBounds, WindowOptions};
+        if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_lines_stand_between_the_fields_and_search_ends_with_them", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+            return;
+        }
+        cx.update(gpui_kit::init);
+        let (window, _) = cx.update(|cx| {
+            let bounds = Bounds { origin: Point::default(), size: size(px(800.), px(800.)) };
+            crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| cx.new(|cx| super::AdvancedSearch::new(window, cx))).unwrap()
+        });
+        cx.update_window(window, |_, w, cx| w.draw(cx).clear(cx)).unwrap();
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+        let (above, line, below, search) = (at("adv-add"), at("adv-results"), at("adv-from"), at("adv-go"));
+        let (before, after) = (line.top() - above.bottom(), below.top() - line.top());
+        assert!(before >= px(noshape_ui::t().form.gap) && (after - before).abs() <= px(1.), "{before:?} before the line, {after:?} after it");
+        assert_eq!(search.right(), below.right());
     }
 
     /// A document with two workspaces and a version: its tabs are found.

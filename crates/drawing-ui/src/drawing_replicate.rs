@@ -219,16 +219,17 @@ impl DrawingEditor {
         });
         let field = div()
             .id("rr-field")
+            .debug_selector(|| "rr-field".into())
             // Live drawing-replicate-region-dialog: the field's tooltip.
             .when(!profile, |d| d.tooltip(crate::ui::tooltip("No closed profile selected")))
             .mx(noshape_ui::spaced(3.))
             .mb(noshape_ui::spaced(3.))
-            .px(noshape_ui::spaced(6.))
+            .pl(noshape_ui::field_side(6.))
+            .pr(noshape_ui::spaced(6.))
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(noshape_ui::role::drawing_picks_line())
             .bg(noshape_ui::role::surface_next())
-            .map(noshape_ui::input_box)
             .map(|e| {
                 if profile {
                     e.py(noshape_ui::spaced(3.)).child(div().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::text_heading()).child("Edit closed profile")).child(
@@ -242,7 +243,7 @@ impl DrawingEditor {
                         }))),
                     )
                 } else {
-                    e.h(noshape_ui::md(25.)).flex().items_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_heading()).child(prompt)
+                    e.h(noshape_ui::md(25.)).flex().items_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_heading()).child(div().debug_selector(|| "rr-field-words".into()).child(prompt))
                 }
             });
         Some(
@@ -257,7 +258,7 @@ impl DrawingEditor {
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     noshape_ui::padded_header(noshape_ui::drawing_bar(30., 11.), 3.)

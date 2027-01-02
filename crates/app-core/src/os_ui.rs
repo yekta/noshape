@@ -607,7 +607,7 @@ pub fn query_field(id: impl Into<ElementId>, label: impl Into<SharedString>, tip
     let label: SharedString = label.into();
     let tip = tip.unwrap_or_else(|| label.clone());
     if noshape_ui::floating() {
-        return named_box(id, label, tip, picking != Picking::Active).child(noshape_ui::picks_box("picks", picking, rows));
+        return named_box(id, label, tip, picking != Picking::Active).child(noshape_ui::picks_box("picks", picking, rows).debug_selector(|| "picks".into()));
     }
     plain_box(id, label, tip, picking == Picking::Active, rows).when(picking == Picking::Error, |d| d.bg(noshape_ui::role::danger_soft()).border_color(noshape_ui::role::form_error()))
 }
@@ -757,6 +757,17 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
         )
 }
 
+/// The row at the top that holds a message: centred over the view and the `right` that the column beside it takes up
+/// (live centres on the window). In New the message moves aside for a dialog that reaches to `dialog`.
+pub fn message_row(right: Pixels, dialog: Option<Pixels>, message: impl IntoElement) -> Div {
+    let row = div().absolute().top(noshape_ui::spaced(9.)).left_0().right_0().flex();
+    let Some(dialog) = dialog.filter(|_| noshape_ui::floating()) else {
+        return row.pr(right).justify_center().child(message);
+    };
+    let side = || div().flex_grow_1().flex_basis(px(0.));
+    row.child(side().min_w(dialog)).child(message).child(side().flex_basis(right).flex_shrink(1000.))
+}
+
 /// Onshape's message bubble (`.osx-message-bubble`, live dom/toast-*.txt,
 /// assembly-bom-copy-toast.txt): 14 px text in a rounded (5.25 px) box,
 /// padding 4/25/4/10 plus the 12 px close cell, an 18 px icon 10 px before
@@ -775,6 +786,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
     };
     h_flex()
         .id(id)
+        .debug_selector(|| "message-bubble".into())
         .occlude()
         .relative()
         .max_w(noshape_ui::length::page())
@@ -1090,18 +1102,28 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
     });
     let on_key = open.clone();
     // A click on the button while its own menu is open only closes it (live2 drw-hcallout-fit, drw-hatch-panel: a
-    // list opened and closed again by a second click). Read at the press, before the press closes the menu.
-    let was_open: Rc<Cell<bool>> = Default::default();
-    let pressed = was_open.clone();
+    // list opened and closed again by a second click). Read at the press, before the press closes the menu, and kept
+    // outside the button, which is drawn anew before the click.
+    let clicked = own.clone();
     div()
         .id(id)
         .relative()
         .flex_none()
         .child(button)
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-        .capture_any_mouse_down(move |_, _, cx| pressed.set(dropdown_open(&own, cx)))
+        .capture_any_mouse_down(move |_, window, cx| {
+            // (The same field of another window may have its list open.)
+            let open = dropdown_open(&own, cx) && crate::os_menu::open_in(window, cx);
+            PRESSED_OPEN.with_borrow_mut(|pressed| {
+                if open {
+                    *pressed = Some(own.clone());
+                } else if pressed.as_ref() == Some(&own) {
+                    *pressed = None;
+                }
+            })
+        })
         .on_click(move |_, window, cx| {
-            if !was_open.take() {
+            if PRESSED_OPEN.take().as_ref() != Some(&clicked) {
                 open(window, cx);
             }
         })
@@ -1115,6 +1137,8 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
 thread_local! {
     /// The menu each dropdown (by its element id) opened last.
     static OPEN_DROPDOWNS: std::cell::RefCell<std::collections::HashMap<String, WeakEntity<crate::os_menu::OsMenu>>> = Default::default();
+    /// The dropdown whose menu was open when its button was pressed last.
+    static PRESSED_OPEN: std::cell::RefCell<Option<String>> = Default::default();
 }
 
 /// Whether the dropdown `id` ([`OsDropdownExt::os_dropdown_menu`]) has its menu open: its button keeps the open look

@@ -1205,6 +1205,7 @@ impl FeatureStudioView {
             .child(
                 // Live workflow 26: 149 px for "Module outline", growing with a symbol's name to ~204 px, then truncated.
                 tool("fs-outline-btn".into(), self.outline.is_some())
+                    .debug_selector(|| "fs-outline-btn".into())
                     .gap(px(noshape_ui::icon_gap(2.)))
                     .when(!icons_only, |d| d.min_w(noshape_ui::text_width(149.)))
                     .max_w(noshape_ui::text_width(204.))
@@ -1921,7 +1922,7 @@ impl FeatureStudioView {
         Some(
             deferred(anchored().position(at).snap_to_window_with_margin(noshape_ui::spaced(8.)).child(
                 v_flex()
-                    .id("fs-outline")
+                    .id("fs-outline").debug_selector(|| "fs-outline".into())
                     .occlude()
                     // Esc closes it, the keyboard back on the page (live fs-module-outline: focus none).
                     .capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
@@ -1946,10 +1947,10 @@ impl FeatureStudioView {
                     .pt(noshape_ui::room(8.))
                     .px(noshape_ui::room(8.))
                     .pb(noshape_ui::room(12.))
-                    .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                    .on_mouse_down_out(noshape_ui::press_elsewhere(&self.outline_anchor, cx.listener(|this, _: &MouseDownEvent, _, cx| {
                         this.outline = None;
                         cx.notify();
-                    }))
+                    })))
                     .child(div().w(noshape_ui::text_width(202.)).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&field), noshape_ui::md(31.).into()).text_size(noshape_ui::text_step(14.)), false)))
                     .child(div().mt(noshape_ui::room(10.)).px(noshape_ui::beside_search()).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(noshape_ui::role::text_secondary()).child(count))
                     .children(empty)

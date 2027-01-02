@@ -389,7 +389,7 @@ impl OsSelect {
                             .max_h(px(LIST_MAX_H - 2.))
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
-                            .when(overflow, |d| d.pr(px(bar_w)))
+                            .when(overflow && !noshape_ui::floating(), |d| d.pr(px(bar_w)))
                             // The insets are rows without width, room the first and
                             // the last item answer for: padding on a scroll container
                             // counts as overflow, and a 3-item list showed a

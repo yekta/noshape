@@ -31,6 +31,8 @@ mod inset_tests;
 #[cfg(test)]
 mod joined_tests;
 #[cfg(test)]
+mod list_under_tests;
+#[cfg(test)]
 mod step_tests;
 #[cfg(test)]
 mod text_room_tests;
@@ -85,7 +87,7 @@ pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator, toolbar_space};
 pub use progress::*;
 pub use standing::{StripPlace, strip_place};
-pub use quick::{quick_bar, quick_page, quick_rows, quick_size, quick_tool};
+pub use quick::{quick_bar, quick_page, quick_place, quick_rows, quick_size, quick_tool};
 pub use row::{count, divider, error_mark, list_guide, mark_size, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title, tree_title_end};
 pub use section::*;
 pub use pane::*;
@@ -736,6 +738,37 @@ pub fn under<E: Styled>(popup: E, own: f32) -> E {
     if floating() { popup.top_full().mt(menu_gap(0.)) } else { popup.top(px(own)) }
 }
 
+/// Where a box was last drawn.
+pub type Place = std::rc::Rc<std::cell::Cell<gpui_kit::Bounds<Pixels>>>;
+
+/// Keeps in `at` where the box it is a child of is drawn.
+pub fn keep_place(at: &Place) -> impl IntoElement + use<> {
+    let at = at.clone();
+    gpui_kit::canvas(move |bounds, _, _| at.set(bounds), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
+}
+
+/// A press outside an open list: `close`, but for a press on the field `at`, whose own click closes the list. In the
+/// space beside a row it does no more than that.
+pub fn press_elsewhere(at: &Place, close: impl Fn(&gpui_kit::MouseDownEvent, &mut gpui_kit::Window, &mut gpui_kit::App) + 'static) -> impl Fn(&gpui_kit::MouseDownEvent, &mut gpui_kit::Window, &mut gpui_kit::App) + 'static {
+    let at = at.clone();
+    move |press, window, cx| {
+        let own = press.button == gpui_kit::MouseButton::Left && at.get().dilate(px(t().size.border)).contains(&press.position);
+        if !own {
+            window.press_only_drawn();
+            close(press, window, cx);
+        }
+    }
+}
+
+/// `field` and its open `list` as wide under it, over what follows. A press elsewhere calls `close`.
+pub fn with_list_under(field: impl IntoElement, list: Option<gpui_kit::AnyElement>, close: impl Fn(&mut gpui_kit::Window, &mut gpui_kit::App) + 'static) -> Div {
+    let at = Place::default();
+    let field = div().relative().child(field).child(keep_place(&at));
+    let Some(list) = list else { return field };
+    let list = div().absolute().left_0().right_0().top_full().mt(menu_gap(0.)).occlude().child(list).on_mouse_down_out(press_elsewhere(&at, move |_, window, cx| close(window, cx)));
+    field.child(gpui_kit::deferred(list).with_priority(1))
+}
+
 /// The same over the box; Classic puts it `own` px over its bottom.
 pub fn over<E: Styled>(popup: E, own: f32) -> E {
     if floating() { popup.bottom_full().mb(menu_gap(0.)) } else { popup.bottom(px(own)) }
@@ -767,9 +800,9 @@ pub fn spaced(own: f32) -> Pixels {
     px((size + by).copysign(own))
 }
 
-/// A checkbox of the library's own, high enough to click in the new look.
+/// A checkbox of the library's own, high enough to click in the new look, its words level with what stands beside it.
 pub fn check_room<E: Styled>(check: E) -> E {
-    if floating() { check.min_h(xs(0.)) } else { check }
+    if floating() { check.min_h(xs(0.)).items_center() } else { check }
 }
 
 /// Between neighbours: the new look's nearest step, or an icon's room beside its name (5.5 to 7), `own` in Classic.

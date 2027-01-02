@@ -807,7 +807,7 @@ impl DrawingEditor {
             .text_size(noshape_ui::text_step(12.25))
             .text_color(noshape_ui::role::text_primary())
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+            .map(|d| Self::over_sheet(d, cx))
             .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
                 h_flex()

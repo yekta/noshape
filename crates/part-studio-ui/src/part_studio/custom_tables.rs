@@ -174,8 +174,10 @@ impl PartStudioView {
         };
         let workspace_fs = shown.version.is_none();
         // The selector (live: 220 × 33, #aaa border, badge + name ▾) and ⋯.
+        let selector_at = noshape_ui::Place::default();
         let selector = h_flex()
-            .id("ct-selector")
+            .id("ct-selector").debug_selector(|| "ct-selector".into())
+            .child(noshape_ui::keep_place(&selector_at))
             .map(|d| crate::ui_script::mark(d, || "button:Table selector".into()))
             .w(noshape_ui::length::field_wide())
             .h(noshape_ui::item_height(33.))
@@ -226,7 +228,7 @@ impl PartStudioView {
             let rows: Vec<String> = mine.iter().chain(ws.iter()).map(|t| t.display.to_string()).collect();
             crate::ui_script::note_list(Some(serde_json::json!({ "kind": "context-menu", "rows": rows, "highlighted": null, "disabled": [] })));
             let ed = cx.entity();
-            let list = ct::table_list("ct-list", &mine, &ws, Some(&shown), if noshape_ui::floating() { 220. } else { 218. }, move |t, _, cx| {
+            let list = ct::table_list("ct-list", &mine, &ws, Some(&shown), Some(if noshape_ui::floating() { 220. } else { 218. }), move |t, _, cx| {
                 ed.update(cx, |this, cx| {
                     this.ui.ct.selected = Some(t);
                     this.ui.ct.list_open = false;
@@ -237,11 +239,11 @@ impl PartStudioView {
             let size = &noshape_ui::t().size;
             let under = if noshape_ui::floating() { px((size.lg.height + size.md.height) / 2.) + noshape_ui::menu_gap(0.) } else { noshape_ui::spaced(37.) };
             toolbar = toolbar.child(
-                deferred(div().absolute().top(under).left(noshape_ui::nudge(1.)).child(list).on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                deferred(div().absolute().top(under).left(noshape_ui::nudge(1.)).child(list).on_mouse_down_out(noshape_ui::press_elsewhere(&selector_at, cx.listener(|this, _: &MouseDownEvent, _, cx| {
                     this.ui.ct.list_open = false;
                     crate::ui_script::note_list(None);
                     cx.notify();
-                })))
+                }))))
                 .with_priority(1),
             );
         }
@@ -394,7 +396,7 @@ impl PartStudioView {
         .top_0()
         .left_0()
         .size_full();
-        let grid = div().relative().pt(noshape_ui::spaced(34.)).child(body).child(measure).child(div().absolute().left_0().top(px(dy)).debug_selector({
+        let grid = div().relative().pt(noshape_ui::spaced(34.)).child(body).child(measure).child(div().absolute().left_0().top(px(dy)).block_mouse_except_scroll().debug_selector({
             let title = t.title.clone();
             move || format!("table-head:{title}")
         }).child(h_flex().child(head)));
@@ -515,6 +517,7 @@ impl PartStudioView {
         Some(
             v_flex()
                 .id("cta-panel")
+                .debug_selector(|| "cta-panel".into())
                 // Escape closes it (live fs-tables-add).
                 .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "escape" {
@@ -554,6 +557,7 @@ impl PartStudioView {
                         .child(div().id("cta-learn").ml(noshape_ui::text_inset()).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).map(noshape_ui::link_words).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
                         .child(crate::ui::help_mark_or("Custom tables", div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(noshape_ui::role::border_control()).flex().items_center().justify_center().text_size(noshape_ui::picture_text(9.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).child("?"))),
                 )
+                .map(noshape_ui::form_outline)
                 .into_any_element(),
         )
     }
@@ -571,7 +575,7 @@ impl PartStudioView {
                         .flex_none()
                         .px(noshape_ui::spaced(6.))
                         .gap(noshape_ui::between(4.))
-                        .child(crate::ui::glyph("filter", 20., noshape_ui::role::text_action()))
+                        .child(crate::ui::glyph("filter", 20., if noshape_ui::floating() { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_action() }))
                         .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).when(noshape_ui::floating(), |d| d.flex().items_center()).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::text_line(26.))))),
                 );
                 for (i, (label, icon)) in CATEGORIES.iter().enumerate() {

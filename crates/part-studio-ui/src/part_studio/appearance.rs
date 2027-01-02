@@ -850,15 +850,15 @@ impl PartStudioView {
         let swatch = |hex: u32, cx: &mut Context<Self>| {
             let c = [(hex >> 16) as u8, (hex >> 8) as u8, hex as u8];
             let on = c == rgb;
-            let check = on.then(|| crate::ui::glyph("check", 12., noshape_ui::role::text_on_accent()));
+            let check = on.then(|| crate::ui::glyph("check", 12., noshape_ui::swatch_check(hex, noshape_ui::role::text_on_accent())));
             noshape_ui::appearance_swatch(div().id(SharedString::from(format!("ap-sw-{hex:06x}"))), hex, check)
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.set_edit_color(c, w, cx)))
                 .into_any_element()
         };
         let own_swatches: Vec<AnyElement> = crate::custom_colors::current().into_iter().enumerate().map(|(i, c)| {
-            let check = (c == rgb).then(|| crate::ui::glyph("check", 12., noshape_ui::role::text_on_accent()));
             let hex = u32::from_be_bytes([0, c[0], c[1], c[2]]);
+            let check = (c == rgb).then(|| crate::ui::glyph("check", 12., noshape_ui::swatch_check(hex, noshape_ui::role::text_on_accent())));
             let view = cx.entity();
             noshape_ui::appearance_swatch(div().id(("ap-own", i)).debug_selector(move || format!("ap-own-{i}")), hex, check)
                 .cursor_pointer()
@@ -1353,7 +1353,7 @@ impl PartStudioView {
                             };
                             m.item(item("Delete", Box::new(move |this, _, cx| this.remove_appearance(i, cx))))
                         })
-                        .when_some(rename_popup_here.take(), |d, popup| d.relative().child(div().absolute().top_0().left_0().size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
+                        .when_some(rename_popup_here.take(), |d, popup| d.relative().child(div().absolute().top_0().left(-noshape_ui::beside_row()).size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
                         .into_any_element(),
                 ));
             }
@@ -1395,7 +1395,7 @@ impl PartStudioView {
                                 .when(configurable, |m| m.item(item("Configure appearance", Box::new(move |this, _, cx| this.configure_appearance(c.clone(), cx)))))
                         })
                         // The popup beside the row, left of the panel.
-                        .when_some(rename_popup, |d, popup| d.relative().child(div().absolute().top_0().left_0().size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
+                        .when_some(rename_popup, |d, popup| d.relative().child(div().absolute().top_0().left(-noshape_ui::beside_row()).size_0().child(deferred(anchored().anchor(Anchor::TopRight).snap_to_window().child(popup)).with_priority(5))))
                         .into_any_element(),
                 ));
                 let (mine, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut face_rows).into_iter().partition(|(o, ..)| o.as_ref() == Some(&body.id));
@@ -1536,6 +1536,7 @@ impl PartStudioView {
     pub(super) fn render_add_face_appearance(&mut self, cx: &mut Context<Self>) -> AnyElement {
         div()
             .id("ap-add-face")
+            .debug_selector(|| "ap-add-face".into())
             .map(|d| crate::ui_script::mark(d, || "button:Add face appearance".into()))
             .size(noshape_ui::sm(26.))
             .flex()

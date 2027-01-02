@@ -747,10 +747,12 @@ impl DrawingEditor {
                 // while it is open.
                 let open = self.drawing_props.wt_list == Some(i);
                 let line = px(if noshape_ui::floating() { noshape_ui::t().size.border } else { 0. });
+                let caret_at = noshape_ui::Place::default();
                 let caret = {
                     let ed = ed.clone();
                     div()
                         .id(SharedString::from(format!("dp-wt-dd-{i}")))
+                        .child(noshape_ui::keep_place(&caret_at))
                         .w(noshape_ui::length::slot_sm())
                         .h(noshape_ui::md(23.))
                         .flex()
@@ -758,6 +760,7 @@ impl DrawingEditor {
                         .justify_end()
                         .cursor_pointer()
                         .map(|d| noshape_ui::field_end(d, 6., crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_list_caret())))
+                        .debug_selector(|| format!("dp-wt-dd-{i}"))
                         .on_click(move |_, _, cx| {
                             ed.update(cx, |this, cx| {
                                 this.drawing_props.wt_list = if open { None } else { Some(i) };
@@ -770,7 +773,7 @@ impl DrawingEditor {
                     let (ed, close) = (ed.clone(), ed.clone());
                     deferred(
                         div()
-                            .id(SharedString::from(format!("dp-wt-list-{i}")))
+                            .id(SharedString::from(format!("dp-wt-list-{i}"))).debug_selector(|| format!("dp-wt-list-{i}"))
                             .absolute()
                             .top(noshape_ui::spaced(25.))
                             .left_0()
@@ -781,12 +784,12 @@ impl DrawingEditor {
                             .shadow(noshape_ui::popup_shadow(3., 6., 0.18))
                             .map(noshape_ui::page_menu)
                             .occlude()
-                            .on_mouse_down_out(move |_, _, cx| {
+                            .on_mouse_down_out(noshape_ui::press_elsewhere(&caret_at, move |_, _, cx| {
                                 close.update(cx, |this, cx| {
                                     this.drawing_props.wt_list = None;
                                     cx.notify();
                                 })
-                            })
+                            }))
                             .child(
                                 div()
                                     .id(SharedString::from(format!("dp-wt-item-{i}")))
@@ -1028,6 +1031,7 @@ impl DrawingEditor {
         let arrow_open = self.drawing_props.arrow_menu;
         let asel = |id: &'static str, cur: noshape_model::drawing::sheet::ArrowType, items: Vec<(String, bool, Act)>| {
             let open = arrow_open == Some(id);
+            let field_at = noshape_ui::Place::default();
             let toggle = {
                 let ed = ed.clone();
                 move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
@@ -1041,7 +1045,7 @@ impl DrawingEditor {
                 let close = ed.clone();
                 deferred(
                     div()
-                        .id(SharedString::from(format!("{id}-menu")))
+                        .id(SharedString::from(format!("{id}-menu"))).debug_selector(|| format!("{id}-menu"))
                         .absolute()
                         .top(noshape_ui::spaced(26.))
                         .left_0()
@@ -1052,12 +1056,12 @@ impl DrawingEditor {
                         .shadow(noshape_ui::popup_shadow(3., 6., 0.18))
                         .map(noshape_ui::page_menu)
                         .occlude()
-                        .on_mouse_down_out(move |_, _, cx| {
+                        .on_mouse_down_out(noshape_ui::press_elsewhere(&field_at, move |_, _, cx| {
                             close.update(cx, |this, cx| {
                                 this.drawing_props.arrow_menu = None;
                                 cx.notify();
                             })
-                        })
+                        }))
                         .children(items.into_iter().zip(noshape_model::drawing::sheet::ArrowType::ALL).enumerate().map(|(i, ((_, _, f), t))| {
                             let e = ed.clone();
                             div()
@@ -1081,7 +1085,7 @@ impl DrawingEditor {
             });
             div()
                 .relative()
-                .child(h_flex().id(id).h(noshape_ui::md(26.)).gap(noshape_ui::between(2.)).when(noshape_ui::floating(), |d| d.px(noshape_ui::spaced(6.)).bg(noshape_ui::role::surface_panel()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box)).cursor_pointer().child(arrowhead_glyph(cur)).child(crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_arrow_caret())).on_click(toggle))
+                .child(h_flex().id(id).debug_selector(|| id.into()).child(noshape_ui::keep_place(&field_at)).h(noshape_ui::md(26.)).gap(noshape_ui::between(2.)).when(noshape_ui::floating(), |d| d.px(noshape_ui::spaced(6.)).bg(noshape_ui::role::surface_panel()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box)).cursor_pointer().child(arrowhead_glyph(cur)).child(crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_arrow_caret())).on_click(toggle))
                 .children(menu)
                 .into_any_element()
         };
@@ -1846,7 +1850,7 @@ impl DrawingEditor {
                 .text_color(noshape_ui::role::text_primary())
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 // Live: the title centred, 18.67 px / 500 `#1b5faa` on a 25 px line
                 // 5 px down, no close button (the right strip toggles the panel);

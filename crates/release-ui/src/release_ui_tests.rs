@@ -41,6 +41,8 @@ fn dialog(cx: &mut TestAppContext, name: &str, mode: Mode, release_name: &str) -
 /// [`dialog`], with `more` run on the document (through the agent API) before it opens.
 fn dialog_with(cx: &mut TestAppContext, name: &str, mode: Mode, release_name: &str, more: impl FnOnce(&mut noshape_ops::Ctx, &dyn Fn(&mut noshape_ops::Ctx, &str, serde_json::Value) -> serde_json::Value)) -> (AnyWindowHandle, Entity<ReleaseDialog>, TabId) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a fast host measured it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     register_hooks();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-release-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -65,7 +67,7 @@ fn dialog_with(cx: &mut TestAppContext, name: &str, mode: Mode, release_name: &s
         let items = tab_items(doc.read(cx), tab);
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let mut view = None;
-        let (w, _) = gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
+        let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
             let v = cx.new(|cx| ReleaseDialog::new(doc, mode, items, release_name.to_string(), String::new(), window, cx));
             view = Some(v.clone());
             cx.new(|_| Root(v))
@@ -425,6 +427,101 @@ fn the_propagation_question_mark_opens_the_guide(cx: &mut TestAppContext) {
     assert_eq!(*OPENED.lock(), ["Release management"]);
 }
 
+/// Numbering schemes: an open list lies over the page, a pick is shown, a second click on the field closes it.
+#[gpui::test]
+fn in_the_new_look_a_numbering_list_opens_over_the_page(cx: &mut TestAppContext) {
+    use crate::company_settings::{Section, show};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_numbering_list_opens_over_the_page", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    register_hooks();
+    cx.update(|cx| show(Section::NumberingSchemes, cx));
+    let window = *cx.windows().first().expect("its window");
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(size(px(1280.), px(2000.)));
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+    let press = |cx: &mut TestAppContext, id: &'static str| {
+        let to = at(cx, id).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(to, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let under = at(cx, "numbering-propagation");
+    press(cx, "numbering-gen");
+    let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list is open").dilate(px(noshape_ui::t().size.border));
+    assert_eq!(list.left(), at(cx, "numbering-gen").left());
+    assert_eq!(at(cx, "numbering-propagation"), under, "what follows stays");
+    press(cx, "numbering-gen");
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a second click closes it");
+    press(cx, "numbering-gen");
+    press(cx, "menu:Sequential part number generation");
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a pick closes it");
+    let field = at(cx, "numbering-gen");
+    let shown = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+    let shown: Vec<String> = shown
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui_kit::PaintedItem::Text { text, bounds, .. } if field.contains(&bounds.center()) => Some(text.to_string()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(shown, ["Sequential part number generation"]);
+}
+
+/// Add Items to Release: the menu of a Part Studio's configuration lies over its inputs; both its rows set them.
+#[gpui::test]
+fn in_the_new_look_the_configuration_menu_opens_over_the_inputs(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_configuration_menu_opens_over_the_inputs", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, view, tab) = dialog_with(cx, "config-menu", Mode::Release, "R1", |ctx, call| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    });
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let doc = view.read_with(cx, |d, _| d.doc.clone());
+    let large = doc.read_with(cx, |d, _| {
+        let Some(noshape_model::TabContent::PartStudio(studio)) = d.session.doc.tabs.iter().find(|t| t.id == tab).map(|t| &t.content) else { panic!("no Part Studio") };
+        let input = &studio.configuration.inputs[0];
+        let noshape_model::configuration::ConfigInputKind::List { options, .. } = &input.kind else { panic!("no list") };
+        let option = options.iter().find(|o| o.name == "Large").expect("Large");
+        noshape_model::configuration::ConfigValues([(input.id.clone(), option.id.clone())].into())
+    });
+    crate::release_dialog::note_viewed_config(tab, &large);
+    cx.update_window(window, |_, w, cx| crate::release_dialog::open_add_items(doc, Vec::new(), |_, _, _| (), w, cx)).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+    let press = |cx: &mut TestAppContext, id: &'static str| {
+        let to = at(cx, id).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(to, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let looks = |cx: &mut TestAppContext| {
+        ["cfg-option-Default", "cfg-option-Large"].map(|id| {
+            let tile = at(cx, id);
+            let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+            let quad = quads.into_iter().rfind(|q| q.bounds == tile.scale(scale)).unwrap_or_else(|| panic!("{id} has no box"));
+            format!("{:?} {:?}", quad.background, quad.border_color)
+        })
+    };
+    let [on, off] = looks(cx);
+    assert_ne!(on, off);
+    let under = at(cx, "cfg-option-Default");
+    press(cx, "cfg-menu");
+    at(cx, "menu:Reset to default");
+    assert_eq!(at(cx, "cfg-option-Default"), under, "the inputs stay");
+    press(cx, "cfg-menu");
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a second click closes it");
+    press(cx, "cfg-menu");
+    press(cx, "menu:Set to last viewed configuration");
+    assert_eq!(looks(cx), [off.clone(), on.clone()], "Large, as last viewed");
+    press(cx, "cfg-menu");
+    press(cx, "menu:Reset to default");
+    assert_eq!(looks(cx), [on, off], "the default");
+}
+
 /// The sample revision list tells that it was written, with a button that shows the file and goes with the banner after
 /// 10 s, or why it was not, until its ×.
 #[gpui::test]
@@ -710,5 +807,46 @@ fn a_custom_propertys_targets_take_the_click_over_their_rows(cx: &mut TestAppCon
             click(cx, gpui_kit::point(row.left() + row.size.width * share, row.center().y));
             assert_eq!(has(cx), on, "{target:?}, clicked at {share} of its row");
         }
+    }
+}
+
+/// Approvers' and Observers' people: the list keeps the pointer from the fields under it, and its row's click adds the
+/// person and closes it.
+#[gpui::test]
+fn a_list_of_people_keeps_the_pointer_and_closes_with_a_pick(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_list_of_people_keeps_the_pointer_and_closes_with_a_pick", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view, _) = dialog(cx, "people-list", Mode::Release, "R1");
+    for (approvers, list) in [(true, "rel-people-list-Approvers"), (false, "rel-people-list-Observers")] {
+        cx.update(|cx| view.update(cx, |v, cx| (v.people_menu = Some(approvers), cx.notify())));
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        noshape_ui_test_support::assert_keeps_the_pointer(&mut vcx, list);
+        let at = vcx.debug_bounds(list).expect("the list").center();
+        vcx.simulate_click(at, gpui_kit::Modifiers::default());
+        draw(cx, window);
+        let (open, people) = cx.update(|cx| view.read_with(cx, |v, _| (v.people_menu, if approvers { v.approvers.len() } else { v.observers.len() })));
+        assert_eq!((open, people), (None, 1), "{list} after a click on its person");
+    }
+}
+
+/// The saved draft's menu and a pending candidate's Reject menu, in the dialogs' lower bar.
+#[gpui::test]
+fn the_menus_of_the_lower_bar_keep_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_menus_of_the_lower_bar_keep_the_pointer", crate::theme::set_dark) {
+        return;
+    }
+    for (name, mode, list) in [("draft-menu", Mode::Release, "rel-draft-list"), ("reject-menu", Mode::Review, "rel-reject-list")] {
+        let (window, view, _) = dialog(cx, name, mode, "R1");
+        cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                (v.draft, v.draft_menu) = ((mode == Mode::Release).then(|| "R1".to_string()), true);
+                v.candidate = (mode == Mode::Review).then_some(noshape_model::release::CandidateState::Pending);
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), list);
     }
 }

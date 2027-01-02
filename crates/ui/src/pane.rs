@@ -1,7 +1,7 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
 use crate::split::{Whole, held, whole};
-use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t};
+use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t, text_line};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -447,6 +447,16 @@ pub fn picks_hint(name: Div) -> Div {
     if floating() { name.h(px(t().size.control_small)).flex().flex_none().items_center() } else { name }
 }
 
+/// The words in a [`pane_picks`] that may take several lines: as far from its edges as the words of one line.
+pub fn picks_words(words: Div) -> Div {
+    if !floating() {
+        return words;
+    }
+    let (t, line) = (t(), text_line(16.));
+    let room = (px(t.size.control) - line) / 2. - px(pick_room().1 + t.size.border);
+    words.py(room.max(px(0.))).line_height(line)
+}
+
 /// A box that takes picks around lines and fields that bring their own room.
 pub fn pane_group<E: Styled>(group: E, active: bool) -> E {
     if floating() { pane_picks(group, active).px(px(0.)).py(px(0.)) } else { group }
@@ -492,6 +502,21 @@ pub fn side_line<E: Styled>(line: E) -> E {
 /// Where the texts of a panel with [`side_line`]s start, inside their fills and above them; Classic's `own`.
 pub fn side_text(own: f32) -> gpui_kit::Pixels {
     px(if floating() { t().shell.list_side + t().space.sm } else { own })
+}
+
+/// How far in everything else of such a panel stands that is as wide as its list: fields, a switch's row; Classic's `own`.
+pub fn side_edge(own: f32) -> gpui_kit::Pixels {
+    px(if floating() { t().shell.list_side } else { own })
+}
+
+/// The line over a row of such a panel, as wide as the list's rows; Classic's `row` has its own from edge to edge.
+pub fn side_line_over<E: Styled + ParentElement>(row: E) -> E {
+    if floating() { row.border_t(px(0.)).child(line_between(side_edge(0.)).top_0()) } else { row }
+}
+
+/// The line under such a row.
+pub fn side_line_under<E: Styled + ParentElement>(row: E) -> E {
+    if floating() { row.border_b(px(0.)).child(line_between(side_edge(0.)).bottom_0()) } else { row }
 }
 
 /// A split button a screen draws itself, around its two [`pane_half`]s.
@@ -820,6 +845,11 @@ pub fn beside_pane<E: Styled>(dialog: E) -> E {
     if floating() { dialog.top(px(0.)).right(px(t().shell.gap)) } else { dialog }
 }
 
+/// How far from a side panel's row a dialog opens beside it: clear of the panel, as [`beside_pane`]'s.
+pub fn beside_row() -> Pixels {
+    px(if floating() { t().form.pad + t().shell.gap } else { 0. })
+}
+
 /// A pane's name standing alone: no underline, as there is no other tab beside it.
 pub fn page_title<E: Styled>(title: E) -> E {
     if floating() { panel_name(title.border_color(gpui_kit::transparent_black())) } else { title }
@@ -861,6 +891,16 @@ pub fn pane_name<E: Styled>(title: E) -> E {
 /// [`boxed_pane_name`] of a pane whose content already starts `left` px from its edge.
 pub fn pane_name_in<E: Styled>(title: E, left: f32) -> E {
     if floating() { boxed_pane_name(title).pl(px(t().form.pad + t().form.text_inset - left)) } else { title }
+}
+
+/// A pane's name level with the small tool in the pane's corner ([`crate::corner_room`] from its top), in a bar that keeps
+/// `above` over it already. The bar ends where one without a tool does.
+pub fn name_by_tool<E: Styled>(title: E, above: f32) -> E {
+    if !floating() {
+        return title;
+    }
+    let (height, down) = (crate::sm(0.), px(crate::corner_room(0.)) - spaced(above));
+    title.h(height).mt(down).mb(crate::md(0.) - height - down).border_b_0()
 }
 
 /// [`pane_name`] of a pane whose rows start with a box at its side: further in than the box, as the rows' own names.

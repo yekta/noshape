@@ -577,7 +577,7 @@ impl PartStudioView {
         Some(serde_json::json!({ "title": "Select items to insert", "titleState": "ok", "kind": "feature", "tabs": [], "fields": [{ "label": "Select parts/surfaces/sketches", "kind": "query", "items": items, "active": true, "state": "ok" }], "error": null, "ok": "enabled" }))
     }
 
-    /// The 220 px feature-style dialog "Select items to insert" (live
+    /// The feature-style dialog "Select items to insert" (220 px in Classic; live
     /// dom/assembly-insert-and-go-dialog.txt): ✓ ✕, the blue query field
     /// "Select parts/surfaces/sketches" with one chip per item, `?`.
     pub(super) fn render_insert_go(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -590,56 +590,71 @@ impl PartStudioView {
             Reference::Sketch(f) => self.studio(cx).and_then(|s| s.features.iter().find(|x| x.id == *f).map(|x| x.name.clone())).unwrap_or_default(),
             _ => String::new(),
         };
-        let mut field = v_flex()
-            .rounded(noshape_ui::corner(2.))
-            .border_1()
-            .border_color(noshape_ui::role::accent_fill())
-            .bg(noshape_ui::role::accent_soft())
-            .text_color(noshape_ui::role::text_label())
-            .map(|d| noshape_ui::pane_group(d, true));
-        if items.is_empty() {
-            field = field.child(div().h(noshape_ui::md(24.)).px(px(noshape_ui::padded_side(6., 11.))).flex().items_center().text_size(noshape_ui::text_step(12.)).child("Select parts/surfaces/sketches"));
-        } else {
-            field = field.child(div().px(px(noshape_ui::padded_side(6., 11.))).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(10.)).child("Select parts/surfaces/sketches"));
-            for (i, r) in items.into_iter().enumerate() {
-                let label = name(&r);
-                field = field.child(
-                    h_flex()
-                        .h(noshape_ui::md(24.))
-                        .pl(px(noshape_ui::padded_side(6., 11.)))
-                        .pr(noshape_ui::spaced(5.))
-                        .text_size(noshape_ui::text_step(13.33))
-                        .child(div().flex_1().truncate().text_color(noshape_ui::ink(noshape_ui::role::text_label())).child(label.clone()))
-                        .child(
-                            div()
-                                .id(SharedString::from(format!("insert-go-del-{i}")))
-                                .px(noshape_ui::spaced(5.))
-                                .text_size(noshape_ui::text_step(16.67))
-                                .text_color(noshape_ui::role::text_secondary())
-                                .cursor_pointer()
-                                .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                                .map(|d| noshape_ui::take_out(d, px(0.)))
-                                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                    let keep: Vec<Reference> = this.selection.iter().filter(|x| this.insert_go_item(x).as_ref() != Some(&r)).cloned().collect();
-                                    this.selection = keep;
-                                    if let Reference::Sketch(f) = &r {
-                                        this.selected_features.retain(|x| x != f);
-                                    }
-                                    this.refresh_scene(false, cx);
-                                    cx.notify();
-                                })),
-                        ),
-                );
-            }
+        const NAME: &str = "Select parts/surfaces/sketches";
+        let mut picks = Vec::new();
+        for r in items {
+            let label = name(&r);
+            let forget = cx.listener(move |this, _: &ClickEvent, _, cx| {
+                let keep: Vec<Reference> = this.selection.iter().filter(|x| this.insert_go_item(x).as_ref() != Some(&r)).cloned().collect();
+                this.selection = keep;
+                if let Reference::Sketch(f) = &r {
+                    this.selected_features.retain(|x| x != f);
+                }
+                this.refresh_scene(false, cx);
+                cx.notify();
+            });
+            picks.push((label, forget));
         }
+        let field = if noshape_ui::floating() {
+            let chips = picks.into_iter().enumerate().map(|(i, (label, forget))| {
+                let delete = div().id(SharedString::from(format!("insert-go-del-{i}"))).tooltip(crate::ui::tooltip(format!("Delete {label}"))).map(crate::os_ui::query_x).on_click(forget);
+                crate::os_ui::query_row(SharedString::from(format!("insert-go-pick-{i}")), label).child(delete).into_any_element()
+            });
+            crate::os_ui::query_box("insert-go-picks", NAME, true, chips.collect()).debug_selector(|| "insert-go-picks".into()).into_any_element()
+        } else {
+            let mut field = v_flex()
+                .rounded(noshape_ui::corner(2.))
+                .border_1()
+                .border_color(noshape_ui::role::accent_fill())
+                .bg(noshape_ui::role::accent_soft())
+                .text_color(noshape_ui::role::text_label());
+            if picks.is_empty() {
+                field = field.child(div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(12.)).child(NAME));
+            } else {
+                field = field.child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(10.)).child(NAME));
+                for (i, (label, forget)) in picks.into_iter().enumerate() {
+                    field = field.child(
+                        h_flex()
+                            .h(noshape_ui::md(24.))
+                            .pl(noshape_ui::spaced(6.))
+                            .pr(noshape_ui::spaced(5.))
+                            .text_size(noshape_ui::text_step(13.33))
+                            .child(div().flex_1().truncate().text_color(noshape_ui::ink(noshape_ui::role::text_label())).child(label.clone()))
+                            .child(
+                                div()
+                                    .id(SharedString::from(format!("insert-go-del-{i}")))
+                                    .px(noshape_ui::spaced(5.))
+                                    .text_size(noshape_ui::text_step(16.67))
+                                    .text_color(noshape_ui::role::text_secondary())
+                                    .cursor_pointer()
+                                    .tooltip(crate::ui::tooltip(format!("Delete {label}")))
+                                    .map(|d| noshape_ui::take_out(d, px(0.)))
+                                    .on_click(forget),
+                            ),
+                    );
+                }
+            }
+            field.into_any_element()
+        };
         let help = crate::ui::help_mark("Editing in context", noshape_ui::role::icon_help_strong());
         Some(
             v_flex()
                 .id("insert-go")
+                .debug_selector(|| "insert-go".into())
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
                 .bg(noshape_ui::role::form_fill())
-                .map(|d| noshape_ui::narrow_form(d, 220.))
+                .map(|d| noshape_ui::narrow_form(d, noshape_ui::feature_room(220.)))
                 .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::narrow_header()
@@ -766,9 +781,10 @@ impl PartStudioView {
         Some(
             v_flex()
                 .id("hs-panel")
+                .debug_selector(|| "hs-panel".into())
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .w(noshape_ui::length::popup())
+                .w(noshape_ui::length::popup().max(px(noshape_ui::card_width(0.))))
                 .h(noshape_ui::text_line(379.) + px(noshape_ui::drawing_bar_more(28.)))
                 .bg(noshape_ui::form_fill())
                 .map(noshape_ui::form_edge)
@@ -1001,12 +1017,14 @@ impl PartStudioView {
         let shown = current.as_ref().map_or_else(|| "None".to_string(), |c| c.1.clone());
         let dropdown = h_flex()
             .id("ctx-select")
+            .debug_selector(|| "ctx-select".into())
             .track_focus(&self.context_select_focus)
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| window.focus(&this.context_select_focus, cx)))
             .map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")))
             .w(noshape_ui::text_width(153.))
             .h(noshape_ui::item_height(30.))
-            .pl(noshape_ui::spaced(3.))
+            // A name being typed brings its own room.
+            .pl(if renaming.is_some() { noshape_ui::spaced(3.) } else { noshape_ui::field_side(3.) })
             .pr(noshape_ui::spaced(8.))
             .rounded(noshape_ui::corner(5.25))
             .border_1()
@@ -1016,7 +1034,7 @@ impl PartStudioView {
             .text_size(noshape_ui::text_step(13.))
             .text_color(noshape_ui::role::text_primary())
             .when(!editing, |d| d.cursor_pointer())
-            .child(label)
+            .child(div().debug_selector(|| "ctx-select-words".into()).flex_1().min_w_0().flex().child(label))
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., if editing { noshape_ui::role::border_field() } else { noshape_ui::role::text_primary() }))
             .on_click(move |e: &ClickEvent, window, cx| {
                 if editing {

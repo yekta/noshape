@@ -6864,6 +6864,7 @@ impl AssemblyView {
         div()
             .id("mate-hud")
             .debug_selector(|| "mate-hud".into())
+            .occlude()
             .absolute()
             .left(px(x as f32))
             .top(px(y as f32))
@@ -7658,14 +7659,18 @@ impl AssemblyView {
         // Left column: insert panel / mate dialog / relation dialog / animation.
         // Live (dom dialog-assembly-insert, dialog-mate-*, dialog-animate): the
         // dialogs sit flush at the viewport's top left (x 246, y 79).
-        let mut left = v_flex().id("asm-left-dialogs").debug_selector(|| "asm-left-dialogs".into()).occlude().min_h_0().gap(noshape_ui::room(7.));
+        let mut left = v_flex().id("asm-left-dialogs").debug_selector(|| "asm-left-dialogs".into()).min_h_0().gap(noshape_ui::room(7.));
+        // Each dialog keeps the pointer, not the column: where a dragged one stood, the view answers.
+        fn seat(dialog: impl IntoElement) -> Div {
+            v_flex().occlude().min_h_0().child(dialog)
+        }
         let mut any_left = false;
         if self.insert_open {
-            left = left.child(self.render_insert_panel(cx));
+            left = left.child(seat(self.render_insert_panel(cx)));
             any_left = true;
         }
         if self.ui.std.editing.is_some() {
-            left = left.child(self.render_standard_edit_panel(cx));
+            left = left.child(seat(self.render_standard_edit_panel(cx)));
             any_left = true;
         }
         // A connector opened from the mate dialog's chip docks to its right
@@ -7682,9 +7687,9 @@ impl AssemblyView {
             }
             if mc_beside {
                 let mc = self.render_mc_panel(cx);
-                left = left.child(h_flex().items_start().gap(noshape_ui::between(1.)).child(dialog.clone()).child(mc));
+                left = left.child(seat(h_flex().items_start().gap(noshape_ui::between(1.)).child(dialog.clone()).child(mc)));
             } else {
-                left = left.child(dialog.clone());
+                left = left.child(seat(dialog.clone()));
             }
             any_left = true;
             if let Some(at) = hud.filter(|_| dialog.read(cx).connectors_complete()) {
@@ -7692,23 +7697,23 @@ impl AssemblyView {
             }
         }
         if self.relation.is_some() {
-            left = left.child(self.render_relation_panel(cx));
+            left = left.child(seat(self.render_relation_panel(cx)));
             any_left = true;
         }
         if self.anim.as_ref().is_some_and(|a| !a.preview) {
-            left = left.child(self.render_anim_panel(cx));
+            left = left.child(seat(self.render_anim_panel(cx)));
             any_left = true;
         }
         if let Some(d) = self.render_folder_name(cx) {
-            left = left.child(d);
+            left = left.child(seat(d));
             any_left = true;
         }
         if let Some(r) = self.render_reflection_dialog(window, cx) {
-            left = left.child(r);
+            left = left.child(seat(r));
             any_left = true;
         }
         if let Some(z) = self.render_zebra_dialog(cx) {
-            left = left.child(z);
+            left = left.child(seat(z));
             any_left = true;
         }
         // Interference detection opens at live's default place, not in the
@@ -7727,19 +7732,19 @@ impl AssemblyView {
             out.extend(els);
         }
         if self.mc.is_some() && !mc_beside {
-            left = left.child(self.render_mc_panel(cx));
+            left = left.child(seat(self.render_mc_panel(cx)));
             any_left = true;
         }
         if self.pattern.is_some() {
-            left = left.child(self.render_pattern_panel(cx));
+            left = left.child(seat(self.render_pattern_panel(cx)));
             any_left = true;
         }
         if let Some(d) = self.render_derived_mirror_panel(cx) {
-            left = left.child(d);
+            left = left.child(seat(d));
             any_left = true;
         }
         if self.config_panel.is_some() {
-            left = left.child(self.render_config_panel(cx));
+            left = left.child(seat(self.render_config_panel(cx)));
             any_left = true;
         }
         if self.replace_panel.is_some() {
@@ -7749,31 +7754,31 @@ impl AssemblyView {
             any_left = true;
         }
         if self.step_edit.is_some() {
-            left = left.child(self.render_step_edit(cx));
+            left = left.child(seat(self.render_step_edit(cx)));
             any_left = true;
         }
         if self.ui.display_states {
-            left = left.child(self.render_display_states(cx));
+            left = left.child(seat(self.render_display_states(cx)));
             any_left = true;
         }
         if self.ui.group.is_some() {
-            left = left.child(self.render_group_dialog(cx));
+            left = left.child(seat(self.render_group_dialog(cx)));
             any_left = true;
         }
         if let Some(el) = self.render_np_driver(cx) {
-            left = left.child(el);
+            left = left.child(seat(el));
             any_left = true;
         }
         if let Some(el) = self.render_ps_in_context_dialog(cx) {
-            left = left.child(el);
+            left = left.child(seat(el));
             any_left = true;
         }
         if let Some(el) = self.render_reference_manager(cx) {
-            left = left.child(el);
+            left = left.child(seat(el));
             any_left = true;
         }
         if let Some(el) = self.render_dynamic_suppression(cx) {
-            left = left.child(el);
+            left = left.child(seat(el));
             any_left = true;
         }
         if let Some(el) = self.render_named_views(cx) {
@@ -7782,7 +7787,7 @@ impl AssemblyView {
         }
         // Graphics preferences (Camera and render options), in the dialog place.
         if let Some((d, _)) = &self.ui.graphics_dialog {
-            left = left.child(d.clone());
+            left = left.child(seat(d.clone()));
             any_left = true;
         }
         if let Some(el) = self.render_section(cx) {
@@ -7796,7 +7801,7 @@ impl AssemblyView {
         // ☰ › Print… (live studios 2349): the panel in the dialogs' place, its frame over the graphics.
         if let Some(state) = &self.print {
             out.push(crate::print_setup::frame(&state.setup, &self.viewport, cx));
-            left = left.child(crate::print_setup::panel(state, &cx.entity(), Self::on_print_action));
+            left = left.child(seat(crate::print_setup::panel(state, &cx.entity(), Self::on_print_action)));
             any_left = true;
         }
         if self.ui.left_open != any_left {
@@ -7835,6 +7840,21 @@ impl AssemblyView {
             _ => state.apply(a),
         }
         cx.notify();
+    }
+
+    /// How far into the view the open dialog reaches. Insert leaves no room beside itself.
+    pub(super) fn dialog_end(&self) -> Option<Pixels> {
+        if !self.ui.left_open || self.insert_open {
+            return None;
+        }
+        let end = noshape_ui::beside_form(244.);
+        Some(if self.ui.mass.is_some() { end + noshape_ui::length::panel_wide() - px(noshape_ui::t().form.width) } else { end })
+    }
+
+    /// A message at the top, centred on the window (live), not the graphics area.
+    pub(super) fn message_row(&self, message: impl IntoElement) -> Div {
+        let column = if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) };
+        crate::os_ui::message_row(px(crate::ui::rail_w() + column), self.dialog_end(), message)
     }
 
     fn render_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -7916,34 +7936,14 @@ impl AssemblyView {
         }
         let prompt = self.interference_bubble(cx);
         if let Some(toasts) = crate::toasts::column_with_prompt(top, prompt) {
-            out.push(
-                div()
-                    .absolute()
-                    .top(noshape_ui::spaced(9.))
-                    .left_0()
-                    .right_0()
-                    // Centered on the window (live), not the graphics area.
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
-                    .flex()
-                    .justify_center()
-                    .child(toasts)
-                    .into_any_element(),
-            );
+            out.push(self.message_row(toasts).into_any_element());
         }
         // The Insert dialog's or Edit Part Studio instance's ✕ / Esc (live session-asm-1119 2b, hm1227-asm-rigid-edit3): blue, top centre, with Restore.
         if let Some(message) = self.ui.cancelled.as_ref().map(|c| c.message) {
             let view = cx.entity();
             let close = cx.entity();
             out.push(
-                div()
-                    .absolute()
-                    .top(noshape_ui::spaced(9.))
-                    .left_0()
-                    .right_0()
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
-                    .flex()
-                    .justify_center()
-                    .child(crate::os_ui::message_bubble_with_link(
+                self.message_row(crate::os_ui::message_bubble_with_link(
                         "asm-insert-cancelled",
                         crate::ui::AlertKind::Info,
                         message,
@@ -7977,18 +7977,7 @@ impl AssemblyView {
                     cx,
                 ));
             }
-            out.push(
-                div()
-                    .absolute()
-                    .top(noshape_ui::spaced(9.))
-                    .left_0()
-                    .right_0()
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
-                    .flex()
-                    .justify_center()
-                    .child(col)
-                    .into_any_element(),
-            );
+            out.push(self.message_row(col).into_any_element());
         }
         if let Some(el) = self.render_mini_toolbar(cx) {
             out.push(el);

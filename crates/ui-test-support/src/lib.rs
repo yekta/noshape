@@ -245,6 +245,17 @@ pub fn assert_empty_words_stand_inside(cx: &mut gpui::VisualTestContext, panel: 
     lines.len()
 }
 
+/// The name of the box `field` stands over it, `gap` px away: a box with its name inside has none there.
+pub fn assert_named_above(cx: &mut gpui::VisualTestContext, field: &'static str, gap: f32) {
+    use gpui::px;
+    let area = cx.debug_bounds(field).unwrap_or_else(|| panic!("no {field}"));
+    let over = |b: &gpui::Bounds<gpui::Pixels>| b.size.height > px(1.) && b.bottom() <= area.top() + px(0.5) && b.left() < area.right() && b.right() > area.left();
+    let names = cx.named_areas().into_iter().filter(|(name, b)| name.starts_with("form-label-") && over(b)).map(|(_, b)| b);
+    let name = names.max_by(|a, b| a.bottom().partial_cmp(&b.bottom()).unwrap()).unwrap_or_else(|| panic!("no name over {field}, {area:?}"));
+    let room = f32::from(area.top() - name.bottom());
+    assert!((room - gap).abs() < 0.1, "{field}'s name ends {room} px over it, not {gap}");
+}
+
 /// A side panel of the new look and the table in it that is wider than it, by their debug selectors.
 pub struct WideTable {
     pub panel: &'static str,
@@ -352,6 +363,77 @@ pub fn assert_switch_ends_its_row(cx: &mut gpui::VisualTestContext, row: &'stati
     draw(cx);
     let (_, track, knob) = switch_in(cx, row);
     assert!(knob.is_some() && is_on(track, knob) != on, "{row}: a click before the switch turns it over");
+}
+
+/// Clicks `field` four times: its `list` opens, closes, opens again and is closed at the end.
+pub fn assert_field_toggles_its_list(cx: &mut gpui::VisualTestContext, field: &'static str, list: &'static str, draw: impl Fn(&mut gpui::VisualTestContext)) {
+    draw(cx);
+    for (click, open) in [(1, true), (2, false), (3, true), (4, false)] {
+        let at = cx.debug_bounds(field).unwrap_or_else(|| panic!("{field} not drawn")).center();
+        // All is drawn anew between the press and its release, as when the press changes something on screen.
+        cx.simulate_mouse_down(at, gpui::MouseButton::Left, gpui::Modifiers::default());
+        cx.update(|window, _| window.refresh());
+        draw(cx);
+        cx.simulate_mouse_up(at, gpui::MouseButton::Left, gpui::Modifiers::default());
+        draw(cx);
+        assert_eq!(cx.debug_bounds(list).is_some(), open, "{list} drawn after click {click} on {field}");
+        if open {
+            assert_keeps_the_pointer(cx, list);
+        }
+    }
+}
+
+/// The open `popup` lets neither the pointer nor the wheel through to what lies under it.
+pub fn assert_keeps_the_pointer(cx: &mut gpui::VisualTestContext, popup: &'static str) {
+    let at = cx.debug_bounds(popup).unwrap_or_else(|| panic!("{popup} not drawn"));
+    let (seen, reached) = cx.update(|window, _| {
+        let seen = at.intersect(&gpui::Bounds { origin: gpui::Point::default(), size: window.viewport_size() });
+        let spots = [0.1, 0.5, 0.9].into_iter().flat_map(|x| [0.1, 0.5, 0.9].map(|y| gpui::point(seen.left() + seen.size.width * x, seen.top() + seen.size.height * y)));
+        (seen, spots.map(|spot| (spot, window.reached_at(spot))).collect::<Vec<_>>())
+    });
+    // A list in a row of fields takes clicks up to the middle of the gap beside it (`joined`), on one side.
+    let is_own = |area: &gpui::Bounds<gpui::Pixels>| {
+        let out = [at.left() - area.left(), at.top() - area.top(), area.right() - at.right(), area.bottom() - at.bottom()].map(f32::from);
+        out.iter().filter(|o| **o > 0.5).count() <= 1 && out.iter().all(|o| *o <= 12.)
+    };
+    for (spot, reached) in reached {
+        let lowest = reached.last().unwrap_or_else(|| panic!("{popup} {seen:?}: nothing at {spot:?}"));
+        assert!(is_own(lowest), "{popup} {at:?}: the pointer at {spot:?} reaches {lowest:?} under it");
+    }
+}
+
+/// The whole of the open `popup` stands inside `view`.
+pub fn assert_stands_inside(cx: &mut gpui::VisualTestContext, popup: &'static str, view: gpui::Bounds<gpui::Pixels>) {
+    let at = cx.debug_bounds(popup).unwrap_or_else(|| panic!("{popup} not drawn"));
+    let room = view.dilate(gpui::px(0.5));
+    assert!(at.size.width > gpui::px(0.) && room.contains(&at.origin) && room.contains(&at.bottom_right()), "{popup} {at:?} is cut by {view:?}");
+}
+
+/// The open list `list` covers the line that says `line`: it stands over it and is painted after it.
+pub fn assert_lies_over(cx: &mut gpui::VisualTestContext, list: &'static str, line: &str) {
+    // Drawn anew: a view kept from the last frame has its texts at the end of the order.
+    let (scale, painted) = cx.update(|window, cx| {
+        window.refresh();
+        window.draw(cx).clear(cx);
+        (window.scale_factor(), window.painted_in_order())
+    });
+    let at = cx.debug_bounds(list).unwrap_or_else(|| panic!("{list} not drawn"));
+    let ground = painted.iter().position(|item| matches!(item, gpui::PaintedItem::Quad(quad) if quad.bounds == at.scale(scale))).unwrap_or_else(|| panic!("{list} has no ground"));
+    if let gpui::PaintedItem::Quad(quad) = &painted[ground] {
+        assert_eq!(quad.bounds.intersect(&quad.content_mask.bounds), quad.bounds, "{list} is cut");
+    }
+    let (under, place) = painted
+        .iter()
+        .enumerate()
+        .filter_map(|(n, item)| match item {
+            gpui::PaintedItem::Text { text, bounds, .. } if text.contains(line) => Some((n, *bounds)),
+            _ => None,
+        })
+        .next_back()
+        .unwrap_or_else(|| panic!("{line} not drawn"));
+    assert!(at.intersects(&place), "{list} {at:?} is not over {line} {place:?}");
+    assert!(under < ground, "{line} is painted {under}th, {list} {ground}th");
+    assert_keeps_the_pointer(cx, list);
 }
 
 /// Every spot across the left edge of `panel`, from 3 px outside its line to 4 px inside, takes the splitter: the edge

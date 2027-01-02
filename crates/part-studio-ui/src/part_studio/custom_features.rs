@@ -206,7 +206,7 @@ impl PartStudioView {
     /// The panel, right-aligned under the toolbar over the graphics.
     pub(super) fn render_add_custom_features(&self) -> Option<AnyElement> {
         let a = self.ui.add_features.as_ref()?;
-        Some(div().absolute().top(noshape_ui::spaced(3.)).right_0().child(a.panel.clone()).into_any_element())
+        Some(div().absolute().top(noshape_ui::inset(3.)).right(px(noshape_ui::pane_margin())).child(a.panel.clone()).into_any_element())
     }
 
     /// ⊞ "Add custom features"; with the user's custom features a split tool: its face the one last picked from

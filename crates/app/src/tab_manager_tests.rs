@@ -143,6 +143,19 @@ fn in_the_new_look_the_search_field_is_as_wide_as_the_rows(cx: &mut TestAppConte
     assert!((gap - 8.).abs() <= 1., "{gap} px under the field");
 }
 
+#[gpui::test]
+fn a_second_click_on_sort_tabs_closes_its_menu(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_sort_tabs_closes_its_menu", crate::theme::set_dark) {
+        return;
+    }
+    manager(cx, "sort-twice");
+    let window = cx.windows()[0];
+    noshape_ui_test_support::assert_field_toggles_its_list(&mut VisualTestContext::from_window(window, cx), "tm-sort", "tm-sort-menu", |cx| {
+        cx.update(|w, cx| w.draw(cx).clear(cx));
+        cx.run_until_parked();
+    });
+}
+
 /// In a low window the picture of the chosen tab gives way to the list, which shows three rows at least.
 #[gpui::test]
 fn in_the_new_look_the_list_keeps_three_rows_in_a_low_window(cx: &mut TestAppContext) {
@@ -203,4 +216,40 @@ fn a_tab_left_behind_by_move_to_document_keeps_its_reference(cx: &mut TestAppCon
     assert!((volume - 8000.).abs() < 1e-6, "40 × 20 × 10: {parts}");
     call(&mut ctx, "document_close", json!({}));
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The arrow keys keep the chosen tab in sight, and go from the last to the first.
+#[gpui::test]
+fn the_keys_scroll_the_list_to_the_chosen_tab(cx: &mut TestAppContext) {
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "the_keys_scroll_the_list_to_the_chosen_tab", crate::theme::set_dark);
+    let (_, tm, [first, .., last], _) = manager(cx, "keys-scroll");
+    let window = cx.windows()[0];
+    tm.update(cx, |t, _| t.selected = Some(first));
+    let shown = |cx: &mut TestAppContext, id: TabId| {
+        let areas = VisualTestContext::from_window(window, cx).named_areas();
+        let at = |name: &str| areas.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("{name} not drawn")).1;
+        let (list, row) = (at("tm-rows"), at(&format!("tm-row-{id}")));
+        row.top() >= list.top() && row.bottom() <= list.bottom()
+    };
+    // A window too low for the last row, in either look.
+    let mut height = 430.;
+    VisualTestContext::from_window(window, cx).simulate_resize(size(px(400.), px(height)));
+    while shown(cx, last) {
+        height -= 20.;
+        assert!(height > 200., "the last tab shows in every window");
+        VisualTestContext::from_window(window, cx).simulate_resize(size(px(400.), px(height)));
+    }
+    let mut steps = 0;
+    while tm.read_with(cx, |t, _| t.selected) != Some(last) {
+        tm.update(cx, |t, cx| t.step(1, cx));
+        cx.run_until_parked();
+        steps += 1;
+        assert!(steps < 10, "the last tab isn't reached");
+    }
+    assert!(shown(cx, last));
+    while tm.read_with(cx, |t, _| t.selected) != Some(first) {
+        tm.update(cx, |t, cx| t.step(1, cx));
+        cx.run_until_parked();
+    }
+    assert!(shown(cx, first));
 }

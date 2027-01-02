@@ -2944,7 +2944,8 @@ impl FeatureDialog {
             )
             .child(target)
             .child(kinds)
-            .child(fields);
+            .child(fields)
+            .map(noshape_ui::form_outline);
         // Beside the field: its top-left 4 px right of the field's right end, level with its top (live fields-gaps).
         div().absolute().top_0().right_0().size_0().child(deferred(anchored().offset(point(noshape_ui::menu_gap(4.), px(0.))).snap_to_window().child(popup)).with_priority(5)).into_any_element()
     }
@@ -4625,7 +4626,7 @@ impl FeatureDialog {
                             || "button:Create selection".to_string(),
                         ))
                     })
-                    .children(flips)
+                    .children(flips.into_iter().map(|f| if noshape_ui::floating() { noshape_ui::beside_picks(div().flex_none()).child(f).into_any_element() } else { f }))
                     .into_any_element()
             }
             ParamKind::Array { item, item_label } => {

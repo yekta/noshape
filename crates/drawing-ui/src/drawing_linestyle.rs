@@ -177,7 +177,7 @@ impl DrawingEditor {
                 .map(noshape_ui::page_dialog)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     noshape_ui::padded_header(noshape_ui::drawing_bar(28., 10.), 10.)
@@ -208,7 +208,7 @@ impl DrawingEditor {
                         .border_color(noshape_ui::role::drawing_list_line())
                         .map(|d| if noshape_ui::floating() { noshape_ui::pane_picks(d, true) } else { d })
                         .when(noshape_ui::floating() && empty, |d| d.min_h(noshape_ui::xl(30.)).items_center())
-                        .when(empty, |b| b.child(div().debug_selector(|| "ls-edges-hint".into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).text_size(noshape_ui::text_step(12.)).italic().text_color(noshape_ui::role::text_secondary()).child("Select edges in a view to change linestyle")))
+                        .when(empty, |b| b.child(noshape_ui::picks_words(div()).debug_selector(|| "ls-edges-hint".into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).text_size(noshape_ui::text_step(12.)).italic().text_color(noshape_ui::role::text_secondary()).child("Select edges in a view to change linestyle")))
                         .children(chips),
                         ),
                 )

@@ -131,8 +131,8 @@ impl DrawingEditor {
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if on { Hsla::from(noshape_ui::role::border_switched()) } else { gpui_kit::transparent_black() })
-                .map(noshape_ui::pane_button)
                 .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
+                .map(|d| noshape_ui::page_toggle(d, on))
                 .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
                 .when(enabled && !on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::row_hover()))))
                 .tooltip(crate::ui::tooltip(tip))
@@ -436,7 +436,7 @@ impl DrawingEditor {
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     noshape_ui::padded_header(noshape_ui::drawing_header(), 4.)
@@ -446,7 +446,7 @@ impl DrawingEditor {
                             cx.notify();
                         }))),
                 )
-                .child(v_flex().shares_rows().p(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(row1).child(row2))
+                .child(v_flex().shares_rows().p(noshape_ui::spaced(4.)).gap(px(noshape_ui::row_gap(0.))).text_size(noshape_ui::text_step(12.)).child(row1.debug_selector(|| "cp-row-table".into())).child(row2.debug_selector(|| "cp-row-text".into())))
                 .into_any_element(),
         )
     }

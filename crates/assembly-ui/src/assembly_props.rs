@@ -1220,35 +1220,54 @@ impl AssemblyView {
         self.refresh_scene(true, cx);
     }
 
-    /// The 220 px "Origin of new Part Studio" dialog.
+    /// The "Origin of new Part Studio" dialog, 220 px in Classic.
     pub(super) fn render_ps_in_context_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let origin = *self.ui.ps_in_context.as_ref()?;
         let label = origin.chip(|id| self.assembly(cx).and_then(|a| a.connector(id).map(|c| c.name.clone())));
-        let chip = label.map(|label| h_flex()
-            .h(noshape_ui::md(24.))
-            .pl(noshape_ui::spaced(6.))
-            .pr(noshape_ui::spaced(5.))
-            .text_size(noshape_ui::text_step(13.33))
-            .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
-            .child(div().flex_1().truncate().child(label.clone()))
-            .child(
-                div()
-                    .id("psic-del")
-                    .px(noshape_ui::spaced(5.))
-                    .text_size(noshape_ui::text_step(16.67))
-                    .text_color(noshape_ui::role::text_secondary())
-                    .cursor_pointer()
-                    .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                    .map(|d| noshape_ui::take_out(d, px(0.)))
-                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        this.ui.ps_in_context = Some(behaviors::PsOrigin::Unset);
-                        cx.notify();
-                    })),
-            ));
+        let forget = cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.ui.ps_in_context = Some(behaviors::PsOrigin::Unset);
+            cx.notify();
+        });
+        const NAME: &str = "Select origin/mate connector";
+        let field = if noshape_ui::floating() {
+            let chip = label.map(|label| {
+                let delete = div().id("psic-del").tooltip(crate::ui::tooltip(format!("Delete {label}"))).map(crate::os_ui::query_x).on_click(forget);
+                crate::os_ui::query_row("psic-pick", label).child(delete).into_any_element()
+            });
+            crate::os_ui::query_box("psic-origin", NAME, true, chip.into_iter().collect()).debug_selector(|| "psic-origin".into()).into_any_element()
+        } else {
+            let chip = label.map(|label| h_flex()
+                .h(noshape_ui::md(24.))
+                .pl(noshape_ui::spaced(6.))
+                .pr(noshape_ui::spaced(5.))
+                .text_size(noshape_ui::text_step(13.33))
+                .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
+                .child(div().flex_1().truncate().child(label.clone()))
+                .child(
+                    div()
+                        .id("psic-del")
+                        .px(noshape_ui::spaced(5.))
+                        .text_size(noshape_ui::text_step(16.67))
+                        .text_color(noshape_ui::role::text_secondary())
+                        .cursor_pointer()
+                        .tooltip(crate::ui::tooltip(format!("Delete {label}")))
+                        .map(|d| noshape_ui::take_out(d, px(0.)))
+                        .on_click(forget),
+                ));
+            v_flex()
+                .rounded(px(noshape_ui::t().radius.small))
+                .border_1()
+                .border_color(noshape_ui::role::accent_fill())
+                .bg(noshape_ui::role::accent_soft())
+                .child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child(NAME))
+                .children(chip)
+                .into_any_element()
+        };
         Some(
             v_flex()
                 .bg(noshape_ui::role::form_fill())
-                .map(|d| noshape_ui::narrow_form(d, 220.))
+                .debug_selector(|| "psic".into())
+                .map(|d| noshape_ui::narrow_form(d, noshape_ui::feature_room(220.)))
                 .child(
                     noshape_ui::narrow_header()
                         .child(noshape_ui::form_title(div()).truncate().child("Origin of new Part Studio"))
@@ -1274,14 +1293,7 @@ impl AssemblyView {
                 )
                 .child(
                     div().px(noshape_ui::inset(3.)).py(noshape_ui::spaced(3.)).child(
-                        v_flex()
-                            .rounded(px(noshape_ui::t().radius.small))
-                            .border_1()
-                            .border_color(noshape_ui::role::accent_fill())
-                            .bg(noshape_ui::role::accent_soft())
-                            .map(|d| noshape_ui::pane_group(d, true))
-                            .child(div().px(px(noshape_ui::padded_side(6., 11.))).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Select origin/mate connector"))
-                            .children(chip),
+                        field,
                     ),
                 )
                 .child(noshape_ui::help_foot(4., true).child(help_dot("Editing in context")))

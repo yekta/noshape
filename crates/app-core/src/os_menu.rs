@@ -1690,6 +1690,11 @@ pub fn is_open(cx: &App) -> bool {
     cx.try_global::<OsMenuHost>().is_some_and(|h| h.0.is_some())
 }
 
+/// The open menu is in this window.
+pub fn open_in(window: &Window, cx: &App) -> bool {
+    cx.try_global::<OsMenuHost>().and_then(|h| h.0.as_ref()).is_some_and(|(id, ..)| *id == window.window_handle().window_id())
+}
+
 /// What lies behind an open right-click menu or camera menu, over everything else in the window (live hm1227-menubehind,
 /// -menubehind2: no row, part or button lights there or shows its tooltip, the pointer is an arrow, the wheel does
 /// nothing). A press there only closes the menu, with the middle button too; a right click, and a Ctrl+click, act on

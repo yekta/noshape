@@ -172,6 +172,7 @@ pub struct TabManager {
     /// Type filters (empty = all).
     kinds: HashSet<&'static str>,
     pub(crate) selected: Option<TabId>,
+    rows: ScrollHandle,
     /// Ctrl+click selection (tabs and folders).
     multi: Vec<TabId>,
     /// While rows are dragged: the tab row under the pointer and whether they'd land after it.
@@ -241,7 +242,7 @@ impl TabManager {
         ];
         // Live 10-27 (TABS-PANEL-FOCUS): opening the panel leaves the focus
         // on the page; typing goes into Search tabs only once it is clicked.
-        Self { doc, workspace, thumbs: Thumbs::default(), evaluator: Default::default(), search, query: String::new(), kinds: HashSet::new(), selected: active, multi: Vec::new(), drop_at: None, collapsed: HashSet::new(), renaming: None, sort: TabSort::TabOrder, sort_open: false, sort_focus: cx.focus_handle(), sort_anchor: Default::default(), show_search: true, show_filters: true, compact: false, show_preview: true, _subs: subs }
+        Self { doc, workspace, thumbs: Thumbs::default(), evaluator: Default::default(), search, query: String::new(), kinds: HashSet::new(), selected: active, rows: ScrollHandle::new(), multi: Vec::new(), drop_at: None, collapsed: HashSet::new(), renaming: None, sort: TabSort::TabOrder, sort_open: false, sort_focus: cx.focus_handle(), sort_anchor: Default::default(), show_search: true, show_filters: true, compact: false, show_preview: true, _subs: subs }
     }
 
     /// The workspace's active tab changed (keep it selected, like Onshape).
@@ -554,13 +555,19 @@ impl TabManager {
         .detach();
     }
 
-    fn step(&mut self, delta: isize, cx: &mut Context<Self>) {
+    pub(crate) fn step(&mut self, delta: isize, cx: &mut Context<Self>) {
         let m = self.matches(cx);
         if m.is_empty() {
             return;
         }
         let i = self.selected.and_then(|s| m.iter().position(|t| t.0 == s)).map(|i| i as isize + delta).unwrap_or(0);
-        self.selected = Some(m[i.rem_euclid(m.len() as isize) as usize].0);
+        let at = i.rem_euclid(m.len() as isize) as usize;
+        let id = m[at].0;
+        self.selected = Some(id);
+        let row = if self.tree_mode() { self.tree(false, cx).iter().position(|t| t.0 == id) } else { Some(at) };
+        if let Some(row) = row {
+            self.rows.scroll_to_item(row);
+        }
         cx.notify();
     }
 }
@@ -750,7 +757,7 @@ impl Render for TabManager {
                         div()
                             .relative()
                             .mr(noshape_ui::toggle_gap(6.))
-                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).map(noshape_ui::header_switch).when(self.sort_open, |b| b.bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).debug_selector(|| "tm-sort".into()).map(noshape_ui::header_switch).when(self.sort_open, |b| b.bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 this.set_sort_open(!this.sort_open, cx);
                                 if this.sort_open {
                                     window.focus(&this.sort_focus, cx);
@@ -808,7 +815,7 @@ impl Render for TabManager {
                             })),
                     ),
             ))
-            .child(v_flex().id("tm-rows").debug_selector(|| "tm-rows".into()).flex_1().min_h_0().when(noshape_ui::floating(), |d| d.min_h(noshape_ui::xl(54.) * 3.)).when(self.show_filters, |d| d.pt(noshape_ui::under_line())).overflow_y_scroll().children(rows))
+            .child(v_flex().id("tm-rows").debug_selector(|| "tm-rows".into()).flex_1().min_h_0().when(noshape_ui::floating(), |d| d.min_h(noshape_ui::xl(54.) * 3.)).when(self.show_filters, |d| d.pt(noshape_ui::under_line())).overflow_y_scroll().track_scroll(&self.rows).children(rows))
             .when(self.sort_open, |d| d.child(self.render_sort_menu(cx)))
             .children(preview)
             .child(
@@ -857,7 +864,7 @@ impl TabManager {
     fn render_sort_menu(&self, cx: &mut Context<Self>) -> AnyElement {
         let b = self.sort_anchor.get();
         let mut list = v_flex()
-            .id("tm-sort-menu")
+            .id("tm-sort-menu").debug_selector(|| "tm-sort-menu".into())
             .occlude()
             .w(noshape_ui::text_width(120.))
             .py(noshape_ui::spaced(1.))
@@ -873,7 +880,7 @@ impl TabManager {
                     this.set_sort_open(false, cx);
                 }
             }))
-            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| this.set_sort_open(false, cx)));
+            .on_mouse_down_out(noshape_ui::press_elsewhere(&self.sort_anchor, cx.listener(|this, _: &MouseDownEvent, _, cx| this.set_sort_open(false, cx))));
         if noshape_app_core::ui_script::active() {
             let rows: Vec<&str> = TabSort::ALL.iter().map(|s| s.label()).collect();
             let current = TabSort::ALL.iter().position(|s| *s == self.sort);

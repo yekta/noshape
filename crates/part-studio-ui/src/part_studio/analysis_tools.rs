@@ -1176,6 +1176,7 @@ impl PartStudioView {
             };
             h_flex()
                 .gap(noshape_ui::room(3.5))
+                .when(floating, |d| d.h(noshape_ui::switch_row_height()))
                 .text_size(noshape_ui::pane_text(12.))
                 .child(div().ml(noshape_ui::text_inset()).flex_1().text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(btn(format!("{id}-m"), "−", -1, cx))
@@ -1331,22 +1332,26 @@ impl PartStudioView {
         match kind {
             ToolKind::CurveSurface => {
                 let list = || noshape_ui::switch_list(noshape_ui::between(6.));
-                let shown = list()
-                    .child(check("at-combs", "Curvature combs", o.combs, |o, v| o.combs = v, cx))
-                    .child(check("at-u", "Show U curves", o.show_u, |o, v| o.show_u = v, cx));
-                let more = list()
+                let combs = check("at-combs", "Curvature combs", o.combs, |o, v| o.combs = v, cx);
+                let show_u = check("at-u", "Show U curves", o.show_u, |o, v| o.show_u = v, cx);
+                let u_curves = stepper("at-uc", "U curves", o.v_curves.to_string(), |o, d| o.v_curves = (o.v_curves as i32 + d).clamp(2, 64) as usize, cx);
+                let show_v = check("at-v", "Show V curves", o.show_v, |o, v| o.show_v = v, cx);
+                let v_curves = stepper("at-vc", "V curves", o.u_curves.to_string(), |o, d| o.u_curves = (o.u_curves as i32 + d).clamp(2, 64) as usize, cx);
+                // The new look: one list, every row as far from the next.
+                let rows = if floating {
+                    list().child(combs).child(show_u).child(u_curves).child(show_v).child(v_curves)
+                } else {
+                    body = body.child(list().child(combs).child(show_u)).child(u_curves).child(show_v).child(v_curves);
+                    list()
+                };
+                let rows = rows
                     .child(check("at-infl", "Sketch inflection points", o.inflections, |o, v| o.inflections = v, cx))
                     .child(check("at-minr", "Minimum radius", o.min_radius, |o, v| o.min_radius = v, cx))
                     .child(check("at-ext", "Extend across face", o.extend, |o, v| o.extend = v, cx))
                     .child(check("at-cp", "Control point grids", o.control_points, |o, v| o.control_points = v, cx))
                     .child(check("at-knots", "Knot points", o.knots, |o, v| o.knots = v, cx))
                     .child(check("at-details", "Details", o.details, |o, v| o.details = v, cx));
-                body = body
-                    .child(shown)
-                    .child(stepper("at-uc", "U curves", o.v_curves.to_string(), |o, d| o.v_curves = (o.v_curves as i32 + d).clamp(2, 64) as usize, cx))
-                    .child(check("at-v", "Show V curves", o.show_v, |o, v| o.show_v = v, cx))
-                    .child(stepper("at-vc", "V curves", o.u_curves.to_string(), |o, d| o.u_curves = (o.u_curves as i32 + d).clamp(2, 64) as usize, cx))
-                    .child(more);
+                body = body.child(rows);
                 if o.min_radius
                     && let Some((r, _)) = t.result.as_ref().and_then(|r| r.min_radius)
                 {
@@ -1596,7 +1601,7 @@ impl PartStudioView {
         } else if !matches!(kind, ToolKind::Connection | ToolKind::Flatten | ToolKind::Interference) && !kind.is_view_mode() {
             // Live (18): Curve/surface analysis calls its slider "Comb size".
             let label = if kind == ToolKind::CurveSurface { "Comb size" } else { "Scale" };
-            body = body.child(h_flex().gap(noshape_ui::after_name(8.)).when(floating, |d| d.h(px(noshape_ui::t().size.row))).text_size(noshape_ui::pane_text(12.)).text_color(noshape_ui::role::text_secondary()).child(div().ml(noshape_ui::text_inset()).child(label)).child(div().flex_1().child(Slider::new(&t.slider))));
+            body = body.child(h_flex().gap(noshape_ui::after_name(8.)).when(floating, |d| d.h(px(noshape_ui::t().size.row))).text_size(noshape_ui::pane_text(12.)).text_color(noshape_ui::role::text_secondary()).child(div().ml(noshape_ui::text_inset()).child(label)).child(div().debug_selector(|| "analysis-slider".into()).flex_1().when(floating, |d| d.mr(noshape_ui::switch_inset())).child(Slider::new(&t.slider))));
         }
         // Live (psb 10-19 i): Interference detection's panel is a 600 × 80
         // rect snapped to the viewport's right edge, left = W − 600, top =

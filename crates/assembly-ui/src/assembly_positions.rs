@@ -810,26 +810,17 @@ impl AssemblyView {
         let text = self.ui.np_toast.clone()?;
         let view = cx.entity();
         Some(
-            div()
-                .absolute()
-                .top(noshape_ui::spaced(9.))
-                .left_0()
-                .right_0()
-                // Centered on the window (live), not the graphics area.
-                .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
-                .flex()
-                .justify_center()
-                .child(crate::os_ui::message_bubble("np-toast", if self.ui.np_toast_info { crate::os_ui::BubbleKind::Info } else { crate::os_ui::BubbleKind::Success }, text, move |_, _, cx| {
-                    view.update(cx, |this, cx| {
-                        this.ui.np_toast = None;
-                        cx.notify();
-                    })
-                }, cx))
+            self.message_row(crate::os_ui::message_bubble("np-toast", if self.ui.np_toast_info { crate::os_ui::BubbleKind::Info } else { crate::os_ui::BubbleKind::Success }, text, move |_, _, cx| {
+                view.update(cx, |this, cx| {
+                    this.ui.np_toast = None;
+                    cx.notify();
+                })
+            }, cx))
                 .into_any_element(),
         )
     }
 
-    /// The 220 px "Driving mate selector" dialog.
+    /// The "Driving mate selector" dialog, 220 px in Classic.
     pub(super) fn render_np_driver(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.ui.np_driver.as_ref()?;
         let asm = self.assembly(cx)?.clone();
@@ -913,7 +904,8 @@ impl AssemblyView {
         Some(
             v_flex()
                 .bg(noshape_ui::role::form_fill())
-                .map(|d| noshape_ui::narrow_form(d, 220.))
+                .debug_selector(|| "npd".into())
+                .map(|d| noshape_ui::narrow_form(d, noshape_ui::feature_room(220.)))
                 .child(
                     noshape_ui::narrow_header()
                         .child(noshape_ui::form_title(div()).truncate().child("Driving mate selector"))
@@ -941,8 +933,12 @@ impl AssemblyView {
                             .border_1()
                             .border_color(noshape_ui::role::accent_fill())
                             .bg(noshape_ui::role::accent_soft())
-                            .child(div().px(px(noshape_ui::padded_side(6., 11.))).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Mates to drive positions"))
-                            .map(|d| noshape_ui::pane_rows(d, true, list)),
+                            .when(!noshape_ui::floating(), |d| {
+                                d.child(div().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).child("Mates to drive positions"))
+                            })
+                            .map(|d| noshape_ui::pane_rows(d, true, list))
+                            .debug_selector(|| "npd-mates".into())
+                            .map(|d| noshape_ui::named_above("Mates to drive positions", d)),
                     ),
                 )
                 .child(noshape_ui::help_foot(4., true).child(crate::ui::help_mark("Named positions", noshape_ui::role::icon_help_strong())))

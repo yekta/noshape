@@ -61,9 +61,9 @@ impl DrawingEditor {
 
     // ------------------------------------------------------------ panels
 
-    pub fn render_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub fn render_panel(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         if matches!(self.panel, Some(Panel::Note { .. })) || self.cell_inplace_box().is_some() {
-            return self.render_note_panel(cx);
+            return self.render_note_panel(window, cx);
         }
         // Broken-out section before its profile closes (live 12604).
         if self.panel.is_none() && matches!(self.tool, Tool::BrokenOut { done: false, .. }) {
@@ -127,7 +127,7 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(12.25))
                 .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     h_flex()
@@ -155,13 +155,13 @@ impl DrawingEditor {
 
     /// The floating "Note" ✓ ✕ panel just above the note (live drawing/225)
     /// or the table cell (live 741) edited in place.
-    fn render_note_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn render_note_panel(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (b, above) = match self.cell_inplace_box() {
             Some(b) => (b, 0.0),
             None => (self.note_inplace_box(cx)?, 27.0),
         };
         let rows = self.note_panel_rows(cx);
-        let color_dlg = self.render_note_color(cx);
+        let color_dlg = self.render_note_color(window, cx);
         // Above the text (and the note's ruler); below it (a table: below the
         // whole table) when there is no room under the toolbar (qa
         // NOTE-PANEL-UNDER-PROPS: ✓ ✕ hidden).
@@ -196,7 +196,7 @@ impl DrawingEditor {
                 .text_color(noshape_ui::role::text_primary())
                 .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| this.note_color_press_outside(window, cx)))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     noshape_ui::drawing_header()

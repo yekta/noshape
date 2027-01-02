@@ -45,6 +45,8 @@ fn page(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<StartVi
 /// The page listing the documents `names` (list view), drawn.
 fn page_of(cx: &mut TestAppContext, name: &str, names: &[String]) -> (AnyWindowHandle, Entity<StartView>) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a fast host measured it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     cx.update(|cx| cx.bind_keys(super::key_bindings()));
     register_test_hooks();
     let gpu = crate::gpu::Gpu::headless().unwrap();
@@ -936,4 +938,25 @@ fn in_the_new_look_new_documents_name_shows_the_keyboard(cx: &mut TestAppContext
     assert!(name(cx).starts_with("Untitled"), "{}", name(cx));
     VisualTestContext::from_window(w, cx).simulate_input("Gear");
     assert_eq!(name(cx), "Gear");
+}
+
+/// New document: the list of labels lies over the lines under it.
+#[gpui::test]
+fn new_documents_labels_lie_over_the_dialog(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "new_documents_labels_lie_over_the_dialog", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, view) = page(cx, "new-document-labels");
+    cx.update_window(w, |_, window, cx| {
+        view.update(cx, |v, cx| {
+            v.labels.labels = ["Jigs", "Lamps"].map(String::from).to_vec();
+            v.new_document(window, cx)
+        })
+    })
+    .unwrap();
+    draw(cx, w);
+    let field = bounds(cx, w, "prompt-labels");
+    click(cx, w, field.center(), Modifiers::none());
+    draw(cx, w);
+    noshape_ui_test_support::assert_lies_over(&mut VisualTestContext::from_window(w, cx), "prompt-label-list", "Document location");
 }

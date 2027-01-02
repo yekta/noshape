@@ -583,8 +583,8 @@ export const warns = defineFeature(function(context is Context, id is Id, defini
     let status = cx.update(|cx| view.read(cx).display.feature_state(id).map(|s| s.status));
     assert_eq!(status, Some(noshape_model::display::FeatureStatus::Warning));
     draw(cx, window);
-    let (name, texts) = cx.update_window(window, |_, w, cx| (view.read(cx).studio(cx).and_then(|s| s.feature(id)).map(|f| f.name.clone()), w.painted_inks())).unwrap();
-    let name = name.expect("the feature");
+    let texts = inks_now(cx, window);
+    let name = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.feature(id)).map(|f| f.name.clone())).expect("the feature");
     let of = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}"));
     let ((_, letters, ink), (_, name, _)) = (of("uF"), of(&name));
     assert_eq!(*ink, gpui_kit::Hsla::from(noshape_ui::role::text_invalid()), "the letters' colour");
@@ -594,6 +594,66 @@ export const warns = defineFeature(function(context is Context, id is Id, defini
     let depth = (letters.bottom() - letters.size.height / 6. - mark.top()).max(px(0.)) / mark.size.height;
     let covered = letters.right() - (mark.center().x - mark.size.width * depth / 2.);
     assert!(covered <= letters.size.width / 4., "the sign {mark:?} covers {covered:?} of the letters {letters:?}");
+}
+
+/// Every text with its place and colour, drawn anew: a view kept from the last frame notes none.
+fn inks_now(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<(String, Bounds<Pixels>, gpui_kit::Hsla)> {
+    cx.update_window(window, |_, w, cx| {
+        w.refresh();
+        w.draw(cx).clear(cx);
+        w.painted_inks()
+    })
+    .unwrap()
+}
+
+/// Curve/surface analysis: its switches and counts stand in one list, every row as far from the next, and its slider ends
+/// where its switches do.
+#[gpui::test]
+fn curve_analysis_settings_are_one_list(cx: &mut TestAppContext) {
+    use crate::part_studio::analysis_tools::ToolKind;
+    if !in_theme("curve_analysis_settings_are_one_list") {
+        return;
+    }
+    let (window, view, ..) = block_part(cx, "new-look-curve-settings");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_analysis_tool(ToolKind::CurveSurface, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let texts = inks_now(cx, window);
+    let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+    let name = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}")).1;
+    let names = ["Curvature combs", "Show U curves", "U curves", "Show V curves", "V curves", "Sketch inflection points"].map(name);
+    // A name on two lines makes its row taller.
+    let room = px(2. * noshape_ui::t().space.xxs + noshape_ui::t().size.item_gap);
+    let half = |name: &Bounds<Pixels>| noshape_ui::switch_row_height().max(name.size.height + room) / 2.;
+    for (above, below) in names.iter().zip(&names[1..]) {
+        assert!((below.center().y - above.center().y - half(above) - half(below)).abs() < px(1.), "the rows' names: {names:?}");
+    }
+    let rows = names.map(|n| n.center().y);
+    let height = px(noshape_ui::t().size.xs.height);
+    let switch = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).find(|b| (b.size.height - height).abs() < px(0.5) && (b.center().y - rows[0]).abs() < px(1.)).expect("Curvature combs' switch");
+    let slider = VisualTestContext::from_window(window, cx).debug_bounds("analysis-slider").expect("Comb size's slider");
+    assert!((slider.right() - switch.right()).abs() < px(0.5), "the slider {slider:?} ends where the switch {switch:?} does");
+}
+
+/// The words of a colour bar's settings stand level: a checkbox's with the menus' beside it.
+#[gpui::test]
+fn a_colour_bars_settings_stand_level(cx: &mut TestAppContext) {
+    use crate::part_studio::analysis_tools::ToolKind;
+    if !in_theme("a_colour_bars_settings_stand_level") {
+        return;
+    }
+    let (window, view, ..) = block_part(cx, "new-look-bar-level");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![Reference::Body(v.display.bodies[0].id.clone())];
+        v.toggle_analysis_tool(ToolKind::Thickness, w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).ui.thickness.as_ref().is_some_and(|t| !t.results.is_empty() && t.progress.is_none()));
+    draw(cx, window);
+    let texts = inks_now(cx, window);
+    let middle = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}")).1.center().y;
+    let (check, colors, method) = (middle("Dim color scale"), middle("Colors"), middle("Method"));
+    assert!((check - colors).abs() < px(1.) && (check - method).abs() < px(1.), "Dim color scale {check:?}, Colors {colors:?}, Method {method:?}");
 }
 
 /// The field each name of the lists and of a dialog turns into while it is typed.
@@ -796,6 +856,57 @@ fn frames_sketch_picker_stands_a_cards_gap_from_its_dialog(cx: &mut TestAppConte
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     ruler.measure_sources(cx, window, "Select sketch", draw);
     ruler.assert_on_scale();
+}
+
+/// "Add custom features" opens level with the other cards and as far from the window's edge as they are.
+#[gpui::test]
+fn add_custom_features_stands_off_the_windows_edge(cx: &mut TestAppContext) {
+    if !in_theme("add_custom_features_stands_off_the_windows_edge") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-custom-features");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_add_custom_features(w, cx))).unwrap();
+    draw(cx, window);
+    let edge = cx.update_window(window, |_, w, _| w.viewport_size().width).unwrap();
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let panel = vcx.debug_bounds("select-item-panel").expect("the panel");
+    assert_eq!(edge - panel.right(), gpui_kit::px(noshape_ui::t().shell.side), "{panel:?} in a window {edge:?} wide");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let dialog = VisualTestContext::from_window(window, cx).debug_bounds("feature-dialog").expect("Extrude's dialog");
+    assert_eq!(panel.top(), dialog.top(), "{panel:?} beside {dialog:?}");
+}
+
+#[gpui::test]
+fn add_custom_tables_has_a_line_round_it_like_default_tolerances(cx: &mut TestAppContext) {
+    if !in_theme("add_custom_tables_has_a_line_round_it_like_default_tolerances") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-custom-tables-line");
+    let open = |v: &mut PartStudioView, w: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<PartStudioView>| {
+        v.right_panel = Some(crate::part_studio::config_panel::RightPanel::CustomTables);
+        v.open_add_tables(w, cx);
+        cx.notify();
+    };
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| open(v, w, cx))).unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let panel = vcx.debug_bounds("cta-panel").expect("the panel");
+    assert_eq!(vcx.debug_bounds("form-outline"), Some(panel), "a line parts it from the tables of its colour");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.ct.add = None;
+            let tab = v.edit_shop_tolerances(cx);
+            v.open_tolerance_editor(tab, w, cx);
+            cx.notify();
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let editor = vcx.debug_bounds("dtol-editor").expect("the default tolerances");
+    assert_eq!(vcx.debug_bounds("form-outline"), Some(editor), "it stands over a wide panel too");
 }
 
 /// The dialogs with tabs or long names in every language: a tab keeps its room beside a longer word, a field its line.
@@ -1212,6 +1323,64 @@ fn a_dropdowns_list_stands_4_px_from_its_field(cx: &mut TestAppContext) {
     }
 }
 
+/// Material: the open list of libraries lies over the panel; a second click on the field closes it.
+#[gpui::test]
+fn the_list_of_material_libraries_lies_over_the_panel(cx: &mut TestAppContext) {
+    if !in_theme("the_list_of_material_libraries_lies_over_the_panel") || !noshape_ui::floating() {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-material-libraries");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let body = v.display.bodies.first().expect("the block").id.clone();
+            v.open_material_panel(vec![body], w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+    let press = |cx: &mut TestAppContext| {
+        let to = at(cx, "matlib-select").center();
+        VisualTestContext::from_window(window, cx).simulate_click(to, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let under = at(cx, "mat-picker");
+    press(cx);
+    let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list is open");
+    assert!(list.intersects(&under), "{list:?} over {under:?}");
+    assert_eq!(at(cx, "mat-picker"), under, "what follows stays");
+    press(cx);
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a second click closes it");
+}
+
+/// The lit row of a list that scrolls leaves the same room on both sides: its bar lies over the rows.
+#[gpui::test]
+fn a_long_dropdowns_lit_row_is_as_far_from_both_sides(cx: &mut TestAppContext) {
+    if !in_theme("a_long_dropdowns_lit_row_is_as_far_from_both_sides") {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let window = cx.add_window(|_, cx| {
+        TwoLists(vec![cx.new(|_| {
+            let mut s = crate::os_select::OsSelect::new("long");
+            s.set_items((1..=12).map(|n| (format!("{n}").into(), format!("Plane {n}").into())).collect(), "1");
+            s
+        })])
+    });
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    cx.run_until_parked();
+    let field = cx.debug_bounds("os-select:long").unwrap();
+    cx.simulate_click(field.center(), Modifiers::none());
+    cx.run_until_parked();
+    cx.update(|w, _| w.refresh());
+    cx.run_until_parked();
+    let list = cx.debug_bounds("os-select-list").unwrap();
+    let t = noshape_ui::t();
+    let lit: Vec<_> = cx.filled_shapes().into_iter().map(|(b, _)| b).filter(|b| list.contains(&b.center()) && b.size.height <= px(t.menu.row) && b.size.width > list.size.width / 2.).collect();
+    assert_eq!(lit.len(), 1, "one lit row in {list:?}: {lit:?}");
+    assert_eq!(lit[0].left() - list.left(), list.right() - lit[0].right(), "{:?} in {list:?}", lit[0]);
+}
+
 /// Section view's planes: the grip is a dialog's bar, and the list stands under its field with a menu's rows.
 #[gpui::test]
 fn section_views_plane_list_is_a_menu(cx: &mut TestAppContext) {
@@ -1246,6 +1415,12 @@ fn section_views_plane_list_is_a_menu(cx: &mut TestAppContext) {
         assert_eq!((row.left() - list.left(), list.right() - row.right(), row.size.height), (line, line, px(t.menu.row)), "{row:?} in {list:?}");
     }
     assert_eq!((rows[0].top() - list.top(), list.bottom() - rows[2].bottom()), (above, above), "{rows:?} in {list:?}");
+    // The list hangs over the card's lower side: the card's line must not run across it.
+    assert!(list.top() < card.bottom() && card.bottom() < list.bottom(), "{list:?} over {card:?}");
+    let (scale, painted) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_in_order())).unwrap();
+    let last = |b: Bounds<Pixels>| painted.iter().rposition(|i| matches!(i, gpui_kit::PaintedItem::Quad(q) if q.bounds == b.scale(scale)));
+    let (card_line, list_line) = (last(card).expect("the card's line"), last(list).expect("the list's line"));
+    assert!(card_line < list_line, "the card's line is painted {card_line}th, the list's {list_line}th");
 }
 
 /// The ⋯ of the empty Inspection panel is the small round-cornered button of the other panels, also while it is open.
@@ -1609,6 +1784,74 @@ fn create_selection_has_a_switch(cx: &mut TestAppContext) {
     assert!(view.read_with(cx, |v, _| v.ui.create_selection.as_ref().unwrap().patterns));
 }
 
+/// A direction button beside a selection field stands level with its box, not between the name and the box.
+#[gpui::test]
+fn a_direction_button_stands_level_with_its_selection_box(cx: &mut TestAppContext) {
+    if !in_theme("a_direction_button_stands_level_with_its_selection_box") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-level-flip");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sheetMetalBend", w, cx))).unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let [field, flip] = ["q-bendReference", "flip-holdOtherSide"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    // The field is its name and its box.
+    let boxed = field.bottom() - px(noshape_ui::t().size.md.height / 2.);
+    assert!((flip.center().y - boxed).abs() < px(1.), "the button {flip:?} beside the box at the foot of {field:?}");
+}
+
+/// The name of Derived's Part Studio field is as far from it as a name from every other field.
+#[gpui::test]
+fn a_reference_fields_name_stands_over_it(cx: &mut TestAppContext) {
+    if !in_theme("a_reference_fields_name_stands_over_it") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-ref-name");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("importDerived", w, cx))).unwrap();
+    draw(cx, window);
+    noshape_ui_test_support::assert_named_above(&mut VisualTestContext::from_window(window, cx), "ref-partStudio", noshape_ui::label_gap());
+}
+
+/// "Select items to insert" is as wide as every other dialog and names its box over it.
+#[gpui::test]
+fn select_items_to_insert_names_its_box_and_hide_show_has_its_title(cx: &mut TestAppContext) {
+    if !in_theme("select_items_to_insert_names_its_box_and_hide_show_has_its_title") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-insert-go");
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            let context = noshape_app_core::assembly_context::AssemblyContext {
+                assembly: v.tab,
+                assembly_name: "Assembly 1".into(),
+                part: None,
+                occurrences: Vec::new(),
+                insert_at: Some(Default::default()),
+                camera: None,
+                context: None,
+                other: None,
+            };
+            v.set_assembly_context(Some(context), cx);
+            v.open_insert_go(cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    assert_eq!(vcx.debug_bounds("insert-go").expect("the dialog").size.width, px(noshape_ui::t().form.width));
+    noshape_ui_test_support::assert_named_above(&mut vcx, "picks", noshape_ui::label_gap());
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.in_context.as_mut().unwrap().hide_show_open = true;
+            cx.notify();
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let panel = VisualTestContext::from_window(window, cx).debug_bounds("hs-panel").expect("Hide/show context instances");
+    assert_eq!(panel.size.width, px(noshape_ui::card_width(0.)), "its title needs a feature dialog's width");
+}
+
 /// Its list of criteria is a box like the Selection field under it; the help stands under the cross.
 #[gpui::test]
 fn create_selection_has_a_box_for_its_list(cx: &mut TestAppContext) {
@@ -1623,6 +1866,57 @@ fn create_selection_has_a_box_for_its_list(cx: &mut TestAppContext) {
     assert_eq!(list.size.height, px(noshape_ui::t().select.height));
     assert_eq!((list.left(), list.right()), (row.left(), row.right()));
     assert_eq!(help.center().x, cross.center().x);
+}
+
+/// Create selection's criteria, the panels' menus and lists, the visibility conditions' and a date's calendar.
+#[gpui::test]
+fn a_second_click_on_a_lists_field_closes_it(cx: &mut TestAppContext) {
+    use crate::part_studio::{config_panel::RightPanel, create_selection::CsTarget};
+    const TABLE: &str = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+annotation { "Table Type Name" : "Sizes" }
+export const sizes = defineTable(function(context is Context, definition is map) returns Table
+    precondition
+    {
+    }
+    {
+        return table("Sizes", [tableColumnDefinition("size", "Size")], [tableRow({ "size" : "S" })]);
+    });
+"#;
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_a_lists_field_closes_it", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "list-field-twice");
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let toggles = |cx: &mut VisualTestContext, field: &str, list: &'static str| {
+        noshape_ui_test_support::assert_field_toggles_its_list(cx, field.to_string().leak(), list, draw_switch);
+    };
+    let edit = |cx: &mut VisualTestContext, change: &dyn Fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)| {
+        cx.update(|w, cx| view.update(cx, |v, cx| (change(v, w, cx), cx.notify())));
+    };
+    edit(&mut vcx, &|v, _, cx| v.open_create_selection(point(px(300.), px(200.)), CsTarget::Selection, cx));
+    toggles(&mut vcx, "cs-kind", "cs-kind-list");
+    edit(&mut vcx, &|v, _, _| (v.ui.create_selection, v.right_panel) = (None, Some(RightPanel::Inspection)));
+    toggles(&mut vcx, "insp-more", "insp-more-menu");
+    edit(&mut vcx, &|v, _, cx| v.edit_config("Select default tolerances", cx, |ps| ps.default_tolerances = Some("ISO 2768-c".into())));
+    toggles(&mut vcx, "insp-types", "insp-types-list");
+    edit(&mut vcx, &|v, _, cx| {
+        let sizes = noshape_model::document::TabContent::FeatureStudio(noshape_model::custom::FeatureStudio { source: TABLE.into(), draft: None });
+        v.doc.clone().update(cx, |d, cx| d.edit_document("Insert tab", cx, |doc| _ = doc.add_tab("Sizes", sizes)));
+        v.right_panel = Some(RightPanel::CustomTables);
+    });
+    toggles(&mut vcx, "ct-selector", "ct-list");
+    edit(&mut vcx, &|v, w, cx| {
+        // The first list is always visible; two more fold, which brings the dialog's menu.
+        v.edit_config("Configure", cx, |ps| (0..3).for_each(|_| _ = noshape_ops::config::add_input(ps, "List")));
+        v.open_visibility_conditions(None, w, cx);
+    });
+    let input = view.read_with(&vcx, |v, cx| v.studio(cx).unwrap().configuration.inputs[0].id.clone());
+    for field in ["vis-more", &format!("vis-pv-{input}")] {
+        toggles(&mut vcx, field, "vis-dropdown");
+    }
+    let date = vcx.update(|_, cx| cx.open_window(WindowOptions::default(), |_, cx| cx.new(crate::date_time_field::DateTimeField::new)).unwrap());
+    toggles(&mut VisualTestContext::from_window(date.into(), &vcx), "dtf-calendar-button", "dtf-calendar");
 }
 
 /// A name in the Configurations box keeps the names' room to its field, a long one by being cut (user 12-30: "Case size"
@@ -1726,6 +2020,44 @@ fn a_right_panels_name_stands_over_its_texts(cx: &mut TestAppContext) {
     let [name, tabs, row, panel] = ["right-panel-name", "ap-tabs", "ap-row:Part 1", "right-panel"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")));
     assert_eq!([tabs.left(), row.left(), row.right()], [name.left() - noshape_ui::text_inset(), tabs.left(), tabs.right()], "the tabs and the rows as wide as another panel's tables, their texts under its name");
     assert_eq!(panel.right() - tabs.right(), tabs.left() - panel.left(), "as far from both sides");
+    let tool = cx.debug_bounds("ap-add-face").expect("Add face appearance");
+    assert!((name.center().y - tool.center().y).abs() <= px(0.5), "the name level with the tool: {name:?} {tool:?}");
+    assert_eq!(tool.top() - panel.top(), panel.right() - tool.right(), "the tool in the corner");
+}
+
+/// "Folder name" and a part's "Rename" open beside the list they came from, clear of its card.
+#[gpui::test]
+fn a_rows_name_popup_opens_clear_of_its_panel(cx: &mut TestAppContext) {
+    if !in_theme("a_rows_name_popup_opens_clear_of_its_panel") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-name-popup");
+    let gap = px(noshape_ui::t().shell.gap);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let last = v.studio(cx).and_then(|s| s.features.last()).map(|f| f.id).expect("the block's feature");
+            v.open_folder_prompt(vec![last], w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let [list, popup] = ["feature-list", "folder-prompt"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")));
+    let cards = vcx.filled_shapes().into_iter().map(|(b, _)| b).filter(|b| b.contains(&list.center()) && b.size.height >= list.size.height);
+    let card = cards.min_by_key(|b| b.size.width).expect("the list's card");
+    assert_eq!(popup.left() - card.right(), gap, "Folder name");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.toggle_panel(crate::part_studio::config_panel::RightPanel::Appearance, w, cx);
+            let part = v.display.bodies.first().map(|b| b.id.clone()).expect("the block");
+            v.open_folder_prompt_for(crate::part_studio::FolderTarget::Part(part), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let [panel, popup] = ["right-panel", "folder-prompt"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")));
+    assert_eq!(panel.left() - popup.right(), gap, "Rename");
 }
 
 /// The help mark in Print setup's corner is as far from the card's bottom as from its right side.
@@ -1780,6 +2112,41 @@ fn where_useds_results_start_under_the_parts_row(cx: &mut TestAppContext) {
     draw(cx, window);
     let at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
     assert_eq!(at("wu-results-name"), at("wu-part"));
+    assert_eq!(at("wu-version-words") - at("wu-version"), px(noshape_ui::t().select.left + 1.), "the version starts as other fields' values do");
+}
+
+#[gpui::test]
+fn the_assembly_context_stands_in_its_field_as_other_values_do(cx: &mut TestAppContext) {
+    if !in_theme("the_assembly_context_stands_in_its_field_as_other_values_do") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-context-field");
+    view.update(cx, |v, cx| {
+        let assembly = v.tab;
+        v.edit_config("Add context", cx, |ps| {
+            ps.contexts.push(noshape_model::in_context::AssemblyContext {
+                id: 1,
+                name: "Context 1".into(),
+                assembly,
+                primary: vec![],
+                primary_body: None,
+                bodies: vec![],
+                revision: 0,
+                hidden: vec![],
+                state: 0,
+                origin: None,
+            });
+            ps.active_context = Some(1);
+        });
+    });
+    draw(cx, window);
+    view.update(cx, |v, cx| {
+        v.list_cache.borrow_mut().contexts = Some(std::rc::Rc::new(vec![1]));
+        cx.notify();
+    });
+    draw(cx, window);
+    let at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
+    assert_eq!(at("ctx-select-words") - at("ctx-select"), px(noshape_ui::t().select.left + 1.));
 }
 
 /// The configuration and variable tables are wider than a narrow panel: as far from its right side as from its left, there

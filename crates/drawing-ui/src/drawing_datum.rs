@@ -579,7 +579,7 @@ impl DrawingEditor {
                 .track_scroll(&d.scroll)
                 .px(px(if d.rows.is_empty() { noshape_ui::padded_side(6., 11.) } else { f32::from(noshape_ui::spaced(6.)) }))
                 .py(noshape_ui::spaced(4.))
-                .when(overflow, |e| e.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)))
+                .when(overflow && !noshape_ui::floating(), |e| e.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)))
                 .when(d.rows.is_empty(), |e| e.bg(noshape_ui::chosen(noshape_ui::role::surface_next())))
                 .when(d.rows.is_empty() && noshape_ui::floating(), |e| e.min_h(noshape_ui::md(0.)).justify_center())
                 // The targets' own fields are filled, so the box around them isn't.
@@ -659,9 +659,11 @@ impl DrawingEditor {
                         };
                         div()
                             .id(id)
+                            .debug_selector(move || format!("{}-{}", id.0, id.1))
                             .tooltip(crate::ui::tooltip(tip))
                             .my(noshape_ui::spaced(2.))
-                            .px(noshape_ui::spaced(6.))
+                            .pl(noshape_ui::field_side(6.))
+                            .pr(noshape_ui::spaced(6.))
                             .py(noshape_ui::spaced(3.))
                             .min_h(noshape_ui::md(24.))
                             .rounded(px(noshape_ui::t().radius.small))
@@ -670,7 +672,7 @@ impl DrawingEditor {
                             .map(noshape_ui::input_box)
                             .when(active, |e| e.bg(noshape_ui::chosen(noshape_ui::role::surface_next())))
                             .cursor_pointer()
-                            .child(div().text_size(noshape_ui::text_step(if value.is_some() { 10. } else { 11. })).text_color(noshape_ui::role::text_unit()).child(caption))
+                            .child(div().debug_selector(move || format!("{}-{}-words", id.0, id.1)).text_size(noshape_ui::text_step(if value.is_some() { 10. } else { 11. })).text_color(noshape_ui::role::text_unit()).child(caption))
                             .children(value.map(|v| div().text_size(noshape_ui::text_step(13.)).child(v)))
                     };
                     let flip = |id: (&'static str, usize), label: &'static str, on: bool, x: bool, cx: &mut Context<Self>| {
@@ -936,7 +938,7 @@ impl DrawingEditor {
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     h_flex()

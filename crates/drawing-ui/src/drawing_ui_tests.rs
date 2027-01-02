@@ -38,6 +38,8 @@ thread_local! {
 /// A drawing of a block (Drawing 1) in a test window.
 fn drawing(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<DrawingEditor>) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     crate::drawing_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-drawing-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -3699,6 +3701,12 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
     hover(cx, away);
     assert!(bounds(cx, "ref-card").is_none(), "gone with the pointer");
+    // Nor over the small dialog that renames a row (in Classic it stays).
+    hover(cx, row.center());
+    assert!(bounds(cx, "ref-card").is_some(), "pointed at once more");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_row_rename(crate::drawing_extra::RowRename::Sheet(0), w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(bounds(cx, "ref-card").is_none(), noshape_ui::floating(), "the card beside Rename");
 }
 
 /// Two choices ticked before the first one's geometry is in: the model still keeps the place it had before both, and
@@ -5267,6 +5275,28 @@ fn in_the_new_look_a_long_switch_name_takes_a_second_line(cx: &mut TestAppContex
     assert_eq!((one, two), (size.row + size.item_gap, size.lg.height + size.item_gap), "each lights up a gap lower than it is");
 }
 
+/// Drawing properties' arrowhead and text height.
+#[gpui::test]
+fn a_second_click_on_a_drawing_propertys_field_closes_its_list(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_a_drawing_propertys_field_closes_its_list", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "drawprops-twice");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.open_drawing_props(cx);
+            e.drawing_props.tab = 1;
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let height = (0..40).find(|i| vcx.debug_bounds(format!("dp-wt-dd-{i}").leak()).is_some()).expect("a height with a list");
+    for (field, list) in [("dp-darrow".to_string(), "dp-darrow-menu".to_string()), (format!("dp-wt-dd-{height}"), format!("dp-wt-list-{height}"))] {
+        noshape_ui_test_support::assert_field_toggles_its_list(&mut vcx, field.leak(), list.leak(), |cx| draw(cx, window));
+    }
+}
+
 /// Note: Flag notes' switch has a row of its own, so its name never runs under the two fields, which end where it does.
 #[gpui::test]
 fn in_the_new_look_flag_notes_stands_above_its_fields(cx: &mut TestAppContext) {
@@ -5282,6 +5312,40 @@ fn in_the_new_look_flag_notes_stands_above_its_fields(cx: &mut TestAppContext) {
     assert!(flag.bottom() <= shape.top(), "{flag:?} {shape:?}");
     assert_eq!((shape.left(), size.right()), (flag.left(), flag.right()));
     assert!(shape.right() < size.left(), "{shape:?} {size:?}");
+    // No line has a flag yet: the switch's name is greyed once, and the size leaves room before its arrow.
+    let inks = inks_now(cx, window);
+    let ink = |text: &str| inks.iter().find(|i| i.0 == text).unwrap_or_else(|| panic!("{text} not drawn"));
+    assert!(ink("Flag notes").2.a >= noshape_ui::t().opacity.disabled - 0.01, "{:?}", ink("Flag notes"));
+    let arrow = px(8. + noshape_ui::t().space.sm);
+    assert!(ink("2 Characters").1.right() + px(4.) <= size.right() - arrow, "{:?} in {size:?}", ink("2 Characters"));
+}
+
+/// Cell: its two rows of tools stand apart, and its tools are as flat as a note's.
+#[gpui::test]
+fn in_the_new_look_a_cells_tools_are_as_a_notes(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Table, TableKind};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_cells_tools_are_as_a_notes", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "cell-tools");
+    real_sheet(cx, window, &editor);
+    cx.update_window(window, |_, _, cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.current_sheet().next_table_id();
+            let cells = vec![vec!["a".into(), "b".into()], vec!["c".into(), "d".into()]];
+            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells, title: None, header: false }, [200.0, 200.0])));
+            e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (0, 0), b: (0, 0) });
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (table, text) = (at("cp-row-table"), at("cp-row-text"));
+    assert!(text.top() - table.bottom() >= px(noshape_ui::t().form.gap), "{table:?} {text:?}");
+    let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+    let tools = table.scale(scale);
+    let lit: Vec<_> = quads.iter().filter(|q| q.background.as_solid().is_some_and(|fill| fill.a > 0.) && tools.contains(&q.bounds.center()) && q.bounds.size.width < tools.size.width / 4.).map(|q| q.bounds).collect();
+    assert!(lit.is_empty(), "{lit:?}");
 }
 
 /// Note: the font and the height stand over the flag's shape and size, in line with them, and the colour is a button as wide
@@ -5377,7 +5441,7 @@ fn in_the_new_look_create_drawings_words_start_in_line(cx: &mut TestAppContext) 
     }
     let (_, editor) = drawing(cx, "create-in-line");
     drop(editor);
-    let (window, _) = cx.update(|cx| {
+    let (window, dialog) = cx.update(|cx| {
         let bounds = Bounds { origin: Point::default(), size: size(px(1400.), px(1000.)) };
         crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
             let request = CreateRequest { source: None, name: Some("Plate".into()), external: None };
@@ -5388,6 +5452,106 @@ fn in_the_new_look_create_drawings_words_start_in_line(cx: &mut TestAppContext) 
     draw(cx, window);
     let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     assert_eq!(at("cd-title").left(), at("cd-options").left());
+    // The heading, the list's empty line and the switch under the list; then a template's own row.
+    let left = |cx: &mut TestAppContext, text: &str| inks_now(cx, window).into_iter().find(|i| i.0 == text).unwrap_or_else(|| panic!("{text} not drawn")).1.left();
+    cx.update(|cx| dialog.update(cx, |d, cx| d.show_recent(Vec::new(), cx)));
+    let heading = left(cx, "Template");
+    assert_eq!((left(cx, "No templates for this standard."), left(cx, "Show Noshape drawing templates")), (heading, heading));
+    let first = cx.update(|cx| dialog.update(cx, |d, cx| d.show_recent(vec![0], cx))).expect("a template");
+    assert_eq!(left(cx, first), heading);
+}
+
+/// Inserting a table: the whole name of its order is read, in both dialogs.
+#[gpui::test]
+fn in_the_new_look_an_inserted_tables_order_is_not_cut(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_an_inserted_tables_order_is_not_cut", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "insert-table-order");
+    real_sheet(cx, window, &editor);
+    for kind in [TableTool::CutList, TableTool::Custom] {
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind, view: None, origin: None }, cx)));
+        draw(cx, window);
+        draw(cx, window);
+        let text = "Top to bottom";
+        let room = inks_now(cx, window).into_iter().find(|i| i.0 == text).unwrap_or_else(|| panic!("{kind:?}: {text} not drawn whole")).1.size.width;
+        let needed = cx.update_window(window, |_, w, _| w.text_system().shape_line(text.into(), noshape_ui::text_step(13.33), &[w.text_style().to_run(text.len())], None).width()).unwrap();
+        assert!(needed > px(0.) && needed <= room, "{kind:?}: {text} takes {needed:?} and has {room:?}");
+    }
+}
+
+/// Custom table: its rows stand as far apart as in every other form.
+#[gpui::test]
+fn in_the_new_look_a_custom_tables_rows_stand_evenly(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_custom_tables_rows_stand_evenly", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "custom-table-rows");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind: TableTool::Custom, view: None, origin: None }, cx)));
+    draw(cx, window);
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let rows = ["ct-add", "ct-insert", "ct-order"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")));
+    let gap = px(noshape_ui::t().form.gap);
+    assert_eq!([rows[1].top() - rows[0].bottom(), rows[2].top() - rows[1].bottom()], [gap, gap]);
+}
+
+/// Select a custom table: the open list lies over the button under it; a second click on the field closes it.
+#[gpui::test]
+fn in_the_new_look_the_list_of_custom_tables_lies_over_the_dialog(cx: &mut TestAppContext) {
+    use crate::drawing_custom_table::Picker;
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_list_of_custom_tables_lies_over_the_dialog", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = heights_table(cx, "custom-table-list");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.set_tool(Tool::Table { kind: TableTool::Custom, view: None, origin: None }, cx);
+        })
+    });
+    draw(cx, window);
+    draw(cx, window);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.custom_tables.dlg.as_mut().expect("the dialog").picker = Some(Picker::Table { pending: None, list_open: false });
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id);
+    let (field, done) = (at(cx, "ct-pick-table").expect("the field"), at(cx, "ct-pick-done").expect("Done"));
+    press(cx, window, "ct-pick-table");
+    let list = at(cx, "ct-pick-list").expect("the list");
+    assert_eq!((list.left(), list.right()), (field.left(), field.right()), "as wide as its field");
+    assert_eq!(at(cx, "ct-pick-done"), Some(done), "Done stays");
+    noshape_ui_test_support::assert_lies_over(&mut gpui_kit::VisualTestContext::from_window(window, cx), "ct-pick-list", "Done");
+    press(cx, window, "ct-pick-table");
+    assert_eq!(at(cx, "ct-pick-list"), None, "a second click closes it");
+}
+
+/// Callout: "2 Characters" leaves room before its list's arrow.
+#[gpui::test]
+fn in_the_new_look_a_callouts_size_keeps_off_its_arrow(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::Tool;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_callouts_size_keeps_off_its_arrow", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "callout-size-arrow");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Balloon { anchor: None }, cx)));
+    draw(cx, window);
+    draw(cx, window);
+    let name = inks_now(cx, window).into_iter().find(|i| i.0 == "2 Characters").expect("the size's name").1;
+    let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("callout-size").expect("the size's list");
+    let arrow = px(8. + noshape_ui::t().space.sm);
+    assert!(name.right() + px(4.) <= field.right() - arrow, "{name:?} in {field:?}");
 }
 
 /// Note and Cell: the text height stands in its field whole, before the list's arrow.
@@ -5455,6 +5619,7 @@ fn in_the_new_look_a_sketch_dimensions_value_stands_in_the_middle_of_its_box(cx:
     let value = cx.update(|cx| editor.read(cx).sketch_dim_edit.as_ref().and_then(|edit| edit.input.read(cx).text_bounds())).expect("the value drawn");
     let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sketch-dim-box").expect("the box drawn");
     assert_eq!(value.center().y, field.center().y, "{value:?} in {field:?}");
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "sk-dim-tol");
 }
 
 /// Weld symbol: the leader's arrow ends above the switches under it.
@@ -5685,6 +5850,222 @@ fn in_the_new_look_adjust_linestyles_hint_stays_in_its_field(cx: &mut TestAppCon
     assert!(hint.top() >= field.top() && hint.bottom() <= field.bottom(), "{hint:?} is higher than {field:?}");
 }
 
+/// The Format painter's prompt takes several lines and is as far from its box as the words of a field of one line.
+#[gpui::test]
+fn in_the_new_look_the_format_painters_prompt_has_room_in_its_box(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_format_painters_prompt_has_room_in_its_box", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "painter-prompt");
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_format_painter(cx)));
+    draw(cx, window);
+    let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fp-box").expect("the prompt's box");
+    let lines: Vec<_> = cx
+        .update_window(window, |_, w, _| w.painted_in_order())
+        .unwrap()
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui::PaintedItem::Text { bounds, .. } if field.contains(&bounds.center()) => Some(bounds),
+            _ => None,
+        })
+        .collect();
+    let top = lines.iter().map(|b| f32::from(b.top())).fold(f32::MAX, f32::min);
+    let bottom = lines.iter().map(|b| f32::from(b.bottom())).fold(f32::MIN, f32::max);
+    let line = f32::from(noshape_ui::text_line(16.));
+    assert!(bottom - top > 1.5 * line, "takes several lines: {lines:?}");
+    let room = (noshape_ui::t().size.control - line) / 2.;
+    for side in [top - f32::from(field.top()), f32::from(field.bottom()) - bottom] {
+        assert!((side - room).abs() < 0.6, "{side} px between the words and the box, not {room}");
+    }
+}
+
+/// "Move to sheet": its field keeps the card's room under it, and its name stands on the title's line, level with the field.
+#[gpui::test]
+fn in_the_new_look_move_to_sheets_field_has_room_under_it(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_move_to_sheets_field_has_room_under_it", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "move-sheet-room");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let view = e.built.as_ref().expect("built").placements.first().expect("a view").id;
+            e.open_move_sheet(crate::drawing_move_sheet::MoveTarget::View(view), cx);
+        })
+    });
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [card, title, name, field] = ["dr-move-sheet", "dr-title", "ms-name", "ms-sheet"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    let t = noshape_ui::t();
+    let under = f32::from(card.bottom() - field.bottom());
+    assert!((under - t.form.pad).abs() < 0.6, "{under} px under {field:?} in {card:?}");
+    assert!((name.left() - title.left()).abs() < px(0.6), "{name:?} under {title:?}");
+    assert!((name.center().y - field.center().y).abs() < px(1.), "{name:?} beside {field:?}");
+}
+
+/// "Stacked callouts": its title is whole, the anchor stands on the title's line, and its list's name is level in its box.
+#[gpui::test]
+fn in_the_new_look_the_stacked_callouts_texts_line_up(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_stacked_callouts_texts_line_up", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    use noshape_model::drawing::{Annotation, AnnotationKind};
+    let (window, editor) = drawing(cx, "stacked-callouts-room");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let view = e.built.as_ref().expect("built").placements.first().expect("a view").id;
+            e.edit_sheet("Callout", cx, |s| s.annotations.push(Annotation { id: 900, kind: AnnotationKind::balloon(view, [0., 0.], "1"), position: [80., 60.], ..Default::default() }));
+            e.open_stack_dlg(900, cx);
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [card, title, anchor, list, hint] = ["dr-stack-dlg", "dr-title", "stack-anchor", "stack-list", "stack-hint"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    let words: Vec<_> = cx
+        .update_window(window, |_, w, _| w.painted_in_order())
+        .unwrap()
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui::PaintedItem::Text { text, bounds, .. } if title.contains(&bounds.center()) => Some(text),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(words.last().map(String::as_str), Some("Stacked callouts"), "the title in {title:?} of {card:?}, over what the sheet shows there");
+    assert!((anchor.left() - title.left()).abs() < px(0.6), "{anchor:?} under {title:?}");
+    assert!((hint.center().y - list.center().y).abs() < px(0.6), "{hint:?} in {list:?}");
+}
+
+/// "Table properties" shows its whole title.
+#[gpui::test]
+fn in_the_new_look_table_properties_shows_its_whole_title(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Table, TableKind};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_table_properties_shows_its_whole_title", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "table-properties-title");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.current_sheet().next_table_id();
+            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells: vec![vec!["a".into()]], title: None, header: false }, [200.0, 200.0])));
+            e.open_table_props_corner(id, cx);
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [card, title] = ["dr-table-props", "dr-title"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    let words: Vec<_> = cx
+        .update_window(window, |_, w, _| w.painted_in_order())
+        .unwrap()
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui::PaintedItem::Text { text, bounds, .. } if title.contains(&bounds.center()) => Some(text),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(words.last().map(String::as_str), Some("Table properties"), "the title in {title:?} of {card:?}, over what the sheet shows there");
+}
+
+/// The colour's numbers in Note color and in Drawing properties' Color have Appearance's fields, which show all of
+/// "000000" and "255", and stand inside their dialog; a colour to pick is large enough to click.
+#[gpui::test]
+fn in_the_new_look_a_colours_numbers_have_room(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::Tool;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_colours_numbers_have_room", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "colour-number-room");
+    let fields = |cx: &mut TestAppContext, dialog: &'static str| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let card = vcx.debug_bounds(dialog).unwrap_or_else(|| panic!("no {dialog}"));
+        let boxes = ["colour-#", "colour-R", "colour-G", "colour-B"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id} in {dialog}")));
+        let [code, channel] = [noshape_ui::appearance_code_width(0.), noshape_ui::appearance_channel_width(0.)].map(gpui_kit::px);
+        assert_eq!(boxes.map(|b| b.size.width), [code, channel, channel, channel], "{dialog}");
+        let side = gpui_kit::px(noshape_ui::t().form.pad);
+        assert!(boxes[0].left() >= card.left() + side && boxes[3].right() <= card.right() - side, "{dialog}: {boxes:?} in {card:?}");
+        for pair in boxes.windows(2) {
+            assert!(pair[1].left() - pair[0].right() >= gpui_kit::px(noshape_ui::t().space.xs), "{dialog}: {pair:?}");
+        }
+    };
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_color_dialog(None, std::rc::Rc::new(|_, _| ()), w, cx))).unwrap();
+    fields(cx, "dr-color");
+    let texts: Vec<String> = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap().into_iter().map(|(text, ..)| text).collect();
+    assert!(texts.iter().any(|t| t == "000000") && !texts.iter().any(|t| t == "#000000"), "the sign stands before the code, not in it too");
+    cx.update(|cx| editor.update(cx, |e, _| e.color_dlg = None));
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Note, cx)));
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            e.cursor = [60.0, 40.0];
+            e.tool_click(w, cx);
+            e.open_note_color(w, cx);
+        })
+    })
+    .unwrap();
+    fields(cx, "dr-note-color");
+    let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("nc-add").expect("the + of Custom colors");
+    assert!(add.size.width >= gpui_kit::px(noshape_ui::t().size.xs.height), "{add:?}");
+}
+
+/// The list at the top of Inspection table and of MBD status stands clear of its name, and of the line under it.
+#[gpui::test]
+fn in_the_new_look_a_panels_list_stands_clear_of_its_name(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_panels_list_stands_clear_of_its_name", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "panel-list-room");
+    for panel in [crate::drawing_panels::RightPanel::InspectionTable, crate::drawing_panels::RightPanel::MbdStatus] {
+        cx.update(|cx| {
+            editor.update(cx, |e, cx| {
+                e.right_panel = Some(panel);
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let [name, list] = ["panel-list-name", "panel-list"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id} in {panel:?}")));
+        assert_eq!(list.left() - name.right(), noshape_ui::name_gap(), "{panel:?}");
+        if panel == crate::drawing_panels::RightPanel::InspectionTable {
+            let under = vcx.debug_bounds("it-scroll").expect("the table");
+            assert_eq!(under.top() - list.bottom(), gpui_kit::px(noshape_ui::t().form.gap));
+        }
+    }
+}
+
+/// The lists of Inspection item fill their fields, so that their arrows stand at the fields' ends.
+#[gpui::test]
+fn in_the_new_look_inspection_items_lists_fill_their_fields(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_inspection_items_lists_fill_their_fields", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "inspection-lists");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_inspection(w, cx))).unwrap();
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    for [list, field] in [["insp-shape", "insp-shape-box"], ["insp-chars", "insp-chars-box"]] {
+        let [list, field] = [list, field].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+        let sides = [list.left() - field.left(), field.right() - list.right()];
+        assert!((sides[0] - sides[1]).abs() < px(0.6), "{sides:?} beside {list:?} in {field:?}");
+    }
+}
+
+/// The small dialog that renames a row keeps a dialog's room around its field.
+#[gpui::test]
+fn in_the_new_look_a_rows_rename_field_has_room_around_it(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_rows_rename_field_has_room_around_it", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "row-rename-room");
+    cx.update(|cx| editor.update(cx, |e, _| e.sheets_open = true));
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_row_rename(crate::drawing_extra::RowRename::Sheet(0), w, cx))).unwrap();
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [card, field] = ["dr-row-rename", "row-rename-field"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    let pad = noshape_ui::t().form.pad;
+    for side in [field.left() - card.left(), card.right() - field.right(), card.bottom() - field.bottom()] {
+        assert!((f32::from(side) - pad).abs() < 1.1, "{side:?} beside {field:?} in {card:?}");
+    }
+}
+
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
 fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
@@ -5716,6 +6097,94 @@ fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
     let arrow = field.right() - if noshape_ui::floating() { px(noshape_ui::t().select.right + 16.) } else { px(20.) };
     assert!(name.right() <= arrow, "{name:?} runs into the arrow of {field:?}");
     assert!(name.size.width >= field.size.width * 0.6, "{name:?} has little of {field:?}");
+}
+
+/// The composite part a cut list takes its rows from stands in a field like the other ones of its dialog.
+#[gpui::test]
+fn in_the_new_look_a_cut_lists_source_starts_where_the_other_fields_values_do(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_cut_lists_source_starts_where_the_other_fields_values_do", crate::theme::set_dark).is_some() {
+        return;
+    }
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    let (window, editor) = drawing(cx, "cut-list-source");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.tool = Tool::Table { kind: TableTool::CutList, view: None, origin: None };
+            e.sync_table_dlg();
+            let source = noshape_model::drawing::CompositeSource { tab: e.tab, version: None, part: noshape_model::reference::BodyId { feature: noshape_model::reference::FeatureId(1), index: 0 }, label: "Frame".into() };
+            e.table_dlg.as_mut().expect("the dialog").cut_source = Some(source);
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (field, name) = (at("table-dlg-composite-source"), at("table-dlg-composite-source-name"));
+    if !noshape_ui::floating() {
+        assert_eq!(name.left() - field.left(), px(4.), "Classic's own");
+        return;
+    }
+    let (other, value) = (at("table-dlg-order"), at("table-dlg-order-name"));
+    let inset = name.left() - field.left();
+    assert!((inset - (value.left() - other.left())).abs() <= px(1.), "{name:?} in {field:?}, {value:?} in {other:?}");
+    assert!(inset >= px(noshape_ui::t().select.left), "{name:?} starts at the edge of {field:?}");
+    assert_eq!(field.size.height, other.size.height, "as high");
+    assert!(((name.center().y - field.center().y) - (value.center().y - other.center().y)).abs() <= px(1.), "{name:?} in {field:?}, {value:?} in {other:?}");
+}
+
+/// In the new look a field that shows a pick starts its words where the other fields start theirs.
+fn assert_words_start_in_field(window: AnyWindowHandle, cx: &TestAppContext, field: &'static str, words: &'static str, classic: f32) {
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (field, words) = (at(field), at(words));
+    let inset = words.left() - field.left() - px(1.);
+    let wanted = if noshape_ui::floating() { px(noshape_ui::t().select.left) } else { px(classic) };
+    assert!((inset - wanted).abs() < px(0.5), "{words:?} in {field:?}: {inset:?}, not {wanted:?}");
+}
+
+#[gpui::test]
+fn in_the_new_look_replicate_regions_field_starts_its_words_as_other_fields_do(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_replicate_regions_field_starts_its_words_as_other_fields_do", crate::theme::set_dark).is_some() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "replicate-field");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let view = e.current_sheet().views.first().expect("a view").id;
+            e.replicate_dlg = Some(crate::drawing_replicate::ReplicateDlg::Create { view, center: None, rect: None, select: false });
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    assert_words_start_in_field(window, cx, "rr-field", "rr-field-words", 6.);
+}
+
+#[gpui::test]
+fn in_the_new_look_a_datum_targets_fields_start_their_words_as_other_fields_do(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_datum_targets_fields_start_their_words_as_other_fields_do", crate::theme::set_dark).is_some() {
+        return;
+    }
+    use noshape_model::drawing::build::PickTarget;
+    use noshape_scene::drawing_tools::Tool;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "datum-fields");
+    real_sheet(cx, window, &editor);
+    let edge = cx.update(|cx| {
+        let built = editor.read(cx).built.as_ref().expect("built");
+        built.geometry.lines.iter().find(|l| l.points.len() >= 2 && matches!(built.picks.get(l.pick as usize), Some(PickTarget::Edge { .. }))).expect("a view edge").points[0]
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::DatumTarget { anchor: None }, cx)));
+    draw(cx, window);
+    for at in [edge, [edge[0] + 15.0, edge[1] + 15.0]] {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            e.cursor = at;
+            e.extra_tool_click(w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+    }
+    assert_words_start_in_field(window, cx, "dt-origin-0", "dt-origin-0-words", 6.);
+    assert_words_start_in_field(window, cx, "dt-loc-0", "dt-loc-0-words", 6.);
 }
 
 /// A panel over the rounded Measure button would show the button's edge and shadow round its own corner.
@@ -6290,5 +6759,77 @@ fn the_dimension_palette_is_moved_by_its_handle(cx: &mut TestAppContext) {
         assert_eq!(at(cx), placed, "opens at its own place");
         cx.update(|cx| editor.update(cx, |e, cx| e.close_palette(cx)));
         draw(cx, window);
+    }
+}
+
+/// The Sheets panel's Rename box lies over the rows under its own.
+#[gpui::test]
+fn a_sheets_rename_box_keeps_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_sheets_rename_box_keeps_the_pointer", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "rename-over-rows");
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            e.toggle_sheets_panel(cx);
+            e.open_row_rename(crate::drawing_extra::RowRename::Sheet(0), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "dr-row-rename");
+}
+
+/// S pressed in the lower right corner of the sheet: all its tools are on the screen.
+#[gpui::test]
+fn the_s_toolbar_stays_whole_in_the_corner(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_s_toolbar_stays_whole_in_the_corner", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "s-toolbar-corner");
+    draw(cx, window);
+    let view = cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let [width, height] = e.page_px();
+            e.cursor = e.to_sheet([width - 20., height - 20.]);
+            e.toggle_shortcut_toolbar(cx);
+            Bounds { origin: e.bounds.origin, size: gpui_kit::size(gpui_kit::px(width as f32), gpui_kit::px(height as f32)) }
+        })
+    });
+    draw(cx, window);
+    noshape_ui_test_support::assert_stands_inside(&mut gpui_kit::VisualTestContext::from_window(window, cx), "dr-shortcut-toolbar", view);
+}
+
+/// The wheel over an open dialog leaves the sheet as it stands; over the sheet it zooms.
+#[gpui::test]
+fn the_wheel_over_a_drawing_dialog_leaves_the_sheet_alone(cx: &mut TestAppContext) {
+    use crate::drawing_view::{TableTool, Tool};
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_wheel_over_a_drawing_dialog_leaves_the_sheet_alone", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "wheel-over-dialog");
+    draw(cx, window);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().views.first().map(|v| v.id));
+    let wheel = |cx: &mut TestAppContext, position| {
+        let delta = gpui_kit::ScrollDelta::Pixels(gpui_kit::point(gpui_kit::px(0.), gpui_kit::px(-60.)));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::ScrollWheelEvent { position, delta, ..Default::default() });
+        draw(cx, window);
+        cx.update(|cx| editor.read(cx).zoom)
+    };
+    for (card, kind) in [("dr-hole-table-dlg", TableTool::Hole), ("dr-table-dlg", TableTool::Bom)] {
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind, view, origin: None }, cx)));
+        draw(cx, window);
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(card).unwrap_or_else(|| panic!("{card} drawn"));
+        let before = cx.update(|cx| editor.read(cx).zoom);
+        for spot in [gpui_kit::point(at.center().x, at.top() + gpui_kit::px(10.)), at.center()] {
+            assert_eq!(wheel(cx, spot), before, "the sheet behind {card}, the wheel at {spot:?}");
+        }
+        let beside = cx.update(|cx| {
+            let e = editor.read(cx);
+            let [width, height] = e.page_px();
+            e.bounds.origin + gpui_kit::point(gpui_kit::px(width as f32 * 0.7), gpui_kit::px(height as f32 * 0.9))
+        });
+        assert!(!at.contains(&beside), "{card} {at:?} leaves the sheet free at {beside:?}");
+        assert_ne!(wheel(cx, beside), before, "the wheel zooms the sheet beside {card}");
     }
 }

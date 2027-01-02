@@ -112,6 +112,7 @@ pub struct MaterialPanel {
     /// The picker's active row (ui-select activeIndex: the current material
     /// on opening, the first match after typing; hover and ↑/↓ move it).
     pub(super) active: usize,
+    rows: ScrollHandle,
     /// The library list is open.
     lib_open: bool,
     pub search: Entity<InputState>,
@@ -121,7 +122,27 @@ pub struct MaterialPanel {
     _subs: Vec<Subscription>,
 }
 
+/// The list fits its rows, up to 200 px (live assign-material-04); in the new look it ends over the help sign.
+fn list_height(rows: usize) -> f32 {
+    let row = f32::from(noshape_ui::lg(44.));
+    (rows as f32 * row + noshape_ui::padded_side(8., 10.)).min(noshape_ui::padded_side(200., 4.5 * row + 8.))
+}
+
 impl MaterialPanel {
+    /// Makes a row of the open list the active one and shows it.
+    fn go(&mut self, row: usize) {
+        self.active = row;
+        self.rows.scroll_to_item(row);
+    }
+
+    /// The list of `count` rows opens with a row active, and shows it in its first frame.
+    fn open_at(&mut self, row: usize, count: usize) {
+        self.active = row;
+        self.rows = ScrollHandle::new();
+        let under = (row + 1) as f32 * f32::from(noshape_ui::lg(44.)) + noshape_ui::padded_side(8., 10.);
+        self.rows.set_offset(point(px(0.), px((list_height(count) - under).min(0.))));
+    }
+
     /// Closes the Library select's open list; whether it was open.
     pub(super) fn close_library_list(&mut self) -> bool {
         std::mem::take(&mut self.lib_open)
@@ -153,6 +174,15 @@ enum Source {
 }
 
 impl PartStudioView {
+    fn pick_library(&mut self, library: usize, cx: &mut Context<Self>) {
+        if let Some(m) = &mut self.ui.material_panel {
+            m.library = library;
+            m.picked = None;
+            m.lib_open = false;
+        }
+        cx.notify();
+    }
+
     /// The libraries of the select, in order, with their names.
     fn material_sources(&self, cx: &App) -> Vec<(Source, String)> {
         // Removed in Preferences › Material libraries: not listed.
@@ -235,7 +265,7 @@ impl PartStudioView {
         let mut subs = vec![cx.subscribe(&search, |this: &mut Self, _, ev: &InputEvent, cx| {
             if matches!(ev, InputEvent::Change) {
                 if let Some(m) = &mut this.ui.material_panel {
-                    m.active = 0;
+                    m.go(0);
                     m.list_open |= !m.search.read(cx).value().is_empty();
                 }
                 cx.notify();
@@ -277,7 +307,7 @@ impl PartStudioView {
         let found = shared.and_then(|n| (0..self.material_sources(cx).len()).find_map(|l| self.material_entries(l, cx).into_iter().find(|e| e.name == n).map(|e| (l, e))));
         let (library, picked) = found.map_or((0, None), |(l, e)| (l, Some(e)));
         let units = RowUnits::of(&self.doc.read(cx).session.doc.settings.units);
-        self.ui.material_panel = Some(MaterialPanel { bodies, cp_cell: None, custom: false, variable: false, var_field, library, picked, list_open: false, active: 0, lib_open: false, search, custom_fields, units, _subs: subs });
+        self.ui.material_panel = Some(MaterialPanel { bodies, cp_cell: None, custom: false, variable: false, var_field, library, picked, list_open: false, active: 0, rows: ScrollHandle::new(), lib_open: false, search, custom_fields, units, _subs: subs });
         cx.notify();
     }
 
@@ -480,27 +510,6 @@ impl PartStudioView {
             }
         } else {
             // Library select and "+" (Add material library…).
-            let lib_items = libraries.iter().enumerate().map(|(i, n)| {
-                div()
-                    .id(SharedString::from(format!("matlib-{i}")))
-                    .px(noshape_ui::field_side(6.))
-                    .py(noshape_ui::spaced(2.))
-                    .text_size(noshape_ui::text_step(13.33))
-                    .cursor_pointer()
-                    .map(noshape_ui::list_item)
-                    .map(|d| noshape_ui::page_option(d, false, noshape_ui::role::part_studio_criterion(), noshape_ui::role::text_on_accent()))
-                    .child(n.clone())
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(m) = &mut this.ui.material_panel {
-                            m.library = i;
-                            m.picked = None;
-                            m.lib_open = false;
-                        }
-                        cx.notify();
-                    }))
-                    .into_any_element()
-            });
-            let lib_items: Vec<AnyElement> = lib_items.collect();
             body = body.child(
                 h_flex()
                     .pl(px(noshape_ui::padded_side(3., 5.)))
@@ -509,27 +518,34 @@ impl PartStudioView {
                     .joined()
                     .gap(px(noshape_ui::row_gap(1.)))
                     .child(
-                        crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
-                            .flex_1()
-                            .h(noshape_ui::md(32.))
-                            .px(px(noshape_ui::padded_side(5., noshape_ui::t().space.md - noshape_ui::t().size.border)))
-                            .flex()
-                            .items_center()
-                            .border_1()
-                            .border_color(noshape_ui::role::border_subtle())
-                            .map(noshape_ui::input_box)
-                            .map(|d| noshape_ui::answering(d, lib_open))
-                            .text_size(noshape_ui::text_step(13.33))
-                            .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
-                            // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
-                            .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
-                            .cursor_pointer()
-                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                if let Some(m) = &mut this.ui.material_panel {
-                                    m.lib_open = !m.lib_open;
-                                }
-                                cx.notify();
-                            })),
+                        if noshape_ui::floating() {
+                            let view = cx.entity();
+                            let field = crate::os_ui::select_field_user_from("matlib-select", libraries.clone(), usize::from(crate::material_libraries::onshape_listed()), library, move |i, _, cx| view.update(cx, |this, cx| this.pick_library(i, cx)));
+                            crate::ui_script::mark(div().flex_1().min_w_0(), || "dropdown:Library".into()).child(field).into_any_element()
+                        } else {
+                            crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
+                                .flex_1()
+                                .h(noshape_ui::md(32.))
+                                .px(px(noshape_ui::padded_side(5., noshape_ui::t().space.md - noshape_ui::t().size.border)))
+                                .flex()
+                                .items_center()
+                                .border_1()
+                                .border_color(noshape_ui::role::border_subtle())
+                                .map(noshape_ui::input_box)
+                                .map(|d| noshape_ui::answering(d, lib_open))
+                                .text_size(noshape_ui::text_step(13.33))
+                                .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
+                                // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
+                                .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
+                                .cursor_pointer()
+                                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    if let Some(m) = &mut this.ui.material_panel {
+                                        m.lib_open = !m.lib_open;
+                                    }
+                                    cx.notify();
+                                }))
+                                .into_any_element()
+                        },
                     )
                     .child(
                         div()
@@ -551,7 +567,18 @@ impl PartStudioView {
                     ),
             );
             if lib_open {
-                body = body.child(v_flex().mx(px(noshape_ui::padded_side(3., 5.))).border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(lib_items));
+                let lib_items = libraries.iter().enumerate().map(|(i, n)| {
+                    div()
+                        .id(SharedString::from(format!("matlib-{i}")))
+                        .px(noshape_ui::field_side(6.))
+                        .py(noshape_ui::spaced(2.))
+                        .text_size(noshape_ui::text_step(13.33))
+                        .cursor_pointer()
+                        .map(|d| noshape_ui::page_option(d, false, noshape_ui::role::part_studio_criterion(), noshape_ui::role::text_on_accent()))
+                        .child(n.clone())
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.pick_library(i, cx)))
+                });
+                body = body.child(v_flex().mx(px(noshape_ui::padded_side(3., 5.))).border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).children(lib_items));
             }
             // The picker: "- None -" or the material, a caret. Open, it becomes
             // the search field (live assign-material-03: 34 px, blue border).
@@ -571,8 +598,8 @@ impl PartStudioView {
                         let rows = this.material_rows(cx);
                         let Some(m) = &mut this.ui.material_panel else { return };
                         match ev.keystroke.key.as_str() {
-                            "down" => m.active = (m.active + 1).min(rows.len().saturating_sub(1)),
-                            "up" => m.active = m.active.saturating_sub(1),
+                            "down" => m.go((m.active + 1).min(rows.len().saturating_sub(1))),
+                            "up" => m.go(m.active.saturating_sub(1)),
                             "enter" => {
                                 if let Some(e) = rows.get(m.active).cloned() {
                                     this.pick_material_row(e, window, cx);
@@ -642,7 +669,7 @@ impl PartStudioView {
                                 m.list_open = !m.list_open;
                                 if m.list_open {
                                     let current = m.picked.as_ref().map(|p| p.name.clone());
-                                    m.active = rows.iter().position(|r| r.as_ref().map(|e| e.name.clone()) == current).unwrap_or(0);
+                                    m.open_at(rows.iter().position(|r| r.as_ref().map(|e| e.name.clone()) == current).unwrap_or(0), rows.len());
                                     m.search.update(cx, |s, cx| s.focus(window, cx));
                                 }
                             }
@@ -653,7 +680,7 @@ impl PartStudioView {
             if list_open {
                 let found = self.material_rows(cx);
                 let n = found.len();
-                let active = self.ui.material_panel.as_ref().map_or(0, |m| m.active);
+                let (active, scroll) = self.ui.material_panel.as_ref().map(|m| (m.active, m.rows.clone())).unwrap_or_default();
                 let rows: Vec<AnyElement> = found
                     .into_iter()
                     .enumerate()
@@ -675,7 +702,7 @@ impl PartStudioView {
                         }
                         // Live: 44 px rows, 20 px in, #555; the active one #b2ddf6.
                         let row_name = name.clone();
-                        crate::ui_script::mark(v_flex().id(SharedString::from(format!("mat-row-{i}"))), move || format!("list_row:{row_name}"))
+                        crate::ui_script::mark(v_flex().id(SharedString::from(format!("mat-row-{i}"))).debug_selector(move || format!("mat-row-{i}")), move || format!("list_row:{row_name}"))
                             .h(noshape_ui::lg(44.))
                             .flex_none()
                             .justify_center()
@@ -696,9 +723,8 @@ impl PartStudioView {
                             .into_any_element()
                     })
                     .collect();
-                // The list fits its rows, up to 200 px (live assign-material-04); in the new look it ends over the help sign.
-                let h = (n as f32 * f32::from(noshape_ui::lg(44.)) + noshape_ui::padded_side(8., 10.)).min(noshape_ui::padded_side(200., 4.5 * f32::from(noshape_ui::lg(44.)) + 8.));
-                body = body.child(div().px(px(noshape_ui::padded_side(3., 5.))).child(div().id("mat-list").h(px(h)).py(noshape_ui::spaced(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::page_frame).bg(noshape_ui::role::surface_panel()).overflow_y_scroll().children(rows)));
+                let h = list_height(n);
+                body = body.child(div().px(px(noshape_ui::padded_side(3., 5.))).child(div().id("mat-list").debug_selector(|| "mat-list".into()).h(px(h)).py(noshape_ui::spaced(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::page_frame).bg(noshape_ui::role::surface_panel()).overflow_y_scroll().track_scroll(&scroll).children(rows)));
             }
             match &picked {
                 // Live (assign-material-03): hidden while the list is open.

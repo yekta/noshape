@@ -27,6 +27,8 @@ fn pattern_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, En
 /// [`pattern_assembly`]'s document.
 fn pattern_document(cx: &mut TestAppContext, name: &str) -> std::path::PathBuf {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -134,6 +136,8 @@ fn sub_assembly(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity
 /// [`sub_assembly`], then `more` on its document.
 fn sub_assembly_with(cx: &mut TestAppContext, name: &str, more: impl FnOnce(&mut Ctx)) -> (AnyWindowHandle, Entity<AssemblyView>) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     crate::assembly_hooks::register_for_tests();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-asm-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -341,11 +345,14 @@ fn the_mate_toolbars_buttons_are_never_squeezed(cx: &mut TestAppContext) {
             let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
             v.deliver_connector(a, w, cx);
             v.deliver_connector(b, w, cx);
+            // Beside the dialog, which lies over it.
+            v.mate.as_mut().expect("the mate's dialog is open").hud = Some(glam::dvec2(300., 200.));
         });
     })
     .unwrap();
     draw(cx, window);
     let bounds = |cx: &mut TestAppContext, s: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(s).unwrap_or_else(|| panic!("{s} not drawn"));
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "mate-hud");
     let bar = bounds(cx, "mate-hud");
     for s in ["mate-hud-flip", "mate-hud-reorient", "mate-hud-solve", "mate-hud-ok", "mate-hud-cancel"] {
         let b = bounds(cx, s);
@@ -3256,6 +3263,120 @@ fn tab_from_a_ticked_limits_goes_into_its_boxes(cx: &mut TestAppContext) {
         let (_, l) = m.limits.iter().find(|(k, _)| k == "rz").expect("the rotation limits");
         assert_eq!((l.min.as_ref().map(|e| e.text.as_str()), l.max.as_ref().map(|e| e.text.as_str())), (Some("-45 deg"), Some("45 deg")));
     });
+}
+
+/// A mate's two limits are two fields with room between them.
+#[gpui::test]
+fn in_the_new_look_a_mates_limits_dont_touch(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_mates_limits_dont_touch", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "limit-room");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            v.mate.as_ref().unwrap().dialog.clone().update(cx, |d, cx| d.tick_limits(cx));
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [low, high] = ["mate-limit-rz-false", "mate-limit-rz-true"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    assert_eq!(high.top() - low.bottom(), px(noshape_ui::label_gap()));
+    let switch = vcx.debug_bounds("mate-limits").expect("the Limits switch");
+    assert_eq!(low.top() - switch.bottom(), px(noshape_ui::row_gap(0.)));
+}
+
+/// The small dialogs that take one pick or a few are as wide as every other and name their box over it.
+#[gpui::test]
+fn in_the_new_look_the_small_pick_dialogs_name_their_box(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_small_pick_dialogs_name_their_box", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "small-picks");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+            v.accept_mate(w, cx);
+        });
+    })
+    .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    let check = |cx: &mut TestAppContext, dialog: &'static str, field: &'static str| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let area = vcx.debug_bounds(dialog).unwrap_or_else(|| panic!("no {dialog}"));
+        assert_eq!(area.size.width, px(noshape_ui::t().form.width), "{dialog}");
+        noshape_ui_test_support::assert_named_above(&mut vcx, field, noshape_ui::label_gap());
+    };
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mate = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").id;
+            v.open_np_driver(mate, cx);
+        })
+    });
+    check(cx, "npd", "npd-mates");
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.close_np_driver(cx);
+            v.open_ps_in_context(false, cx);
+        })
+    });
+    check(cx, "psic", "picks");
+}
+
+/// A message at the top stands in the middle of the window, as live's; in New it leaves the open dialog's ✓ and ✕ free.
+#[gpui::test]
+fn a_message_covers_no_open_dialog(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_message_covers_no_open_dialog", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = pattern_document(cx, "message-beside-dialog");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+            v.accept_mate(w, cx);
+        });
+    })
+    .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mate = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").id;
+            v.open_np_driver(mate, cx);
+            v.toggle_np_driver(mate, 0, cx);
+        })
+    });
+    let mut at = |width: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(width), px(800.)));
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        (vcx.debug_bounds("message-bubble").expect("the message"), vcx.debug_bounds("npd").expect("the dialog"))
+    };
+    // This window holds the view alone: the app's rail left of it is part of the whole window's width.
+    let rail = crate::ui::rail_w();
+    let centred = |message: gpui_kit::Bounds<gpui_kit::Pixels>, width: f32| (rail + f32::from(message.center().x) - (rail + width) / 2.).abs() <= 1.;
+    let (wide, dialog) = at(1900.);
+    assert!(centred(wide, 1900.) && wide.left() > dialog.right(), "{wide:?} beside {dialog:?}");
+    let (narrow, dialog) = at(1200.);
+    assert_eq!(narrow.size, wide.size, "it stays on one line");
+    if noshape_ui::floating() {
+        assert!(narrow.left() >= dialog.right(), "{narrow:?} over {dialog:?}");
+        assert!(narrow.right() <= px(1200.), "{narrow:?} leaves the window");
+    } else {
+        assert!(centred(narrow, 1200.), "{narrow:?}");
+    }
 }
 
 /// qa P1 (ASM-LIMIT-TYPED-NO-PREVIEW), live mate limits r1-r4 (11-18): in an edited Revolute a typed limit turns the
@@ -6448,6 +6569,23 @@ fn an_other_documents_studios_sort_by_name_as_the_current_documents(cx: &mut Tes
     }));
     draw(cx, window);
     assert_eq!(first(cx), "Part Studio 1", "Z → A");
+}
+
+#[gpui::test]
+fn a_second_click_on_inserts_sort_closes_its_menu(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_inserts_sort_closes_its_menu", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "ins-sort-twice", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+        })
+    })
+    .unwrap();
+    noshape_ui_test_support::assert_field_toggles_its_list(&mut gpui_kit::VisualTestContext::from_window(window, cx), "ins-cur-sort", "ins-other-sort-menu", |cx| draw(cx, window));
 }
 
 /// Live hm1228-asm-insert-cfgvar: a configured Part Studio's number and text inputs are fields under its row. A value
@@ -10613,4 +10751,66 @@ fn an_assemblys_chosen_configuration_stays_when_the_document_opens_again(cx: &mu
     assert_eq!(shown(cx).keys().collect::<Vec<_>>(), chosen.0.keys().filter(|k| **k != variant).collect::<Vec<_>>(), "only Variant shows its default");
     cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
     assert_eq!(shown(cx).keys().collect::<Vec<_>>(), chosen.0.keys().filter(|k| **k != variant).collect::<Vec<_>>(), "also after an Undo");
+}
+
+/// The instance filter's help lies over the list's first rows.
+#[gpui::test]
+fn the_filters_help_keeps_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_filters_help_keeps_the_pointer", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "filter-help", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    cx.update(|cx| view.update(cx, |v, cx| (v.ui.filter_focused = true, cx.notify())));
+    draw(cx, window);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "asm-filter-help");
+}
+
+/// S pressed in the lower right corner of the view: all its tools are on the screen.
+#[gpui::test]
+fn the_s_toolbar_stays_whole_in_the_corner(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_s_toolbar_stays_whole_in_the_corner", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "s-toolbar-corner", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let room = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let (origin, size) = (v.viewport.read(cx).origin(), v.viewport.read(cx).page_size());
+            v.pointer = size - glam::DVec2::splat(20.);
+            v.toggle_mini_toolbar(cx);
+            gpui_kit::Bounds { origin, size: gpui_kit::size(gpui_kit::px(size.x as f32), gpui_kit::px(size.y as f32)) }
+        })
+    });
+    draw(cx, window);
+    noshape_ui_test_support::assert_stands_inside(&mut gpui_kit::VisualTestContext::from_window(window, cx), "asm-mini-toolbar", room);
+}
+
+/// A dialog dragged away gives the view its old place back.
+#[gpui::test]
+fn a_dragged_dialog_leaves_its_old_place_to_the_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_dragged_dialog_leaves_its_old_place_to_the_view", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "dragged-dialog", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_named_views(w, cx))).unwrap();
+    draw(cx, window);
+    let place = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("asm-left-dialogs").expect("the dialog's place").center();
+    let reaches_the_view = |cx: &mut TestAppContext| {
+        let width = cx.update(|cx| view.read(cx).viewport.read(cx).page_size().x as f32);
+        let reached = cx.update_window(window, |_, w, _| w.reached_at(place)).unwrap();
+        reached.iter().any(|b| f32::from(b.size.width) > width * 0.9)
+    };
+    assert!(!reaches_the_view(cx), "the open dialog keeps the pointer");
+    view.update(cx, |v, cx| {
+        v.ui.panels.place_first("asm-named-views", gpui_kit::point(px(420.), px(260.)));
+        cx.notify();
+    });
+    draw(cx, window);
+    draw(cx, window);
+    assert!(reaches_the_view(cx), "the dialog's old place at {place:?} belongs to the view");
 }

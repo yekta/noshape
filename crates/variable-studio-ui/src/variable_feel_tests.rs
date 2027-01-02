@@ -40,6 +40,8 @@ fn studio(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Varia
 /// A studio of `rows` (name, kind, value).
 fn studio_with(cx: &mut TestAppContext, name: &str, rows: &[(&str, &str, &str)]) -> (AnyWindowHandle, Entity<VariableStudioView>) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-variables-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("variables.noshape");
@@ -566,6 +568,41 @@ fn the_configuration_button_stands_at_the_panels_edge(cx: &mut TestAppContext) {
     }
 }
 
+/// A dialog of a Variable Studio lies on a page of its own colour: a line around the whole dialog parts them.
+#[gpui::test]
+fn in_the_new_look_a_line_parts_the_dialogs_from_the_page(cx: &mut TestAppContext) {
+    use crate::variable_insert::InsertTarget;
+    use gpui_kit::component::WindowExt as _;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_line_parts_the_dialogs_from_the_page", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, view) = studio(cx, "dialog-outline");
+    let (doc, tab) = cx.update(|cx| (view.read(cx).doc.clone(), view.read(cx).tab));
+    for dialog in ["Import variable", "Insert Variable Studio"] {
+        cx.update_window(window, |_, w, cx| match dialog {
+            "Import variable" => crate::variable_import::open(doc.clone(), tab, 0, w, cx),
+            _ => crate::variable_insert::open(doc.clone(), InsertTarget::Studio(tab), w, cx),
+        })
+        .unwrap();
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let line = vcx.debug_bounds("form-outline").unwrap_or_else(|| panic!("{dialog}: no line"));
+        assert_eq!(line, vcx.debug_bounds("dialog-0").expect("the dialog"), "{dialog}");
+        let ink = vcx.update(|w, _| {
+            let scale = w.scale_factor();
+            w.painted_in_order().into_iter().rev().find_map(|item| match item {
+                gpui_kit::PaintedItem::Quad(q) if (q.bounds.left().0 / scale - f32::from(line.left())).abs() < 1. && (q.bounds.size.width.0 / scale - f32::from(line.size.width)).abs() < 1. && q.border_widths.top.0 > 0. => Some(q.border_color),
+                _ => None,
+            })
+        });
+        let (ink, page) = (gpui_kit::Rgba::from(ink.expect("the line is painted")), noshape_ui::role::surface_panel());
+        let apart = [ink.r - page.r, ink.g - page.g, ink.b - page.b].map(f32::abs).into_iter().fold(0., f32::max) * 255.;
+        assert!(ink.a == 1. && apart >= 10., "{dialog}: the line is {apart} levels from the page");
+        cx.update_window(window, |_, w, cx| w.close_all_dialogs(cx)).unwrap();
+        draw(cx, window);
+    }
+}
+
 /// Checkbox / Configuration variable input: the fields' names stand in line with the title.
 #[gpui::test]
 fn in_the_new_look_an_inputs_names_stand_in_line_with_its_title(cx: &mut TestAppContext) {
@@ -582,6 +619,8 @@ fn in_the_new_look_an_inputs_names_stand_in_line_with_its_title(cx: &mut TestApp
         for name in names {
             assert_eq!(left(name), title, "{name}");
         }
+        let dialog = vcx.debug_bounds("vs-input-dialog");
+        assert!(dialog.is_some() && vcx.debug_bounds("form-outline") == dialog, "a line parts it from the page of its colour");
     }
 }
 

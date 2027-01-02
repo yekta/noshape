@@ -258,21 +258,12 @@ impl AssemblyView {
         let text = self.ui.cfg_toast.clone()?;
         let view = cx.entity();
         Some(
-            div()
-                .absolute()
-                .top(noshape_ui::spaced(9.))
-                .left_0()
-                .right_0()
-                // Centered on the window (live), not the graphics area.
-                .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
-                .flex()
-                .justify_center()
-                .child(crate::os_ui::message_bubble("cfg-toast", if self.ui.cfg_toast_ok { crate::os_ui::BubbleKind::Success } else { crate::os_ui::BubbleKind::Info }, text, move |_, _, cx| {
-                    view.update(cx, |this, cx| {
-                        this.ui.cfg_toast = None;
-                        cx.notify();
-                    })
-                }, cx))
+            self.message_row(crate::os_ui::message_bubble("cfg-toast", if self.ui.cfg_toast_ok { crate::os_ui::BubbleKind::Success } else { crate::os_ui::BubbleKind::Info }, text, move |_, _, cx| {
+                view.update(cx, |this, cx| {
+                    this.ui.cfg_toast = None;
+                    cx.notify();
+                })
+            }, cx))
                 .into_any_element(),
         )
     }
