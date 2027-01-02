@@ -688,3 +688,40 @@ fn a_free_spline_goes_along_with_its_middle_point() {
         }
     }
 }
+
+/// A level line beside an arc, its near end sized onto its free one: the line keeps its length and goes along, never
+/// shrinking to nothing.
+#[test]
+fn a_line_sized_onto_its_free_end_keeps_its_length() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.set_external(origin, true).unwrap();
+    let h = (600f64 * 600.0 - 110.0 * 110.0).sqrt();
+    let [near, far, tip, crown, center] = [(-110.0, 12.0), (-96.0, 12.0), (-100.0, -7.0), (0.0, 612.0 - h), (0.0, 12.0 - h)].map(|(x, y)| sk.add_point(v(x, y)));
+    let [low, start, back] = [(0.0, -11.0), (-66.0, -11.0), (-97.0, -11.0)].map(|(x, y)| sk.add_point(v(x, y)));
+    let [flat, base] = [(near, far), (low, start)].map(|(a, b)| sk.add_line_between(a, b).unwrap());
+    level(&mut sk, flat);
+    level(&mut sk, base);
+    sk.add_constraint(ConstraintKind::Vertical { a: low, b: Some(origin) }).unwrap();
+    distance(&mut sk, origin, low, 11.0);
+    let long = sk.add_constraint(ConstraintKind::Length { curve: base, value: 66.0 * MM }).unwrap();
+    let side = sk.add_entity(Geometry::FitSpline { points: vec![start, near], handles: Some((back, tip)) }, false, false).unwrap();
+    sk.add_handle_arms(side);
+    tangent(&mut sk, side, base);
+    let arm = |p| sk.entities().filter(|e| e.kind() == EntityKind::Line && e.id != flat && e.id != base).map(|e| e.id).find(|a| sk.endpoints(*a).is_some_and(|(x, y)| x == p || y == p)).unwrap();
+    let [tip_arm, back_arm] = [tip, back].map(arm);
+    let over = sk.add_arc_between(center, crown, near).unwrap();
+    let round = radius(&mut sk, over, 600.0);
+    sk.add_constraint(ConstraintKind::Vertical { a: crown, b: Some(origin) }).unwrap();
+    distance(&mut sk, origin, crown, 612.0 - h);
+    let across = sk.add_constraint(ConstraintKind::HorizontalDistance { a: origin, b: near, value: 110.0 * MM }).unwrap();
+    let drop = sk.add_constraint(ConstraintKind::VerticalDistance { a: near, b: crown, value: (600.0 - h) * MM }).unwrap();
+    let reach = sk.add_constraint(ConstraintKind::Length { curve: tip_arm, value: 10f64.hypot(19.0) * MM }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: back_arm, value: 31.0 * MM }).unwrap();
+    sk.add_constraint(ConstraintKind::Angle { a: tip_arm, b: flat, value: 1.9f64.atan() }).unwrap();
+    let c = Case { name: "sized onto", sk, values: vec![(across, -14.0), (round, 500.0), (drop, 2.0), (reach, -2.0), (long, 4.0)], reach: 40.0 };
+    let (sk, r) = c.at(&c.sk, 1.0);
+    let (a, b) = (sk.point(near).unwrap() / MM, sk.point(far).unwrap() / MM);
+    assert!(r.is_solved(), "{r:?}");
+    assert!((a.x + 96.0).abs() < 1e-4 && b.distance(a + DVec2::new(14.0, 0.0)) < 1e-4, "{a:.4} to {b:.4}");
+}

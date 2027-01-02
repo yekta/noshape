@@ -2726,6 +2726,9 @@ impl Sketch {
         let rep = if rep.is_solved() { rep } else { self.caps_made_whole(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() && opts.constructive { self.sized_lines_unturned(&snapshot, opts).unwrap_or(rep) } else { rep };
         let rep = if opts.constructive { self.lines_unfolded(&snapshot, rep, opts) } else { rep };
+        if rep.is_solved() && opts.constructive {
+            self.free_ends_kept(&snapshot, opts);
+        }
         let mut rep = rep;
         self.keep_analysis(analysis, &mut rep);
         // Live (qa4 round 5 v3 s6, CON-HV-COLLAPSE): constraints that
@@ -2871,6 +2874,52 @@ impl Sketch {
         }
         *self = moved;
         Some(rep)
+    }
+
+    /// A line end nothing holds along its line keeps its distance from the line's other end, where the solve left it behind
+    /// (the line folded or shrunk to nothing, its held end sized onto the free one) or sent it further off than the sketch is large.
+    fn free_ends_kept(&mut self, before: &Sketch, opts: &SolveOptions) {
+        let (lo, hi) = before.entities().filter_map(|e| before.point(e.id)).fold((DVec2::MAX, DVec2::MIN), |(lo, hi), p| (lo.min(p), hi.max(p)));
+        let across = (hi - lo).length();
+        let lost = |sk: &Sketch, kept: EntityId, free: EntityId| {
+            let (was, now) = (before.point(free)? - before.point(kept)?, sk.point(free)? - sk.point(kept)?);
+            let dir = was.try_normalize()?;
+            let met = now.length() < 0.01 * was.length() && (before.point(free)? - sk.point(kept)?).dot(dir).abs() < 1e-6;
+            let along = now.try_normalize().filter(|_| !met && now.length() > 1e-6);
+            match along {
+                None => Some(dir * was.length()),
+                Some(d) => (d.dot(dir).abs() > 0.1 && now.length() > was.length() + across).then(|| d * d.dot(dir).signum() * was.length()),
+            }
+        };
+        let quick = SolveOptions { analyze: false, constructive: false, ..opts.clone() };
+        let ends: Vec<(EntityId, EntityId)> = self.entities().filter(|e| !e.external && e.kind() == EntityKind::Line).filter_map(|e| self.endpoints(e.id)).collect();
+        let any_lost = |sk: &Sketch| ends.iter().any(|&(s, f)| lost(sk, s, f).is_some());
+        if !any_lost(self) {
+            return;
+        }
+        let arcs: Vec<EntityId> = self.entities().filter(|e| e.kind() == EntityKind::Arc).map(|e| e.id).collect();
+        let bulges = |sk: &Sketch| -> Vec<bool> {
+            arcs.iter().filter_map(|a| match &sk.entity(*a)?.geometry { Geometry::Arc { center, start, end } => Some((sk.point(*start)? - sk.point(*center)?).perp_dot(sk.point(*end)? - sk.point(*center)?) < 0.0), _ => None }).collect()
+        };
+        let (loose, bulged) = (self.unheld_constraints(1e-9), bulges(self));
+        let mut kept_all = self.clone();
+        for &(s, f) in &ends {
+            for (kept, free) in [(s, f), (f, s)] {
+                let Some((arm, a)) = lost(&kept_all, kept, free).zip(kept_all.point(kept)) else { continue };
+                let mut sk = kept_all.clone();
+                for p in std::iter::once(free).chain(self.coincident_class(free)) {
+                    let _ = sk.set_point(p, a + arm);
+                }
+                let held = sk.unheld_constraints(1e-9).is_subset(&loose) || sk.solve_inner(&quick).is_solved();
+                if held && lost(&sk, kept, free).is_none() && bulges(&sk) == bulged && sk.collapsed_curves(before).is_empty() && !sk.slot_side_crossed(before) {
+                    kept_all = sk;
+                    break;
+                }
+            }
+        }
+        if !any_lost(&kept_all) {
+            *self = kept_all;
+        }
     }
 
     /// New values never fold a line back over the arc it ran on from: where the solve folded one (the free arc beside it
