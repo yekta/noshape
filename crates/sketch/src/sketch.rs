@@ -39,6 +39,8 @@ pub(crate) struct Cache {
     pub drag_graph: Option<(u64, std::sync::Arc<crate::drag_hold::DragGraph>)>,
     /// [`Sketch::solve`] skips the DOF analysis ([`Sketch::set_quick_solves`]).
     pub quick: bool,
+    /// Lines solved for with a direction of their own ([`Sketch::by_directions`]).
+    pub directions: std::collections::HashMap<EntityId, DVec2>,
     /// Offset copies of splines are solved for with their sources, not put in place after them (`Sketch::copy_follows`).
     pub copies_solved: bool,
     /// An offset copy's end cut by a curve may slide along the offset to stay on it (`Sketch::sliding_end`).
