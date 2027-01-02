@@ -3,11 +3,13 @@
 //! Save command, like Onshape); undo/redo, versions, branches and merges go
 //! through `noshape-store`.
 
+use crate::part_numbers;
 use crate::studio::{Visibility, VisibilityTargets};
 use anyhow::{Context as _, Result};
 use noshape_model::document::{Document, DocumentSettings, META_BLOB, Tab, TabContent, TabId};
 use noshape_model::partstudio::PartStudio;
 use noshape_store::{BranchId, Document as Store, MicroversionId, UndoStack, VersionId};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 /// What edits on a historical (read-only) view report.
@@ -90,6 +92,13 @@ fn keep_tab_bar(doc: &Document, name: &str, restored: Option<Vec<u8>>, revive: b
     tab.name = now.name.clone();
     if let (TabContent::PartStudio(ps), TabContent::PartStudio(cur)) = (&mut tab.content, &now.content) {
         changed |= keep_part_metadata(ps, cur);
+        // (A redo of an edit whose parts were read only after it was undone.)
+        for f in ps.features.iter_mut().filter(|f| revive && f.part_numbers.is_none()) {
+            if let Some(numbers) = cur.feature(f.id).and_then(|c| c.part_numbers.clone()) {
+                f.part_numbers = Some(numbers);
+                changed = true;
+            }
+        }
     }
     if let (TabContent::Assembly(a), TabContent::Assembly(cur)) = (&mut tab.content, &now.content) {
         changed |= a.bom.keep_shown(&cur.bom);
@@ -181,6 +190,21 @@ pub struct Session {
     held: Option<Held>,
     /// [`Session::draft_visibility`]: what each such Part Studio has stored.
     drafted: Vec<(TabId, Visibility)>,
+    /// How the parts of Part Studios are read before a change ([`part_numbers`]).
+    pub reading: part_numbers::Reading,
+    /// The Part Studios whose features in `doc` note the parts they make at `seen`.
+    numbered: HashSet<TabId>,
+    /// Those changed before their parts were read, and the state to read them at.
+    unread: Vec<Unread>,
+}
+
+/// Part Studios changed before their parts were read: what to read, and the state to read it at.
+#[derive(Clone)]
+pub struct Unread {
+    pub at: MicroversionId,
+    pub tabs: Vec<TabId>,
+    /// Somebody is at it ([`Session::take_unread`]).
+    taken: bool,
 }
 
 #[derive(Default)]
@@ -228,7 +252,7 @@ impl Session {
         if let Some(dir) = noshape_model::regen::crash_guard::dir() {
             note_open(dir, &path);
         }
-        Ok(Self { path, store, doc, branch, undo: UndoStack::new(branch).with_limit(500), viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen, held: None, drafted: Vec::new() })
+        Ok(Self { path, store, doc, branch, undo: UndoStack::new(branch).with_limit(500), viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen, held: None, drafted: Vec::new(), reading: Default::default(), numbered: Default::default(), unread: Vec::new() })
     }
 
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
@@ -252,7 +276,7 @@ impl Session {
         noshape_model::custom::register();
         // Undo works across sessions: rebuild the stack from the history.
         let undo = UndoStack::from_history(&store, branch, 500).unwrap_or_else(|_| UndoStack::new(branch).with_limit(500));
-        let mut s = Self { path, store, doc, branch, undo, viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen: head, held: None, drafted: Vec::new() };
+        let mut s = Self { path, store, doc, branch, undo, viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen: head, held: None, drafted: Vec::new(), reading: Default::default(), numbered: Default::default(), unread: Vec::new() };
         if let Some(dir) = markers {
             s.recovered = s.recover_crashed_features(dir);
             note_open(dir, &s.path);
@@ -515,6 +539,94 @@ impl Session {
         Ok(())
     }
 
+    /// The parts of `tab` as its regeneration shows them (states `states` in configuration `config`, of what `doc` has
+    /// stored): noted now, they are stored with the next change.
+    pub fn note_parts(&mut self, tab: TabId, config: &noshape_model::configuration::ConfigValues, states: &[noshape_model::display::FeatureState]) {
+        if self.viewing.is_some() || self.numbered.contains(&tab) || self.waits(tab) {
+            return;
+        }
+        if let Some(numbers) = part_numbers::of_shown(&self.doc, tab, config, states) {
+            part_numbers::apply(&mut self.doc, &numbers);
+            self.numbered.insert(tab);
+        }
+    }
+
+    /// Whether the parts of `tab` are still to be read as they were.
+    fn waits(&self, tab: TabId) -> bool {
+        self.unread.iter().any(|u| u.tabs.contains(&tab))
+    }
+
+    /// What to read next ([`part_numbers::read`]) for [`Self::keep_read_parts`].
+    pub fn take_unread(&mut self) -> Option<Unread> {
+        let next = self.unread.iter_mut().find(|u| !u.taken)?;
+        next.taken = true;
+        Some(next.clone())
+    }
+
+    /// Notes what was read after the change, and stores it unless that would end Redo (then with the next change).
+    pub fn keep_read_parts(&mut self, of: &Unread, numbers: &part_numbers::PartNumbers) -> Result<()> {
+        self.unread.retain(|u| (u.at, &u.tabs) != (of.at, &of.tabs));
+        if self.viewing.is_some() {
+            return Ok(());
+        }
+        let changed = part_numbers::apply(&mut self.doc, numbers);
+        if changed.is_empty() || self.held.is_some() || self.undo.can_redo() || self.head()? != self.seen {
+            return Ok(());
+        }
+        self.without_drafted(|s| {
+            let blobs: Changes = changed.iter().map(|&t| (Document::blob_name(t), s.doc.tab_blob(t))).collect();
+            s.store.expect_head(Some(s.seen));
+            let after = s.store.commit(s.branch, &blobs, noshape_store::KEEP_PART_NUMBERS);
+            s.store.expect_head(None);
+            let after = match after {
+                Err(noshape_store::StoreError::HeadMoved) => return Ok(()),
+                after => after?,
+            };
+            s.undo.passed_merge(after);
+            s.seen = after;
+            Ok(())
+        })
+    }
+
+    /// Before `tabs` as `doc` has them are stored: the parts of every Part Studio the change reaches, as they were. The
+    /// tabs to store with it.
+    fn number_parts(&mut self, tabs: &[TabId]) -> Result<Vec<TabId>> {
+        let stored = |tab: TabId| {
+            let blob = self.store.read(self.seen, &Document::blob_name(tab)).ok().flatten()?;
+            let tab = noshape_model::deep_names::read_json::<Tab>(&blob).ok()?;
+            if let TabContent::PartStudio(ps) = tab.content { Some(ps) } else { None }
+        };
+        let mut reached = part_numbers::reached(&self.doc, tabs, |t| self.numbered.contains(&t), stored);
+        let derived = part_numbers::derived_from(&self.doc, &tabs.iter().chain(&reached).copied().collect::<Vec<_>>());
+        let unread: Vec<TabId> = derived.iter().filter(|t| !reached.contains(t) && part_numbers::is_unread(&self.doc, **t)).copied().collect();
+        if !unread.is_empty() {
+            let changes = |t: &TabId| match self.doc.tab(*t).map(|t| &t.content) {
+                Some(TabContent::PartStudio(after)) => stored(*t).is_some_and(|before| part_numbers::can_change_derived(&before, after)),
+                _ => false,
+            };
+            let sources: Vec<TabId> = tabs.iter().filter(|t| reached.contains(t) || changes(t)).copied().chain(reached.iter().copied()).collect();
+            let moved = part_numbers::derived_from(&self.doc, &sources);
+            reached.extend(unread.into_iter().filter(|t| moved.contains(t)));
+        }
+        let unknown: Vec<TabId> = reached.iter().filter(|t| !self.numbered.contains(t) && !self.waits(**t)).copied().collect();
+        // (Whatever changed has parts of its own to note again.)
+        self.numbered.retain(|t| ![tabs, &reached, &derived].iter().any(|c| c.contains(t)));
+        if reached.is_empty() {
+            return Ok(Vec::new());
+        }
+        if unknown.is_empty() {
+            return Ok(reached);
+        }
+        if self.reading.later {
+            self.unread.push(Unread { at: self.seen, tabs: unknown, taken: false });
+            return Ok(reached);
+        }
+        let numbers = part_numbers::read(&Document::from_blobs(&self.store.read_all(self.seen)?)?, &unknown, &self.reading);
+        let mut all = part_numbers::apply(&mut self.doc, &numbers);
+        all.extend(reached.into_iter().filter(|t| !all.contains(t)).collect::<Vec<_>>());
+        Ok(all)
+    }
+
     fn commit_tabs(&mut self, tabs: &[TabId], settings: bool, description: &str, undo: Undo) -> Result<MicroversionId> {
         anyhow::ensure!(self.viewing.is_none(), "viewing history is read-only");
         self.ensure_unprotected()?;
@@ -534,7 +646,8 @@ impl Session {
         tabs.extend(noshape_model::assembly::eval::follow_counts(&mut self.doc).into_iter().filter(|t| !tabs.contains(t)).collect::<Vec<_>>());
         self.without_drafted(|s| {
             let mut changes: Vec<(String, Option<Vec<u8>>)> = Vec::new();
-            for &t in &tabs {
+            let reached = s.number_parts(&tabs)?;
+            for &t in tabs.iter().chain(reached.iter().filter(|t| !tabs.contains(t))) {
                 changes.push((Document::blob_name(t), s.doc.tab_blob(t)));
             }
             if settings {
@@ -633,6 +746,7 @@ impl Session {
         self.ensure_unprotected()?;
         noshape_model::assembly::eval::follow_counts(&mut self.doc);
         self.without_drafted(|s| {
+            s.number_all_parts()?;
             let changes = s.all_changes()?;
             s.write(changes, description, Undo::No)
         })
@@ -723,6 +837,11 @@ impl Session {
         Ok((out, true, head))
     }
 
+    fn number_all_parts(&mut self) -> Result<()> {
+        let tabs: Vec<TabId> = self.doc.tabs.iter().map(|t| t.id).collect();
+        self.number_parts(&tabs).map(|_| ())
+    }
+
     fn all_changes(&self) -> Result<Vec<(String, Option<Vec<u8>>)>> {
         let head = self.head()?;
         let existing: Vec<String> = self.store.names(head)?;
@@ -743,6 +862,7 @@ impl Session {
         self.ensure_unprotected()?;
         noshape_model::assembly::eval::follow_counts(&mut self.doc);
         self.without_drafted(|s| {
+            s.number_all_parts()?;
             let changes = s.all_changes()?;
             s.write(changes, description, Undo::Yes)
         })
@@ -804,6 +924,7 @@ impl Session {
         self.without_drafted(|s| {
             s.doc = Document::from_blobs(&s.store.read_all(mv)?)?;
             s.seen = mv;
+            s.numbered.clear();
             Ok(())
         })
     }
@@ -938,6 +1059,7 @@ impl Session {
         self.drafted.clear();
         self.doc = doc;
         self.seen = at;
+        self.numbered.clear();
         self.viewing = mv;
         self.apply_version_props();
     }

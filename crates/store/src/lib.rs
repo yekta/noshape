@@ -46,7 +46,7 @@ pub use error::{Result, StoreError};
 pub use ids::{BlobHash, BranchId, MicroversionId, VersionId};
 pub use manifest::{ChangeKind, Manifest, NameChange, diff};
 pub use schema::{APPLICATION_ID, SCHEMA_VERSION};
-pub use undo::{UndoStack, is_not_undoable};
+pub use undo::{KEEP_PART_NUMBERS, UndoStack, is_not_undoable};
 pub use volume::{JournalSettings, Volume, force_volume, volume_of};
 
 /// Merge resolver that keeps the target branch's content.

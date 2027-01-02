@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use crate::display::{BodyKind, PlaneFrame};
 use crate::naming::{GeoKey, Name, name_edges, name_vertices};
+use crate::part_numbers::{MadeFrom, PartNumber, made_from};
 use crate::reference::{BodyId, DatumPlane, FeatureId, Reference, TopoName};
 use glam::{DMat4, DVec3};
 use noshape_kernel::{Shape, ShapeType};
@@ -1608,17 +1609,38 @@ impl Context {
             let out = out.get_or_insert_with(|| self.clone());
             out.piece_numbers.remove(&feature);
             if by != 0 {
-                out.renumber_pieces(feature, by);
+                out.renumber(|id: &BodyId| {
+                    let moved = id.feature == feature && (PIECE..PIECES_END).contains(&id.index);
+                    if moved { BodyId { feature, index: (i64::from(id.index) - by) as u32 } } else { id.clone() }
+                });
             }
         }
         out
     }
 
-    fn renumber_pieces(&mut self, feature: FeatureId, by: i64) {
-        let of = |id: &BodyId| {
-            let moved = id.feature == feature && (PIECE..PIECES_END).contains(&id.index);
-            if moved { BodyId { feature, index: (i64::from(id.index) - by) as u32 } } else { id.clone() }
+    /// The parts `feature` made, each with what it's made from, the copies among them as `copies` (by number) says.
+    pub fn parts_made(&self, feature: FeatureId, copies: &BTreeMap<u32, (BodyId, u32)>) -> Vec<PartNumber> {
+        let own = self.bodies.untracked().iter().filter(|b| b.id.feature == feature && (!b.faces.is_empty() || copies.contains_key(&b.id.index)));
+        // (Not a cut's pieces of another part: [`Self::follow_pieces`].)
+        let whole = own.filter(|b| !self.part_source.get(&b.id).is_some_and(|(_, cut)| *cut));
+        let of = |b: &Body| match copies.get(&b.id.index) {
+            Some((part, at)) => MadeFrom::Copy { part: part.clone(), at: *at },
+            None => made_from(feature, b.faces.iter().map(|n| &**n)),
         };
+        whole.map(|b| PartNumber { number: b.id.index, of: of(b) }).collect()
+    }
+
+    /// Gives `feature`'s parts the numbers of `moved` (old and new).
+    pub fn renumber_parts(&mut self, feature: FeatureId, moved: &[(u32, u32)]) {
+        let moved: std::collections::HashMap<u32, u32> = moved.iter().copied().collect();
+        self.renumber(|id: &BodyId| match moved.get(&id.index).filter(|_| id.feature == feature) {
+            Some(&index) => BodyId { feature, index },
+            None => id.clone(),
+        });
+    }
+
+    fn renumber(&mut self, of: impl Fn(&BodyId) -> BodyId) {
+        let of = &of;
         fn keys<V>(m: &mut BTreeMap<BodyId, V>, of: impl Fn(&BodyId) -> BodyId) {
             *m = std::mem::take(m).into_iter().map(|(k, v)| (of(&k), v)).collect();
         }
@@ -1627,7 +1649,7 @@ impl Context {
                 *id = of(id);
             }
         };
-        self.bodies.renumber(&of);
+        self.bodies.renumber(of);
         keys(&mut self.sheet_metal, of);
         keys(&mut self.sheet_metal_flats, of);
         keys(&mut self.frame_members, of);

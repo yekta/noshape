@@ -590,6 +590,9 @@ pub struct FeatureState {
     /// Hole: parts behind its locations (against the hole direction), for
     /// the dialog's flip heuristic (hole.fs holeScopeFlipHeuristics).
     pub touched_behind: Vec<BodyId>,
+    /// The parts it made, numbered by their place, and what each is made from ([`crate::part_numbers`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub made: Vec<crate::part_numbers::PartNumber>,
     /// A feature's debug geometry (FeatureScript `addDebugEntities`), drawn
     /// while its dialog is open: Helix's start and end profiles.
     pub debug: DebugGeometry,

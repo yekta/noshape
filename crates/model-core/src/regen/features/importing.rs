@@ -128,6 +128,7 @@ pub fn import_derived(ev: &mut EvalCtx) -> FResult<()> {
             // Keep the source's persistent names so references into derived
             // geometry follow the source's edits (further instances are copies).
             let id = crate::reference::BodyId { feature: ev.feature, index: n };
+            ev.note_copy(n, b.id.clone(), inst as u32);
             n += 1;
             let color = ev.ctx.alloc_color();
             let shape = if moved { b.shape.transformed(&k::Transform::Matrix(m))? } else { b.shape.clone() };

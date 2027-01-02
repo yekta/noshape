@@ -41,9 +41,18 @@ pub struct Feature {
     /// row and entities by it (ev1212-fl-rename-sketch-then-delete-it s11: "Sketch 3" for a sketch renamed "Profile").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_name: Option<String>,
+    /// The numbers of the parts it makes and what each is made from ([`crate::part_numbers`]), once they were read;
+    /// none until then: by their place.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part_numbers: Option<Vec<crate::part_numbers::PartNumber>>,
 }
 
 impl Feature {
+    /// The parts it keeps the numbers of.
+    pub fn kept_parts(&self) -> &[crate::part_numbers::PartNumber] {
+        self.part_numbers.as_deref().unwrap_or_default()
+    }
+
     /// Renamed by the user: the default name it had is kept as [`Feature::first_name`].
     pub fn rename(&mut self, name: &str) {
         if self.first_name.is_none() && !self.name.is_empty() {
@@ -150,6 +159,7 @@ impl Feature {
             suppression_expr: None,
             sub_features: Vec::new(),
             first_name: None,
+            part_numbers: None,
         })
     }
 
@@ -171,6 +181,7 @@ impl Feature {
             suppression_expr: None,
             sub_features: Vec::new(),
             first_name: None,
+            part_numbers: None,
         })
     }
 
@@ -890,6 +901,7 @@ impl PartStudio {
             suppression_expr: None,
             sub_features: Vec::new(),
             first_name: None,
+            part_numbers: None,
         })
     }
 

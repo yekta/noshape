@@ -5,6 +5,7 @@ use super::context::{Body, BodyReads, Context, LookupKind, SketchResult, face_ke
 use crate::display::{BodyKind, PlaneFrame};
 use crate::naming::{FaceNamingInput, HistRecord, Kind, Name, Relation, ShapeNames, name_faces};
 use crate::params::{NumKind, ParamValue, ParamValues};
+use crate::part_numbers::PartNumber;
 use crate::reference::{BodyId, FeatureId, Look, Reference, Role, Source, TopoName};
 use glam::{DMat4, DVec2, DVec3};
 use noshape_kernel as k;
@@ -120,6 +121,7 @@ pub struct EffectiveFeature {
     pub name: String,
     pub params: ParamValues,
     pub suppressed: bool,
+    pub part_numbers: Vec<PartNumber>,
 }
 
 /// The Part Studio's features as a feature sees them (feature patterns re-run others): reading them makes the
@@ -194,6 +196,8 @@ pub struct EvalCtx<'a> {
     /// Read-only parameter values the feature computed (see
     /// [`crate::display::FeatureState::computed`]).
     pub computed: Vec<(String, crate::display::ComputedValue)>,
+    /// Of the parts it made, by number: whose copy each is and which one ([`crate::part_numbers`]).
+    pub copies: BTreeMap<u32, (BodyId, u32)>,
     /// See [`crate::display::FeatureState::manipulators`].
     pub manipulators: Vec<(String, crate::display::FeatureManipulator)>,
     /// See [`crate::display::FeatureState::touched`].
@@ -507,7 +511,7 @@ impl<'a> EvalCtx<'a> {
     /// A context for evaluating one feature (no feature list, no pattern
     /// transform, not editing a sketch).
     pub fn new(feature: FeatureId, name: &'a str, params: &'a ParamValues, units: &'a UnitPrefs, ctx: Context, outer_vars: &'a BTreeMap<String, Quantity>) -> Self {
-        EvalCtx { aliases: Default::default(), feature, name, params, units, ctx, outer_vars, warnings: Vec::new(), warning_faulty: Vec::new(), refused: Vec::new(), infos: Vec::new(), computed: Vec::new(), manipulators: Vec::new(), touched: Vec::new(), error_shapes: Vec::new(), error_bodies: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), editing_sketch: None, derived: None, features: Features::default(), xform: None, custom: None, custom_type: None, cancel: None, scratch: false, tool_only: false, seed_op: None, probe_touched: false }
+        EvalCtx { aliases: Default::default(), feature, name, params, units, ctx, outer_vars, warnings: Vec::new(), warning_faulty: Vec::new(), refused: Vec::new(), infos: Vec::new(), computed: Vec::new(), manipulators: Vec::new(), touched: Vec::new(), error_shapes: Vec::new(), error_bodies: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), copies: BTreeMap::new(), editing_sketch: None, derived: None, features: Features::default(), xform: None, custom: None, custom_type: None, cancel: None, scratch: false, tool_only: false, seed_op: None, probe_touched: false }
     }
 
     /// Puts the merged faces' other names noted while naming into the context's bodies (before the context is handed
@@ -1759,6 +1763,20 @@ impl<'a> EvalCtx<'a> {
         }
         self.ctx.bodies.append(&mut extra);
         Ok(())
+    }
+
+    /// Notes that its part `index` is `part`'s copy `at`.
+    pub fn note_copy(&mut self, index: u32, part: BodyId, at: u32) {
+        self.copies.insert(index, (part, at));
+    }
+
+    /// Its parts under the numbers `kept` has for them (a feature run again by another; the regeneration numbers its own).
+    pub fn number_parts(&mut self, kept: &[PartNumber]) {
+        self.flush_aliases();
+        let made = self.ctx.parts_made(self.feature, &self.copies);
+        if let Some(moved) = crate::regen::moved_numbers(&made, kept) {
+            self.ctx.renumber_parts(self.feature, &moved);
+        }
     }
 
     /// The index of a composite's member that came apart from it, by its `place`: 20,000 and its place, as saved

@@ -156,6 +156,7 @@ impl DocModel {
         session.forget_undo();
         let steps_place = session.place();
         let studio_cache = crate::derived::StudioCache::default();
+        session.reading = noshape_ops::part_numbers::Reading { cache: studio_cache.clone(), store: crate::result_store::store(), later: true };
         let assemblies = std::sync::Arc::new(parking_lot::Mutex::new(crate::derived::assembly_evaluator_with_store(studio_cache.clone(), crate::result_store::store())));
         Self { session, studio_cache, assemblies, pending: PendingEdit::default(), pending_preview: false, client_steps: Vec::new(), steps_place, window_snapshot: None, undo_held: false, comparing: false, notice_links: Vec::new(), export_notice: None, notice_input: None, quit_commit: None, sketch_fillet_radius: None }
     }
@@ -421,6 +422,45 @@ impl DocModel {
             noshape_ops::last_viewed::flush();
             async {}
         }));
+    }
+
+    /// Notes the parts `tab` shows, `studio` regenerated to `states` in configuration `config`: nothing where the
+    /// document has it otherwise by now. The Part Studio as the document has it then.
+    pub fn note_parts(&mut self, tab: TabId, studio: &PartStudio, config: &noshape_model::configuration::ConfigValues, states: &[noshape_model::display::FeatureState], cx: &mut Context<Self>) -> Option<PartStudio> {
+        self.read_parts(cx);
+        if self.has_pending() || self.studio(tab) != Some(studio) {
+            return None;
+        }
+        self.session.note_parts(tab, config, states);
+        self.studio(tab).filter(|now| *now != studio).cloned()
+    }
+
+    /// Reads in the background which parts Part Studios had that an edit changed before this was known.
+    fn read_parts(&mut self, cx: &mut Context<Self>) {
+        let Some(unread) = self.session.take_unread() else { return };
+        let (reader, reading) = (self.session.store.reader(), self.session.reading.clone());
+        cx.spawn(async move |this, cx| {
+            let of = unread.clone();
+            let read = cx.background_spawn(async move {
+                let doc = Session::read_state(&reader?, of.at)?;
+                anyhow::Ok(noshape_ops::part_numbers::read(&doc, &of.tabs, &reading))
+            });
+            let numbers = read.await.unwrap_or_else(|e| {
+                log::warn!("the parts before an edit couldn't be read: {e:#}");
+                Default::default()
+            });
+            let _ = this.update(cx, |this: &mut Self, cx| {
+                if let Err(e) = this.session.keep_read_parts(&unread, &numbers) {
+                    cx.emit(DocEvent::Error(format!("Could not save change: {e:#}")));
+                }
+                for tab in unread.tabs {
+                    cx.emit(DocEvent::TabChanged(tab));
+                }
+                this.read_parts(cx);
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// Commit the pending edit (if any) as one microversion.

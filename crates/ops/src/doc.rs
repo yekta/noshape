@@ -60,11 +60,13 @@ pub struct OpenDoc {
 }
 
 impl OpenDoc {
-    pub fn new(session: Session) -> Self {
+    pub fn new(mut session: Session) -> Self {
         // std's dialog logic (Extrude, Hole, …) loads in the background, so
         // the first feature_add doesn't parse std (fs, lead 10-26).
         noshape_model::custom::std_feature::prewarm();
-        OpenDoc { session, studio_cache: Default::default(), assemblies: None, active_config: HashMap::new(), remembered: None, sketch_fillet_radius: None, window: Default::default(), store: result_store() }
+        let (studio_cache, store) = (crate::derived::StudioCache::default(), result_store());
+        session.reading = crate::part_numbers::Reading { cache: studio_cache.clone(), store: store.clone(), later: false };
+        OpenDoc { session, studio_cache, assemblies: None, active_config: HashMap::new(), remembered: None, sketch_fillet_radius: None, window: Default::default(), store }
     }
 
     pub fn doc(&self) -> &Document {

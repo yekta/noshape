@@ -27,7 +27,8 @@ pub fn merge_part_studio(base: &PartStudio, ours: &PartStudio, theirs: &PartStud
 /// [`merge_part_studio`] where a feature changed on both sides takes theirs when `theirs_wins`.
 pub fn merge_part_studio_with(base: &PartStudio, ours: &PartStudio, theirs: &PartStudio, theirs_wins: bool) -> (PartStudio, MergeReport) {
     let mut report = MergeReport::default();
-    let index = |ps: &PartStudio| -> HashMap<FeatureId, Feature> { ps.features.iter().map(|f| (f.id, f.clone())).collect() };
+    // (The numbers of its parts aren't an edit of a feature: they come together at the end.)
+    let index = |ps: &PartStudio| -> HashMap<FeatureId, Feature> { ps.features.iter().map(|f| (f.id, Feature { part_numbers: None, ..f.clone() })).collect() };
     let b = index(base);
     let o = index(ours);
     let t = index(theirs);
@@ -102,6 +103,14 @@ pub fn merge_part_studio_with(base: &PartStudio, ours: &PartStudio, theirs: &Par
     if ours.default_tolerances == base.default_tolerances && theirs.default_tolerances != base.default_tolerances {
         result.default_tolerances = theirs.default_tolerances.clone();
     }
+    let numbers = |ps: &PartStudio, id: FeatureId| ps.feature(id).and_then(|f| f.part_numbers.clone());
+    for f in &mut result.features {
+        let (b, o, t) = (numbers(base, f.id), numbers(ours, f.id), numbers(theirs, f.id));
+        f.part_numbers = match (o, t) {
+            (Some(o), Some(t)) => Some(crate::part_numbers::merged(b.as_deref().unwrap_or_default(), &o, &t, theirs_wins)),
+            (o, t) => o.or(t),
+        };
+    }
     result.rollback = None;
     (result, report)
 }
@@ -140,6 +149,10 @@ pub fn with_late_values(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option
     let mut any = false;
     for of in &op.features {
         let (Some(bf), Some(tf)) = (bp.feature(of.id), tp.features.iter_mut().find(|f| f.id == of.id)) else { continue };
+        if tf.part_numbers.is_none() && of.part_numbers.is_some() {
+            tf.part_numbers = of.part_numbers.clone();
+            any = true;
+        }
         for (k, v) in &of.params.0 {
             if bf.params.get(k) != Some(v) && bf.params.get(k) == tf.params.get(k) {
                 tf.params.set(k, v.clone());

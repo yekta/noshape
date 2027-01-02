@@ -25,7 +25,11 @@ pub const NOT_UNDOABLE_PREFIXES: &[&str] = &[
     "Create empty subassembly",
     "Import ",
     "Store ",
+    KEEP_PART_NUMBERS,
 ];
+
+/// Parts read after the edit that could change them (`noshape_ops::part_numbers`): no edit of the document.
+pub const KEEP_PART_NUMBERS: &str = "Keep part references";
 
 /// What [`UndoStack::undo_in_keeping`] / [`UndoStack::redo_in_keeping`] write
 /// back for a blob: given its name and the value undo/redo would restore.

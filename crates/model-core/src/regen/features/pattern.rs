@@ -819,6 +819,7 @@ fn part_pattern(ev: &mut EvalCtx, instances: &[Instance]) -> FResult<()> {
             }
             let color = ev.ctx.bodies[bodies[bj]].color;
             let id = BodyId { feature: ev.feature, index: (ii * nb + bj) as u32 };
+            ev.note_copy(id.index, ev.ctx.bodies[bodies[bj]].id.clone(), instances[ii].code);
             ev.ctx.part_source.insert(id.clone(), (ev.ctx.bodies[bodies[bj]].id.clone(), false));
             push_body_colored(ev, id, kind, ns.shape, ns.names.faces, color);
         }
@@ -1458,6 +1459,7 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
             for (ii, bj, kind, ns) in copies {
                 let index = (f.0 as u32 & 0xFFF).wrapping_mul(1 << 20).wrapping_add((ii * nb + bj) as u32);
                 let color = ev.ctx.bodies[created[bj]].color;
+                ev.note_copy(index, ev.ctx.bodies[created[bj]].id.clone(), instances[ii].code);
                 ev.ctx.part_source.insert(BodyId { feature: ev.feature, index }, (ev.ctx.bodies[created[bj]].id.clone(), false));
                 push_body_colored(ev, BodyId { feature: ev.feature, index }, kind, ns.shape, ns.names.faces, color);
             }
@@ -2239,6 +2241,7 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
             let eval_fn = super::evaluator(&seed.type_id).expect("checked above");
             match eval_fn(&mut sub) {
                 Ok(()) => {
+                    sub.number_parts(&seed.part_numbers);
                     ok += 1;
                     for w in sub.warnings {
                         if !ev.warnings.contains(&w) {
@@ -2371,6 +2374,7 @@ fn reapply_as_tools(ev: &mut EvalCtx, seeds: &[&EffectiveFeature], ops: &[Option
             let eval_fn = super::evaluator(&seed.type_id).expect("checked by the caller");
             out.push(match eval_fn(&mut sub) {
                 Ok(()) => {
+                    sub.number_parts(&seed.part_numbers);
                     let rn = Renamer { tmp, seed: seed.id, pattern: feature, code: inst.code };
                     let made = sub.ctx.bodies.iter().filter(|b| b.id.feature == tmp).map(|b| (rn.body_id(&b.id), b.kind, b.shape.clone(), b.faces.iter().map(|n| rn.rename(n)).collect())).collect();
                     if ops[si].as_deref() == Some("ADD") {
@@ -2648,6 +2652,7 @@ pub fn transform(ev: &mut EvalCtx) -> FResult<()> {
             let name = ev.ctx.alloc_part_name(kind);
             let f = ev.feature;
             let id = BodyId { feature: f, index: bj as u32 };
+            ev.note_copy(id.index, ev.ctx.bodies[bodies[bj]].id.clone(), 1);
             ev.ctx.part_source.insert(id.clone(), (ev.ctx.bodies[bodies[bj]].id.clone(), false));
             if let Some(p) = m.and_then(|m| placed(&ev.ctx, &ev.ctx.bodies[bodies[bj]].id, m)) {
                 ev.ctx.placements.insert(id.clone(), p);
@@ -2705,6 +2710,7 @@ pub fn copy_part(ev: &mut EvalCtx) -> FResult<()> {
     for (_, bj, kind, ns) in copy_bodies(ev, &bodies, &inst)? {
         let color = ev.ctx.bodies[bodies[bj]].color;
         let id = BodyId { feature: ev.feature, index: bj as u32 };
+        ev.note_copy(id.index, ev.ctx.bodies[bodies[bj]].id.clone(), 1);
         ev.ctx.part_source.insert(id.clone(), (ev.ctx.bodies[bodies[bj]].id.clone(), false));
         push_body_colored(ev, id, kind, ns.shape, ns.names.faces, color);
     }

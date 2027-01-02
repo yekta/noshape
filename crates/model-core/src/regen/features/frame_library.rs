@@ -507,6 +507,7 @@ pub fn library_document(value: &str) -> Option<Result<(String, String, crate::Do
             suppression_expr: None,
             sub_features: Vec::new(),
             first_name: None,
+            part_numbers: None,
         });
         let mut doc = crate::Document::new();
         doc.tabs.clear();
