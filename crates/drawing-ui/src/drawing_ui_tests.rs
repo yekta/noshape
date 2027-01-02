@@ -5706,6 +5706,7 @@ fn the_hole_tables_origins_take_clicks(cx: &mut TestAppContext) {
     if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_hole_tables_origins_take_clicks", crate::theme::set_dark) {
         return;
     }
+    SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "hole-table-origins");
     real_sheet(cx, window, &editor);
     let (first, second) = cx.update(|cx| editor.update(cx, |e, cx| {
@@ -5718,6 +5719,7 @@ fn the_hole_tables_origins_take_clicks(cx: &mut TestAppContext) {
     let point = |view| Some(PickedPoint { view, p: [0., 0.], r: None });
     cx.update(|cx| editor.update(cx, |e, cx| {
         e.set_tool(Tool::Table { kind: TableTool::Hole, view: Some(first), origin: point(first) }, cx);
+        e.sync_hole_table_dlg();
         e.hole_dlg.as_mut().expect("its panel").more.push((second, point(second)));
         cx.notify();
     }));
