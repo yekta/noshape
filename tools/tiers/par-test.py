@@ -7,7 +7,8 @@ as NOSHAPE_TEST_SHARDS processes (default 4, or twice the binaries at once where
 one per process (Vulkan crashed with devices made on several threads of one process), so one process drew one test at
 a time (part-studio-ui: 28 min of it). A run stopped from outside (SIGTERM or SIGKILL: the host's memory guard) runs
 once more after the others, alone; stopped again, it failed. On Linux the next one starts only with 4 GB of memory
-available, unless none of ours runs (12-28: two landing checks at once took all of vibe2's 31 GB).
+available, unless none of ours runs (12-28: two landing checks at once took all of vibe2's 31 GB); NOSHAPE_TEST_ROOM_GB
+sets another limit.
 NOSHAPE_TEST_PART=k/n runs only the k-th of n shares (CI's parallel test jobs).
 Usage: par-test.py [cargo test args, e.g. --workspace --locked] [-- args for every test binary]"""
 import json, os, signal, subprocess, sys, threading, time
@@ -93,10 +94,11 @@ def available_gb():
         return float('inf')
 
 running, starting = 0, threading.Lock()
+ROOM = float(os.environ.get('NOSHAPE_TEST_ROOM_GB', 4))
 
 def wait_for_memory():
     waited = time.time()
-    while running and available_gb() < 4:
+    while running and available_gb() < ROOM:
         time.sleep(2)
     if time.time() - waited > 60:
         print(f'par-test: waited {time.time() - waited:.0f} s for memory', flush=True)
