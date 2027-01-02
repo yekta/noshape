@@ -5,7 +5,14 @@
 //! Stored this way, a later change of the workspace units never changes
 //! the geometry.
 
-use noshape_units::{Dim, UnitPrefs, VariableScope};
+use crate::assembly::{Assembly, MateConnectorRef, PatternKind, RelationType};
+use crate::configuration::{ConfigInput, ConfigInputKind, VariableKind};
+use crate::document::{Document, TabContent, TabId};
+use crate::params::{ParamKind, ParamSpec, ParamValue, ParamValues};
+use crate::partstudio::{Feature, PartStudio};
+use crate::sketch_feature::CONFIGURED_DIMENSION_PREFIX;
+use noshape_units::{Dim, ExprValue, UnitPrefs, VariableScope};
+use std::sync::Arc;
 
 /// The unit word typed after a number in a field of dimension `dim`
 /// (`mm`, `deg`, `mm^2`), or None for unitless fields.
@@ -87,57 +94,146 @@ fn sketch_dimension_dim(k: &noshape_sketch::ConstraintKind) -> Dim {
     }
 }
 
-/// Before the workspace units change from `old`: sketch dimensions whose
-/// text has no unit (`25`, `10+5`; older documents stored them so) get the
-/// unit they were evaluated in, so the geometry stays the same (live adds
-/// the unit when a value is committed, so in Onshape it never changes).
-/// Returns the tabs that changed.
-pub fn pin_sketch_units(doc: &mut crate::document::Document, old: &UnitPrefs) -> Vec<crate::document::TabId> {
-    use crate::params::ParamValue;
-    use crate::sketch_feature::CONFIGURED_DIMENSION_PREFIX;
-    let scope = noshape_units::EmptyScope;
-    let pin = |text: &mut String, dim: Dim| {
-        let pinned = commit_text(text, dim, old, &scope);
-        let changed = !pinned.is_empty() && pinned != *text;
-        if changed {
-            *text = pinned;
-        }
-        changed
-    };
+/// Before the workspace units change from `old`: every length and angle whose text has no unit (`25`, `10+5`; older
+/// documents and the agent API stored them so) gets the unit it was evaluated in, so that nothing changes its size (live
+/// adds the unit when a value is committed, so in Onshape it never does). Returns the tabs that changed.
+pub fn pin_units(doc: &mut Document, old: &UnitPrefs) -> Vec<TabId> {
+    let pin = Pin { old };
     let mut changed = Vec::new();
     for tab in &mut doc.tabs {
-        let mut n = 0;
-        let crate::document::TabContent::PartStudio(ps) = &mut tab.content else { continue };
-        // Dimension kinds per (sketch, constraint), for the configured values.
-        let mut kinds = std::collections::HashMap::new();
-        for f in &mut ps.features {
-            let Some(ParamValue::Sketch(data)) = f.params.0.get_mut("sketch") else { continue };
-            n += pin_sketch_data(std::sync::Arc::make_mut(data), old);
-            for c in data.sketch.constraints() {
-                kinds.insert((f.id, c.id.0), sketch_dimension_dim(&c.kind));
-            }
-        }
-        for cp in &mut ps.configuration.configured {
-            let Some(cid) = cp.param.strip_prefix(CONFIGURED_DIMENSION_PREFIX).and_then(|c| c.parse::<u32>().ok()) else { continue };
-            let Some(&dim) = kinds.get(&(cp.feature, cid)) else { continue };
-            for v in cp.values.values_mut() {
-                if let ParamValue::Expr(e) = v {
-                    let mut t = e.text.clone();
-                    if pin(&mut t, dim) {
-                        *e = noshape_units::ExprValue::new(t);
-                        n += 1;
-                    }
-                }
-            }
-        }
-        if n > 0 {
+        let any = match &mut tab.content {
+            TabContent::PartStudio(ps) => pin.studio(ps),
+            TabContent::Assembly(a) => pin.assembly(a),
+            _ => false,
+        };
+        if any {
             changed.push(tab.id);
         }
     }
     changed
 }
 
-/// [`pin_sketch_units`] for one sketch (also an open sketch's draft):
+/// Each method: whether anything had no unit.
+struct Pin<'a> {
+    old: &'a UnitPrefs,
+}
+
+impl Pin<'_> {
+    fn expr(&self, e: &mut ExprValue, dim: Dim) -> bool {
+        let pinned = commit_text(&e.text, dim, self.old, &noshape_units::EmptyScope);
+        if pinned.is_empty() || pinned == e.text {
+            return false;
+        }
+        *e = ExprValue::new(pinned);
+        true
+    }
+
+    fn all<'e>(&self, list: impl IntoIterator<Item = &'e mut ExprValue>, dim: Dim) -> bool {
+        list.into_iter().fold(false, |any, e| self.expr(e, dim) | any)
+    }
+
+    fn params(&self, specs: &[ParamSpec], values: &mut ParamValues) -> bool {
+        let mut any = false;
+        for s in specs {
+            any |= match (&s.kind, values.0.get_mut(s.id)) {
+                (ParamKind::Num(n), Some(ParamValue::Expr(e))) => self.expr(e, n.kind.dim()),
+                (ParamKind::Array { item, .. }, Some(ParamValue::Array(list))) => list.iter_mut().fold(false, |any, v| self.params(item, v) | any),
+                _ => false,
+            };
+        }
+        any
+    }
+
+    fn feature(&self, f: &mut Feature) -> bool {
+        let own = f.feature_type().is_some_and(|t| self.params(&t.params, &mut f.params));
+        let sketch = match f.params.0.get_mut("sketch") {
+            Some(ParamValue::Sketch(data)) => pin_sketch_data(Arc::make_mut(data), self.old) > 0,
+            _ => false,
+        };
+        f.sub_features.iter_mut().fold(own | sketch, |any, f| self.feature(f) | any)
+    }
+
+    fn inputs(&self, inputs: &mut [ConfigInput]) -> bool {
+        inputs.iter_mut().fold(false, |any, i| match &mut i.kind {
+            ConfigInputKind::Variable { kind, default, min, max } => {
+                let dim = match kind {
+                    VariableKind::Length => Dim::LENGTH,
+                    VariableKind::Angle => Dim::ANGLE,
+                    VariableKind::Integer | VariableKind::Real | VariableKind::Text => return any,
+                };
+                self.all(std::iter::once(default).chain(min).chain(max), dim) | any
+            }
+            _ => any,
+        })
+    }
+
+    fn studio(&self, ps: &mut PartStudio) -> bool {
+        let mut any = ps.features.iter_mut().fold(false, |any, f| self.feature(f) | any);
+        any |= self.inputs(&mut ps.configuration.inputs);
+        for c in &mut ps.configuration.configured {
+            let Some(dim) = ps.features.iter().find(|f| f.id == c.feature).and_then(|f| param_dim(f, &c.param)) else { continue };
+            any |= self.cells(c.values.values_mut(), dim);
+        }
+        any
+    }
+
+    fn cells<'e>(&self, values: impl Iterator<Item = &'e mut ParamValue>, dim: Dim) -> bool {
+        self.all(values.filter_map(|v| if let ParamValue::Expr(e) = v { Some(e) } else { None }), dim)
+    }
+
+    fn connector(&self, c: &mut MateConnectorRef) -> bool {
+        c.moved.as_mut().is_some_and(|m| self.all(m.translation.iter_mut().flatten(), Dim::LENGTH) | self.all(&mut m.rotation, Dim::ANGLE))
+    }
+
+    fn assembly(&self, a: &mut Assembly) -> bool {
+        let mut any = self.inputs(&mut a.configuration.inputs);
+        for m in &mut a.mates {
+            any |= self.all([&mut m.offset_x, &mut m.offset_y, &mut m.offset_z].into_iter().flatten(), Dim::LENGTH) | self.all(&mut m.rotation, Dim::ANGLE);
+            for (axis, l) in &mut m.limits {
+                any |= self.all(l.min.iter_mut().chain(&mut l.max), limit_dim(axis));
+            }
+            any |= [&mut m.a, &mut m.b].into_iter().chain(&mut m.extra).fold(false, |any, c| self.connector(c) | any);
+        }
+        for c in &mut a.connectors {
+            any |= self.all(c.translation.iter_mut().flatten(), Dim::LENGTH) | self.all(&mut c.rotation, Dim::ANGLE) | self.connector(&mut c.on);
+        }
+        for r in a.relations.iter_mut().filter(|r| matches!(r.relation_type, RelationType::Screw | RelationType::RackAndPinion)) {
+            any |= self.expr(&mut r.ratio, Dim::LENGTH);
+        }
+        for p in &mut a.patterns {
+            any |= match &mut p.kind {
+                PatternKind::Linear { distance, second, third, .. } => self.all(std::iter::once(distance).chain(second.iter_mut().map(|d| &mut d.distance)).chain(third.iter_mut().map(|d| &mut d.distance)), Dim::LENGTH),
+                PatternKind::Circular { angle, .. } => self.expr(angle, Dim::ANGLE),
+                _ => false,
+            };
+        }
+        for c in &mut a.configuration.configured {
+            if let Some(dim) = crate::assembly::config::param_dim(&c.param) {
+                any |= self.cells(c.values.values_mut(), dim);
+            }
+        }
+        any
+    }
+}
+
+/// The unit kind of a mate limit: rotations (`rz`, the ball's `cone`) are angles, translations lengths.
+pub fn limit_dim(axis: &str) -> Dim {
+    if matches!(axis, "rz" | "cone") { Dim::ANGLE } else { Dim::LENGTH }
+}
+
+/// Unit kind of a feature's parameter, or of the sketch dimension a configured one is; None: no number.
+pub fn param_dim(f: &Feature, param: &str) -> Option<Dim> {
+    if let Some(id) = param.strip_prefix(CONFIGURED_DIMENSION_PREFIX) {
+        let Some(ParamValue::Sketch(data)) = f.params.get("sketch") else { return None };
+        return Some(sketch_dimension_dim(&data.sketch.constraint(noshape_sketch::ConstraintId(id.parse().ok()?))?.kind));
+    }
+    match &f.feature_type()?.params.iter().find(|s| s.id == param)?.kind {
+        ParamKind::Num(n) => Some(n.kind.dim()),
+        _ => None,
+    }
+}
+
+/// [`pin_units`] for one sketch (also an open sketch's draft):
 /// returns how many dimension texts got `old`'s unit.
 pub fn pin_sketch_data(data: &mut crate::sketch_feature::SketchData, old: &UnitPrefs) -> usize {
     let mut n = 0;
@@ -145,15 +241,15 @@ pub fn pin_sketch_data(data: &mut crate::sketch_feature::SketchData, old: &UnitP
         let Some(c) = data.sketch.constraint(noshape_sketch::ConstraintId(*cid)) else { continue };
         let pinned = commit_text(&e.text, sketch_dimension_dim(&c.kind), old, &noshape_units::EmptyScope);
         if !pinned.is_empty() && pinned != e.text {
-            *e = noshape_units::ExprValue::new(pinned);
+            *e = ExprValue::new(pinned);
             n += 1;
         }
     }
     // A spacing without a dimension while its pattern has one instance that way.
     for e in data.patterns.iter_mut().flat_map(|p| [&mut p.texts.distance, &mut p.texts.second_distance]).flatten() {
-        let pinned = commit_text(&e.text, noshape_units::Dim::LENGTH, old, &noshape_units::EmptyScope);
+        let pinned = commit_text(&e.text, Dim::LENGTH, old, &noshape_units::EmptyScope);
         if !pinned.is_empty() && pinned != e.text {
-            *e = noshape_units::ExprValue::new(pinned);
+            *e = ExprValue::new(pinned);
             n += 1;
         }
     }

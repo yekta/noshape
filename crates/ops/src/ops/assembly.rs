@@ -10,7 +10,9 @@ use noshape_kernel::{Curve, ShapeType, Surface};
 use noshape_model::assembly::eval::{AssemblyResult, SolveOptions, configured, inference_candidates};
 use noshape_model::assembly::{Assembly, InstanceId, InstanceSource, Mate, MateConnectorRef, MateId, MateType, Placement};
 use noshape_model::document::{TabContent, TabId};
+use noshape_model::quantity_text::commit_text;
 use noshape_model::reference::Reference;
+use noshape_units::{Dim, ExprValue, UnitPrefs, VariableScope};
 use serde_json::{Value, json};
 
 pub(super) fn asm_field() -> crate::registry::Field {
@@ -775,27 +777,22 @@ fn parse_connector(a: &Assembly, od: &OpenDoc, tab: TabId, v: &Value, field: &st
     }
     if let Some(m) = o.get("move") {
         let m = m.as_object().ok_or_else(|| OpError::param(&format!("{field}.move"), "{\"x\", \"y\", \"z\", \"rotation_axis\", \"rotation\"}"))?;
-        let text = |k: &str| -> Option<noshape_units::ExprValue> {
-            match m.get(k)? {
-                Value::String(t) => Some(noshape_units::ExprValue::new(t.clone())),
-                Value::Number(n) => Some(noshape_units::ExprValue::new(n.to_string())),
-                _ => None,
-            }
-        };
+        let (units, vars) = (od.doc().settings.units, noshape_model::assembly::eval::assembly_variables(od.doc(), a));
+        let text = |k: &str, dim| expr(m, k, dim, &units, &vars);
         let rotation_axis = match m.get("rotation_axis").and_then(Value::as_str) {
             None | Some("z") => 2,
             Some("x") => 0,
             Some("y") => 1,
             Some(_) => return Err(OpError::param(&format!("{field}.move.rotation_axis"), "x, y or z")),
         };
-        c.moved = Some(Box::new(noshape_model::assembly::ConnectorMove { translation: [text("x"), text("y"), text("z")], rotation_axis, rotation: text("rotation"), off: false }));
+        c.moved = Some(Box::new(noshape_model::assembly::ConnectorMove { translation: [text("x", Dim::LENGTH), text("y", Dim::LENGTH), text("z", Dim::LENGTH)], rotation_axis, rotation: text("rotation", Dim::ANGLE), off: false }));
     }
     Ok(c)
 }
 
 /// A bare entity on an instance stands for its first implicit point (the
 /// one the dialog highlights first), unless it is already a connector.
-fn resolve_entity(r: &AssemblyResult, c: MateConnectorRef, units: &noshape_units::UnitPrefs) -> MateConnectorRef {
+fn resolve_entity(r: &AssemblyResult, c: MateConnectorRef, units: &UnitPrefs) -> MateConnectorRef {
     if c.connector.is_some() || c.instance == InstanceId::ORIGIN || matches!(c.reference, Reference::Implicit { .. } | Reference::MateConnector { .. }) {
         return c;
     }
@@ -813,12 +810,14 @@ fn resolve_entity(r: &AssemblyResult, c: MateConnectorRef, units: &noshape_units
     }
 }
 
-fn expr(o: &serde_json::Map<String, Value>, key: &str) -> Option<noshape_units::ExprValue> {
-    match o.get(key)? {
-        Value::Number(n) => Some(noshape_units::ExprValue::new(n.to_string())),
-        Value::String(s) => Some(noshape_units::ExprValue::new(s.clone())),
-        _ => None,
-    }
+/// A value as the dialog's field keeps it: a bare number with the document's unit.
+fn expr(o: &serde_json::Map<String, Value>, key: &str, dim: Dim, units: &UnitPrefs, vars: &dyn VariableScope) -> Option<ExprValue> {
+    let text = match o.get(key)? {
+        Value::Number(n) => n.to_string(),
+        Value::String(s) => s.clone(),
+        _ => return None,
+    };
+    Some(ExprValue::new(commit_text(&text, dim, units, vars)))
 }
 
 fn snap(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
@@ -941,11 +940,11 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     } else if old.is_none() && !tangent {
         m.reorient_secondary = sa::default_reorient(&before, &ca, &cb, &units).unwrap_or(0);
     }
+    let vars = noshape_model::assembly::eval::assembly_variables(od.doc(), &asm);
     if let Some(off) = a.object("offset")? {
-        m.offset_x = expr(off, "x");
-        m.offset_y = expr(off, "y");
-        m.offset_z = expr(off, "z");
-        m.rotation = expr(off, "rotation");
+        let length = |k: &str| expr(off, k, Dim::LENGTH, &units, &vars);
+        (m.offset_x, m.offset_y, m.offset_z) = (length("x"), length("y"), length("z"));
+        m.rotation = expr(off, "rotation", Dim::ANGLE, &units, &vars);
     }
     if let Some(ax) = a.opt_str("rotation_axis")? {
         m.rotation_axis = match ax {
@@ -963,7 +962,8 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 return Err(OpError::param("limits", &format!("{} mates limit {}", mate_type.name(), if keys.is_empty() { "nothing".to_string() } else { keys.join(", ") })));
             }
             let Some(side) = v.as_object() else { return Err(OpError::param("limits", "each axis is {\"min\": expr, \"max\": expr}")) };
-            let (min, max) = (expr(side, "min"), expr(side, "max"));
+            let dim = noshape_model::quantity_text::limit_dim(k);
+            let (min, max) = (expr(side, "min", dim, &units, &vars), expr(side, "max", dim, &units, &vars));
             if min.is_some() || max.is_some() {
                 out.push((k.clone(), noshape_model::assembly::Limits { min, max }));
             }
@@ -971,7 +971,6 @@ fn mate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         m.limits = out;
     }
     // As the dialog's fields: a name no inserted Variable Studio or configuration defines is refused (live dm-1120).
-    let vars = noshape_model::assembly::eval::assembly_variables(od.doc(), &asm);
     let offsets = [("offset.x", &m.offset_x), ("offset.y", &m.offset_y), ("offset.z", &m.offset_z), ("offset.rotation", &m.rotation)];
     let limits = m.limits.iter().flat_map(|(_, l)| [("limits", &l.min), ("limits", &l.max)]);
     for (key, e) in offsets.into_iter().chain(limits) {

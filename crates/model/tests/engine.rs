@@ -1730,7 +1730,7 @@ fn workspace_unit_change_keeps_unitless_sketch_dimensions() {
     let mut doc = Document::new();
     let tab = doc.tabs.iter_mut().find(|x| matches!(x.content, TabContent::PartStudio(_))).unwrap();
     tab.content = TabContent::PartStudio(t.ps.clone());
-    let changed = noshape_model::quantity_text::pin_sketch_units(&mut doc, &UnitPrefs::default());
+    let changed = noshape_model::quantity_text::pin_units(&mut doc, &UnitPrefs::default());
     assert_eq!(changed.len(), 1);
     let TabContent::PartStudio(ps) = &doc.tabs.iter().find(|x| matches!(x.content, TabContent::PartStudio(_))).unwrap().content else { unreachable!() };
     let Some(ParamValue::Sketch(d)) = ps.features[0].params.get("sketch") else { panic!() };

@@ -191,6 +191,7 @@ pub(super) fn add_input(ctx: &mut Ctx, a: &Args) -> Result<crate::registry::OpOu
                 id
             }
         };
+        config::complete_units(&mut c.inputs, &id, &units);
         Ok(json!({ "input": id }))
     })
 }

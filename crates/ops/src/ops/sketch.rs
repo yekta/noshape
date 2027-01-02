@@ -765,7 +765,8 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     // A mate connector made in the Sketch plane field (Onshape's in-feature one): the sketch's sub-feature.
     if plane.get("mate_connector").is_some() {
         let mut params = serde_json::Map::from_iter([("plane".to_string(), plane)]);
-        super::feature::in_feature_connectors(&mut f, &mut params, &units, od.doc()).map_err(|mut e| {
+        let vars = super::feature::named_variables(od, tab, &params)?;
+        super::feature::in_feature_connectors(&mut f, &mut params, &units, od.doc(), &vars).map_err(|mut e| {
             e.param = e.param.map(|p| p.trim_start_matches("params.").to_string());
             e
         })?;

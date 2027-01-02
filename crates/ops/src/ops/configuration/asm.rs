@@ -7,10 +7,11 @@ use crate::error::OpError;
 use crate::registry::Args;
 use crate::{Ctx, OpenDoc, asm_config, config, doc};
 use noshape_model::assembly::{Assembly, MateId};
-use noshape_model::assembly::config::{ConfigTarget, param};
+use noshape_model::assembly::config::{ConfigTarget, param, param_dim};
 use noshape_model::configuration::{ConfigInputKind, ConfigValues, VariableKind};
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::params::ParamValue;
+use noshape_model::quantity_text::commit_text;
 use noshape_units::ExprValue;
 use serde_json::{Value, json};
 
@@ -177,7 +178,7 @@ pub(super) fn activate(ctx: &mut Ctx, args: &Args) -> Result<crate::registry::Op
                 if let Some(msg) = config::value_error(input, &t, &units) {
                     return Err(OpError::param(&field, &msg));
                 }
-                t
+                config::typed_value(input, &t, &units)
             }
             (ConfigInputKind::Text { .. }, v) => text(v, &field)?,
             (ConfigInputKind::List { .. }, _) => return Err(OpError::param(&field, "a configuration id or name")),
@@ -222,6 +223,7 @@ pub(super) fn add_input(ctx: &mut Ctx, a: &Args) -> Result<crate::registry::OpOu
     let checked = a.bool_or("default", true)?;
     let value = a.get("value").map(|v| text(v, "value")).transpose()?;
     let range = super::range_arg(a)?;
+    let units = od.doc().settings.units;
     edit(od, tab, config::ADD_INPUT, |x| {
         let id = asm_config::add_input(x, label, name.as_deref());
         if let Some(ConfigInputKind::Checkbox { default }) = x.configuration.inputs.iter_mut().find(|i| i.id == id).map(|i| &mut i.kind) {
@@ -235,6 +237,7 @@ pub(super) fn add_input(ctx: &mut Ctx, a: &Args) -> Result<crate::registry::OpOu
                 *default = ExprValue::new(v.clone());
             }
             (*min, *max) = range.clone().unzip();
+            config::complete_units(&mut x.configuration.inputs, &id, &units);
         }
         Ok(json!({ "input": id }))
     })
@@ -257,8 +260,10 @@ pub(super) fn edit_input(ctx: &mut Ctx, a: &Args) -> Result<crate::registry::OpO
     }
     if let Some(v) = a.get("value") {
         let v = text(v, "value")?;
+        let units = od.doc().settings.units;
         out = Some(edit(od, tab, config::EDIT_VARIABLE_INPUT, |x| {
             config::edit_variable_input(&mut x.configuration.inputs, &id, ExprValue::new(v), range);
+            config::complete_units(&mut x.configuration.inputs, &id, &units);
             Ok(json!({ "input": id }))
         })?);
     }
@@ -382,7 +387,9 @@ pub(super) fn set_value(ctx: &mut Ctx, args: &Args) -> Result<crate::registry::O
         // the model's flag.
         ParamValue::Bool(if p == param::UNSUPPRESSED || p == param::FLIP { !b } else { b })
     } else {
-        ParamValue::Expr(ExprValue::new(text(raw, "value")?))
+        let given = text(raw, "value")?;
+        let vars = noshape_model::assembly::eval::assembly_variables(od.doc(), a);
+        ParamValue::Expr(ExprValue::new(param_dim(p).map_or(given.clone(), |dim| commit_text(&given, dim, &od.doc().settings.units, &vars))))
     };
     edit(od, tab, config::EDIT_CONFIGURED_VALUE, |x| {
         asm_config::set_cell(x, index, &key, value);

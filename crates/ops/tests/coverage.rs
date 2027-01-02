@@ -257,7 +257,7 @@ fn every_feature_type_round_trips_through_json() {
         let json = values::values_to_json(Some(&ty.params), &f.params);
         let mut back = f.params.clone();
         let obj = json.as_object().unwrap().clone();
-        values::apply(&ty.params, &mut back, &obj, &units, &doc).unwrap_or_else(|e| panic!("{}: {}", ty.id, e.to_json()));
+        values::apply(&ty.params, &mut back, &obj, &units, &doc, &noshape_units::EmptyScope).unwrap_or_else(|e| panic!("{}: {}", ty.id, e.to_json()));
         for (k, v) in &f.params.0 {
             if matches!(v, noshape_model::ParamValue::Sketch(_)) {
                 continue;

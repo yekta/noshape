@@ -10,7 +10,7 @@ use noshape_model::assembly::eval::SolveOptions;
 use noshape_model::assembly::{AsmMateConnector, InstanceId, InstanceSource, MateId, RelationType};
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::reference::Reference;
-use noshape_units::ExprValue;
+use noshape_units::{Dim, ExprValue};
 use serde_json::{Value, json};
 
 const RELATIONS: [(&str, RelationType); 4] = [("gear", RelationType::Gear), ("rack_and_pinion", RelationType::RackAndPinion), ("screw", RelationType::Screw), ("linear", RelationType::Linear)];
@@ -252,10 +252,11 @@ fn relation(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     // As the regeneration reads it: in the assembly's variables, a length per revolution or a plain ratio.
     let vars = noshape_model::assembly::eval::assembly_variables(od.doc(), &asm);
     let units = od.doc().settings.units;
-    let dim = if matches!(kind, RelationType::Screw | RelationType::RackAndPinion) { noshape_units::Dim::LENGTH } else { noshape_units::Dim::UNITLESS };
-    if noshape_units::evaluate_as(&ratio, dim, &units, &vars).or_else(|_| noshape_units::evaluate_as(&ratio, noshape_units::Dim::UNITLESS, &units, &vars)).is_err() {
+    let dim = if matches!(kind, RelationType::Screw | RelationType::RackAndPinion) { Dim::LENGTH } else { Dim::UNITLESS };
+    if noshape_units::evaluate_as(&ratio, dim, &units, &vars).or_else(|_| noshape_units::evaluate_as(&ratio, Dim::UNITLESS, &units, &vars)).is_err() {
         return Err(OpError::param("ratio", "Enter a valid expression."));
     }
+    let ratio = noshape_model::quantity_text::commit_text(&ratio, dim, &units, &vars);
     let result = solve(od, tab, &SolveOptions::default())?;
     let base = result.relation_base_at(&asm, kind, mates, &paths);
     let id = commit(od, tab, &sa::relation_description(kind), &result, |a| {
@@ -311,8 +312,9 @@ fn mate_connector(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         c.secondary_axis = q.or(c.secondary_axis);
     }
     if let Some(off) = a.object("offset")? {
-        c.translation = [expr(off, "x"), expr(off, "y"), expr(off, "z")];
-        c.rotation = expr(off, "rotation");
+        let vars = noshape_model::assembly::eval::assembly_variables(od.doc(), &asm);
+        c.translation = ["x", "y", "z"].map(|k| expr(off, k, Dim::LENGTH, &units, &vars));
+        c.rotation = expr(off, "rotation", Dim::ANGLE, &units, &vars);
         if let Some(ax) = off.get("rotation_axis").and_then(Value::as_str) {
             c.rotation_axis = ["x", "y", "z"].iter().position(|x| x.eq_ignore_ascii_case(ax)).ok_or_else(|| OpError::param("offset.rotation_axis", "x, y or z"))? as u8;
         }
@@ -564,7 +566,7 @@ fn mate_value(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if !dofs.iter().any(|(k, _)| *k == ix) {
         return Err(OpError::param("dof", &format!("{} has no such degree of freedom ({})", m.name, dofs.iter().map(|(_, n)| *n).collect::<Vec<_>>().join(", "))));
     }
-    let dim = if ix == 0 { noshape_units::Dim::ANGLE } else { noshape_units::Dim::LENGTH };
+    let dim = if ix == 0 { Dim::ANGLE } else { Dim::LENGTH };
     let v = super::positions::quantity(a.get("value").expect("required"), dim, &units, "value")?;
     let r = solve(od, tab, &SolveOptions::default())?;
     if !r.mates.iter().any(|x| x.id == id) {

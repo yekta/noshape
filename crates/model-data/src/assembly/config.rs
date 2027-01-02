@@ -9,7 +9,7 @@
 use super::{AsmMateConnector, Assembly, InstanceId, InstancePattern, Mate, MateId, MateType};
 use crate::configuration::{ConfigInput, ConfigInputKind, ConfigValues, Configuration, ListOption};
 use crate::params::ParamValue;
-use noshape_units::ExprValue;
+use noshape_units::{Dim, ExprValue};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -79,6 +79,16 @@ pub fn param_label(p: &str) -> &'static str {
         param::ROTATION_AXIS => "Rotation axis",
         param::REORIENT => "Reorient secondary axis",
         _ => "",
+    }
+}
+
+/// Unit kind of a configured parameter's cells; None: no number.
+pub fn param_dim(p: &str) -> Option<Dim> {
+    match p {
+        param::OFFSET_X | param::OFFSET_Y | param::OFFSET_Z | param::DISTANCE | param::DISTANCE_2 => Some(Dim::LENGTH),
+        param::ROTATION | param::ANGLE => Some(Dim::ANGLE),
+        param::COUNT | param::COUNT_2 => Some(Dim::UNITLESS),
+        p => param::TRANSLATION.contains(&p).then_some(Dim::LENGTH),
     }
 }
 
