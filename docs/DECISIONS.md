@@ -1146,10 +1146,10 @@ A circular edge's axis falls under 1 and 2 as well where no flat face beside it 
 
 ## FIELDS-SHARE-ONE-WIDTH (user, 2 January 2027)
 
-In the New look, a row with a name and a field (or list) gives the field 40 % of the row's width, so the fields of a panel
+In the New look, a row with a name and a field (or list) gives the field 45 % of the row's width (40 % cut "-123.456 mm"), so the fields of a panel
 or dialog line up; the name takes the rest, ends in "…" when it doesn't fit and has the full name as its tooltip. One rule
 in `crates/ui/src/form.rs`, the share is a theme token. Switches stay at the right edge; fields without a name stay full
-width. Classic keeps Onshape's layout.
+width. Classic keeps Onshape's layout. Dialogs whose fields already line up (Standard content, drawing dialogs) keep theirs.
 
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
