@@ -16,6 +16,8 @@ if [ -z "${NOSHAPE_BOOL_CORPORA:-}" ]; then
   done
   export NOSHAPE_BOOL_CORPORA
 fi
+# (parity_assemblies reads live's documents by a name of its own.)
+[ -z "${NOSHAPE_PARITY_MODELS:-}" ] || export NOSHAPE_PARITY_ASSEMBLIES="${NOSHAPE_PARITY_ASSEMBLIES:-$NOSHAPE_PARITY_MODELS}"
 slot=${T2_SLOT-$([ -x "$HOME/bin/slot" ] && echo "$HOME/bin/slot")}
 parts=("$@"); [ $# -gt 0 ] || parts=($(python3 tools/tiers/t2-names.py --parts)) || exit 1
 sha=$(git rev-parse --short HEAD)
