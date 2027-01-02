@@ -11,6 +11,7 @@ pub mod color_mixer;
 pub mod config_box;
 pub mod config_field;
 pub mod config_visibility;
+pub mod crash_log;
 pub mod cursor;
 pub mod custom_tables;
 pub mod date_time_field;

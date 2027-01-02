@@ -460,6 +460,7 @@ pub(crate) fn register_start_hooks() {
 }
 
 fn main() {
+    noshape_app_core::crash_log::install(build_label());
     // `noshape mcp`, `noshape <command> …`: the CLI, no window.
     let os_args: Vec<std::ffi::OsString> = std::env::args_os().collect();
     if let Some(code) = cli_mode::run(&os_args) {

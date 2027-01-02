@@ -592,7 +592,7 @@ fn a_bill_of_materials_that_crashes_says_so(cx: &mut TestAppContext) {
     drop(session);
     crash_on_purpose(Stage::Table, name);
     let (_, view) = open_assembly(cx, &path);
-    cx.update(|cx| assert_eq!(view.read(cx).try_bom_lines(cx).err(), Some(noshape_model::assembly::bom::CRASHED)));
+    cx.update(|cx| assert_eq!(view.read(cx).try_bom_lines(cx).err(), Some(noshape_model::assembly::eval::crash::CRASHED)));
 }
 
 /// A menu as its labels: "—" for a separator, "Label ▸" for a submenu;

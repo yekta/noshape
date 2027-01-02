@@ -524,10 +524,10 @@ fn a_view_that_crashes_is_in_error_alone() {
     let made = views::compute_sheet_views(&drawing, sheet, &sources, &cache, true);
     assert_eq!(made.len(), sheet.views.len());
     for (id, g) in &made {
-        assert_eq!(g.error.as_deref(), (*id == ViewId(5)).then_some(views::VIEW_CRASHED), "{id:?}");
+        assert_eq!(g.error.as_deref(), (*id == ViewId(5)).then_some(noshape_model_data::OUR_FAULT), "{id:?}");
     }
     let built = render_sheet(&drawing, 0, &sources, &cache, true).unwrap();
-    assert!(texts(&built).iter().any(|t| t.contains(views::VIEW_CRASHED)));
+    assert!(texts(&built).iter().any(|t| t == noshape_model_data::OUR_FAULT_SHORT));
 }
 
 #[test]

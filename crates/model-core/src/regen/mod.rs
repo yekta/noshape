@@ -825,7 +825,7 @@ impl Regenerator {
                             }
                             Err(_) => {
                                 state.status = FeatureStatus::Error;
-                                state.message = Some("Internal error while regenerating this feature".into());
+                                state.message = Some(noshape_model_data::OUR_FAULT.into());
                             }
                         }
                     }

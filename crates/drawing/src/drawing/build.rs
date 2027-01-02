@@ -2781,7 +2781,8 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
             if let Some(err) = geo.error.as_ref().filter(|e| e.as_str() != super::views::PART_NOT_RESOLVED)
                 && geo.edges.is_empty()
             {
-                g.texts.push(Text2 { pos: pl.position, height: 3.0, text: err.clone(), angle: 0.0, anchor: Anchor::Center, pick: view_pick });
+                let text = if err == noshape_model_data::OUR_FAULT { noshape_model_data::OUR_FAULT_SHORT } else { err.as_str() }.to_string();
+                g.texts.push(Text2 { pos: pl.position, height: 3.0, text, angle: 0.0, anchor: Anchor::Center, pick: view_pick });
                 g.rect(pl.min[0], pl.min[1], pl.max[0], pl.max[1], LineStyle::Thin);
                 if let Some(l) = g.lines.last_mut() {
                     l.pick = view_pick;
