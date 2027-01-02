@@ -1563,7 +1563,7 @@ impl PartStudioView {
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));
-                    body = body.child(h_flex().when(!floating, |d| d.mt(noshape_ui::spaced(5.))).when(floating, |d| d.gap(noshape_ui::name_gap())).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).when(!floating, |d| d.w(noshape_ui::text_width(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(156.)) }).child(sel.clone())));
+                    body = body.child(h_flex().when(!floating, |d| d.mt(noshape_ui::spaced(5.))).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).when(!floating, |d| d.w(noshape_ui::text_width(29.))).flex_none().text_color(muted).map(noshape_ui::setting_name).child(noshape_ui::cut_name("Units"))).child(div().w(noshape_ui::text_width(156.)).map(noshape_ui::setting_field).child(sel.clone())));
                 }
                 body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().when(!floating, |d| d.h(noshape_ui::md(27.))).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx).when(floating, |d| d.w_full())));
                 if o.threshold {
@@ -1575,8 +1575,8 @@ impl PartStudioView {
                                 .gap(noshape_ui::between(5.))
                                 .text_size(noshape_ui::pane_text(12.))
                                 .child(crate::assets::icon(icon, 26., cx))
-                                .child(div().flex_1().text_color(muted).child(label))
-                                .child(div().w(noshape_ui::text_width(79.)).flex_none().child(st.clone())),
+                                .child(div().flex_1().text_color(muted).when(floating, |d| d.min_w_0()).child(noshape_ui::cut_name(label)))
+                                .child(div().w(noshape_ui::text_width(79.)).flex_none().map(noshape_ui::setting_field).child(st.clone())),
                         );
                     }
                 }

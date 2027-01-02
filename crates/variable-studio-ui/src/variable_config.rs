@@ -892,8 +892,8 @@ impl VariableStudioView {
                 .id(id)
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(div().flex().child(div().debug_selector(move || format!("{id}-name")).child(label))))
-                .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::setting_box).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)))))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(div().flex().child(div().debug_selector(move || format!("{id}-name")).min_w_0().child(noshape_ui::cut_name(label)))))
+                .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::setting_field).map(noshape_ui::setting_box).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)))))
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
         if d.variable {
@@ -1000,7 +1000,7 @@ impl VariableStudioView {
         for input in &cfg.inputs {
             let chosen = cfg.value_of(&cfg.active, &input.id).unwrap_or_default();
             let iid = input.id.clone();
-            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(t);
+            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_user_name(t));
             let row: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => {
                     let shown = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();

@@ -1453,8 +1453,8 @@ impl FeatureDialog {
             col = col.child(
                 h_flex()
                     .h(noshape_ui::md(28.))
-                    .child(div().px(noshape_ui::spaced(5.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
-                    .child(div().flex_1().min_w_0().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).xsmall().map(noshape_ui::kit_field))),
+                    .child(div().px(noshape_ui::spaced(5.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_name(label)))
+                    .child(div().flex_1().min_w_0().map(noshape_ui::setting_field).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).xsmall().map(noshape_ui::kit_field))),
             );
         }
         // Fit: Standard ▸ Fit type ▸ Hole class ▸ Shaft class.
@@ -2854,7 +2854,7 @@ impl FeatureDialog {
                 .id(SharedString::from(format!("cv-row-{label}")))
                 .h(px(noshape_ui::setting_row(26.)))
                 .w(noshape_ui::row_width(194.))
-                .child(div().flex_none().map(|d| if newer { d.w(noshape_ui::text_width(76.)).mr(noshape_ui::name_gap()) } else { d.px(noshape_ui::spaced(5.)) }).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+                .child(div().flex_none().when(!newer, |d| d.px(noshape_ui::spaced(5.))).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_name(label)))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
@@ -2862,6 +2862,7 @@ impl FeatureDialog {
                         .border_b_1()
                         .border_color(if err.is_some() { noshape_ui::role::danger_outline() } else { noshape_ui::role::border_subtle() })
                         .when(err.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
+                        .map(noshape_ui::setting_field)
                         .map(noshape_ui::setting_box)
                         .relative()
                         .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33)).when(newer, |i| i.px(noshape_ui::typed_side(0.)))))

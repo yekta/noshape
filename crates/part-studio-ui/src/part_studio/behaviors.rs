@@ -3010,8 +3010,8 @@ impl PartStudioView {
                     h_flex()
                         .w(noshape_ui::row_width(194.))
                         .h(px(noshape_ui::setting_row(26.)))
-                        .child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
-                        .child(div().relative().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_box).child(field).children(completion)),
+                        .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_name("Unsuppressed if")))
+                        .child(div().relative().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_field).map(noshape_ui::setting_box).child(field).children(completion)),
                 )
                 .child(noshape_ui::help_foot(4., true).child(help))
                 .into_any_element(),

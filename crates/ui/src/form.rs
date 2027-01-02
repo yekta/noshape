@@ -990,9 +990,10 @@ pub fn library_row(own: f32) -> Pixels {
     if floating() { px(line_row(own)) } else { crate::md(own) }
 }
 
-/// The name before a library form's field, `own` px wide in Classic: the new look's has room for the longest of all languages.
+/// The name before a library form's field, `own` px wide in Classic, in a row that keeps [`after_name`] between its parts.
 pub fn library_name(own: f32) -> Div {
-    div().flex_none().ml(text_inset()).w(crate::text_width(if floating() { 84. } else { own }))
+    let name = div().ml(text_inset());
+    if floating() { name.flex_1().min_w_0().truncate() } else { name.flex_none().w(crate::text_width(own)) }
 }
 
 /// The box of a library form's field that has one value only: its text and arrow stand where a dropdown's do.
@@ -1094,17 +1095,21 @@ pub fn row_name(name: impl IntoElement) -> AnyElement {
     if floating() { div().min_w_0().line_height(crate::text_line(16.)).child(name).into_any_element() } else { name.into_any_element() }
 }
 
-/// The name in a narrow [`setting_row`]: as wide as its text, cut short where [`setting_field`] needs the room.
+/// The name in a row with a field: it takes the room [`setting_field`] leaves it, and ends in "…" where that is too
+/// little ([`cut_name`]).
 pub fn setting_name<E: Styled>(own: E) -> E {
-    if !floating() {
-        return own;
-    }
-    name_beside(own.w_auto().flex_initial(), px(0.)).truncate()
+    if floating() { name_beside(own.w_auto().flex_1(), px(0.)).truncate() } else { own }
 }
 
-/// What stands beside a [`setting_name`]: it takes the rest of the row, and gives way to the name down to its smallest width.
+/// What stands beside a [`setting_name`], be it one field, a list or several parts: `form.field-share` of the row, so that
+/// the fields of a panel start in one line (docs/DESIGN.md "Names beside fields").
 pub fn setting_field<E: Styled>(own: E) -> E {
-    if floating() { own.flex_1().min_w(crate::length::field_md()) } else { own }
+    if floating() { own.flex_none().w(relative(t().form.field_share)).min_w_0() } else { own }
+}
+
+/// A [`setting_field`] around a field that keeps a size of its own in Classic.
+pub fn field_beside(field: impl IntoElement) -> AnyElement {
+    if floating() { setting_field(div()).child(field).into_any_element() } else { field.into_any_element() }
 }
 
 /// A row of a studio's Configurations box, the same in every studio: the input's name with its `mark`, then its field.

@@ -355,7 +355,7 @@ impl DrawingEditor {
                 }
                 m
             });
-            let list = noshape_ui::setting_field(div().debug_selector(move || id.into())).when(noshape_ui::floating(), |d| d.max_w(px(w)));
+            let list = div().debug_selector(move || id.into()).when(noshape_ui::floating(), |d| d.flex_1().min_w(noshape_ui::length::field_md()).max_w(px(w)));
             crate::ui_script::mark(list.child(button), move || mark)
         };
         // "Location precision" on one line (it wrapped at 70 px, walk 10-28).
