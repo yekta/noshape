@@ -389,7 +389,7 @@ pub struct DrawingEditor {
     pub zoom: f64,
     pub bounds: Bounds<Pixels>,
     /// How large the canvas's element is ([`Self::page_px`]).
-    page: gpui_kit::Size<Pixels>,
+    pub(crate) page: gpui_kit::Size<Pixels>,
     pub fitted: bool,
 
     // Rendering.

@@ -6833,3 +6833,59 @@ fn the_wheel_over_a_drawing_dialog_leaves_the_sheet_alone(cx: &mut TestAppContex
         assert_ne!(wheel(cx, beside), before, "the wheel zooms the sheet beside {card}");
     }
 }
+
+/// The dimension palette follows its handle, stays whole on the sheet's view, also when the launcher opened it, and
+/// opens beside its dimension again.
+#[gpui_kit::test]
+fn the_dimension_palette_is_moved_by_its_handle(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_dimension_palette_is_moved_by_its_handle", crate::theme::set_dark) {
+        return;
+    }
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "palette-handle");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).map(|a| a.id)).expect("a dimension");
+    let open = |cx: &mut TestAppContext, launcher: bool| {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            e.open_dim_palette(id, w, cx);
+            e.launcher.opened = launcher;
+        })).unwrap();
+        draw(cx, window);
+    };
+    let at = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("dr-dim-palette").expect("the palette");
+    let drag = |cx: &mut TestAppContext, by: Point<Pixels>| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let from = vcx.debug_bounds("dr-dim-handle").expect("its handle").center();
+        vcx.simulate_mouse_move(from, None, Modifiers::default());
+        vcx.simulate_mouse_down(from, gpui_kit::MouseButton::Left, Modifiers::default());
+        for k in 1..=10 {
+            vcx.simulate_mouse_move(from + by * (k as f32 / 10.), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+        }
+        vcx.simulate_mouse_up(from + by, gpui_kit::MouseButton::Left, Modifiers::default());
+        draw(cx, window);
+    };
+    for launcher in [false, true] {
+        open(cx, launcher);
+        let placed = at(cx);
+        let by = Point::new(px(60.), px(-40.));
+        drag(cx, by);
+        let moved = at(cx);
+        let off = moved.origin - placed.origin - by;
+        assert!(off.x.abs() < px(0.51) && off.y.abs() < px(0.51) && moved.size == placed.size, "moved with its handle: {placed:?} to {moved:?}");
+        let view = cx.update(|cx| editor.read(cx).bounds);
+        for far in [3000., -3000.] {
+            drag(cx, Point::new(px(far), px(far)));
+            let b = at(cx);
+            assert!(b.left() >= view.left() && b.top() >= view.top() && b.right() <= view.right() && b.bottom() <= view.bottom(), "dragged by {far}: {b:?} in {view:?}");
+            assert_ne!(b.origin, moved.origin);
+        }
+        cx.update(|cx| editor.update(cx, |e, cx| e.close_palette(cx)));
+        draw(cx, window);
+        open(cx, false);
+        assert_eq!(at(cx), placed, "opens at its own place");
+        cx.update(|cx| editor.update(cx, |e, cx| e.close_palette(cx)));
+        draw(cx, window);
+    }
+}
