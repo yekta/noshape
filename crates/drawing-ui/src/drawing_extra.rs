@@ -811,7 +811,7 @@ impl DrawingEditor {
                 .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<SheetDrag>, _, cx| {
                     let b = e.bounds;
                     let y = e.event.position.y;
-                    if y < b.top() || y >= b.bottom() || e.event.position.x < b.left() || e.event.position.x >= b.right() {
+                    if !e.over() {
                         return;
                     }
                     let at = if y < b.top() + b.size.height / 2. { i } else { i + 1 };

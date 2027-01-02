@@ -1851,7 +1851,7 @@ impl Workspace {
             // after it.
             let next = order.iter().position(|t| *t == id).and_then(|i| order.get(i + 1)).copied();
             let gap_here = cx.listener(move |this, e: &DragMoveEvent<TabDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let Some(g) = &mut this.tab_gap else { return };

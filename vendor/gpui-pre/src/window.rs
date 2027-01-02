@@ -847,6 +847,8 @@ pub struct Hitbox {
     pub(crate) part: crate::rows::RowPart,
     pub(crate) press: bool,
     pub(crate) drawn: Option<crate::rows::Drawn>,
+    /// NOSHAPE PATCH (agent design): the element's bounds, where its hit area is larger ([`Window::hit_area`]).
+    pub element: Option<Bounds<Pixels>>,
     /// NOSHAPE PATCH (agent design): the item a press here goes to, in debug builds, for the UI script's list of shapes.
     #[cfg(debug_assertions)]
     pub item: Option<PressedItem>,
@@ -5903,6 +5905,7 @@ impl Window {
             part: Default::default(),
             press: false,
             drawn: None,
+            element: None,
             #[cfg(debug_assertions)]
             item: None,
         };
