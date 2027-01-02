@@ -2362,6 +2362,11 @@ impl FeatureDialog {
         self.typed_pending = false;
     }
 
+    /// A field holds what is neither applied nor taken back yet.
+    pub(crate) fn is_typing(&self) -> bool {
+        self.typed_pending
+    }
+
     /// Enter inserted an autofill entry: the text only, as typed (live ui-parity extrude-depth-variable-enter-twice:
     /// nothing applied, Undo off; the next Enter applies it); no list opens for it.
     fn note_inserted(&mut self, state: &Entity<InputState>, cx: &mut Context<Self>) {

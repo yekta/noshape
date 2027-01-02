@@ -254,10 +254,47 @@ impl Session {
         let undo = UndoStack::from_history(&store, branch, 500).unwrap_or_else(|_| UndoStack::new(branch).with_limit(500));
         let mut s = Self { path, store, doc, branch, undo, viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen: head, held: None, drafted: Vec::new() };
         if let Some(dir) = markers {
+            s.take_open_work(&crate::open_work::dir());
             s.recovered = s.recover_crashed_features(dir);
             note_open(dir, &s.path);
         }
         Ok(s)
+    }
+
+    /// What a process that is gone left open in this document (`open_work`) goes in as leaving it would have: as it was
+    /// last changed, one step each, without a word (live2 hm0102-ps-leavecut2).
+    fn take_open_work(&mut self, dir: &Path) {
+        let (path, here) = (self.path.clone(), self.branch);
+        crate::open_work::take(dir, &path, |work| {
+            if self.branch != work.branch && self.switch_branch(work.branch).is_err() {
+                // Its workspace was deleted.
+                return true;
+            }
+            self.accept_open_work(work).inspect_err(|e| log::warn!("what was left open isn't taken in: {e:#}")).is_ok()
+        });
+        if self.branch != here && self.switch_branch(here).is_ok() {
+            self.undo = UndoStack::from_history(&self.store, here, 500).unwrap_or_else(|_| UndoStack::new(here).with_limit(500));
+        }
+    }
+
+    fn accept_open_work(&mut self, work: crate::open_work::OpenWork) -> Result<()> {
+        let Some(TabContent::PartStudio(ps)) = self.doc.tab(work.tab).map(|t| &t.content) else { return Ok(()) };
+        let stored = ps.index_of(work.feature.id);
+        // Stored before the process ended, or deleted since.
+        if work.is_new == stored.is_some() || stored.is_some_and(|i| ps.features[i] == work.feature) {
+            return Ok(());
+        }
+        let after = work.after.map_or(Some(0), |id| ps.index_of(id).map(|i| i + 1));
+        let index = stored.or(after).unwrap_or_else(|| ps.rollback_index());
+        self.edit_tab(work.tab, crate::studio::SAVED_ON_LEAVING, |c| {
+            let TabContent::PartStudio(ps) = c else { return };
+            if work.is_new {
+                crate::studio::insert_feature(ps, work.feature, index);
+            } else {
+                crate::studio::edit_feature(ps, index, work.feature, &work.config);
+            }
+        })?;
+        Ok(())
     }
 
     /// qa DOC-POISON: a feature whose evaluation killed a process (its
@@ -1730,5 +1767,87 @@ mod tests {
         assert!(s.undo().unwrap());
         assert_eq!(hidden(&s.doc), vec![]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// What a killed process had open goes in at the next opening as leaving would have stored it: one step each, a new
+    /// feature in its place, a changed one changed; what ✓ had stored just before, and a feature deleted since, make none.
+    #[test]
+    fn what_a_killed_process_had_open_is_taken_in() {
+        use crate::open_work::OpenWork;
+        let dir = std::env::temp_dir().join(format!("noshape-session-open-work-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let (path, kept) = (dir.join("k.noshape"), dir.join("open-work"));
+        let mut doc = Document::new();
+        let units = doc.settings.units;
+        let tab = doc.tabs.iter().find(|t| matches!(t.content, TabContent::PartStudio(_))).expect("a Part Studio").id;
+        let TabContent::PartStudio(ps) = &mut doc.tab_mut(tab).unwrap().content else { unreachable!() };
+        let mut new = |name: &str| Feature { name: name.into(), ..PartStudio::default().new_feature("extrude", &units).unwrap() };
+        let (first, last, mut made) = (new("First"), new("Last"), new("New"));
+        ps.features = vec![first.clone(), last.clone()];
+        let main = Session::create(&path, doc).unwrap().branch;
+        let work = |feature: &Feature, is_new, after: Option<&Feature>| OpenWork {
+            document: path.clone(),
+            branch: main,
+            tab,
+            feature: feature.clone(),
+            is_new,
+            after: after.map(|f| f.id),
+            config: Default::default(),
+        };
+        let open = |left: &[OpenWork]| {
+            crate::open_work::leave_behind(&kept, left);
+            let mut s = Session::open(&path).unwrap();
+            let steps = s.store.history(s.branch).unwrap().len();
+            s.take_open_work(&kept);
+            let now = s.store.history(s.branch).unwrap();
+            let TabContent::PartStudio(ps) = &s.doc.tab(tab).unwrap().content else { unreachable!() };
+            let names: Vec<String> = ps.features.iter().map(|f| f.name.clone()).collect();
+            let made: Vec<String> = now[..now.len() - steps].iter().map(|m| m.description.clone()).collect();
+            (names.join(", "), made, s.undo_tops().0.is_some())
+        };
+        let step = format!("Part Studio 1 :: {}", crate::studio::SAVED_ON_LEAVING);
+
+        assert_eq!(open(&[work(&made, true, Some(&first))]), ("First, New, Last".into(), vec![step.clone()], true));
+        assert_eq!(open(&[]).1, [""; 0], "taken once");
+        assert_eq!(open(&[work(&made, true, Some(&first))]).1, [""; 0], "its tick was stored already");
+
+        made.name = "Changed".into();
+        assert_eq!(open(&[work(&made, false, Some(&first))]), ("First, Changed, Last".into(), vec![step.clone()], true));
+        assert_eq!(open(&[work(&new("Gone"), false, None)]).1, [""; 0], "deleted since");
+        assert_eq!(open(&[work(&new("On top"), true, None)]).0, "On top, First, Changed, Last");
+        assert_eq!(open(&[work(&new("Its neighbour gone"), true, Some(&new("Gone")))]).0, "On top, First, Changed, Last, Its neighbour gone");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Open work of another workspace goes into that one; the session stays in its own, its Undo whole.
+    #[test]
+    fn open_work_goes_into_its_own_workspace() {
+        let dir = std::env::temp_dir().join(format!("noshape-session-open-branch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let (path, kept) = (dir.join("k.noshape"), dir.join("open-work"));
+        let doc = Document::new();
+        let units = doc.settings.units;
+        let tab = doc.tabs.iter().find(|t| matches!(t.content, TabContent::PartStudio(_))).expect("a Part Studio").id;
+        let count = |s: &Session| match &s.doc.tab(tab).unwrap().content {
+            TabContent::PartStudio(ps) => ps.features.len(),
+            _ => unreachable!(),
+        };
+        let mut s = Session::create(&path, doc).unwrap();
+        let new = || PartStudio::default().new_feature("extrude", &units).unwrap();
+        s.edit_tab(tab, "Insert feature", |c| if let TabContent::PartStudio(ps) = c { ps.features.push(new()) }).unwrap();
+        let head = s.head().unwrap();
+        let other = s.branch_from(head, "Other").unwrap();
+        drop(s);
+        crate::open_work::leave_behind(&kept, &[crate::open_work::OpenWork { document: path.clone(), branch: other, tab, feature: new(), is_new: true, after: None, config: Default::default() }]);
+        let mut s = Session::open(&path).unwrap();
+        let (main, undo) = (s.branch, s.undo_tops());
+        assert!(main != other && undo.0.is_some());
+        s.take_open_work(&kept);
+        assert_eq!((s.branch, count(&s), s.undo_tops()), (main, 1, undo));
+        s.switch_branch(other).unwrap();
+        assert_eq!(count(&s), 2);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

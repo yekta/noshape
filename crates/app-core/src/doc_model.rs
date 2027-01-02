@@ -419,6 +419,7 @@ impl DocModel {
             this.flush_pending(cx);
             this.session.store.suspend();
             noshape_ops::last_viewed::flush();
+            noshape_ops::open_work::flush();
             async {}
         }));
     }

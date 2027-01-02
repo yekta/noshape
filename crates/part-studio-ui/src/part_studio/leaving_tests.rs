@@ -361,3 +361,46 @@ fn a_quit_waits_for_what_a_kept_feature_still_works_out(cx: &mut TestAppContext)
     wait_until(cx, window, |_| quits.get());
     assert_eq!(operation(cx), Some(noshape_model::ParamValue::Enum("ADD".into())));
 }
+
+/// What a crash now would leave of the document at `path`: each feature open in it, as it is kept.
+fn kept_for_a_crash(path: &std::path::Path) -> Vec<noshape_ops::open_work::OpenWork> {
+    noshape_ops::open_work::flush();
+    let path = noshape_ops::doc_library::canonical(path);
+    let folders = std::fs::read_dir(noshape_ops::open_work::dir()).into_iter().flatten().flatten();
+    let files = folders.flat_map(|f| std::fs::read_dir(f.path()).into_iter().flatten().flatten());
+    files.filter_map(|f| serde_json::from_slice::<noshape_ops::open_work::OpenWork>(&std::fs::read(f.path()).ok()?).ok()).filter(|w| w.document == path).collect()
+}
+
+/// Live2 hm0102-ps-leavecut2: a break keeps all that was drawn before it. What is open is kept after every step of the
+/// sketch, Undo too, and goes with ✓ and Escape.
+#[gpui::test]
+fn an_open_sketch_is_kept_for_a_crash(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "crash-sketch");
+    let path = view.read_with(cx, |v, cx| v.doc.read(cx).session.path.clone());
+    sketch_in(cx, window, view.clone(), Tool::Select);
+    let count = |cx: &mut TestAppContext| {
+        wait_until(cx, window, |cx| !view.read(cx).sketch_solving());
+        let kept: Vec<Feature> = kept_for_a_crash(&path).into_iter().map(|w| w.feature).collect();
+        lines(&kept).into_iter().map(|(_, n)| n).collect::<Vec<_>>()
+    };
+    assert_eq!(count(cx), [0], "the plane alone");
+    rectangle(cx, window, &view, (500., 400.), (640., 300.));
+    assert_eq!(count(cx), [4]);
+    rectangle(cx, window, &view, (700., 500.), (800., 440.));
+    assert_eq!(count(cx), [8]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.draft_undo(false, w, cx))).unwrap();
+    assert_eq!(count(cx), [4], "one undone");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_open_dialog(w, cx))).unwrap();
+    assert!(kept_for_a_crash(&path).is_empty(), "accepted");
+
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let id = view.read_with(cx, |v, cx| v.studio(cx).unwrap().features[0].id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    assert!(kept_for_a_crash(&path).is_empty(), "only looked at");
+    rectangle(cx, window, &view, (700., 500.), (800., 440.));
+    assert_eq!(count(cx), [8]);
+    assert!(!kept_for_a_crash(&path)[0].is_new);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    assert!(kept_for_a_crash(&path).is_empty(), "cancelled");
+}

@@ -287,6 +287,8 @@ struct EditSession {
     /// The sketch's model was reached (its plane picked) in this session: the plane's pick undone, the state still
     /// lists an empty sketch (live ud365-undo-in-sketch-after-ok-feature s30).
     sketch_reached: bool,
+    /// The draft, should the process end before it is accepted or cancelled.
+    kept: noshape_ops::open_work::Kept,
 }
 
 impl EditSession {
@@ -3351,6 +3353,27 @@ impl PartStudioView {
             return;
         }
         e.history.checkpoint(&dialog.read(cx).feature);
+        self.keep_draft(cx);
+    }
+
+    /// The draft as it stands is kept beside the document: a crash or a kill loses nothing of it (live2
+    /// hm0102-ps-leavecut2). What is typed and not applied yet isn't part of it.
+    fn keep_draft(&self, cx: &App) {
+        let Some(e) = &self.edit else { return };
+        let (d, doc) = (e.dialog.read(cx), self.doc.read(cx));
+        if d.configure_mode || d.is_typing() || doc.session.read_only() {
+            return;
+        }
+        let Some(ps) = doc.studio(self.tab) else { return };
+        e.kept.keep(e.is_changed(cx).then(|| noshape_ops::open_work::OpenWork {
+            document: doc.session.path.clone(),
+            branch: doc.session.branch,
+            tab: self.tab,
+            feature: d.feature.clone(),
+            is_new: e.is_new,
+            after: e.index.checked_sub(1).and_then(|i| ps.features.get(i)).map(|f| f.id),
+            config: self.config_values.clone(),
+        }));
     }
 
     /// (Undo, Redo) of the open dialog's (or sketch's) own history.
@@ -3486,6 +3509,7 @@ impl PartStudioView {
             self.hold_hover_after_key(lit, cx);
             self.regen_sync(window, cx);
         }
+        self.keep_draft(cx);
         cx.notify();
     }
 
@@ -4497,7 +4521,7 @@ impl PartStudioView {
         self.ui.std_logic_first = (is_new && noshape_model::custom::std_feature::has_editing_logic(&dialog.read(cx).feature.type_id)).then_some(false);
         let doc_undo_at_open = self.doc.read(cx).session.undo_tops().0;
         let tag_part_at_open = (!is_new).then(|| dialog.read(cx).feature.params.0.get(TAG_PART).cloned()).flatten();
-        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open, sketch_reached: false });
+        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open, sketch_reached: false, kept: Default::default() });
         // Live ("Panels vs feature dialogs"): opening a feature dialog closes
         // the tool panels (Mass and section properties, Named views) for good;
         // Isolate stays, under the dialog.
@@ -4510,6 +4534,7 @@ impl PartStudioView {
         if let Some(e) = &mut self.edit {
             e.history = DraftHistory::new(&e.dialog.read(cx).feature);
         }
+        self.keep_draft(cx);
         self.schedule_regen(window, cx);
         self.schedule_preview_before(window, cx);
         cx.notify();
