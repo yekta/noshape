@@ -1,5 +1,4 @@
-//! Chains with a spline whose DISTANCE doesn't hold the whole offset: those saved before 0.4.121, whose spline copies had
-//! nothing that said what they were made from, and those given a new DISTANCE after theirs was deleted.
+//! Offsets saved before 0.4.121: a chain's spline copies had nothing that said what they were made from.
 
 use crate::constraints::ConstraintKind;
 use crate::entities::Geometry;
@@ -19,7 +18,6 @@ impl Sketch {
     /// Ties the spline copies of the chain that `distance` holds to the splines beside its line or arc, found by the distance
     /// they are at still: they take the new one with it.
     pub(crate) fn tie_copies_of_long_ago(&mut self, distance: ConstraintId) {
-        let again = !self.is_only_size(distance) && self.put_on_again(distance).is_some_and(|p| self.hand_over(distance, p));
         let Some(c) = self.constraint(distance).filter(|c| c.driving && c.hints.offset_chain.is_empty()) else { return };
         let ConstraintKind::Distance { a, b, value, .. } = c.kind else { return };
         let Some(master) = self.constraints().find_map(|c| match c.kind {
@@ -29,7 +27,7 @@ impl Sketch {
         let (Some(true), Some(side)) = (self.curve(master.0).map(|c| exact(&c) && !c.is_closed()), self.side_of_copies(master.0, master.1)) else { return };
         let (chain, round) = self.walk_copied(master, side * value.abs());
         let untied: Vec<&Step> = chain.iter().filter(|s| self.offset_pair_of(s.id, master).is_none()).collect();
-        if untied.is_empty() && !again {
+        if untied.is_empty() {
             return;
         }
         for (source, copy) in untied.into_iter().map(|s| (s.id, s.copy)).collect::<Vec<_>>() {
@@ -40,41 +38,6 @@ impl Sketch {
         if let Some(c) = self.constraint_mut_silent(distance) {
             (c.hints.offset_chain, c.hints.offset_mark) = (links, Some((0, false)));
         }
-    }
-
-    /// The line or arc and its copy that `distance` was put on after the DISTANCE of their offset, a chain with a spline, was
-    /// deleted; and the pair the offset's OFFSETs name.
-    pub(crate) fn put_on_again(&self, distance: ConstraintId) -> Option<[(EntityId, EntityId); 2]> {
-        let c = self.constraint(distance).filter(|c| c.driving && c.hints.offset_chain.is_empty() && !c.lost_its_chain())?;
-        let ConstraintKind::Distance { a, b, .. } = c.kind else { return None };
-        let on = |p: (EntityId, EntityId), a, b| p == (a, b) || p == (b, a);
-        let (own, master) = self.constraints().find_map(|c| match c.kind {
-            ConstraintKind::OffsetPair { master_source, master_copy, .. } if on((master_source, master_copy), a, b) => Some(((master_source, master_copy), (master_source, master_copy))),
-            ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } if on((source, copy), a, b) => Some(((source, copy), (master_source, master_copy))),
-            _ => None,
-        })?;
-        let held = self.constraints().any(|k| k.id != distance && matches!(k.kind, ConstraintKind::Distance { a, b, .. } if on(master, a, b)));
-        let curved = |id: EntityId| self.curve(id).is_some_and(|c| !exact(&c));
-        let spline = curved(master.0) || self.constraints().any(|c| matches!(c.kind, ConstraintKind::OffsetPair { source, master_source, master_copy, .. } if (master_source, master_copy) == master && curved(source)));
-        (!held && spline && !curved(own.0)).then_some([own, master])
-    }
-
-    /// The offset's OFFSETs name the pair `distance` is on from now on.
-    fn hand_over(&mut self, distance: ConstraintId, [own, master]: [(EntityId, EntityId); 2]) -> bool {
-        let of_it: Vec<ConstraintId> = self.constraints().filter(|c| matches!(c.kind, ConstraintKind::OffsetPair { master_source, master_copy, .. } if (master_source, master_copy) == master)).map(|c| c.id).collect();
-        for id in of_it.into_iter().filter(|_| own != master) {
-            let Some(ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. }) = self.constraint_mut_silent(id).map(|c| &mut c.kind) else { continue };
-            if (*source, *copy) == own {
-                (*source, *copy) = master;
-            }
-            (*master_source, *master_copy) = own;
-        }
-        self.set_chain_sides(distance, own);
-        let side = self.side_of_copies(own.0, own.1);
-        if let Some(c) = self.constraint_mut_silent(distance) {
-            c.hints.offset_side = side.map(|s| if c.kind.value().is_some_and(|v| v < 0.0) { -s } else { s });
-        }
-        true
     }
 
     /// The curves joined to `master`'s source, end to end, that have a copy `d` to the left of the way it runs; whether they

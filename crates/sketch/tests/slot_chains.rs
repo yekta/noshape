@@ -1343,8 +1343,7 @@ fn an_unsized_closed_path_picked_by_an_arc_keeps_its_outlines_lower_line() {
 }
 
 /// The same path as the Line and arc tools draw it (each line Horizontal, each half circle's centre the midpoint of its
-/// ends, no Tangent): it grows with its slot's width too (live2 hm1228-sk-slotclosedw2 s199), also with the first half
-/// circle's ends Vertical (hm1230-sk-slotvar).
+/// ends, no Tangent): it grows with its slot's width too (live2 hm1228-sk-slotclosedw2 s199).
 #[test]
 fn a_drawn_unsized_closed_path_picked_by_an_arc_grows_with_its_slots_width() {
     let (x0, x1, c, r) = (-79.8562, -39.6531, 0.4129, 19.8263);
@@ -1355,30 +1354,24 @@ fn a_drawn_unsized_closed_path_picked_by_an_arc_grows_with_its_slots_width() {
         Piece::Line(v(x0, c - r), v(x1, c - r)),
         Piece::Line(v(-100.0, 90.0), v(-60.0, 90.0)),
     ];
-    for plumb in [false, true] {
-        let (mut sk, ids) = draw(&pieces, false);
-        sk.add_constraint(ConstraintKind::Length { curve: ids[4], value: 40.0 * MM }).unwrap();
-        for line in [ids[1], ids[3]] {
-            sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
-        }
-        for arc in [ids[0], ids[2]] {
-            let (point, (a, b)) = (sk.entity(arc).unwrap().center().unwrap(), sk.endpoints(arc).unwrap());
-            sk.add_constraint(ConstraintKind::MidpointOf { point, a, b }).unwrap();
-        }
-        if plumb {
-            let (a, b) = sk.endpoints(ids[0]).unwrap();
-            sk.add_constraint(ConstraintKind::Vertical { a, b: Some(b) }).unwrap();
-        }
-        sk.slot_chains(&ids[..4], 20.0 * MM).unwrap();
-        let width = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Distance { .. })).unwrap().id;
-        sk.set_dimension_value(width, 30.0 * MM).unwrap();
-        assert!(sk.scale_for_edit(width));
-        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved());
-        for (id, live) in [(ids[1], 45.07), (ids[3], -14.41)] {
-            let (a, b) = sk.endpoints(id).unwrap();
-            for y in [sk.point(a).unwrap().y / MM, sk.point(b).unwrap().y / MM] {
-                assert!((y - live).abs() < 0.02, "line at {y}, live {live}");
-            }
+    let (mut sk, ids) = draw(&pieces, false);
+    sk.add_constraint(ConstraintKind::Length { curve: ids[4], value: 40.0 * MM }).unwrap();
+    for line in [ids[1], ids[3]] {
+        sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+    }
+    for arc in [ids[0], ids[2]] {
+        let (point, (a, b)) = (sk.entity(arc).unwrap().center().unwrap(), sk.endpoints(arc).unwrap());
+        sk.add_constraint(ConstraintKind::MidpointOf { point, a, b }).unwrap();
+    }
+    sk.slot_chains(&ids[..4], 20.0 * MM).unwrap();
+    let width = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Distance { .. })).unwrap().id;
+    sk.set_dimension_value(width, 30.0 * MM).unwrap();
+    assert!(sk.scale_for_edit(width));
+    assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved());
+    for (id, live) in [(ids[1], 45.07), (ids[3], -14.41)] {
+        let (a, b) = sk.endpoints(id).unwrap();
+        for y in [sk.point(a).unwrap().y / MM, sk.point(b).unwrap().y / MM] {
+            assert!((y - live).abs() < 0.02, "line at {y}, live {live}");
         }
     }
 }
@@ -1736,22 +1729,6 @@ fn a_saved_slot_wider_than_its_chains_gap_keeps_its_inner_wall() {
         check_gap_loop(&sk, &ids, 20.0, what);
         resize_gap_loop(&mut sk, &ids, width, what, check_gap_loop);
     }
-}
-
-/// The saved slot with the lengths of three of its lines given afterwards, and not where they were drawn: at 6 its left side
-/// stays left of the path, so the plate inside is whole at 20 again.
-#[test]
-fn a_saved_slots_side_stays_on_its_side_of_the_path() {
-    let mut sk: Sketch = serde_json::from_str(include_str!("fixtures/slot_gap_drawn_0124.json")).unwrap();
-    let ids: Vec<EntityId> = sk.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).take(4).collect();
-    for (i, length) in [(0, 60.0), (1, 40.0), (3, 28.0)] {
-        let given = sk.add_constraint(ConstraintKind::Length { curve: ids[i], value: length * MM }).unwrap();
-        sk.scale_for_edit(given);
-        assert!(sk.solve_with(&sk.dimension_edit_options(given)).is_solved(), "line {i}");
-    }
-    let width = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
-    check_gap_loop(&sk, &ids, 20.0, "lengths given");
-    resize_gap_loop(&mut sk, &ids, width, "lengths given", check_gap_loop);
 }
 
 /// A U whose 12 wide middle the slot of 20 covers whole: a plate, with no hole left in it.

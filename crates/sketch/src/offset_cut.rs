@@ -5,10 +5,10 @@ use std::collections::{HashMap, HashSet};
 use glam::DVec2;
 
 use crate::constraints::ConstraintKind;
-use crate::entities::{EntityKind, Geometry};
+use crate::entities::Geometry;
 use crate::ids::EntityId;
 use crate::intersect::intersect;
-use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, along, fit_run_on, offset_runs, offset_runs_rounded};
+use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, along, offset_runs, offset_runs_rounded};
 use crate::offset_chain::ChainCopies;
 use crate::offset_corner::{End, NewCorner};
 use crate::sketch::Sketch;
@@ -40,24 +40,6 @@ fn moved_pieces(was: Vec<Run>, now: Vec<Run>) -> (Vec<Moved>, Vec<Piece>) {
     (moved, now)
 }
 
-/// How far a link's piece runs on straight past its start and end.
-type Tails = Vec<(From, [f64; 2])>;
-
-/// [`Sketch::runs_under`]: the offset, what lies on it, the corners rounded there and the tails.
-type RunsUnder = (Vec<Run>, Vec<(EntityId, usize)>, Vec<usize>, Tails);
-
-fn run_on(runs: &mut [Run], chain: &[Link], d: f64, tails: &Tails) {
-    for p in runs.iter_mut().flat_map(|r| &mut r.pieces) {
-        let (From::Link(n), Some((_, long))) = (p.from, tails.iter().find(|t| t.0 == p.from)) else { continue };
-        let long = [p.tails[0].max(long[0]), p.tails[1].max(long[1])];
-        if long != p.tails
-            && let Some(fit) = fit_run_on(&chain[n].curve, if chain[n].forward { d } else { -d }, p.part, long)
-        {
-            (p.curve, p.tails) = (Curve2::Nurbs(fit), long);
-        }
-    }
-}
-
 fn signed_distance(source: &Curve2, copy: &Curve2, d: f64) -> f64 {
     let (a, b) = copy.domain();
     let p = copy.point(0.5 * (a + b));
@@ -83,13 +65,12 @@ impl Sketch {
             if (was - now).abs() < ON || was.abs() < ON || now == 0.0 {
                 continue;
             }
-            let (runs, on, rounded, tails) = self.runs_under(&g, was);
+            let (runs, on, rounded) = self.runs_under(&g, was);
             // (Its curves have moved since: left to the solver.)
             if g.curves().any(|c| !on.iter().any(|o| o.0 == c)) {
                 continue;
             }
-            let mut after = offset_runs_rounded(&g.chain, g.round, now, &rounded);
-            run_on(&mut after, &g.chain, now, &tails);
+            let after = offset_runs_rounded(&g.chain, g.round, now, &rounded);
             // (Past its centre a lone arc has none: left to the solver.)
             if g.chain.len() == 1 && after.is_empty() {
                 continue;
@@ -101,50 +82,19 @@ impl Sketch {
         Ok(any)
     }
 
-    /// The chain's offset at `d`, what lies on it ([`Self::pieces_on`]), which of its corners are rounded there though they'd
-    /// be sharp today, and its splines' [`Self::tails_left`].
-    fn runs_under(&self, g: &ChainCopies, d: f64) -> RunsUnder {
-        let mut runs = offset_runs(&g.chain, g.round, d);
-        let tails = self.tails_left(g, &runs);
-        run_on(&mut runs, &g.chain, d, &tails);
+    /// The chain's offset at `d`, what lies on it ([`Self::pieces_on`]) and which of its corners are rounded there though they'd
+    /// be sharp today.
+    fn runs_under(&self, g: &ChainCopies, d: f64) -> (Vec<Run>, Vec<(EntityId, usize)>, Vec<usize>) {
+        let runs = offset_runs(&g.chain, g.round, d);
         let on = self.pieces_on(g, &runs);
         let all_on = |on: &[(EntityId, usize)]| g.curves().all(|c| on.iter().any(|o| o.0 == c));
         if g.corners.is_empty() || all_on(&on) {
-            return (runs, on, Vec::new(), tails);
+            return (runs, on, Vec::new());
         }
         let rounded: Vec<usize> = g.corners.iter().map(|c| c.0).collect();
         let round = offset_runs_rounded(&g.chain, g.round, d, &rounded);
         let on_round = self.pieces_on(g, &round);
-        if all_on(&on_round) { (round, on_round, rounded, Tails::new()) } else { (runs, on, Vec::new(), tails) }
-    }
-
-    /// How far the splines' copies still run on straight to a corner whose other curve has been deleted.
-    fn tails_left(&self, g: &ChainCopies, runs: &[Run]) -> Tails {
-        let mut out = Tails::new();
-        for p in runs.iter().flat_map(|r| &r.pieces) {
-            let (From::Link(n), Curve2::Nurbs(_)) = (p.from, &p.curve) else { continue };
-            let (lo, hi) = p.curve.domain();
-            let ends = [(p.curve.start_point(), -p.curve.tangent(lo).normalize_or_zero()), (p.curve.end_point(), p.curve.tangent(hi).normalize_or_zero())];
-            let copies = g.copies.iter().filter(|c| c.0 == g.chain[n].id).filter_map(|c| self.curve(c.1));
-            let at: Vec<DVec2> = copies.flat_map(|c| [c.start_point(), c.end_point()]).collect();
-            let past = |(end, out): (DVec2, DVec2)| at.iter().filter(|q| (**q - end).perp_dot(out).abs() < ON).map(|q| (*q - end).dot(out)).filter(|long| *long > ON).fold(0.0, f64::max);
-            // (An end at such a corner keeps the length it has where the offset itself would run on less far.)
-            let long = |k: usize| Some(past(ends[k])).filter(|past| *past > 0.0 || self.corner_left(g, p, k == 0)).map_or(0.0, |past| p.tails[k] + past);
-            let tails = [long(0), long(1)];
-            if tails != [0.0; 2] {
-                out.push((p.from, tails));
-            }
-        }
-        out
-    }
-
-    /// Whether the end of `piece` that `start` says is a corner to a curve that has no copy left: it goes square to its own
-    /// curve then (live2 hm1231-sk-ofsdelloop).
-    fn corner_left(&self, g: &ChainCopies, piece: &Piece, start: bool) -> bool {
-        let From::Link(n) = piece.from else { return false };
-        let (len, before) = (g.chain.len(), start == piece.forward);
-        let next = if before { n.checked_sub(1).or(g.round.then_some(len - 1)) } else { Some(n + 1).filter(|k| *k < len).or(g.round.then_some(0)) };
-        next.is_some_and(|k| k != n && !g.copies.iter().any(|c| c.0 == g.chain[k].id))
+        if all_on(&on_round) { (round, on_round, rounded) } else { (runs, on, Vec::new()) }
     }
 
     /// The curves that lie on the offset `runs` of `g`'s chain, and on which piece each does.
@@ -201,7 +151,6 @@ impl Sketch {
     fn shift_pieces(&mut self, g: &ChainCopies, on: &[(EntityId, usize)], (pieces, new): (&[Moved], &[Piece]), ds: [f64; 2]) -> Result<(), NothingLeft> {
         let mut ends: Vec<End> = Vec::new();
         let mut shapes: Vec<(EntityId, Curve2)> = Vec::new();
-        let mut carried: Vec<(EntityId, DVec2)> = Vec::new();
         let goes = |k: usize| pieces[k].now.is_none() && matches!(pieces[k].was.from, From::Corner(_));
         for &(id, k) in on.iter().filter(|o| !goes(o.1)) {
             let Moved { was, now: Some(now) } = &pieces[k] else { return Err(NothingLeft) };
@@ -209,10 +158,8 @@ impl Sketch {
             let mut own = [DVec2::ZERO; 2];
             for (p, own) in [s, e].into_iter().zip(&mut own) {
                 let Some(at) = self.point(p) else { return Err(NothingLeft) };
-                let to = self.shifted(at, was, now, g, ds);
-                let line = self.free_cutter(p, on);
-                *own = if line.is_some() { to } else { self.along_its_cutter(p, on, now, to).unwrap_or(to) };
-                carried.extend(line.into_iter().flatten().filter_map(|q| Some((q, self.point(q)? + to - at))));
+                let to = self.shifted(at, was, now, &g.chain, ds);
+                *own = self.along_its_cutter(p, on, now, to).unwrap_or(to);
                 ends.push(End { curve: id, point: p, of: was.from, to: *own });
             }
             shapes.push((id, part_between(&now.curve, own[0], own[1], &c).ok_or(NothingLeft)?));
@@ -235,7 +182,7 @@ impl Sketch {
                 spare.extend(self.put_nurbs(*id, n));
             }
         }
-        for (p, at) in to.into_iter().chain(carried) {
+        for (p, at) in to {
             let _ = self.set_point(p, at);
         }
         self.drop_copies(&[], spare);
@@ -274,12 +221,11 @@ impl Sketch {
 
     /// Where `p` of the piece `was` comes on `now`: its end stays the end, another point goes square to the curve it is the
     /// offset of (live hm1228-sk-ofssplit).
-    fn shifted(&self, p: DVec2, was: &Piece, now: &Piece, g: &ChainCopies, ds: [f64; 2]) -> DVec2 {
-        let chain = &g.chain;
-        if p.distance(was.curve.start_point()) < ON && !self.corner_left(g, was, true) {
+    fn shifted(&self, p: DVec2, was: &Piece, now: &Piece, chain: &[Link], ds: [f64; 2]) -> DVec2 {
+        if p.distance(was.curve.start_point()) < ON {
             return now.curve.start_point();
         }
-        if p.distance(was.curve.end_point()) < ON && !self.corner_left(g, was, false) {
+        if p.distance(was.curve.end_point()) < ON {
             return now.curve.end_point();
         }
         let foot = match was.from {
@@ -294,26 +240,6 @@ impl Sketch {
             },
         };
         foot + (p - foot) * (ds[1] / ds[0])
-    }
-
-    /// The ends of the line that cut the copy at `p`, where nothing but that cut and its own direction or length holds it: it
-    /// goes along with `p` as it is (live2 hm1231-sk-ofstrimarc3 t1).
-    fn free_cutter(&self, p: EntityId, on: &[(EntityId, usize)]) -> Option<[EntityId; 2]> {
-        let line = self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
-            ConstraintKind::Coincident { a, b } if a == p || b == p => Some(if a == p { b } else { a }).filter(|l| self.kind(*l) == Some(EntityKind::Line)),
-            _ => None,
-        })?;
-        let (a, b) = self.endpoints(line)?;
-        let of_it = |e: &EntityId| [line, a, b].contains(e);
-        let own = |k: &ConstraintKind| match *k {
-            ConstraintKind::Coincident { a, b } => a == p || b == p,
-            ConstraintKind::Horizontal { a, b } | ConstraintKind::Vertical { a, b } => of_it(&a) && b.as_ref().is_none_or(of_it),
-            ConstraintKind::Length { .. } => true,
-            _ => false,
-        };
-        let held = self.constraints().any(|c| c.driving && c.kind.entities().iter().any(of_it) && !own(&c.kind));
-        let shared = self.entities().any(|e| e.id != line && e.point_refs().iter().any(of_it));
-        (!on.iter().any(|o| o.0 == line) && !self.entity(line)?.external && !held && !shared).then_some([a, b])
     }
 
     /// The place on `now` nearest `at` where the curve that cut the copy at `p` crosses it.

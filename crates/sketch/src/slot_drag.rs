@@ -194,21 +194,6 @@ impl Sketch {
         slots.iter().flat_map(|s| s.sides.iter().map(|(_, m)| *m)).filter(|m| self.entity(*m).is_some_and(|e| e.point_refs().into_iter().any(moved))).collect()
     }
 
-    /// Whether a slot's straight side, right in `before`, came out across the line it runs along. Between two caps nothing but
-    /// its OFFSET's `side` tells (qa 12-31: a saved slot of 20 set to 6, its side at +3 for -3, the plate inside lost at 20).
-    pub(crate) fn slot_side_crossed(&self, before: &Sketch) -> bool {
-        let across = |sk: &Sketch, side: EntityId, along: EntityId| match (sk.curve(side)?, sk.curve(along)?) {
-            (Curve2::Line { a, b }, Curve2::Line { a: from, b: to }) => Some((a.midpoint(b) - from).dot((to - from).perp())),
-            _ => None,
-        };
-        self.constraints().any(|c| match c.kind {
-            ConstraintKind::Offset { curve, master, side, .. } if c.driving => {
-                across(before, curve, master).is_some_and(|x| x * side > 0.0) && across(self, curve, master).is_some_and(|x| x * side < 0.0)
-            }
-            _ => false,
-        })
-    }
-
     /// A closed path's slot whose width is `cid` (one distance between the two copies of a piece): the path's pieces, the outlines'.
     fn closed_slot(&self, cid: ConstraintId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
         let ConstraintKind::Distance { a, b, .. } = self.constraint(cid)?.kind else { return None };
@@ -293,19 +278,11 @@ impl Sketch {
         }
         let points = |sk: &Sketch, ids: &[EntityId]| -> HashSet<EntityId> { ids.iter().flat_map(|m| sk.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect() };
         let (own, slot) = (points(self, &path), points(self, &outlines));
-        // (A piece keeps its direction, so its two ends stay level or plumb: live2 hm1230-sk-slotvar.)
-        let spans_a_piece = |sk: &Sketch, a: EntityId, b: EntityId| {
-            let (Some(a), Some(b)) = (sk.point(a), sk.point(b)) else { return false };
-            path.iter().filter_map(|m| sk.endpoints(*m)).filter_map(|(p, q)| Some((sk.point(p)?, sk.point(q)?))).any(|(p, q)| {
-                (p.distance(a) < JOINT && q.distance(b) < JOINT) || (p.distance(b) < JOINT && q.distance(a) < JOINT)
-            })
-        };
         let tied = self.constraints().filter(|c| c.driving).any(|c| {
             let es = c.kind.entities();
             // (A drawn half circle's centre is the midpoint of its ends: live2 hm1228-sk-slotclosedw2.)
             let kept = match c.kind {
                 ConstraintKind::Coincident { .. } | ConstraintKind::Tangent { .. } | ConstraintKind::OffsetPair { .. } | ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. } => true,
-                ConstraintKind::Horizontal { a, b: Some(b) } | ConstraintKind::Vertical { a, b: Some(b) } => spans_a_piece(self, a, b),
                 ConstraintKind::MidpointOf { point, .. } => path.iter().any(|m| matches!(self.entity(*m).map(|e| &e.geometry), Some(Geometry::Arc { center, .. }) if *center == point)),
                 _ => false,
             };
@@ -747,13 +724,11 @@ impl Sketch {
     pub fn slot_end_at(&self, p: EntityId) -> Option<EntityId> {
         let at = self.point(p)?;
         let here = |q: EntityId| self.point(q).is_some_and(|q| q.distance(at) < JOINT);
-        let capped = |end: EntityId, cap: EntityId| {
-            let (a, b) = self.endpoints(cap).filter(|_| self.kind(end) == Some(EntityKind::Point))?;
-            [end, a, b].into_iter().any(here).then_some(end)
-        };
         self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
-            // (Every offset of a slot is from its first cap.)
-            ConstraintKind::Offset { reference, curve, master_ref, master, .. } => capped(master, curve).or_else(|| capped(master_ref, reference)),
+            ConstraintKind::Offset { curve, master, .. } if self.kind(master) == Some(EntityKind::Point) => {
+                let (a, b) = self.endpoints(curve)?;
+                [master, a, b].into_iter().any(here).then_some(master)
+            }
             _ => None,
         })
     }

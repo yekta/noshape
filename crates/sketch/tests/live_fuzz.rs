@@ -3666,22 +3666,6 @@ fn a_neighbour_that_still_fits_stays_put() {
     }
 }
 
-/// Where the whole chain has to be solved at once its lines still keep the directions they were drawn in (live fuzz s201:
-/// a slot's sides only parallel to each other). T1: the fixture's answer, no live.
-#[test]
-fn lines_nothing_turns_keep_their_slant() {
-    let live: Value = serde_json::from_str(&std::fs::read_to_string(fixture("sketch-3.live.json")).unwrap()).unwrap();
-    let ours = batch(1, 201, true);
-    let slant = |points: &Value, l: &str| {
-        let at = |end: &str, i: usize| points[format!("{l}.{end}")][i].as_f64().unwrap();
-        (at("end", 1) - at("start", 1)).atan2(at("end", 0) - at("start", 0))
-    };
-    for l in ["l3", "l5", "l6", "l8"] {
-        let (mine, lives) = (slant(&ours["cases"][0]["ours"]["points"], l), slant(&live["cases"]["s201"]["points"], l));
-        assert!((mine - lives).sin().abs() < 1e-5, "s201 {l}: {mine} is not live's {lives}");
-    }
-}
-
 /// A quad turned by an Angle to a horizontal line that stays is placed from its first side's start, Equal sides
 /// taking the second's length; the line's loop, held by its own Horizontal, shifts for a Distance instead of turning
 /// (live probes 11 r226-k12 / k14 / k15, fuzz s226; ours was over defined or 50-120 mm off). Live's anchor drifts
