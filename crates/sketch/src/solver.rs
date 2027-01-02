@@ -2935,6 +2935,44 @@ impl Sketch {
         Some(rep)
     }
 
+    /// A free part held by two or more projected points that all moved alike since `drawn` is carried along whole, before
+    /// anything is solved (live snaph-madeup: a snap's hook goes along with the two points it hangs on, nothing bends).
+    pub fn carry_with_projected(&mut self, drawn: &Sketch) {
+        let moved = |e: EntityId| Some(self.point(e)? - drawn.point(e)?);
+        let external = |e: EntityId| self.entity(e).is_some_and(|x| x.external);
+        if !self.entities().any(|e| e.external && moved(e.id).is_some_and(|d| d.length() > 1e-9)) {
+            return;
+        }
+        let mut seen: HashSet<EntityId> = HashSet::new();
+        let mut carried: Vec<(EntityId, DVec2)> = Vec::new();
+        for start in self.entities().filter(|e| !e.external).map(|e| e.id) {
+            if seen.contains(&start) {
+                continue;
+            }
+            let piece = self.free_piece(start);
+            seen.extend(&piece);
+            let on = |e: &EntityId| piece.contains(e);
+            let held = self.constraints().filter(|c| c.driving).map(|c| (c.kind.entities(), matches!(c.kind, ConstraintKind::Fix { .. }))).filter(|(of, _)| of.iter().any(on));
+            let mut holders: HashSet<EntityId> = HashSet::new();
+            let mut fixed = false;
+            for (of, fix) in held {
+                fixed |= fix;
+                holders.extend(of.into_iter().filter(|e| external(*e)));
+            }
+            holders.extend(self.entities().filter(|e| piece.contains(&e.id)).flat_map(|e| e.point_refs()).filter(|p| external(*p)));
+            let points: HashSet<EntityId> = holders.iter().flat_map(|e| self.entity(*e).map(|x| x.point_refs()).unwrap_or_default().into_iter().chain([*e])).filter(|e| self.point(*e).is_some()).collect();
+            let Some(by) = points.iter().next().and_then(|p| moved(*p)) else { continue };
+            let alike = points.iter().all(|p| moved(*p).is_some_and(|d| d.distance(by) < 1e-9));
+            if fixed || !alike || by.length() <= 1e-9 || holders.iter().filter(|e| self.point(**e).is_some()).count() < 2 {
+                continue;
+            }
+            carried.extend(piece.iter().filter_map(|e| Some((*e, self.point(*e)? + by))));
+        }
+        for (e, p) in carried {
+            let _ = self.set_point(e, p);
+        }
+    }
+
     /// The copies of used (external) lines and arcs put at their distance from where those now are, and solved from there:
     /// a part that grew by more than its offset can correct for. None (and self as it was) when that doesn't solve.
     fn copies_on_used_curves(&mut self, before: &Sketch, opts: &SolveOptions) -> Option<SolveReport> {
