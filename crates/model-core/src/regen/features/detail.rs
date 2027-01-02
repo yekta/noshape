@@ -1324,6 +1324,12 @@ fn attempted_round(ev: &mut EvalCtx) {
     }
 }
 
+/// Open concave edges whose round runs past a sharp edge of a wall, overflow on: trimmed by the face past that edge (a
+/// pocket's wall ending at the block's rounded corner), where rolling balls leave a fin.
+fn past_an_edge(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> bool {
+    matches!(super::blend_section::foot_overflow_blend(ev, bi, edges, r, true), Ok(true))
+}
+
 fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<()> {
     if ev.is("filletType", "FULL_ROUND") {
         // A round that fails on its faces blames all three fields (live ev1212-fillet-full-round-undo-redo s80-83: the
@@ -1545,7 +1551,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             continue;
         }
         // Concave loops whose round runs past a sharp edge of a face, overflow on: trimmed by the face past it, as live's.
-        if ev.bool("allowEdgeOverflow") && !width && special.is_none() && radii.len() == 1 && matches!(super::blend_section::foot_overflow_blend(ev, bi, &edges, radius), Ok(true)) {
+        if ev.bool("allowEdgeOverflow") && !width && special.is_none() && radii.len() == 1 && matches!(super::blend_section::foot_overflow_blend(ev, bi, &edges, radius, false), Ok(true)) {
             continue;
         }
         // Boss rims whose wall is shorter than the round, overflow off: the ball rolls over the wall's far edge.
@@ -1691,8 +1697,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // (For the rolling balls below, which hold a round to its faces where overflow is off.)
         let reuse = first.is_err() && ev.bool("allowEdgeOverflow") && made.as_ref().is_some_and(|m| m.done(edges.len()));
         let first = match first {
-            Err(_) if lines_overflow && !propagate && edges.len() == 1 && super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok() => continue,
             Err(_) if lines_overflow && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
+            // (Past a sharp edge of a wall before the plain sections, which would hang out there.)
+            Err(_) if lines_overflow && !propagate && edges.len() == 1 && (past_an_edge(ev, bi, &edges, radius) || super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok()) => continue,
             Err(_) if lines_overflow => occt(),
             other => other,
         };
@@ -1700,7 +1707,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Ok(r) => r,
             // Without propagation a single straight edge whose ball fits its faces
             // can still be filleted by booleans (F3: R4 after R2/R3 stopped at their edges).
-            Err(_) if !propagate && edges.len() == 1 && super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok() => continue,
+            Err(_) if !lines_overflow && !propagate && edges.len() == 1 && (!width && ev.bool("allowEdgeOverflow") && past_an_edge(ev, bi, &edges, radius) || super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok()) => continue,
             Err(_) if !cliff_first && !overflow && rims.as_ref().is_some_and(|r| ring_blend(ev, bi, r, &edges, &radii, RimBlend::Round).is_ok()) => continue,
             // Overflow off: a ball wider than a face along a curved edge rests on the face's far edge, as sections (live
             // c2-impeller-loft's Fillet 4: r 5 on a 4 mm flange's curved rim, OCCT's fillet fails).
@@ -1708,6 +1715,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // Concave lines whose round runs off their ends over other faces, overflow on: run on, trimmed by those
             // faces extended (c2-hunting-knife's Fillet 2, where OCCT's patch over the grind face leaves a bad solid).
             Err(_) if !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes) && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
+            Err(_) if !width && ev.bool("allowEdgeOverflow") && past_an_edge(ev, bi, &edges, radius) => continue,
             // A chain OCCT can't end where its free ends run into a wall: rolling balls, run on and trimmed by the faces
             // they meet there (asm-welding-config's Fillet 5: a plate's outline whose ends run under a tube's rim). (The
             // tools made beside OCCT's try, where all were done when it failed.) (Not again at a V corner, tried before OCCT:

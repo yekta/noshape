@@ -658,7 +658,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   | 0.5 mm | +1.4337, 11 faces, 24 edges | +2.3302 | +2.9998 |
   | 1 mm | +5.1860, 11 faces, 24 edges | +10.2853 (flat strip 19.78 mm²) | +18.9653 |
   Live's round touches side and boss, ends flush with the boss's bottom, and propagation doesn't take the convex edge below it. With the lug joined 0.1 mm inside the boss ours is right (+5.186).
-  In the kept documents: c2-housing-draft edge (-10.9998, 10.6345, 1.2474), 1 mm: +2.93 mm³, folded back. Cure and test written, not built yet (with core-sharp2 on ymini).
+  In the kept documents, 1 mm, propagation off: c2-housing-draft edges (-11, 10.6344, 1.2474), (-11, -10.6344, 1.2474) and (11, 10.6344, 1.2474), upright between a flat side and the wall R 15.3.
+  By hand the round's section is 1.0289 mm², so +2.5669 over the edge's 2.4948 mm; built is a section of 1.2866 mm²: +2.9288, and +2.9193 since FILLET-PAST-A-LOW-WALL-BY-A-ROUNDED-CORNER.
+  The cure has to get these three right as well. Cure and test written, not built yet (with core-sharp2 on ymini).
 - [ ] P1 **FILLET-SEAM-BESIDE-A-CURVED-WALL (core)** (side: ours; core + live2 12-31; for 0.4.127, with core-ledge) An edge that runs into the seam of earlier rounds beside a bowed wall: 1.5 mm is
   refused, live builds it: -3.1269 mm³, 14 faces, 30 edges (one edge) and -54.2306, 20 faces, 40 edges. Cause: the direct blend brings a cut into the bowed round's U period only, these lie a full
   turn off in V. Cure and test written, run core-led14 waits on ymini. INFENTO f0eedd's "Fillet 2" is the same.
@@ -14652,6 +14654,10 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Where it is (two stacks at 3.3 mm, seconds apart, the same): split_faces (regen/features/split.rs:742) > imprint_kept, imprint (kernel boolean.rs:857, 843) > op_split (cpp/boolean.cpp:14098) > split_by_edges_on_faces (13752) > Extrema_ExtCC::Perform > Extrema_GGenExtCC > math_GlobOptMin::computeGlobalExtremum.
   Split 3 takes the sketch's six lines, Direction, the sketch's plane. perf shows sincos, sinh and cosh, so one curve is probably a hyperbola (the cone cut by a plane of the hexagon); not proven. Wanted: an answer in normal time, live's result or its error. What live does at 3.1 mm isn't checked.
   Replay: /root/qa-scratch/rel127/screws/onesym.py (the lead's machine; `<name> 127 <dimension number>=<value>`, stops itself after about a minute).
+- [x] P1 **FILLET-PAST-A-LOW-WALL-BY-A-ROUNDED-CORNER (core)** (side: ours; from a user's box, lead 01-01; live 01-01 with sizes of our own; the same in 0.4.127) A pocket in a block's side ends beside the block's
+  rounded corner, and the round of its end wall is larger than that wall is high: the Fillet was Ok but left a fin standing out of the corner. Now the round ends on the corner, as in Onshape (72,657.6695 mm3, 12 faces;
+  72,656.1941 with Allow edge overflow off). Test: a_round_past_a_low_wall_ends_at_the_rounded_corner_beside_it (model).
+- [ ] P1 **LOFT-SMALL-JOINT-FAILS-AT-SOME-TURNS (core)** (side: ours; qa 01-01, made up; the same in 0.4.127 and in the 0.4.128 candidate, so old; live not measured) A small loft in a custom
 - [x] P1 **EXTRUDE-DRAFT-ENDS-AT-THE-RIDGE (core)** (side: ours; from a user's box, lead 01-01; the same in 0.4.127) An Extrude with a draft that narrows failed as soon as it was deeper than the height where
   its sides meet; Onshape stops at that ridge. A 24 x 1.4 mm rectangle at 45 degrees: built to 0.7 mm, an error from 0.701 mm on. Now a hipped roof at any depth past it (11.5313 mm3), added or removed; an L's arms, a tab
   on a wider block and a hole that closes up end in their own ridges. Tests: a_drafted_extrude_ends_where_its_sides_meet (model), a_draft_past_the_ridge_ends_there (kernel).
