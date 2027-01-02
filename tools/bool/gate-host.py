@@ -383,13 +383,18 @@ def saved_tasks(role, out, obin, jobs, saved):
 
 
 def collect_saved(tasks):
-    """(document, item, value): each feature's "<tab> <k> <name>" with its status and missing picks, each tab's parts."""
+    """(document, item, value): each feature's "<tab> <k> <name>" with its status and missing picks and its
+    "<tab> <k>: picks" with what they find, each tab's parts."""
     rows = []
     for t in tasks:
         seen = set()
         for l in read_lines(t["log"]):
             l = re.sub(r"^test \S+ \.\.\. ", "", l)
             m = re.match(r"^SAVED (\S+) (\d+) (\d+) (.*): (\w+) missing (\d+)$", l) or re.match(r"^SAVED (\S+) (\d+) (parts): ()(.*)$", l)
+            p = None if m else re.match(r"^SAVED (\S+) (\d+) (\d+) picks: (.*)$", l)
+            if p and p[1] in t["docs"]:
+                rows.append((p[1], f"{p[2]} {p[3]}: picks", p[4]))
+                continue
             if m and m[1] in t["docs"]:
                 seen.add(m[1])
                 rows.append((m[1], f"{m[2]} {m[3]} {m[4]}".strip(), m[5] if m[3] == "parts" else f"{m[5]} missing {m[6]}"))
@@ -407,18 +412,45 @@ def without_result(rows, expected, doc=0, text=2):
     return {*expected} - {r[doc] for r in rows} | {r[doc] for r in rows if r[text].startswith("noresult")}
 
 
+def picks_moved(main, branch, near=0.05):
+    """Whether any pick of two "picks" values finds another number of faces, edges or vertices, or one elsewhere or of
+    another size (by over NEAR mm; an area by a thousandth too): a saved pick that jumps to another piece stays Ok."""
+    pm, pn = main.split(" | "), branch.split(" | ")
+    if len(pm) != len(pn):
+        return True
+    for a, b in zip(pm, pn):
+        kind, _, fa = a.partition(" ")
+        other, _, fb = b.partition(" ")
+        fa, fb = ([[float(x) for x in f.split()] for f in v.split(", ") if f] for v in (fa, fb))
+        if kind != other or len(fa) != len(fb):
+            return True
+        for x in fa:
+            hit = next((y for y in fb if all(abs(p - q) <= near or p != p and q != q for p, q in zip(x[:3], y[:3]))
+                        and (abs(x[3] - y[3]) <= max(near, 1e-3 * abs(x[3])) or x[3] != x[3] and y[3] != y[3])), None)
+            if hit is None:
+                return True
+            fb.remove(hit)
+    return False
+
+
 def compare_saved(base, new):
     """Main's documents as saved, main's build against the branch's: a feature Ok with all its picks on main that loses
-    one or stops being Ok fails; another status change is said; parts that change are a hint (the suite judges them)."""
+    one, stops being Ok or finds another face or edge with one fails; another status change is said; parts that change
+    are a hint (the suite judges them)."""
     b = {(r[0], r[1]): r[2] for r in base}
     n = {(r[0], r[1]): r[2] for r in new}
     lost, changed, parts = [], [], []
+    told = [any(re.match(r"\d+ \d+: picks$", k[1]) for k in side) for side in (b, n)]
     for key in sorted(set(b) | set(n)):
         vb, vn = b.get(key, "absent"), n.get(key, "absent")
         if vb == vn or vb.startswith("noresult") or vn.startswith("noresult"):
             continue
         line = f"{key[0]} {key[1]}: main '{vb}' -> '{vn}'"
-        if key[1].endswith(" parts"):
+        if re.match(r"\d+ \d+: picks$", key[1]):
+            if all(told) and ("absent" in (vb, vn) or picks_moved(vb, vn)):
+                lost.append(f"{key[0]} {key[1]}: main '{vb[:200]}' -> '{vn[:200]}'")
+            continue
+        if re.match(r"\d+ parts$", key[1]):
             num = lambda v: [float(x) for x in re.findall(r"(\d+(?:\.\d+)?) mm³", v)]
             nb, nn = num(vb), num(vn)
             if re.sub(r"\d+\.\d+ mm³", "", vb) != re.sub(r"\d+\.\d+ mm³", "", vn) or len(nb) != len(nn) or any(abs(x - y) > 1e-6 * max(abs(x), 1.0) for x, y in zip(nb, nn)):
@@ -432,7 +464,10 @@ def compare_saved(base, new):
         else:
             changed.append(line)
     docs = len({r[0] for r in base})
-    info = [f"saved documents: {docs} saved by main, regenerated as saved; picks lost or features no longer Ok {len(lost)}, other status changes {len(changed)}, parts changed {len(parts)}"]
+    info = [f"saved documents: {docs} saved by main, regenerated as saved; picks lost or finding something else, or features no longer Ok {len(lost)}, other status changes {len(changed)}, parts changed {len(parts)}"]
+    if not all(told) and any(told):
+        # (A build from before the lines were printed: say so, never pass over it.)
+        lost.append(f"what the picks find wasn't compared: {'main' if told[1] else 'the branch'}'s build doesn't print it")
     info += ["  lost: " + x for x in lost[:20]] + ["  changed: " + x for x in changed[:20]] + ["  parts: " + x for x in parts[:10]]
     return lost, changed, info
 
@@ -1176,7 +1211,7 @@ def main():
                 lost, changed, sinfo = compare_saved(rb_, rn_)
                 info += sinfo
                 if lost:
-                    why.append(f"{len(lost)} features of main's saved documents lose a pick or stop being Ok")
+                    why.append(f"{len(lost)} features of main's saved documents lose a pick, find another face or edge with it or stop being Ok")
                     verdict = "FAIL"
                 elif changed and verdict == "PASS":
                     why.append(f"{len(changed)} features of main's saved documents change status")
