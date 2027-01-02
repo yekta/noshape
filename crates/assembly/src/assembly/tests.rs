@@ -1261,6 +1261,7 @@ fn linear_pattern_along_an_edge() {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let created = asm.sync_pattern(MateId(70));
     // Plain solve, then while the seed's mate is being edited (qa5 P2-A4:
@@ -1314,6 +1315,7 @@ fn a_linear_pattern_fills_three_directions() {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let created = asm.sync_pattern(MateId(70));
     // 2 × (1 + 2·2) × 2 places, less the seed.
@@ -1358,6 +1360,7 @@ fn a_configured_pattern_count_makes_its_copies_in_that_configuration() {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     asm.sync_pattern(MateId(70));
     asm.configuration.inputs.push(super::config::new_list_input("in1".into(), 1));
@@ -1399,6 +1402,50 @@ fn a_configured_pattern_count_makes_its_copies_in_that_configuration() {
     assert_eq!(count_of(&asm.configured(&long)), (7, "30 mm".to_string()));
 }
 
+/// A typed count's copies go and come with its value: the same instance at its place in the list, its mate waiting for it.
+#[test]
+fn copies_a_smaller_typed_count_hides_come_back_with_their_mates() {
+    let f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let (top, bottom) = (face_with(&r, "CapEnd"), face_with(&r, "CapStart"));
+    let part = |id, name, at| part_instance(id, name, f.studios[0], body.clone(), at, false);
+    let mut asm = Assembly { instances: vec![part(1, "Seed <1>", DVec3::ZERO)], connectors: vec![x_axis_connector(60)], ..Default::default() };
+    asm.patterns.push(InstancePattern {
+        id: MateId(70),
+        name: "Linear pattern 1".into(),
+        kind: PatternKind::Linear { direction: MateConnectorRef::assembly_connector(MateId(60), InstanceId::ORIGIN), distance: ExprValue::new("25 mm"), count: 4, opposite: false, equal_spacing: false, centered: false, second: None, third: None },
+        seeds: vec![InstanceId(1)],
+        generated: vec![],
+        suppressed: false,
+        typed: TypedCounts::of(["#n", "", ""]),
+    });
+    asm.sync_pattern(MateId(70));
+    let fourth = asm.pattern(MateId(70)).unwrap().generated.last().unwrap().instance;
+    asm.instances.push(part(90, "Lid <1>", DVec3::new(0.0, 0.1, 0.0)));
+    asm.mates.push(mate(91, MateType::Fastened, conn(fourth.0, top, Inference::Centroid), conn(90, bottom, Inference::Centroid)));
+    let before = asm.clone();
+    let follow = |asm: &mut Assembly, n: f64| {
+        let counts = asm.counts_to_follow(|text| (text == "#n").then_some(n));
+        asm.follow_counts(&counts);
+        counts.len()
+    };
+    assert_eq!(follow(&mut asm, 4.0), 0, "nothing to do at the count it has");
+    follow(&mut asm, 2.0);
+    assert_eq!((asm.instances.len(), asm.mates.len()), (3, 1), "the seed, one copy and the lid; the mate waits");
+    let stored: Assembly = serde_json::from_str(&serde_json::to_string(&asm).unwrap()).unwrap();
+    asm = stored;
+    for refused in [0.0, 2.5, 2501.0] {
+        assert_eq!(follow(&mut asm, refused), 0, "{refused} is no count");
+    }
+    follow(&mut asm, 4.0);
+    assert!(asm == before, "the same copies at their places, with the mate");
+    follow(&mut asm, 6.0);
+    assert_eq!(asm.instances.len(), 7);
+    let names: std::collections::BTreeSet<_> = asm.instances.iter().map(|i| i.id).collect();
+    assert_eq!(names.len(), 7, "every instance has its own id");
+}
+
 /// Help "Assembly linear pattern" 7 / live qa5 dialog: Centered puts the
 /// seed in the middle, `count` instances (with the seed) each way.
 #[test]
@@ -1421,6 +1468,7 @@ fn centered_linear_pattern_goes_both_ways() {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let created = asm.sync_pattern(MateId(70));
     assert_eq!(created.len(), 4, "two each way");
@@ -1454,6 +1502,7 @@ fn linear_and_circular_instance_patterns() {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let created = asm.sync_pattern(MateId(70));
     assert_eq!(created.len(), 2);
@@ -1492,6 +1541,7 @@ fn linear_and_circular_instance_patterns() {
         seeds: vec![InstanceId(1)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let created = asm.sync_pattern(MateId(71));
     assert_eq!(created.len(), 3);
@@ -1527,6 +1577,7 @@ fn mirror_instances_across_connector_plane() {
         seeds: vec![InstanceId(1)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let created = asm.sync_pattern(MateId(70));
     assert_eq!(created.len(), 1);
@@ -1587,6 +1638,7 @@ fn mirror_placement_types_and_symmetry() {
             seeds: vec![InstanceId(1)],
             generated: vec![],
             suppressed: false,
+            typed: Default::default(),
         });
         let created = asm.sync_pattern(MateId(70));
         let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
@@ -1632,7 +1684,7 @@ fn a_derived_mirror_copy_is_named_for_the_mirrored_part() {
     let m = f.doc.ensure_mirrored_studio(src).unwrap();
     let mut asm = Assembly { instances: vec![part_instance(1, "Block <1>", src, BodyId { feature: crate::reference::FeatureId(1), index: 0 }, DVec3::ZERO, true)], connectors: vec![x_axis_connector(60)], ..Default::default() };
     let mirror = |derived: Vec<InstanceId>| PatternKind::Mirror { plane: MateConnectorRef::assembly_connector(MateId(60), InstanceId::ORIGIN), handed: false, derived, placement: vec![], mirrored_studios: vec![(src, m)] };
-    asm.patterns.push(InstancePattern { id: MateId(70), name: "Mirror 1".into(), kind: mirror(vec![InstanceId(1)]), seeds: vec![InstanceId(1)], generated: vec![], suppressed: false });
+    asm.patterns.push(InstancePattern { id: MateId(70), name: "Mirror 1".into(), kind: mirror(vec![InstanceId(1)]), seeds: vec![InstanceId(1)], generated: vec![], suppressed: false, typed: Default::default() });
     let copy = asm.sync_pattern(MateId(70))[0];
     let i = asm.instance(copy).unwrap();
     assert_eq!(i.name, "Block-Mirrored <1>");
@@ -1728,7 +1780,7 @@ fn replicate_from_a_hole_edge_matches_holes_once() {
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     assert!(res.mates[0].ok);
-    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false });
+    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false, typed: Default::default() });
     let targets = analysis::matched_targets(&res, &asm, &asm.patterns[0], &UnitPrefs::default()).unwrap();
     assert_eq!(targets.len(), 1, "only the other 5 mm hole: {:?}", targets.iter().map(|t| &t.1.reference).collect::<Vec<_>>());
     assert_eq!(targets[0].1.reference, Reference::Implicit { on: Box::new(other_top), inference: Inference::Center }, "on the other hole's top edge");
@@ -1748,6 +1800,7 @@ fn replicate_from_a_hole_edge_matches_holes_once() {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     };
     let a0 = Assembly { patterns: vec![], ..asm.clone() };
     let a0 = { let mut a = a0; a.instances.retain(|i| i.id.0 <= 2); a.mates.retain(|m| m.id == MateId(10)); a };
@@ -1809,7 +1862,7 @@ fn replicate_on_matching_holes() {
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     assert!(res.mates[0].ok);
-    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false });
+    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false, typed: Default::default() });
     let targets = analysis::matched_targets(&res, &asm, &asm.patterns[0], &UnitPrefs::default()).unwrap();
     assert_eq!(targets.len(), 1, "only the other 5 mm hole matches");
     let created = asm.sync_matched_pattern(MateId(80), targets);
@@ -1829,7 +1882,7 @@ fn replicate_on_matching_holes() {
     a3.instances.push(plate2);
     a3.remove_mate(MateId(80));
     a3.patterns.clear();
-    a3.patterns.push(InstancePattern { id: MateId(81), name: "Replicate 2".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: true, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false });
+    a3.patterns.push(InstancePattern { id: MateId(81), name: "Replicate 2".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: true, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false, typed: Default::default() });
     let r3 = ev.evaluate(&f.doc, &a3, &SolveOptions::default(), None);
     let t3 = analysis::matched_targets(&r3, &a3, &a3.patterns[0], &UnitPrefs::default()).unwrap();
     assert_eq!(t3.len(), 3, "other hole on plate 1 + both holes on plate 2");
@@ -1884,7 +1937,7 @@ fn part_pattern_follows_studio_pattern() {
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     assert!(res.mates[0].ok);
-    asm.patterns.push(InstancePattern { id: MateId(80), name: "Part pattern 1".into(), kind: PatternKind::PartPattern { mate: MateId(10) }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false });
+    asm.patterns.push(InstancePattern { id: MateId(80), name: "Part pattern 1".into(), kind: PatternKind::PartPattern { mate: MateId(10) }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false, typed: Default::default() });
     let targets = analysis::matched_targets(&res, &asm, &asm.patterns[0], &units).unwrap();
     assert_eq!(targets.len(), 2, "one copy per patterned hole");
     let created = asm.sync_matched_pattern(MateId(80), targets);
@@ -2203,7 +2256,7 @@ fn replicate_takes_several_seeds() {
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     assert!(res.mates.iter().all(|m| m.ok));
-    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2), InstanceId(3)], generated: vec![], suppressed: false });
+    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2), InstanceId(3)], generated: vec![], suppressed: false, typed: Default::default() });
     let targets = analysis::matched_targets(&res, &asm, &asm.patterns[0], &UnitPrefs::default()).unwrap();
     // A target picked first and taken out again kept a number for each seed.
     let (mut later, code) = (asm.clone(), targets[0].0);
@@ -2248,7 +2301,7 @@ fn replicate_updates_when_target_geometry_changes() {
         mates: vec![mate(10, MateType::Revolute, conn(1, hole, Inference::MidAxis), conn(2, cylinder_face(&rq), Inference::MidAxis))],
         ..Default::default()
     };
-    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false });
+    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false, typed: Default::default() });
     let units = UnitPrefs::default();
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     // A new pattern is stale until synced; afterwards it is up to date.
@@ -2302,6 +2355,7 @@ fn handed_mirror_creates_mirrored_part() {
         seeds: vec![InstanceId(1)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let created = asm.sync_pattern(MateId(70));
     assert!(matches!(asm.instance(created[0]).unwrap().source, InstanceSource::MirroredPart { .. }));
@@ -2748,6 +2802,7 @@ fn rename_hide_others_and_unfix_all() {
         seeds: vec![InstanceId(1)],
         generated: vec![PatternInstance { seed: InstanceId(1), index: 1, instance: InstanceId(1), mate: None, target: None, more_mates: Vec::new() }],
         suppressed: false,
+        typed: Default::default(),
     });
     asm.groups.push(Group { id: MateId(21), name: "Group 1".into(), instances: vec![], suppressed: false, patterns: vec![MateId(30)], hidden: false });
     assert_eq!(asm.group_members(&asm.groups[0]), vec![InstanceId(1)]);
@@ -3348,6 +3403,7 @@ fn move_to_new_subassembly_takes_a_dependent_pattern() {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     asm.sync_pattern(MateId(70));
     assert!(asm.dependent_patterns(&[InstanceId(2)]).is_empty(), "the direction's part stays: not dependent");
@@ -3587,6 +3643,7 @@ fn a_flexible_subassembly_keeps_its_patterns_and_tangent_mates() {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let copy = sub.sync_pattern(MateId(70))[0];
     let sub_tab = f.doc.add_tab("Sub", TabContent::Assembly(Box::new(sub)));
@@ -6515,7 +6572,7 @@ fn replicate_with_nothing_to_match_says_so_as_live() {
         ..Default::default()
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
-    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false });
+    asm.patterns.push(InstancePattern { id: MateId(80), name: "Replicate 1".into(), kind: PatternKind::Replicate { mate: MateId(10), all_instances: false, scope: None, scope_refs: vec![] }, seeds: vec![InstanceId(2)], generated: vec![], suppressed: false, typed: Default::default() });
     let err = analysis::matched_targets(&res, &asm, &asm.patterns[0], &UnitPrefs::default()).unwrap_err();
     assert_eq!(err, "Selected target did not contain identical geometry.");
 }
@@ -7903,6 +7960,7 @@ fn a_patterned_flexible_subassembly_follows_its_seed() {
             seeds: vec![InstanceId(5)],
             generated: vec![],
             suppressed: false,
+            typed: Default::default(),
         });
         let copies = asm.sync_pattern(MateId(70));
         (asm, copies)

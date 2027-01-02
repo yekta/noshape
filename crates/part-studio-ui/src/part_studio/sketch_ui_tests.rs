@@ -900,6 +900,161 @@ fn a_finished_patterns_count_label_retypes_its_count(cx: &mut TestAppContext) {
     assert!(spacing.is_some_and(|d| (d - 0.01).abs() < 1e-12), "{spacing:?}");
 }
 
+/// Live hm0101-sk-patplace, hm0101-sk-patdone: a pattern's count label takes an expression while it is placed and later,
+/// and shows it again; what gives no count stays in the open box, marked, and the count as it was. The copies follow
+/// the variable, in the finished sketch and in one opened after (no step of its own to undo).
+#[gpui::test]
+fn a_patterns_count_label_takes_an_expression(cx: &mut TestAppContext) {
+    use crate::sketch_mode::PatternHandle as H;
+    let (window, view) = studio_with_variables(cx, "sk-pattern-expression", &[]);
+    let set_n = |cx: &mut TestAppContext, text: &str| {
+        cx.update(|cx| {
+            let (doc, tab) = { let v = view.read(cx); (v.doc.clone(), v.tab) };
+            doc.update(cx, |d, cx| {
+                let units = d.session.doc.settings.units;
+                d.edit_studio(tab, "Variable", cx, |ps| {
+                    if ps.features.is_empty() {
+                        let mut f = ps.new_feature("assignVariable", &units).unwrap();
+                        f.params.set("name", noshape_model::ParamValue::Text("n".into()));
+                        f.params.set("variableType", noshape_model::ParamValue::Enum("NUMBER".into()));
+                        ps.features.push(f);
+                    }
+                    ps.features[0].params.set("numberValue", noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(text)));
+                });
+            });
+        });
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    set_n(cx, "4");
+    sketch_in(cx, window, view.clone(), Tool::Circle);
+    click(cx, window, &view, (600., 400.));
+    click(cx, window, &view, (615., 400.));
+    keys(cx, window, &["escape"]);
+    let circles = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).map_or(0, |d| d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).count()));
+    let circle = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("the sketch");
+        d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Circle).map(|e| e.id).expect("the circle")
+    });
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![circle]));
+    sketch_in_tool(cx, window, view.clone(), Tool::LinearPattern);
+    let open = |cx: &mut TestAppContext, label: &'static str| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let position = vcx.debug_bounds(label).unwrap_or_else(|| panic!("{label}")).center();
+        let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+        vcx.simulate_event(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: 2, first_mouse: false });
+        vcx.simulate_event(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: 2 });
+        draw(cx, window);
+    };
+    let typed = |cx: &mut TestAppContext, text: &str, last: &str| {
+        keys(cx, window, &["secondary-a"]);
+        for c in text.chars().map(String::from) {
+            keys(cx, window, &[if c == " " { "space" } else { &c }]);
+        }
+        keys(cx, window, &[last]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+    };
+    let edited = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_ref().and_then(|u| Some((u.count_edit.as_ref()?.0, u.count_edit.as_ref()?.1.read(cx).value().to_string(), u.count_invalid))));
+    let counted = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).and_then(|d| d.patterns.first().and_then(|p| p.texts.count.as_ref().map(|c| c.text.clone()))));
+    let shown = |text: &str, invalid: bool| Some((H::LinearCount, text.to_string(), invalid));
+
+    open(cx, "sk-count-LinearCount");
+    assert_eq!(edited(cx), shown("3", false), "while it is placed");
+    for text in ["2.5", "0", "#nope", "2501", "1 in"] {
+        typed(cx, text, "enter");
+        assert_eq!(edited(cx), shown(text, true), "no count: the box stays open");
+    }
+    typed(cx, "#n", "enter");
+    assert_eq!(edited(cx), None, "the box closes");
+    open(cx, "sk-count-LinearCount");
+    assert_eq!(edited(cx), shown("#n", false), "its text again");
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let out = v.with_sketch(cx, |ed, d| ed.apply_pattern(d)).expect("the editor");
+            v.apply_outcome(out, w, cx);
+            let ed = v.sketch.as_mut().unwrap();
+            ed.selection.clear();
+            ed.set_tool(Tool::Select);
+        })
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!((circles(cx), counted(cx).as_deref()), (4, Some("#n")), "placed");
+
+    // A dimension on the last copy.
+    let dimension = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let mut made = None;
+        let out = v.with_sketch(cx, |_, d| {
+            let of = |k| d.sketch.entities().filter(move |e| e.kind() == k).max_by_key(|e| e.id.0).expect("one").id;
+            let last = d.sketch.entity(of(noshape_sketch::EntityKind::Circle)).and_then(|e| e.center()).expect("its centre");
+            let at = d.sketch.point(last).expect("its place");
+            let wall = d.sketch.add_line(at + noshape_sketch::DVec2::new(0.02, -0.01), at + noshape_sketch::DVec2::new(0.02, 0.01));
+            let c = d.sketch.add_constraint(noshape_sketch::ConstraintKind::Distance { a: last, b: wall, value: 0.02, mode: Default::default() }).expect("the dimension");
+            d.dimension_exprs.insert(c.0, noshape_units::ExprValue::new("20 mm"));
+            made = Some(c);
+            crate::sketch_mode::EditOutcome { changed: true, redraw: true }
+        }).expect("the editor");
+        v.apply_outcome(out, w, cx);
+        made.expect("made")
+    })).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let copies = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("the sketch");
+        let held = d.sketch.constraint(dimension).is_some() && d.dimension_exprs.get(&dimension.0).is_some_and(|e| e.text == "20 mm");
+        (d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).map(|e| e.id).collect::<Vec<_>>(), held)
+    });
+    let was = copies(cx);
+    assert!(was.1);
+
+    let sketch = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.id)).expect("the open sketch");
+    let finish = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    };
+    let reopen = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+        draw(cx, window);
+    };
+    let follow = |cx: &mut TestAppContext, n: usize| {
+        set_n(cx, &n.to_string());
+        let regions = |cx: &gpui_kit::App| view.read(cx).display.sketches.iter().find(|s| s.feature == sketch).map_or(0, |s| s.regions.len());
+        wait_until(cx, window, |cx| regions(cx) == n);
+    };
+    finish(cx);
+    // Live patmid: accepted while the last copies are hidden, which come back with the dimension.
+    follow(cx, 2);
+    reopen(cx);
+    assert_eq!(copies(cx), (was.0[..2].to_vec(), false), "hidden");
+    finish(cx);
+    follow(cx, 4);
+    reopen(cx);
+    assert_eq!(copies(cx), was, "there again");
+    finish(cx);
+    for n in [6, 2, 5] {
+        follow(cx, n);
+    }
+    reopen(cx);
+    let steps = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.history.undo.len()));
+    assert_eq!((circles(cx), counted(cx).as_deref(), steps), (5, Some("#n"), Some(0)), "opened again");
+
+    open(cx, "sk-pattern-1-LinearCount");
+    assert_eq!(edited(cx), shown("#n", false), "its text on the finished pattern");
+    typed(cx, "2.5", "enter");
+    assert_eq!((edited(cx), circles(cx)), (shown("2.5", true), 5), "no count: the box stays open");
+    keys(cx, window, &["escape"]);
+    assert_eq!((edited(cx), circles(cx), counted(cx).as_deref()), (None, 5, Some("#n")), "as it was");
+    open(cx, "sk-pattern-1-LinearCount");
+    typed(cx, "1+1", "enter");
+    assert_eq!((edited(cx), circles(cx), counted(cx).as_deref()), (None, 2, Some("1+1")), "another expression");
+    open(cx, "sk-pattern-1-LinearCount");
+    assert_eq!(edited(cx), shown("1+1", false));
+}
+
 /// Live everyday-1125: a circle copied in Sketch 1 (Top) and pasted with Ctrl+V in Sketch 2 (Front) lands centred on
 /// the pointer in Sketch 2's plane with its radius, no constraint added; Ctrl+V outside a sketch does nothing.
 #[gpui::test]

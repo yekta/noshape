@@ -149,6 +149,14 @@ pub fn pin_sketch_data(data: &mut crate::sketch_feature::SketchData, old: &UnitP
             n += 1;
         }
     }
+    // A spacing without a dimension while its pattern has one instance that way.
+    for e in data.patterns.iter_mut().flat_map(|p| [&mut p.texts.distance, &mut p.texts.second_distance]).flatten() {
+        let pinned = commit_text(&e.text, noshape_units::Dim::LENGTH, old, &noshape_units::EmptyScope);
+        if !pinned.is_empty() && pinned != e.text {
+            *e = noshape_units::ExprValue::new(pinned);
+            n += 1;
+        }
+    }
     n
 }
 

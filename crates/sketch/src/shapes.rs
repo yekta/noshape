@@ -170,7 +170,7 @@ impl Sketch {
         let seed = self.add_line_between(p0, p1)?;
         let mut out = ShapeIds { curves: vec![seed], construction: vec![circle], ..Default::default() };
         let mut corners = vec![p0, p1];
-        for [line, q0, q1] in self.polygon_sides(seed, cp, n, &mut out)? {
+        for [line, q0, q1] in self.polygon_sides(seed, cp, n, 1, &mut out)? {
             out.curves.push(line);
             corners.extend([q0, q1]);
         }
@@ -474,15 +474,15 @@ impl Sketch {
         Some((held, self.place_polygon(&p, c, DVec2::new(k, 0.0))?))
     }
 
-    /// A polygon's sides after its `seed`, `n` in all: the seed turned about centre point `cp` in equal steps, each
+    /// A polygon's sides after its `seed` from the `first` one on, `n` in all: the seed turned about centre point `cp` in equal steps, each
     /// linked to it as a circular pattern, the first two joints explicit and the pattern holding the rest (live: snap1,
     /// snap2). Each side's line and its ends.
-    pub fn polygon_sides(&mut self, seed: EntityId, cp: EntityId, n: usize, out: &mut ShapeIds) -> Result<Vec<[EntityId; 3]>> {
+    pub fn polygon_sides(&mut self, seed: EntityId, cp: EntityId, n: usize, first: usize, out: &mut ShapeIds) -> Result<Vec<[EntityId; 3]>> {
         let (p0, p1) = self.entity(seed).and_then(|e| e.endpoints()).ok_or(SketchError::UnknownEntity(seed))?;
         let at = |id: EntityId| self.point(id).ok_or(SketchError::UnknownEntity(id));
         let (center, s0, s1) = (at(cp)?, at(p0)?, at(p1)?);
         let mut sides: Vec<[EntityId; 3]> = Vec::new();
-        for k in 1..n {
+        for k in first..n {
             let angle = 2.0 * (PI / n as f64) * k as f64;
             let turn = |p: DVec2| center + DVec2::from_angle(angle).rotate(p - center);
             let (q0, q1) = (self.add_point(turn(s0)), self.add_point(turn(s1)));
@@ -490,7 +490,7 @@ impl Sketch {
             self.c(out, ConstraintKind::CircularPatternLink { seed: p0, inst: q0, center: cp, angle });
             self.c(out, ConstraintKind::CircularPatternLink { seed: p1, inst: q1, center: cp, angle });
             match sides.last() {
-                None => self.c(out, ConstraintKind::Coincident { a: q0, b: p1 }),
+                None if k == 1 => self.c(out, ConstraintKind::Coincident { a: q0, b: p1 }),
                 Some(prev) if k == 2 => self.c(out, ConstraintKind::Coincident { a: q0, b: prev[2] }),
                 _ => {}
             }

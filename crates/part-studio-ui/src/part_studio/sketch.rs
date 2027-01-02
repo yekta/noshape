@@ -23,6 +23,7 @@ use noshape_model::display::{FeatureStatus, PlaneFrame};
 use noshape_model::reference::{DatumPlane, FeatureId, Reference};
 use noshape_model::regen::RegenOptions;
 use noshape_model::sketch_feature::{DimTolerance, SketchData, ToleranceKind};
+use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, linear_counts, whole_count};
 use noshape_render::{Drawable, Ink, Instance, LineData, PointData};
 use noshape_scene::dimension_labels::{LabelPlaces, carrying_labels};
 use noshape_scene::view_look;
@@ -259,6 +260,8 @@ pub(super) struct SketchUi {
     xf_box_at_press: Option<crate::sketch_mode::PatternHandle>,
     /// The pattern label a click selected (orange, as a dimension's; live: a double-click opens it).
     pattern_label_picked: Option<crate::sketch_mode::PatternHandle>,
+    /// The count entered in `count_edit` was refused: the box stays open, drawn invalid, until the next Enter.
+    count_invalid: bool,
     /// The finished pattern whose label `count_edit` types into (no pattern tool on).
     finished_edit: Option<u32>,
     /// The dimension box's `#` variable autofill list (live, qa4
@@ -669,6 +672,7 @@ impl PartStudioView {
                         self.ui.regen_for_arms = true;
                     }
                 }
+                self.follow_draft_counts(cx);
                 // Lines from before it was opened give no Perpendicular until woken (live sk36-trim-rect-top-dims s58).
                 let opened_below = self.sketch_data(cx).map(|d| d.sketch.max_entity_id());
                 if let Some(ed) = &mut self.sketch {
@@ -894,6 +898,7 @@ impl PartStudioView {
         if self.sketch.is_none() {
             return false;
         }
+        let followed = self.follow_draft_counts(cx);
         let units = self.doc.read(cx).session.doc.settings.units;
         let vars = self.sketch_variables(cx);
         let changed = self.with_sketch(cx, |_, data| {
@@ -915,7 +920,30 @@ impl PartStudioView {
             }
             changed
         });
-        changed == Some(true)
+        followed || changed == Some(true)
+    }
+
+    /// The open sketch's patterns take the counts their expressions come to now: no step of the user's. True when one
+    /// changed.
+    fn follow_draft_counts(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(was) = self.sketch_data(cx).filter(|d| d.patterns.iter().any(|p| p.texts.count.is_some() || p.texts.second_count.is_some())) else { return false };
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let vars = self.sketch_variables(cx);
+        let take = |data: &mut SketchData| carrying_labels(data, |data| data.follow_count_texts(&units, &vars));
+        let Some(dialog) = self.edit.as_ref().map(|e| e.dialog.clone()) else { return false };
+        let mut now = (*was).clone();
+        if !take(&mut now) {
+            return false;
+        }
+        dialog.update(cx, |d, _| {
+            if let Some(data) = d.sketch_data_mut() {
+                *data = now;
+            }
+        });
+        if let (Some(now), Some(e)) = (self.sketch_data(cx), &mut self.edit) {
+            e.history.take_solve(&was, &now, take);
+        }
+        true
     }
 
     /// The scene's regions follow a geometry drag starting or ending (their fill hidden while it lasts).
@@ -5285,7 +5313,14 @@ impl PartStudioView {
                 let vars = self.sketch_variables(cx);
                 noshape_units::evaluate_as(text.trim().trim_start_matches('='), dim, &units, &vars).map(|q| q.value).map_err(|e| e.to_string())
             }
-            None => text.trim().parse::<usize>().map(|n| n as f64).map_err(|_| format!("Invalid count: {}", text.trim())),
+            None => {
+                let counts = self.sketch_data(cx).and_then(|d| d.patterns.iter().find(|p| p.id == id).map(|p| p.counts(h == crate::sketch_mode::PatternHandle::LinearSecondCount)));
+                let Some(n) = counts.and_then(|counts| self.typed_count(text, &counts, cx)) else {
+                    self.refuse_count(Some(id), cx);
+                    return;
+                };
+                Ok(n as f64)
+            }
         };
         let v = match v {
             Ok(v) => v,
@@ -5302,11 +5337,26 @@ impl PartStudioView {
             ui.count_edit = None;
         }
         window.focus(&self.focus, cx);
-        let typed = pattern_value_dim(h).map(|_| text.trim());
-        match self.with_sketch(cx, |ed, data| ed.edit_finished_pattern(data, id, h, v, typed)) {
+        match self.with_sketch(cx, |ed, data| ed.edit_finished_pattern(data, id, h, v, Some(text.trim()))) {
             Some(out) => self.apply_outcome(out, window, cx),
             None => cx.notify(),
         }
+    }
+
+    /// The instances a count's box gives: a whole number in range, typed or worked out from an expression.
+    fn typed_count(&self, text: &str, counts: &std::ops::RangeInclusive<usize>, cx: &App) -> Option<usize> {
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let q = noshape_units::evaluate_as(text.trim().trim_start_matches('='), Dim::UNITLESS, &units, &self.sketch_variables(cx)).ok()?;
+        whole_count(q.value, counts)
+    }
+
+    /// A count that is none (live hm0101: "2.5", "0", "#nope"): the box stays open with its text, no message.
+    fn refuse_count(&mut self, finished: Option<u32>, cx: &mut Context<Self>) {
+        if let Some(ui) = self.ui_mut() {
+            ui.count_invalid = true;
+            ui.finished_edit = finished;
+        }
+        cx.notify();
     }
 
     fn open_count_edit(&mut self, h: crate::sketch_mode::PatternHandle, init: String, window: &mut Window, cx: &mut Context<Self>) {
@@ -5342,10 +5392,19 @@ impl PartStudioView {
                                 return;
                             }
                         }
-                    } else if let Ok(n) = text.trim().parse::<usize>()
-                        && let Some(ed) = &mut this.sketch
-                    {
-                        ed.set_pattern_count(h, n);
+                    } else {
+                        let counts = match (h, &this.sketch) {
+                            (crate::sketch_mode::PatternHandle::LinearCount, Some(ed)) => linear_counts(ed.pattern_second_count),
+                            (crate::sketch_mode::PatternHandle::LinearSecondCount, Some(ed)) => linear_counts(ed.pattern_count),
+                            _ => CIRCULAR_COUNTS,
+                        };
+                        let Some(n) = this.typed_count(&text, &counts, cx) else {
+                            this.refuse_count(None, cx);
+                            return;
+                        };
+                        if let Some(ed) = &mut this.sketch {
+                            ed.type_pattern_value(h, n as f64, text.trim());
+                        }
                     }
                     // A Transform arrow's, ring's or scale box stays open, its value retyped and selected (live
                     // sk28-transform-dimensioned s30; tf203-ring-type: "90 deg"; tr170-scale-type: "2").
@@ -5373,7 +5432,7 @@ impl PartStudioView {
                     cx.notify();
                 }
                 InputEvent::Change => {
-                    let Some(dim) = pattern_value_dim(h) else { return };
+                    let dim = pattern_value_dim(h).unwrap_or(Dim::UNITLESS);
                     let list = crate::var_complete::VarCompletion::compute("pattern", st.read(cx), &this.sketch_variables(cx), Some(dim));
                     if let Some(ui) = this.ui_mut() {
                         ui.count_completion = list;
@@ -5389,6 +5448,7 @@ impl PartStudioView {
         });
         if let Some(ui) = self.ui_mut() {
             ui.count_edit = Some((h, state, sub));
+            ui.count_invalid = false;
             ui.count_completion = None;
         }
         cx.notify();
@@ -5425,7 +5485,10 @@ impl PartStudioView {
                 .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::field_side(3.)).h(noshape_ui::text_line(25.)))
                 .when(focused && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
                 .into_any_element(),
-            None => Input::new(st).xsmall().map(noshape_ui::name_field).into_any_element(),
+            None => {
+                let invalid = self.ui_ref().is_some_and(|u| u.count_invalid);
+                crate::quantity_field::invalid_field_tip(div().id("sk-pattern-field").child(Input::new(st).xsmall().map(noshape_ui::name_field)), invalid, String::new()).into_any_element()
+            }
         };
         div().child(input).children(list).capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
             let k = &e.keystroke;
@@ -7508,6 +7571,7 @@ impl PartStudioView {
             }
             // Centred on the editor's anchor (live sketch-gaps3).
             let label_w = crate::sketch_mode::label_width_px(&format!("{n}x")) as f32;
+            let init = ed.pattern_count_text(&data, None, h);
             out.push(
                 pattern_label_box(y, 28., picked == Some(h))
                     .id(SharedString::from(format!("sk-count-{h:?}")))
@@ -7516,7 +7580,7 @@ impl PartStudioView {
                     .whitespace_nowrap()
                     .occlude()
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                    .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.pattern_label_clicked(h, ev.click_count(), n.to_string(), window, cx)))
+                    .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.pattern_label_clicked(h, ev.click_count(), init.clone(), window, cx)))
                     .child(format!("{n}x"))
                     .into_any_element(),
             );
@@ -7606,7 +7670,7 @@ impl PartStudioView {
                     let full = noshape_units::format_quantity(Quantity::new(v, dim), &units);
                     (full.split(' ').next().unwrap_or_default().to_string(), full)
                 }
-                None => (format!("{}x", v as usize), format!("{}", v as usize)),
+                None => (format!("{}x", v as usize), ed.pattern_count_text(&data, Some(id), h)),
             };
             let label_w = crate::sketch_mode::label_width_px(&text) as f32;
             // The pointer and a single click go through to what lies under it (live sc194-cpat-delete-seed s33-s34).

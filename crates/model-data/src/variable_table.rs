@@ -257,7 +257,7 @@ pub fn rename_in_param(v: &mut ParamValue, old: &str, new: &str) {
                 }
             }
         }
-        ParamValue::Sketch(data) => std::sync::Arc::make_mut(data).dimension_exprs.values_mut().for_each(fix),
+        ParamValue::Sketch(data) => std::sync::Arc::make_mut(data).expressions_mut().for_each(fix),
         _ => {}
     }
 }

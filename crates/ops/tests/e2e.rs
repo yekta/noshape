@@ -1287,6 +1287,171 @@ fn sketch_mirror_patterns_transform() {
     assert!(near(&moved["center"], 55.0, -40.0), "{moved}");
 }
 
+/// A pattern's count is an expression, as its label in live takes one (live2 0101 pattern-count: `#n`, `1+1`,
+/// `max(#n - 1, 1)`): kept as typed, its copies follow the variable both ways, in both directions and round a centre,
+/// with the features on them.
+#[test]
+fn sketch_pattern_counts_follow_their_variable() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("pattern-count.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "kind": "NUMBER", "value": "4" }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "Top" }))["sketch"].clone();
+    let circle = |ctx: &mut Ctx, x: f64, y: f64| {
+        let c = call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[x, y], [x + 2.0, y]] }));
+        id_of(created(&c, "circle")[0])
+    };
+    let (row, round) = (circle(&mut ctx, 0.0, 0.0), circle(&mut ctx, 0.0, 200.0));
+    let lp = call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "entities": [row], "count": "#n", "distance": "10 mm", "second_count": "max(#n - 3, 1)", "second_distance": "20 mm" }));
+    assert_eq!(created(&lp, "circle").len(), 3, "{lp}");
+    let cp = call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "entities": [round], "count": " #n + 1 ", "center": [0, 150] }));
+    assert_eq!(created(&cp, "circle").len(), 4, "{cp}");
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [format!("sketch:{}", sk.as_str().unwrap())], "depth": "5 mm" } }));
+    let check = |ctx: &mut Ctx, name: &str, n: usize| {
+        let g = call(ctx, "sketch_get", json!({ "sketch": sk }));
+        let p = g["patterns"].as_array().unwrap();
+        let of = |k: &str| p.iter().find(|p| p["kind"] == k).unwrap();
+        let (line, turned) = (of("linear"), of("circular"));
+        assert_eq!((line["count_expression"].as_str(), line["second_count_expression"].as_str()), (Some(name), Some(format!("max({name} - 3, 1)").as_str())), "{line}");
+        assert_eq!(turned["count_expression"].as_str(), Some(format!("{name} + 1").as_str()), "{turned}");
+        let rows = n.saturating_sub(3).max(1);
+        assert_eq!((line["count"].as_u64(), line["second_count"].as_u64(), turned["count"].as_u64()), (Some(n as u64), Some(rows as u64), Some(n as u64 + 1)), "{p:?}");
+        let centres: Vec<Value> = entities(ctx, sk.as_str().unwrap(), "circle").into_iter().map(|c| c["center"].clone()).collect();
+        assert_eq!(centres.len(), n * rows + n + 1, "{centres:?}");
+        for i in 0..n {
+            for j in 0..rows {
+                assert!(centres.iter().any(|c| near(c, 10.0 * i as f64, 20.0 * j as f64)), "{i}, {j} of {n}: {centres:?}");
+            }
+        }
+        for k in 0..=n {
+            let (s, c) = (std::f64::consts::TAU * k as f64 / (n + 1) as f64).sin_cos();
+            assert!(centres.iter().any(|q| near(q, -50.0 * s, 150.0 + 50.0 * c)), "{k} round of {n}: {centres:?}");
+        }
+        assert_eq!(call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len(), n * rows + n + 1);
+    };
+    check(&mut ctx, "#n", 4);
+    for n in [6, 2, 5, 4] {
+        call(&mut ctx, "variable_set", json!({ "variable": "n", "value": n.to_string() }));
+        check(&mut ctx, "#n", n);
+    }
+    // Written into the sketch by its next edit, and still following; renamed with its variable.
+    call(&mut ctx, "variable_set", json!({ "variable": "n", "value": "5" }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[-90, -90], [-80, -90]] }));
+    check(&mut ctx, "#n", 5);
+    call(&mut ctx, "variable_set", json!({ "variable": "n", "new_name": "rows" }));
+    call(&mut ctx, "variable_set", json!({ "variable": "rows", "value": "3" }));
+    check(&mut ctx, "#rows", 3);
+    // A plain number ends it, as a number and as a text.
+    let id = lp["pattern"].clone();
+    for (count, n) in [(json!("1+1"), 2), (json!(3), 3), (json!("4"), 4)] {
+        call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": id, "count": count }));
+        let g = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+        let p = g["patterns"].as_array().unwrap().iter().find(|p| p["kind"] == "linear").unwrap().clone();
+        assert_eq!((p["count"].as_u64(), p["count_expression"].as_str()), (Some(n), (n == 2).then_some("1+1")), "{p}");
+    }
+}
+
+/// Live patmid (live2 0102): a smaller value of the count's variable only hides the copies past it. Its sketch edited and
+/// accepted meanwhile, a larger one brings them back with the dimension and the fillet they had, nothing picked again.
+#[test]
+fn copies_hidden_by_a_smaller_count_come_back_with_what_was_on_them() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("pattern-hidden.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "kind": "NUMBER", "value": "4" }));
+    call(&mut ctx, "variable_create", json!({ "name": "gap", "value": "17 mm" }));
+    let text = |v: &Value| v.as_str().unwrap_or_else(|| panic!("{v}")).to_string();
+    let sk = text(&call(&mut ctx, "sketch_create", json!({ "plane": "Top" }))["sketch"]);
+    let seed = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0, 0], [2, 0]] }));
+    let seed = id_of(created(&seed, "circle")[0]);
+    let lp = call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "entities": [seed], "count": "#n", "distance": "10 mm" }));
+    let last = created(&lp, "circle").into_iter().find(|c| near(&c["center"], 30.0, 0.0)).map(id_of).unwrap();
+    let wall = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[45, -10], [45, 10]] }));
+    let wall = id_of(created(&wall, "line")[0]);
+    call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [last, wall], "value": "#gap", "label": [38, 5] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [format!("sketch:{sk}")], "depth": "5 mm" } }));
+    let edges = call(&mut ctx, "query_entities", json!({ "kind": "edges", "curve": "circle" }));
+    let rims: Vec<String> = edges["edges"].as_array().unwrap().iter().filter(|e| near(&e["center"], 30.0, 0.0) && num(&e["center"][2]) > 4.0).map(id_of).collect();
+    assert_eq!(rims.len(), 1, "{edges}");
+    let fillet = text(&call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": rims, "radius": "0.5 mm" } }))["feature"]);
+    let state = |ctx: &mut Ctx| {
+        let circles: Vec<(String, Value)> = entities(ctx, &sk, "circle").into_iter().map(|c| (id_of(&c), c["center"].clone())).collect();
+        let g = call(ctx, "sketch_get", json!({ "sketch": sk }));
+        let d = g["constraints"].as_array().unwrap().iter().find(|d| matches!(d["expression"].as_str(), Some("#gap" | "#room"))).map(|d| (d["expression"].clone(), d["label"].clone()));
+        let list = call(ctx, "feature_list", json!({}));
+        let row = list["features"].as_array().unwrap().iter().find(|f| f["id"] == fillet.as_str()).unwrap().clone();
+        (circles, d, text(&row["status"]), call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len())
+    };
+    let was = state(&mut ctx);
+    assert_eq!((was.0.len(), was.1.is_some(), was.2.as_str(), was.3), (4, true, "Ok", 4), "{was:?}");
+    let set = |ctx: &mut Ctx, n: usize| call(ctx, "variable_set", json!({ "variable": "n", "value": n.to_string() }));
+    // Live 13162: at 6 the fillet stays on copy 4, the new copies get none.
+    set(&mut ctx, 6);
+    let six = state(&mut ctx);
+    assert_eq!((&six.0[..4], six.0.len(), &six.1, six.2.as_str(), six.3), (&was.0[..], 6, &was.1, "Ok", 6), "{six:?}");
+    let parts = call(&mut ctx, "query_parts", json!({}));
+    let whole = std::f64::consts::PI * 4.0 * 5.0;
+    let filleted: Vec<f64> = parts["parts"].as_array().unwrap().iter().filter(|p| num(&p["volume"]) < whole - 0.5).map(|p| num(&p["bounding_box"]["min"][0])).collect();
+    assert!(filleted.len() == 1 && (filleted[0] - 28.0).abs() < 1e-3, "{filleted:?}: {parts}");
+    set(&mut ctx, 2);
+    let two = state(&mut ctx);
+    assert_eq!((two.0.len(), two.1.is_some(), two.2.as_str(), two.3), (2, false, "Error", 2), "{two:?}");
+    set(&mut ctx, 4);
+    assert_eq!(state(&mut ctx), was, "nothing was written meanwhile");
+    set(&mut ctx, 2);
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[-90, -90], [-80, -90]] }));
+    call(&mut ctx, "variable_set", json!({ "variable": "gap", "new_name": "room" }));
+    assert_eq!(state(&mut ctx).0.len(), 2);
+    set(&mut ctx, 4);
+    let back = state(&mut ctx);
+    assert_eq!((&back.0, back.1.as_ref().map(|d| d.0.as_str()), back.1.as_ref().map(|d| &d.1), &back.2, back.3), (&was.0, Some(Some("#room")), was.1.as_ref().map(|d| &d.1), &was.2, was.3), "{back:?}");
+}
+
+/// What no count comes of is refused by name (live's label stays open, marked invalid: `2.5`, `0`, `-1`, an unknown
+/// variable, letters, a length) and so are more than 2500 or a grid of more than 10000; the pattern stays. Live's own cap isn't ours: 200 are made.
+#[test]
+fn sketch_pattern_counts_refuse_what_is_no_count() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "pattern-count-bad.noshape", "plane:top");
+    let c = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[10, 0], [12, 0]] }));
+    let c = id_of(created(&c, "circle")[0]);
+    let lp = call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "entities": [c], "count": 3, "distance": "10 mm" }));
+    let cp = call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "entities": [c], "count": 3, "center": [0, 60] }));
+    for bad in [json!(2.5), json!("0"), json!(-1), json!("#nope"), json!("abc"), json!("1 in"), json!("2501")] {
+        for name in ["count", "second_count"] {
+            let e = try_call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": lp["pattern"], name: bad })).unwrap_err();
+            assert_eq!(e.param.as_deref(), Some(name), "{bad}: {e:?}");
+        }
+        let e = try_call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "pattern": cp["pattern"], "count": bad })).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some("count"), "{bad}: {e:?}");
+    }
+    let e = try_call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": lp["pattern"], "count": 101, "second_count": 100 })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("second_count"), "{e:?}");
+    assert_eq!(entities(&mut ctx, &sk, "circle").len(), 5);
+    call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": lp["pattern"], "count": "2 * 100" }));
+    assert_eq!(entities(&mut ctx, &sk, "circle").len(), 202);
+}
+
+/// A polygon's sides by an expression, drawn so and retyped so: kept with it and followed.
+#[test]
+fn a_polygons_sides_follow_their_variable() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("polygon-sides.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "kind": "NUMBER", "value": "5" }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "Top" }))["sketch"].as_str().unwrap().to_string();
+    let e = try_call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "inscribed_polygon", "points": [[20, 15], [30, 15]], "sides": "#n - 3" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("sides"), "{e:?}");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "inscribed_polygon", "points": [[20, 15], [30, 15]], "sides": "#n + 1" }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "circumscribed_polygon", "points": [[90, 15], [100, 15]], "sides": "#n" }] }));
+    let sides = |ctx: &mut Ctx| {
+        let g = call(ctx, "sketch_get", json!({ "sketch": sk }));
+        let p: Vec<_> = g["patterns"].as_array().unwrap().iter().map(|p| (p["count_expression"].as_str().map(String::from), p["count"].as_u64().unwrap())).collect();
+        (p, entities(ctx, &sk, "line").into_iter().filter(|l| l["construction"] != true).count())
+    };
+    let (a, b) = (Some("#n + 1".to_string()), Some("#n".to_string()));
+    assert_eq!(sides(&mut ctx), (vec![(a.clone(), 6), (b.clone(), 5)], 11));
+    call(&mut ctx, "variable_set", json!({ "variable": "n", "value": "8" }));
+    assert_eq!(sides(&mut ctx), (vec![(a, 9), (b, 8)], 17));
+}
+
 /// Live sk39-polygon-count-label-6: an Inscribed polygon is a circular pattern of its first side in the model; its
 /// count retyped (its "44x" label) makes it closed again with that many sides, its vertices on one circle.
 #[test]
@@ -14362,6 +14527,99 @@ fn assembly_patterns_and_connectors_are_configured() {
     assert_eq!(list["mates"].as_array().unwrap().len(), 0, "{list}");
     call(&mut ctx, "config_activate", json!({ "tab": "Assembly 1", "reset": true }));
     assert_eq!(pins(&mut ctx), 2);
+}
+
+/// A pattern feature's counts are expressions too, and follow their variable.
+#[test]
+fn feature_pattern_counts_follow_their_variable() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("feature-pattern-count.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "kind": "NUMBER", "value": "4" }));
+    let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "point", "points": [[5, 3]] }));
+    let id = call(&mut ctx, "feature_list", json!({}))["features"].as_array().unwrap().iter().find(|f| f["name"] == "Sketch 1").unwrap()["id"].as_str().unwrap().to_string();
+    let seed = json!([format!("feature:{id}")]);
+    let points = |ctx: &mut Ctx| call(ctx, "query_entities", json!({ "kind": "vertices", "sketches": true }))["count"].as_u64().unwrap();
+    let linear = json!({ "patternType": "FEATURE", "instanceFunction": seed, "directionOne": ["plane:right"], "distance": "20 mm", "instanceCount": "max(#n - 1, 1)",
+        "hasSecondDir": true, "directionTwo": ["plane:front"], "distanceTwo": "20 mm", "instanceCountTwo": "#n" });
+    let added = call(&mut ctx, "feature_add", json!({ "type": "linearPattern", "params": linear }));
+    assert_eq!(added["feature_status"]["status"], "Ok", "{added}");
+    assert_eq!(points(&mut ctx), 12, "3 by 4");
+    call(&mut ctx, "variable_set", json!({ "variable": "n", "value": "2" }));
+    assert_eq!(points(&mut ctx), 2, "1 by 2");
+    call(&mut ctx, "variable_set", json!({ "variable": "n", "value": "3" }));
+    assert_eq!(points(&mut ctx), 6, "2 by 3");
+    let feature = call(&mut ctx, "feature_get", json!({ "feature": "Linear pattern 1" }));
+    assert_eq!(feature["params"]["instanceCount"], "max(#n - 1, 1)", "{feature}");
+}
+
+/// An assembly pattern's counts take expressions as Onshape's fields do: the text is kept and follows its variable, also
+/// in the second direction and under a new name. A copy a smaller count hides comes back as it was, its mate with it;
+/// Undo takes the value and the copies back in one step, and what is no count is refused.
+#[test]
+fn an_assembly_patterns_counts_follow_their_variable() {
+    let mut ctx = Ctx::new();
+    let path = scratch("asm-pattern-counts.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"]], "depth": "10 mm" } }));
+    let asm = json!("Assembly 1");
+    for _ in 0..3 {
+        call(&mut ctx, "assembly_insert", json!({ "tab": asm, "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    call(&mut ctx, "assembly_set_state", json!({ "tab": asm, "instances": ["Part 1 <1>"], "fixed": true }));
+    let edge = |ctx: &mut Ctx, direction: Value| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": "Part 1 <1>", "kind": "edges", "direction": direction }))["edges"][0]["id"].clone();
+    let (x, y) = (edge(&mut ctx, json!([1, 0, 0])), edge(&mut ctx, json!([0, 1, 0])));
+    let pattern = |count: Value| json!({ "tab": "Assembly 1", "kind": "linear", "seeds": ["Part 1 <2>"], "direction": { "instance": "Part 1 <1>", "entity": x }, "distance": "60 mm", "count": count });
+    let e = try_call(&mut ctx, "assembly_pattern", pattern(json!("#n"))).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("count"), "no Variable Studio inserted yet: {e:?}");
+    call(&mut ctx, "tab_create", json!({ "kind": "variablestudio", "name": "Sizes" }));
+    let value = |ctx: &mut Ctx, v: &str| value_of(ctx, "n", v);
+    call(&mut ctx, "variable_create", json!({ "tab": "Sizes", "name": "n", "kind": "NUMBER", "value": "4" }));
+    call(&mut ctx, "variable_insert_studio", json!({ "tab": asm, "studio": "Sizes" }));
+    for bad in [json!("#n + 0.5"), json!(0), json!(2501), json!("abc"), json!("1 in"), json!(2.5)] {
+        let e = try_call(&mut ctx, "assembly_pattern", pattern(bad.clone())).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some("count"), "{bad}: {e:?}");
+    }
+    call(&mut ctx, "assembly_pattern", pattern(json!("#n")));
+    let list = |ctx: &mut Ctx| call(ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+    let names = |l: &Value| l["instances"].as_array().unwrap().iter().map(|i| (i["id"].clone(), i["name"].clone())).collect::<Vec<_>>();
+    let at_four = list(&mut ctx);
+    assert_eq!((names(&at_four).len(), &at_four["patterns"][0]["count"], &at_four["patterns"][0]["count_expression"]), (6, &json!(4), &json!("#n")), "{at_four}");
+
+    let face = |ctx: &mut Ctx, instance: Value, z: f64| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": instance, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+    let last = names(&at_four).last().unwrap().0.clone();
+    let (top, bottom) = (face(&mut ctx, last.clone(), 1.0), face(&mut ctx, json!("Part 1 <3>"), -1.0));
+    call(&mut ctx, "assembly_mate", json!({ "tab": asm, "type": "fastened", "a": { "instance": last, "entity": top }, "b": { "instance": "Part 1 <3>", "entity": bottom } }));
+    let mate_ok = |l: &Value| l["mates"][0]["ok"].as_bool();
+    assert_eq!(mate_ok(&list(&mut ctx)), Some(true));
+    value(&mut ctx, "2");
+    let at_two = list(&mut ctx);
+    assert_eq!((names(&at_two).len(), &at_two["patterns"][0]["count"], mate_ok(&at_two)), (4, &json!(2), Some(false)), "the mate waits for its copy: {at_two}");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(names(&list(&mut ctx)), names(&at_four), "one step takes the value and the copies back");
+    value(&mut ctx, "2");
+    value(&mut ctx, "4");
+    let back = list(&mut ctx);
+    assert_eq!((names(&back), mate_ok(&back)), (names(&at_four), Some(true)), "the same copies, and the mate on one");
+
+    call(&mut ctx, "assembly_pattern", json!({ "tab": asm, "edit": "Linear pattern 1", "second": { "direction": { "instance": "Part 1 <1>", "entity": y }, "distance": "50 mm", "count": "max(#n - 2, 1)" } }));
+    let both = list(&mut ctx);
+    assert_eq!((names(&both).len(), &both["patterns"][0]["second_count"], &both["patterns"][0]["count_expression"]), (10, &json!(2), &json!("#n")), "{both}");
+    call(&mut ctx, "variable_set", json!({ "tab": "Sizes", "variable": "n", "new_name": "rows" }));
+    value_of(&mut ctx, "rows", "5");
+    let renamed = list(&mut ctx);
+    let p = &renamed["patterns"][0];
+    assert_eq!((&p["count_expression"], &p["second_count_expression"], names(&renamed).len()), (&json!("#rows"), &json!("max(#rows - 2, 1)"), 2 + 5 * 3), "{renamed}");
+    call(&mut ctx, "assembly_pattern", json!({ "tab": asm, "edit": "Linear pattern 1", "count": 3, "second": false }));
+    value_of(&mut ctx, "rows", "4");
+    let plain = list(&mut ctx);
+    assert_eq!((names(&plain).len(), plain["patterns"][0].get("count_expression")), (5, None), "a number typed over it stays: {plain}");
+}
+
+fn value_of(ctx: &mut Ctx, variable: &str, value: &str) -> Value {
+    call(ctx, "variable_set", json!({ "tab": "Sizes", "variable": variable, "value": value }))
 }
 
 /// document_create puts a document where the app lists documents unless given a folder (user 11-07: an agent's
