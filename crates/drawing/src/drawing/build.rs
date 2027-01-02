@@ -697,6 +697,28 @@ pub fn placement_of(sheet: &Sheet, id: ViewId, g: &ViewGeometry, frame_of: &dyn 
     Some(p)
 }
 
+/// How far (sheet mm) a callout's end may lie from the edge of the part it numbers.
+const CALLOUT_REACH: f64 = 2.0;
+
+/// The part of a callout that hangs on a dimension right where that one holds its part.
+fn measured_part<'a>(sheet: &'a Sheet, callout: &Annotation) -> Option<&'a crate::reference::BodyId> {
+    let AnnotationKind::Balloon { callout, view, anchor, .. } = &callout.kind else { return None };
+    let on = callout.on.as_ref()?.ann;
+    let dimension = sheet.annotations.iter().find(|a| a.id == on && a.kind.view() == Some(*view))?;
+    let to = |p: &[f64; 2]| (p[0] - anchor[0]).hypot(p[1] - anchor[1]);
+    let ends = match &dimension.kind {
+        AnnotationKind::LinearDimension { a, b, .. } => vec![(0, to(a)), (1, to(b))],
+        AnnotationKind::RadialDimension { center, radius, .. } => vec![(0, (to(center) - radius).abs())],
+        AnnotationKind::AngularDimension { a, b, .. } => vec![(1, to(a)), (2, to(b))],
+        _ => return None,
+    };
+    let (slot, d) = ends.into_iter().min_by(|x, y| x.1.total_cmp(&y.1))?;
+    if d * views::view_scale(sheet, *view) * 1e3 >= CALLOUT_REACH {
+        return None;
+    }
+    dimension.refs.iter().find(|r| r.slot == slot).map(|r| r.point.body())
+}
+
 /// Resolve associative annotation inputs against current model geometry.
 pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<ViewId, Arc<ViewGeometry>>, sources: &Sources) -> (Sheet, Vec<u64>, Vec<(u64, u8)>) {
     let _ = drawing;
@@ -708,6 +730,17 @@ pub fn resolve_annotations(drawing: &Drawing, sheet: &Sheet, views: &HashMap<Vie
         if a.loose {
             dangling.push(a.id);
             continue;
+        }
+        // A callout on an edge of its part, or on a dimension of it, where no point holds it, is lost with the part
+        // (live hm0102-drw-fourA).
+        if let AnnotationKind::Balloon { callout, view, .. } = &a.kind
+            && !a.refs.iter().any(|r| r.slot == 0)
+            && let Some(part) = callout.part.as_ref().or_else(|| measured_part(sheet, a))
+            && let Some(src) = views::view_source(sheet, *view).and_then(|(key, _)| sources.get(&key))
+            && !src.context.bodies.iter().any(|b| b.id == *part)
+        {
+            dangling.push(a.id);
+            lost.push((a.id, 0));
         }
         if a.refs.is_empty() {
             continue;
@@ -1883,7 +1916,9 @@ impl AnnotationEnv for Env<'_> {
         let (part, anchor) = if let AnnotationKind::Balloon { callout, view, anchor, .. } = &a.kind { (callout.part.clone(), Some((*view, *anchor))) } else { (None, None) };
         // Callouts made before the part was stored (qa5 D8): the part of the
         // view edge at the anchor.
-        let body = a.refs.iter().find(|r| r.slot == 0).map(|r| r.point.body().clone()).or(part).or_else(|| anchor.and_then(|(v, p)| self.part_at(v, p)));
+        let body = a.refs.iter().find(|r| r.slot == 0).map(|r| r.point.body().clone()).or(part);
+        let at_anchor = || anchor.and_then(|(v, p)| self.part_at(v, p)).map(|near| measured_part(self.sheet, a).cloned().unwrap_or(near));
+        let body = body.or_else(at_anchor);
         self.callout_text(a, body.as_ref(), text)
     }
     fn stacked_text(&self, a: &Annotation, st: &super::StackedCallout) -> String {
@@ -1894,7 +1929,7 @@ impl AnnotationEnv for Env<'_> {
 
 impl Env<'_> {
     /// The part of view `view`'s edge nearest to `p` (view coordinates),
-    /// within 2 mm on the sheet.
+    /// within [`CALLOUT_REACH`].
     fn part_at(&self, view: ViewId, p: [f64; 2]) -> Option<crate::reference::BodyId> {
         let g = self.views.get(&view)?;
         let pl = self.placements.iter().find(|pl| pl.id == view)?;
@@ -1905,7 +1940,7 @@ impl Env<'_> {
             .filter_map(|e| {
                 let me = g.model_edges.get(e.model? as usize)?;
                 let d = e.points.windows(2).map(|w| views::dist_to_segment(s, pl.to_sheet(w[0]), pl.to_sheet(w[1]))).fold(f64::INFINITY, f64::min);
-                (d < 2.0).then(|| (d, me.body.clone()))
+                (d < CALLOUT_REACH).then(|| (d, me.body.clone()))
             })
             .min_by(|a, b| a.0.total_cmp(&b.0))
             .map(|(_, b)| b)

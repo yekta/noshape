@@ -7,6 +7,7 @@
 use noshape_model::document::{Document, TabContent, TabId};
 use noshape_model::drawing::build::{BuiltSheet, SheetInfo, assemble_sheet};
 use noshape_model::drawing::create::DrawingSource;
+use noshape_model::drawing::occurrences::{self, NumberedView};
 use noshape_model::drawing::templates::DrawingTemplate;
 use noshape_model::drawing::views::{self, SourceKey, Sources, ViewCache, ViewGeometry};
 use noshape_model::drawing::tb_lang::TitleLanguage;
@@ -132,6 +133,36 @@ pub fn stamp_sources(session: &crate::session::Session, before: Option<&Drawing>
     }
 }
 
+/// The document the numbered part ids of an older drawing's view count in ([`occurrences`]).
+pub fn numbered_document(session: &crate::session::Session, n: &NumberedView) -> Option<Document> {
+    match (&n.source.version, &n.at) {
+        (Some(v), _) => document_of_version(session, v),
+        (None, Some(at)) => Document::from_blobs(&session.store.read_all(at.parse().ok()?).ok()?).ok(),
+        (None, None) => Some(session.doc.clone()),
+    }
+}
+
+/// The parts an older drawing knows by their place in the assembly get their own ids. `shown`: the sources its views
+/// show.
+pub fn name_parts(session: &crate::session::Session, drawing: &mut Drawing, shown: &Sources) {
+    occurrences::name_shown(drawing, shown);
+    for n in occurrences::numbered_views(drawing).into_iter().filter(|n| n.moved_on) {
+        let counted_in = numbered_document(session, &n).and_then(|doc| views::regenerate_source(&doc, &n.source, &mut noshape_model::regen::Regenerator::new(), &mut crate::derived::assembly_evaluator(Default::default())));
+        if let Some(m) = counted_in {
+            occurrences::name_parts(drawing, &n, &m);
+        }
+    }
+}
+
+/// [`name_parts`] of `drawing`, an edit of `before` about to be committed.
+pub fn name_parts_of_edit(session: &crate::session::Session, before: &Drawing, drawing: &mut Drawing) {
+    if occurrences::numbered_views(drawing).is_empty() {
+        return;
+    }
+    occurrences::keep_numbered(before, drawing, session.head().ok().map(|m| m.to_string()).as_deref());
+    name_parts(session, drawing, &shown_sources(session, before).0);
+}
+
 /// The document a pinned view shows: this one at a version, or another document's version (Insert view › Other
 /// documents: an `ext:` key).
 pub fn document_of_version(session: &crate::session::Session, id: &str) -> Option<Document> {
@@ -145,7 +176,7 @@ impl SheetModel {
     /// Build sheet `sheet` of drawing `drawing` (the tab's, or an edited
     /// copy) in `doc`: its sources (plus `extra`, e.g. what Insert view
     /// places), exact view geometry and the assembled sheet.
-    pub fn build(od: &mut crate::OpenDoc, tab: TabId, drawing: Drawing, sheet: usize, extra: &[SourceKey]) -> Self {
+    pub fn build(od: &mut crate::OpenDoc, tab: TabId, mut drawing: Drawing, sheet: usize, extra: &[SourceKey]) -> Self {
         od.prime_drawing_sources(&drawing);
         // What Insert view places too: from its tab's regeneration (impeller's Front view regenerated the whole
         // studio afresh, 9.7 s for 0.15 s).
@@ -153,6 +184,7 @@ impl SheetModel {
         let session = &od.session;
         let doc = &session.doc;
         let (mut sources, out_of_date) = shown_sources(session, &drawing);
+        name_parts(session, &mut drawing, &sources);
         let mut assemblies = crate::derived::assembly_evaluator(Default::default());
         let missing: Vec<&SourceKey> = extra.iter().filter(|k| !sources.contains_key(*k)).collect();
         for k in missing {
