@@ -2372,16 +2372,12 @@ impl AssemblyView {
 
     /// Structural edit touching several tabs, with the solved placements folded in.
     pub(super) fn edit_doc(&mut self, desc: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut noshape_model::Document, TabId)) {
-        let solved = self.result.solved.placements.clone();
+        let result = &self.result;
         let tab = self.tab;
         self.doc.update(cx, |d, cx| {
             d.edit_document(desc, cx, |doc| {
                 if let Some(TabContent::Assembly(a)) = doc.tab_mut(tab).map(|t| &mut t.content) {
-                    for (id, p) in &solved {
-                        if let Some(i) = a.instance_mut(*id) {
-                            i.placement = *p;
-                        }
-                    }
+                    noshape_ops::assembly::fold_solved(a, result);
                 }
                 f(doc, tab)
             })

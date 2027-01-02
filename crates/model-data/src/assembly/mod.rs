@@ -593,6 +593,10 @@ pub struct Group {
     /// (Hidden)"; Show turns the row black; nothing is drawn either way).
     #[serde(default)]
     pub hidden: bool,
+    /// Saved by a version that left out a flexible subassembly's offset in the group when it placed the parts fixed in
+    /// it: they stand where that version showed them, and the next edit stores them there.
+    #[serde(default = "default_true")]
+    pub offsets_left_out: bool,
 }
 
 impl Group {

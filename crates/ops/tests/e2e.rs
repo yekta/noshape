@@ -2420,6 +2420,174 @@ fn a_relation_reaches_a_flexible_subassemblys_mate() {
     assert!(call(&mut ctx, "assembly_list", json!({}))["relations"].as_array().unwrap().is_empty(), "the relation goes with the subassembly");
 }
 
+/// Grouped with a part, a pattern's copy or another subassembly in either order, one or two levels deep, its inner part fixed, mated or loose,
+/// a subassembly stands still through every edit, to the last digit, and when the document is opened again.
+#[test]
+fn a_grouped_subassembly_stays_through_every_edit() {
+    for inner in ["fixed", "mated", "loose"] {
+        for (deep, sub_first, with) in [(false, "part"), (true, "part"), (false, "copy"), (false, "subassembly"), (true, "subassembly"), (false, "part, the subassembly a copy")].into_iter().flat_map(|(deep, with)| [(deep, false, with), (deep, true, with)]) {
+            let what = format!("{inner}, two levels {deep}, the subassembly first {sub_first}, with a {with}");
+            let mut ctx = Ctx::new();
+            let file = format!("group-stays-{inner}-{deep}-{sub_first}-{with}.noshape");
+            let (block, pin) = two_part_assembly(&mut ctx, &file);
+            let parts = call(&mut ctx, "query_parts", json!({}))["parts"].clone();
+            let sk = call(&mut ctx, "sketch_create", json!({ "tab": "Part Studio 1", "plane": "plane:top", "name": "Bar" }))["sketch"].clone();
+            call(&mut ctx, "sketch_draw", json!({ "tab": "Part Studio 1", "sketch": sk, "tool": "corner_rectangle", "points": [[0, 60], [30, 70]] }));
+            let bar = call(&mut ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "extrude", "params": { "entities": [format!("sketch:{}", sk.as_str().unwrap())], "depth": "8 mm", "operationType": "NEW" } }))["feature_status"]["id"].clone();
+            call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+            let insert = |ctx: &mut Ctx, tab: &str, part: Option<&Value>, source: &str| {
+                let mut a = json!({ "tab": tab, "source": source });
+                if let Some(p) = part {
+                    a["part"] = p["id"].clone();
+                }
+                call(ctx, "assembly_insert", a)["instance"].as_str().unwrap().to_string()
+            };
+            let (b, p) = (insert(&mut ctx, "Sub", Some(&parts[0]), "Part Studio 1"), insert(&mut ctx, "Sub", Some(&parts[1]), "Part Studio 1"));
+            call(&mut ctx, "assembly_transform", json!({ "tab": "Sub", "instance": b, "translation": ["3 mm", "-7 mm", "2 mm"] }));
+            if inner != "loose" {
+                call(&mut ctx, "assembly_set_state", json!({ "tab": "Sub", "instances": [b], "fixed": true }));
+            }
+            if inner == "mated" {
+                let round = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "tab": "Sub", "instance": i, "kind": "faces", "surface": "cylinder" }))["faces"][0]["id"].clone();
+                let (on_pin, hole) = (round(&mut ctx, &p), round(&mut ctx, &b));
+                let m = call(&mut ctx, "assembly_mate", json!({ "tab": "Sub", "type": "revolute", "a": { "instance": p, "entity": on_pin }, "b": { "instance": b, "entity": hole } }));
+                assert_eq!(m["mate_ok"], true, "{m}");
+            }
+            if deep {
+                call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Middle" }));
+                let i = insert(&mut ctx, "Middle", None, "Sub");
+                call(&mut ctx, "assembly_transform", json!({ "tab": "Middle", "instance": i, "translation": ["11 mm", "4 mm", "-6 mm"] }));
+                call(&mut ctx, "assembly_set_state", json!({ "tab": "Middle", "instances": [i], "fixed": true }));
+            }
+            let top = "Assembly 1";
+            let mut sub = insert(&mut ctx, top, None, if deep { "Middle" } else { "Sub" });
+            let third = call(&mut ctx, "query_parts", json!({ "tab": "Part Studio 1" }))["parts"][2].clone();
+            let other = insert(&mut ctx, top, Some(&third), "Part Studio 1");
+            call(&mut ctx, "assembly_transform", json!({ "tab": top, "instance": sub, "translation": ["-100 mm", "10 mm", "5 mm"], "axis": [0, 0, 1], "angle": "31 deg" }));
+            call(&mut ctx, "assembly_transform", json!({ "tab": top, "instance": pin, "translation": ["-120 mm", "30 mm", "5 mm"], "axis": [1, 0, 0], "angle": "17 deg" }));
+            let copy = |ctx: &mut Ctx, of: &str| {
+                let edges = call(ctx, "assembly_entities", json!({ "tab": top, "instance": block, "kind": "edges" }));
+                let along = edges["edges"].as_array().unwrap().iter().find(|e| e["curve"] == "line" && num(&e["direction"][0]).abs() > 0.99).unwrap()["id"].clone();
+                call(ctx, "assembly_pattern", json!({ "tab": top, "kind": "linear", "seeds": [of], "direction": { "instance": block, "entity": along }, "distance": "60 mm" }))["created"][0].as_str().unwrap().to_string()
+            };
+            let member = match with {
+                "copy" => copy(&mut ctx, &pin),
+                "subassembly" => {
+                    let second = insert(&mut ctx, top, None, "Sub");
+                    call(&mut ctx, "assembly_transform", json!({ "tab": top, "instance": second, "translation": ["70 mm", "95 mm", "-8 mm"], "axis": [0, 1, 0], "angle": "-23 deg" }));
+                    second
+                }
+                _ => {
+                    if with != "part" {
+                        sub = copy(&mut ctx, &sub);
+                    }
+                    pin.clone()
+                }
+            };
+            let shown = |ctx: &mut Ctx| -> std::collections::BTreeMap<String, Vec<f64>> {
+                let list = call(ctx, "assembly_list", json!({ "tab": top }));
+                let of = |o: &Value| ["translation", "rotation"].iter().flat_map(|k| o[*k].as_array().unwrap().iter().map(num).collect::<Vec<_>>()).collect();
+                list["occurrences"].as_array().unwrap().iter().filter(|o| !o["path"].as_str().unwrap().starts_with("Part 3")).map(|o| (o["path"].as_str().unwrap().to_string(), of(o))).collect()
+            };
+            let stored = |ctx: &mut Ctx| {
+                let od = ctx.doc(None).unwrap();
+                let Some(noshape_model::TabContent::Assembly(a)) = od.doc().tabs.iter().find(|t| t.name == top).map(|t| &t.content) else { panic!("no {top}") };
+                a.instances.iter().filter(|i| format!("inst:{}", i.id.0) != other).map(|i| (i.id, i.placement, i.nested.clone(), i.nested_deep.clone())).collect::<Vec<_>>()
+            };
+            let before = shown(&mut ctx);
+            let members = if sub_first { json!([sub, member]) } else { json!([member, sub]) };
+            call(&mut ctx, "assembly_group", json!({ "tab": top, "instances": members }));
+            let (grouped, places) = (shown(&mut ctx), stored(&mut ctx));
+            assert_eq!(before.len(), grouped.len(), "{what}");
+            for (path, at) in &before {
+                assert!(at.iter().zip(&grouped[path]).all(|(a, b)| (a - b).abs() < 1e-9), "{what}: {path} at {:?}, was at {at:?}, once grouped", grouped[path]);
+            }
+            let edits = [
+                ("assembly_set_state", json!({ "tab": top, "instances": [other], "hidden": true })),
+                ("assembly_set_state", json!({ "tab": top, "instances": [other], "hidden": false })),
+                ("assembly_rename", json!({ "tab": top, "instance": other, "name": "Part 3 bar" })),
+                ("assembly_set_state", json!({ "tab": top, "instances": [other], "suppressed": true })),
+                ("assembly_set_state", json!({ "tab": top, "instances": [other], "suppressed": false })),
+                ("feature_edit", json!({ "tab": "Part Studio 1", "feature": bar, "params": { "depth": "13 mm" } })),
+                ("assembly_transform", json!({ "tab": top, "instance": other, "translation": ["40 mm", "-90 mm", "12 mm"] })),
+                ("assembly_rename", json!({ "tab": top, "feature": "Group 1", "name": "Held" })),
+                ("assembly_set_state", json!({ "tab": top, "instances": [sub], "hidden": true })),
+                ("assembly_set_state", json!({ "tab": top, "instances": [sub], "hidden": false })),
+            ];
+            let mut first = None;
+            for (n, (tool, args)) in edits.into_iter().enumerate() {
+                call(&mut ctx, tool, args.clone());
+                let now = (shown(&mut ctx), stored(&mut ctx));
+                let (then, _) = first.get_or_insert_with(|| now.clone());
+                for (path, at) in &grouped {
+                    assert!(at.iter().zip(&then[path]).all(|(a, b)| (a - b).abs() < 1e-9), "{what}: {path} at {:?}, was at {at:?}, after the first edit", then[path]);
+                }
+                assert_eq!(Some(&now), first.as_ref(), "{what}: edit {n}, {tool} {args}");
+            }
+            assert!(places.iter().zip(&first.as_ref().unwrap().1).all(|(a, b)| a.0 == b.0 && a.1 == b.1), "{what}: the places stored with the group");
+            let path = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join(&file);
+            drop(ctx);
+            let mut ctx = Ctx::new();
+            call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+            call(&mut ctx, "assembly_rename", json!({ "tab": top, "instance": "Part 3 bar", "name": "Part 3 again" }));
+            assert_eq!(Some((shown(&mut ctx), stored(&mut ctx))), first, "{what}: opened again");
+        }
+    }
+}
+
+/// A document whose group an older version had already moved opens where that version showed it, and stays there through
+/// edits, undo and redo, and when it is opened again.
+#[test]
+fn a_group_moved_by_an_older_version_stays_as_saved() {
+    let mut ctx = Ctx::new();
+    let file = "group-moved-before.noshape";
+    let (block, pin) = two_part_assembly(&mut ctx, file);
+    let parts = call(&mut ctx, "query_parts", json!({}))["parts"].clone();
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+    let b = call(&mut ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": parts[0]["id"] }))["instance"].clone();
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": parts[1]["id"] }));
+    call(&mut ctx, "assembly_set_state", json!({ "tab": "Sub", "instances": [b], "fixed": true }));
+    let top = "Assembly 1";
+    let sub = call(&mut ctx, "assembly_insert", json!({ "tab": top, "source": "Sub" }))["instance"].clone();
+    call(&mut ctx, "assembly_transform", json!({ "tab": top, "instance": sub, "translation": ["-100 mm", "10 mm", "5 mm"] }));
+    call(&mut ctx, "assembly_transform", json!({ "tab": top, "instance": pin, "translation": ["-120 mm", "30 mm", "5 mm"] }));
+    call(&mut ctx, "assembly_group", json!({ "tab": top, "instances": [pin, sub] }));
+    let od = ctx.doc(None).unwrap();
+    let tab = noshape_ops::doc::find_tab(&od.session.doc, top).unwrap();
+    let saved_before = |c: &mut noshape_model::TabContent| {
+        let noshape_model::TabContent::Assembly(a) = c else { panic!("an assembly") };
+        a.groups[0].offsets_left_out = true;
+    };
+    od.session.edit_tab(tab, "Saved before", saved_before).unwrap();
+    let path = std::env::temp_dir().join(format!("noshape-ops-e2e-{}", std::process::id())).join(file);
+    drop(ctx);
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let places = |ctx: &mut Ctx| -> Vec<Vec<f64>> { call(ctx, "assembly_list", json!({ "tab": top }))["occurrences"].as_array().unwrap().iter().map(|o| ["translation", "rotation"].iter().flat_map(|k| o[*k].as_array().unwrap().iter().map(num).collect::<Vec<_>>()).collect()).collect() };
+    let saved = places(&mut ctx);
+    // The subassembly's block stands by the group's first member, as that version placed it.
+    assert!(saved.iter().filter(|p| [-120.0, 30.0, 5.0].iter().zip(p.iter()).all(|(a, b)| (a - b).abs() < 1e-9)).count() == 2, "{saved:?}");
+    let steps = [
+        ("assembly_rename", json!({ "tab": top, "instance": block, "name": "Base" })),
+        ("assembly_set_state", json!({ "tab": top, "instances": [block], "hidden": true })),
+        ("history_undo", json!({})),
+        ("history_undo", json!({})),
+        ("history_redo", json!({})),
+        ("assembly_set_state", json!({ "tab": top, "instances": [pin], "hidden": true })),
+        ("document_close", json!({})),
+        ("document_open", json!({ "path": path.to_str().unwrap() })),
+        ("assembly_rename", json!({ "tab": top, "instance": block, "name": "Base again" })),
+    ];
+    for (n, (tool, args)) in steps.into_iter().enumerate() {
+        call(&mut ctx, tool, args);
+        if tool == "document_close" {
+            continue;
+        }
+        let now = places(&mut ctx);
+        assert!(saved.len() == now.len() && saved.iter().flatten().zip(now.iter().flatten()).all(|(a, b)| (a - b).abs() < 1e-9), "step {n}, {tool}: {now:?}, saved as {saved:?}");
+    }
+}
+
 /// Live dm-1120: a mate offset "#w" is refused until the assembly has a Variable Studio defining w; an inserted
 /// "Dims" with w = 0.5 in reads "12.7 mm" in the assembly's Variable table, and the offset then solves to it.
 #[test]

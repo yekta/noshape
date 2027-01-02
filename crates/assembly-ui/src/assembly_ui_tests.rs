@@ -4533,7 +4533,7 @@ fn a_grouped_instances_menu_shows_and_hides_its_group(cx: &mut TestAppContext) {
             assert_eq!(rows(v, cx), None, "no mate, no group");
             let (id, instances) = (noshape_model::assembly::MateId(901), vec![instance(v, "Part 1 <1>", cx), instance(v, "Part 2 <1>", cx)]);
             v.edit("Insert : group", cx, |asm| {
-                asm.groups.push(noshape_model::assembly::Group { id, name: "Group 1".into(), instances, suppressed: false, patterns: Vec::new(), hidden: true });
+                asm.groups.push(noshape_model::assembly::Group { id, name: "Group 1".into(), instances, suppressed: false, patterns: Vec::new(), hidden: true, offsets_left_out: false });
             });
             assert_eq!(rows(v, cx).as_deref(), Some("Use best available tessellation, Show mates, Hide mates"));
         })

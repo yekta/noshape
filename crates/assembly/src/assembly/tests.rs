@@ -850,6 +850,65 @@ fn sub_assembly_and_nested_mate() {
     assert_eq!(bom(&res)[0].quantity, 3);
 }
 
+/// A part fixed in a subassembly keeps its place in it when the subassembly is grouped, whichever member is picked first
+/// (the offset between the members was left out, and added up with every edit), two levels deep too; a place stored
+/// beside the subassembly's own, as such edits left behind, stays as stored.
+#[test]
+fn a_grouped_subassemblys_fixed_parts_stay_in_it() {
+    let mut f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, _) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let studio = f.studios[0];
+    let part = |id: u64, at: DVec3, fixed: bool| part_instance(id, &format!("Block <{id}>"), studio, body.clone(), at, fixed);
+    let holding = |id: u64, tab: TabId, at: DVec3, turn: f64, fixed: bool| {
+        let q = DQuat::from_rotation_z(turn);
+        let mut i = Instance::new(InstanceId(id), format!("Sub <{id}>"), InstanceSource::Assembly { assembly: tab, config: ConfigValues::default() }, Placement { translation: at.into(), rotation: [q.x, q.y, q.z, q.w] });
+        i.fixed = fixed;
+        i
+    };
+    let (p1, p2) = (DVec3::new(0.01, 0.002, 0.0), DVec3::new(0.07, 0.0, 0.003));
+    let sub = f.doc.add_tab("Sub", TabContent::Assembly(Box::new(Assembly { instances: vec![part(1, p1, true), part(2, p2, false)], ..Default::default() })));
+    let inner = DVec3::new(0.0, 0.05, 0.004);
+    let middle = f.doc.add_tab("Middle", TabContent::Assembly(Box::new(Assembly { instances: vec![holding(7, sub, inner, 0.0, true)], ..Default::default() })));
+    let at = DVec3::new(-0.1, 0.01, 0.005);
+    let stored = Placement { translation: [0.033, -0.02, 0.001], rotation: [0.0, 0.0, 0.0, 1.0] };
+    for (deep, first) in [(false, 5), (false, 3), (true, 5), (true, 3)] {
+        let mut asm = Assembly {
+            instances: vec![part(3, DVec3::new(-0.12, 0.03, 0.005), false), holding(5, if deep { middle } else { sub }, at, 0.4, false)],
+            groups: vec![Group { id: MateId(30), name: "Group 1".into(), instances: vec![InstanceId(first), InstanceId(8 - first)], suppressed: false, patterns: Vec::new(), hidden: false, offsets_left_out: false }],
+            ..Default::default()
+        };
+        let path = |p: u64| if deep { vec![InstanceId(5), InstanceId(7), InstanceId(p)] } else { vec![InstanceId(5), InstanceId(p)] };
+        let lift = if deep { inner } else { DVec3::ZERO };
+        for (beside, fixed_at) in [(false, p1 + lift), (true, DVec3::from(stored.translation) + lift)] {
+            if beside {
+                match deep {
+                    true => asm.instances[1].nested_deep = vec![(vec![InstanceId(7), InstanceId(1)], stored)],
+                    false => asm.instances[1].nested = vec![(InstanceId(1), stored)],
+                }
+            }
+            let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+            for (p, own) in [(1, fixed_at), (2, p2 + lift)] {
+                let q = DVec3::from(res.solved.nested[&path(p)].translation);
+                assert!((q - own).length() < 1e-12, "part {p}, deep {deep}, first {first}, stored beside {beside}: {q:?} is not {own:?}");
+                let shown = res.occurrences.iter().find(|o| o.path == path(p)).unwrap().transform.transform_point3(DVec3::ZERO);
+                let want = at + DQuat::from_rotation_z(0.4) * own;
+                assert!((shown - want).length() < 1e-12, "part {p} shown, deep {deep}, first {first}, stored beside {beside}: {shown:?} is not {want:?}");
+            }
+            assert!((origin_of(&res, 5) - at).length() < 1e-12, "the subassembly, deep {deep}, first {first}");
+        }
+        // Saved by a version that left the offset out: the part stands where that version showed it.
+        let mut old = serde_json::to_value(&asm.groups[0]).unwrap();
+        old.as_object_mut().unwrap().remove("offsets_left_out");
+        asm.groups[0] = serde_json::from_value(old).unwrap();
+        let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+        let own = DVec3::from(stored.translation) + lift;
+        let want = if first == 5 { at + DQuat::from_rotation_z(0.4) * own } else { DVec3::new(-0.12, 0.03, 0.005) + own };
+        let shown = res.occurrences.iter().find(|o| o.path == path(1)).unwrap().transform.transform_point3(DVec3::ZERO);
+        assert!((shown - want).length() < 1e-12, "saved before, deep {deep}, first {first}: {shown:?} is not {want:?}");
+    }
+}
+
 #[test]
 fn group_moves_rigidly_and_gear_relation() {
     let f = doc_with(vec![block_studio(), plate_with_hole(), pin_studio()]);
@@ -865,7 +924,7 @@ fn group_moves_rigidly_and_gear_relation() {
             part_instance(3, "Block <3>", f.studios[0], body.clone(), DVec3::new(0.1, 0.05, 0.0), false),
         ],
         mates: vec![mate(10, MateType::Fastened, conn(1, top, Inference::Centroid), conn(2, bottom, Inference::Centroid))],
-        groups: vec![Group { id: MateId(30), name: "Group 1".into(), instances: vec![InstanceId(2), InstanceId(3)], suppressed: false, patterns: Vec::new(), hidden: false }],
+        groups: vec![Group { id: MateId(30), name: "Group 1".into(), instances: vec![InstanceId(2), InstanceId(3)], suppressed: false, patterns: Vec::new(), hidden: false, offsets_left_out: false }],
         ..Default::default()
     };
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
@@ -2787,7 +2846,7 @@ fn rename_hide_others_and_unfix_all() {
     asm.set_mates_hidden(&[MateId(10)], true);
     assert!(asm.mate(MateId(10)).unwrap().hidden);
     // Deleting a group member keeps the group until its last member goes.
-    asm.groups.push(Group { id: MateId(20), name: "Group 1".into(), instances: vec![InstanceId(2), InstanceId(3)], suppressed: false, patterns: Vec::new(), hidden: false });
+    asm.groups.push(Group { id: MateId(20), name: "Group 1".into(), instances: vec![InstanceId(2), InstanceId(3)], suppressed: false, patterns: Vec::new(), hidden: false, offsets_left_out: false });
     asm.remove_instance(InstanceId(3));
     assert_eq!(asm.groups.len(), 1);
     assert_eq!(asm.groups[0].instances, vec![InstanceId(2)]);
@@ -2804,7 +2863,7 @@ fn rename_hide_others_and_unfix_all() {
         suppressed: false,
         typed: Default::default(),
     });
-    asm.groups.push(Group { id: MateId(21), name: "Group 1".into(), instances: vec![], suppressed: false, patterns: vec![MateId(30)], hidden: false });
+    asm.groups.push(Group { id: MateId(21), name: "Group 1".into(), instances: vec![], suppressed: false, patterns: vec![MateId(30)], hidden: false, offsets_left_out: false });
     assert_eq!(asm.group_members(&asm.groups[0]), vec![InstanceId(1)]);
     asm.remove_mate(MateId(30));
     assert!(asm.groups.is_empty());
@@ -6388,7 +6447,7 @@ fn relation_and_mate_errors_use_live_texts() {
     assert_eq!(m12.message.as_deref(), Some("Mate connectors are on same instance."));
     // Two members of one group (row 13).
     asm.mates.pop();
-    asm.groups.push(Group { id: MateId(50), name: "Group 1".into(), instances: vec![InstanceId(2), InstanceId(3)], suppressed: false, patterns: Vec::new(), hidden: false });
+    asm.groups.push(Group { id: MateId(50), name: "Group 1".into(), instances: vec![InstanceId(2), InstanceId(3)], suppressed: false, patterns: Vec::new(), hidden: false, offsets_left_out: false });
     asm.mates.push(mate(13, MateType::Fastened, conn(2, pf.clone(), Inference::Centroid), conn(3, pf.clone(), Inference::Centroid)));
     let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
     let m13 = res.mates.iter().find(|m| m.id == MateId(13)).unwrap();
@@ -6503,7 +6562,7 @@ fn random_assembly_edits_never_panic() {
                 8 => {
                     let (a, b) = (asm.instances[rnd(n)].id, asm.instances[rnd(n)].id);
                     if a != b {
-                        asm.groups.push(Group { id: MateId(next), name: format!("Group {next}"), instances: vec![a, b], suppressed: rnd(4) == 0, patterns: Vec::new(), hidden: false });
+                        asm.groups.push(Group { id: MateId(next), name: format!("Group {next}"), instances: vec![a, b], suppressed: rnd(4) == 0, patterns: Vec::new(), hidden: false, offsets_left_out: false });
                         log.push(format!("group {next} {} {}", a.0, b.0));
                         next += 1;
                     }

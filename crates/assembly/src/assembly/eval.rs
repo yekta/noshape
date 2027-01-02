@@ -3651,12 +3651,16 @@ impl AssemblyEvaluator {
         let active: Vec<&super::Instance> = asm.instances.iter().filter(|i| !inactive.contains(&i.id)).collect();
         prepared.instances = active.iter().map(|i| (i.id, i.placement)).collect();
         let mut assigned: HashMap<InstanceId, (usize, Frame)> = HashMap::new();
+        let mut offsets_left_out: HashSet<usize> = HashSet::new();
         for g in asm.groups.iter().filter(|g| !g.suppressed) {
             let members: Vec<&&super::Instance> = asm.group_members(g).iter().filter_map(|id| active.iter().find(|i| i.id == *id)).filter(|i| !assigned.contains_key(&i.id)).collect();
             let Some(rep) = members.first() else { continue };
             let bi = prepared.reps.len();
             prepared.reps.push(rep.id);
             prepared.fixed.push(members.iter().any(|m| m.fixed));
+            if g.offsets_left_out {
+                offsets_left_out.insert(bi);
+            }
             let rep_f = placement_to_frame(&rep.placement);
             for m in &members {
                 let off = rep_f.inverse().mul(&placement_to_frame(&m.placement));
@@ -3673,14 +3677,19 @@ impl AssemblyEvaluator {
             prepared.fixed.push(i.fixed || asm.fixed_inside(i.id));
             assigned.insert(i.id, (bi, Frame::default()));
         }
+        let mut frames_only: HashSet<usize> = HashSet::new();
         // Flexible subassembly children: own bodies, except those fixed in the
         // subassembly (and their groups), which ride on the subassembly's body.
         for (prefix, sub, q) in &flex_subs {
             let sid = &prefix[0];
-            // The body its children ride on: the top-level instance's, or a nested subassembly instance's (its start
-            // frame relative to the top-level instance: riders' offsets are taken from it).
-            let holder = if prefix.len() == 1 { assigned.get(sid).map(|(b, _)| (*b, Frame::default())) } else { prepared.nested_body_of.get(prefix).map(|(b, _)| (*b, prepared.nested_bodies.iter().find(|(x, ..)| x == b).map(|e| e.2).unwrap_or_default())) };
-            let Some((sbody, base)) = holder else { continue };
+            // The body its children ride on: the top-level instance's, or a nested subassembly instance's.
+            let holder = if prefix.len() == 1 { assigned.get(sid) } else { prepared.nested_body_of.get(prefix) };
+            let Some(&(sbody, _)) = holder else { continue };
+            // Where that body starts, seen from the top-level instance, as its children's places are: in a group the
+            // top-level instance rides beside its body (the first member's).
+            let own = prepared.nested_bodies.iter().find(|(b, ..)| *b == sbody).map(|(.., q)| *q);
+            let beside = || assigned.get(sid).filter(|(b, _)| !offsets_left_out.contains(b)).map(|(_, off)| off.inverse());
+            let base = own.or_else(beside).unwrap_or_default();
             let key_of = |c: InstanceId| -> Vec<InstanceId> { prefix.iter().copied().chain(std::iter::once(c)).collect() };
             let sub_active: Vec<&super::Instance> = sub.instances.iter().filter(|i| !i.suppressed && q.contains_key(&i.id)).collect();
             let mut done: HashSet<InstanceId> = HashSet::new();
@@ -3724,8 +3733,9 @@ impl AssemblyEvaluator {
             let on_frame = prepared.nested_body_of.iter().any(|(k, (b, _))| k.len() == prefix.len() + 1 && k.starts_with(prefix) && *b == sbody);
             let origin_used = sub.mates.iter().any(|m| !m.suppressed && m.connectors().any(|c| c.is_origin())) || sub.connectors.iter().any(|c| c.on.is_origin());
             let shared = if prefix.len() == 1 { assigned.iter().filter(|(_, (b, _))| *b == sbody).count() > 1 } else { !prepared.nested_bodies.iter().any(|(b, k, _)| *b == sbody && k == prefix) };
-            if !on_frame && !origin_used && !shared {
+            if !on_frame && !origin_used && !shared && !prepared.fixed[sbody] {
                 prepared.fixed[sbody] = true;
+                frames_only.insert(sbody);
             }
         }
         // The assembly origin: a fixed body at the world frame.
@@ -4156,6 +4166,10 @@ impl AssemblyEvaluator {
                 let fid = MateId(u64::MAX - prepared.mates.len() as u64);
                 prepared.follower_pattern.insert(fid, p.id);
                 prepared.mates.push((fid, MateType::Fastened, sm));
+                // (A copy's frame goes where the seed's puts it, for a group to hold it by.)
+                if frames_only.contains(&gb) {
+                    prepared.fixed[gb] = false;
+                }
                 // A flexible subassembly's copy: each child with a body of its
                 // own follows the seed's same child (live 1754: the copies
                 // keep the seed's positions inside; any copy's Arm turns them all).

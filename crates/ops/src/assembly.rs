@@ -13,16 +13,21 @@ use noshape_model::reference::BodyId;
 use noshape_units::ExprValue;
 
 /// Copy the solver's placements (and flexible subassemblies' nested
-/// positions) into the instances before an edit is committed.
+/// positions) into the instances before an edit is committed. A place that only
+/// the solve's rounding changed stays as stored, so that edits never add it up.
 pub fn fold_solved(a: &mut Assembly, result: &AssemblyResult) {
     let solved = &result.solved;
+    // (What an older version left out of a group's places is in the solved ones, and so in the stored from here on.)
+    for g in a.groups.iter_mut().filter(|g| g.offsets_left_out) {
+        g.offsets_left_out = !solved.placements.iter().any(|(id, _)| g.instances.contains(id));
+    }
     let flexible = &result.prepared.flexible;
     for (id, p) in &solved.placements {
         if let Some(i) = a.instance_mut(*id) {
-            i.placement = *p;
+            i.placement = kept(Some(&i.placement), p);
             // Flexible subassemblies keep their parts' positions here.
             if flexible.contains(id) {
-                let mut n: Vec<(InstanceId, Placement)> = solved.nested.iter().filter(|(k, _)| k.len() == 2 && k[0] == *id).map(|(k, q)| (k[1], *q)).collect();
+                let mut n: Vec<(InstanceId, Placement)> = solved.nested.iter().filter(|(k, _)| k.len() == 2 && k[0] == *id).map(|(k, q)| (k[1], kept(i.nested.iter().find(|(c, _)| *c == k[1]).map(|(_, p)| p), q))).collect();
                 n.sort_by_key(|(c, _)| *c);
                 i.nested = n;
                 // Deeper, in flexible subassemblies inside it: relative to the subassembly instance holding each.
@@ -30,6 +35,7 @@ pub fn fold_solved(a: &mut Assembly, result: &AssemblyResult) {
                     let Some(holder) = solved.nested.get(&k[..k.len() - 1]) else { continue };
                     let rel = Placement::from_dmat4(&(holder.to_dmat4().inverse() * q.to_dmat4()));
                     let key = k[1..].to_vec();
+                    let rel = kept(i.nested_deep.iter().find(|(p, _)| *p == key).map(|(_, p)| p), &rel);
                     i.nested_deep.retain(|(p, _)| *p != key);
                     i.nested_deep.push((key, rel));
                 }
@@ -37,6 +43,14 @@ pub fn fold_solved(a: &mut Assembly, result: &AssemblyResult) {
             }
         }
     }
+}
+
+/// The place `stored`, when `solved` is the same but for rounding; else `solved`.
+fn kept(stored: Option<&Placement>, solved: &Placement) -> Placement {
+    let Some(s) = stored else { return *solved };
+    let turned = |sign: f64| s.rotation.iter().zip(&solved.rotation).all(|(a, b)| (a - sign * b).abs() < 1e-12);
+    let there = s.translation.iter().zip(&solved.translation).all(|(a, b)| (a - b).abs() < 1e-12);
+    if there && (turned(1.0) || turned(-1.0)) { *s } else { *solved }
 }
 
 /// A part of a Part Studio to insert: (body, part name, bounding box).
@@ -422,7 +436,7 @@ pub fn commit_group(a: &mut Assembly, editing: Option<MateId>, ids: Vec<Instance
     }
     let id = MateId(a.next_id());
     let name = a.next_feature_name("Group");
-    a.groups.push(Group { id, name, instances: ids, suppressed: false, patterns, hidden: true });
+    a.groups.push(Group { id, name, instances: ids, suppressed: false, patterns, hidden: true, offsets_left_out: false });
     id
 }
 
