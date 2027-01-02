@@ -2927,8 +2927,8 @@ impl Sketch {
     }
 
     /// A line with a Length of its own never turns right round for a new value (a rectangle whose side's distance from the
-    /// Origin changes sign: live2 hm1230-sk-dimsignvar): where the solve turned one, its outline goes to its distances
-    /// from fixed geometry whole and is solved from there. None (and self as it was) when that turns one too.
+    /// Origin changes sign: live2 hm1230-sk-dimsignvar): where the solve turned one, its outline goes whole to its distances
+    /// from fixed geometry (onto the projected vertex its corner is on) and is solved from there. None (and self as it was) when that turns one too.
     fn sized_lines_unturned(&mut self, before: &Sketch, opts: &SolveOptions) -> Option<SolveReport> {
         let turned = self.sized_lines_turned(before);
         let mut moved = before.clone();
@@ -3086,7 +3086,7 @@ impl Sketch {
             .collect()
     }
 
-    /// Moves `piece` whole to its distances from the fixed geometry around it; whether it moved. None when no one move
+    /// Moves `piece` whole to its distances from the fixed geometry around it and onto the fixed points it is on; whether it moved. None when no one move
     /// meets them all, or something in it is fixed or has no points to move.
     fn shift_to_distances(&mut self, piece: &HashSet<EntityId>) -> Option<bool> {
         let fixed = self.constraints().any(|c| matches!(c.kind, ConstraintKind::Fix { entity } if piece.contains(&entity)));
@@ -3094,8 +3094,11 @@ impl Sketch {
             return None;
         }
         let driving: Vec<crate::constraints::Constraint> = self.constraints().filter(|c| c.driving).cloned().collect();
-        let off = |sk: &Sketch, c| {
-            let (of, by) = sk.off_distance(c)?;
+        let off = |sk: &Sketch, c: &crate::constraints::Constraint| {
+            let (of, by) = match c.kind {
+                ConstraintKind::Coincident { a, b } => ([a, b], sk.point(b)? - sk.point(a)?),
+                _ => sk.off_distance(c)?,
+            };
             match (piece.contains(&of[0]), piece.contains(&of[1])) {
                 (true, false) => Some(by),
                 (false, true) => Some(-by),
