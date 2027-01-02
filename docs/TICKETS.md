@@ -4,6 +4,14 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## Release blockers for the 2027-01-02 16:57 release, 0.4.129 (qa: HOLD on 518740dbf5)
+
+**HOLD** (qa 15:2x, confirmed by the lead 15:28): mates made in 0.4.128 are lost after the update. 518740dbf5 goes to nobody. This line turns to GO only for a new commit on which the row below is ticked.
+
+- [ ] P0 **FILLET-FACES-RENAMED-MATES-LOST (core looks for the commit; bool compares the names in all 1,543 documents; lead decides: repair or take commits out)** (side: ours, NEW since 0.4.128; qa 01-02) In learning-center-michael-1 at the corpus size (`rel127/saved/corpus_learning-center-michael-1.noshape`), 5 of the 24 faces that Fillet 2 makes, and the 27 edges on them, have another id than in 0.4.128; the geometry is the same to 0.0001 mm and every feature is Ok.
+  One Fastened mate on each, made in 0.4.128: all 32 say "Mate cannot resolve mate connectors." in 518740dbf5 (the parts stay where they are). 0.4.126 and 0.4.128 give the same ids. At its original size and at size 4 nothing is renamed. Two more lose mates on entities in the same place: untitled-document-chris-2 (2 of 2), c2-extension-spring-2 (2 of 9). Drawing dimensions and later fillets on such edges: being checked.
+  Check: `/root/qa-scratch/asm/ids9.py <document> <0.4.128> <program>` must print "renamed 0"; `ren10.py <document>` makes the mates and opens them in the release.
+
 ## qa 01-02: small made-up assemblies against hand values
 
 - [ ] P1 **DRW-DIMENSION-TAKES-ANOTHER-EDGE-WHEN-A-PATTERN-SHRINKS (psui)** (side: ours, a wrong number without a warning; qa 01-02, 0.4.128 and the 0.4.129 release build alike, so not new) Block 100 x 20 x 11, bosses 8 wide flush with its front, linear pattern of 4 at 21 mm;
@@ -464,6 +472,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   | c2-sm-hem-plus-6 | Offset surface 1 | 9/21/15, 4.0e20 mm² (wrong) | 9/20/12, 19719.553 mm² |
   | c2-sm-hem-plus-8 | Offset surface 1 | 9/20/12, as the Mac's -6 | 9/21/15, 4.0e20 mm² (wrong) |
   | cf-sheet-metal-hem-2 | Offset surface 1 | 7/19/13, 1.5e12 mm² (wrong) | 7/25/22, 2.26e9 mm² (wrong) |
+  **c2-curve-pattern-composite-2: one cause found (skasm 01-02):** our own limit of 30 CPU seconds per operation (`blend_budget_seconds`), so the result hangs on how fast the machine is. The server here: Error, Part 1 550,441.788 mm³ / 34 faces (3 of 3, 0.4.128 and 518740dbf5 alike); with the limit at 600 s Ok, 635,456.778 / 168 (one reading). vibe2: Ok, 635,456.778 / 168 (3 of 3, both), with the limit at 20 or 27 s the Error (one reading each). DECISIONS 11-21: no limit may change a result with the machine. Not checked: a Mac with a changed limit, and which operation uses the time.
 
   The three Offset surfaces are wrong by themselves: an area of 4.0e20 mm² is never right, on either system. Not known yet: whether the sketches before the first feature already differ in their last digits. Check: `python3 stepcmp.py` in /root/tmp/skasm/fif (step-lin*.jsonl against step-mac.jsonl, written by step.py); the documents are qa's, /root/qa-scratch/rel127/saved (copies only).
 

@@ -246,6 +246,11 @@ The LOST lines come first: solids with more than 10 % of their volume gone. Expl
 measure, only every 10th feature is measured; `NOSKIP=1` measures them all (the ten slow documents, into `<dir>-full`, which diff then takes).
 `shapes.py test` checks the check itself: it plants a shrunk body, a lost body and a missing walk, and must report all three.
 
+**Names: every face and edge keeps its id from the last release** (lead and qa, 01-02; part of every release verdict, like the comparison of the saved
+documents). A document can have the same geometry and every feature Ok and still lose its mates, because an entity got another id (0.4.129 was held for it:
+FILLET-FACES-RENAMED-MATES-LOST). Over all saved documents and their changed sizes: list the faces and edges whose id is gone although one is in the same place,
+then put a mate, and where the part has a drawing a dimension, on each in the last release and open it in the candidate. None may be lost.
+
 **Patches: `tools/parity/patches.py`** (core, 12-23). Every change to a surface builder (Boundary surface, Fill, Loft and what
 they call; DECISIONS 56d09ae12a) compares each patch's own area in the last release and in the change with live's, over the parity models saved now AND their older saves (they hold other edges):
 `patches.py <CLI A> <CLI B> <parity models> <docs new> <docs old>`, 47 s on ymini for 88 documents. No row may be WORSE, CHANGED or NOT
