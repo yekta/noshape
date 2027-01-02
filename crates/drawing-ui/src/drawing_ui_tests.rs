@@ -6023,6 +6023,64 @@ fn a_notes_colours_stay_inside_the_window(cx: &mut TestAppContext) {
     assert!(colours.right() <= panel.left(), "over the Note panel's buttons: {panel:?} {colours:?}");
 }
 
+/// A drawing over its tabs, as the workspace shows it.
+struct OverTabs(Entity<DrawingEditor>);
+
+impl gpui_kit::Render for OverTabs {
+    fn render(&mut self, _: &mut gpui_kit::Window, _: &mut gpui_kit::Context<Self>) -> impl gpui_kit::IntoElement {
+        use gpui_kit::{ParentElement as _, Styled as _, div};
+        div().size_full().flex().flex_col().child(div().w_full().flex_1().min_h_0().child(self.0.clone())).child(div().w_full().h(px(44.)).flex_none())
+    }
+}
+
+/// In the new look a note's colours end over the tabs and beside an open panel. In the smallest window, where they fit on
+/// neither side of the Note panel, they leave its ✓ and ✕ free; no look cuts them off.
+#[gpui::test]
+fn a_notes_colours_leave_the_tabs_and_the_note_panels_signs_free(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_notes_colours_leave_the_tabs_and_the_note_panels_signs_free", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "note-colour-tabs");
+    cx.update_window(window, |_, w, cx| {
+        let page = cx.new(|_| OverTabs(editor.clone()));
+        w.replace_root(cx, |w, cx| gpui_kit::base::Root::new(page, w, cx));
+    })
+    .unwrap();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let least = noshape_ui::length::least_window();
+    let mut tight = 0;
+    for (size, at, props) in [
+        (gpui_kit::size(px(1600.), px(700.)), [500., 620.], false),
+        (gpui_kit::size(px(1600.), px(700.)), [1500., 620.], false),
+        (gpui_kit::size(px(1600.), px(700.)), [1200., 620.], true),
+        (least, [260., 480.], false),
+        (least, [260., 250.], false),
+        (least, [20., 480.], false),
+        (least, [800., 480.], false),
+    ] {
+        vcx.simulate_resize(size);
+        vcx.update(|w, _| w.refresh());
+        draw(&mut vcx, window);
+        vcx.update(|w, cx| editor.update(cx, |e, cx| {
+            (e.note_color, e.panel, e.drawing_props.open) = (None, None, props);
+            e.open_note_panel(None, e.to_sheet(at), w, cx);
+            e.open_note_color(w, cx);
+        }));
+        draw(&mut vcx, window);
+        let [panel, colours, ok, cancel] = ["dr-note-panel", "dr-note-color", "note-ok", "note-cancel"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+        let what = format!("{size:?} {at:?}: {panel:?} {colours:?} {ok:?}");
+        let floating = noshape_ui::floating();
+        // (The margin over the tabs belongs to the page, which here ends at them.)
+        let under = if floating { px(44.) } else { px(0.) };
+        assert!(colours.top() >= px(0.) && colours.bottom() <= size.height - under, "cut off or over the tabs: {what}");
+        let side = if props && floating { px(crate::drawing_panels::panel_w()) } else { px(0.) };
+        assert!(colours.left() >= px(0.) && colours.right() <= size.width - side, "cut off or over the open panel: {what}");
+        assert!(!colours.intersects(&ok) && !colours.intersects(&cancel), "over the Note panel's buttons: {what}");
+        tight += usize::from(panel.left() < colours.size.width && size.width - panel.right() < colours.size.width);
+    }
+    assert!(tight > 0, "there is room beside the Note panel everywhere");
+}
+
 /// A title block field's tooltip is whole where the sheet area ends, at the bottom and on the right.
 #[gpui::test]
 fn a_title_fields_tooltip_is_whole_at_the_edge_of_the_sheet_area(cx: &mut TestAppContext) {

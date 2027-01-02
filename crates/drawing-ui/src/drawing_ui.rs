@@ -162,7 +162,6 @@ impl DrawingEditor {
         };
         let rows = self.note_panel_rows(cx);
         let width = noshape_ui::roomy_width(noshape_ui::padded_side(394., 396.), 4.);
-        let color_dlg = self.render_note_color(px(width), window, cx);
         // Above the text (and the note's ruler); below it (a table: below the
         // whole table) when there is no room under the toolbar (qa
         // NOTE-PANEL-UNDER-PROPS: ✓ ✕ hidden).
@@ -181,6 +180,7 @@ impl DrawingEditor {
         // panels and their icon strip (qa NOTE-PANEL-UNDER-PROPS).
         let right = self.size_px()[0] - if self.drawing_props.open || self.right_panel.is_some() { f64::from(crate::drawing_panels::panel_w()) + 35.0 } else { 0.0 };
         let left = (b.left - 3.0).min(right - f64::from(width) - 4.0).max(4.0) as f32;
+        let color_dlg = self.render_note_color(px(width), px(right as f32), window, cx);
         Some(
             v_flex()
                 .id("dr-note-panel")
@@ -201,8 +201,8 @@ impl DrawingEditor {
                 .child(
                     noshape_ui::drawing_header()
                         .child(noshape_ui::drawing_title("Note"))
-                        .child(div().id("note-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx))))
-                        .child(div().id("note-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.discard_inplace(cx)))),
+                        .child(div().id("note-ok").debug_selector(|| "note-ok".into()).map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx))))
+                        .child(div().id("note-cancel").debug_selector(|| "note-cancel".into()).map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.discard_inplace(cx)))),
                 )
                 .child(v_flex().gap(apart).pt(noshape_ui::spaced(4.)).pb(below).px(px(noshape_ui::side_room(4.))).text_size(noshape_ui::text_step(12.)).children(rows))
                 .children(color_dlg)

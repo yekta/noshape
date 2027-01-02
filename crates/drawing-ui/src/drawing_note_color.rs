@@ -148,8 +148,18 @@ impl DrawingEditor {
         }
     }
 
-    /// The panel, positioned under the Note panel's colour button.
-    pub fn render_note_color(&mut self, note_width: Pixels, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// What a card over the sheet leaves free of the window: in the new look the tabs and what stands beside the page.
+    fn page_room(&self, right: Pixels, window: &Window) -> Edges<Pixels> {
+        let least = noshape_ui::window_room();
+        if !noshape_ui::floating() {
+            return Edges::all(least);
+        }
+        let (view, window) = (self.bounds.origin, window.viewport_size());
+        Edges { top: least, left: least.max(view.x), right: least.max(window.width - view.x - right), bottom: least.max(window.height - view.y - self.page.height) }
+    }
+
+    /// The panel, positioned under the Note panel's colour button; `right` is where the sheet area ends beside an open panel.
+    pub fn render_note_color(&mut self, note_width: Pixels, right: Pixels, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         if self.note_color_now().is_none() {
             self.note_color = None;
             return None;
@@ -297,11 +307,12 @@ impl DrawingEditor {
             .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::first_tabs(d, 6., px(0.))).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
             .child(body);
         // Over the colour button (B I U S: 4 × 32 px in; live drw-note-swatch-twice s14: 46 px under the Note panel's
-        // top, so a second click on the button lands in it), and inside the window: beside the Note panel where there is
-        // no room under it, clear of its ✓ and ✕.
+        // top, so a second click on the button lands in it), and over the page, off the tabs: beside the Note panel where
+        // there is no room under it, clear of its ✓ and ✕.
         let (from_left, gap) = (noshape_ui::spaced(132.), px(noshape_ui::t().shell.gap));
         let place = div().absolute().left(from_left).top(noshape_ui::spaced(46.));
-        let beside = anchored().snap_to_window_with_margin(noshape_ui::window_room()).beside(-from_left - gap, note_width - from_left + gap);
+        let after = note_width - from_left;
+        let beside = anchored().snap_to_window_with_margin(self.page_room(right, window)).beside(-from_left - gap, after + gap, after - px(noshape_ui::drawing_signs()) - gap);
         Some(place.child(beside.child(card)).into_any_element())
     }
 }

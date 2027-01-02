@@ -23,7 +23,7 @@ pub struct Anchored {
     flip_point: Option<Point<Pixels>>,
     flip_floor: Option<Pixels>,
     edge_room: Pixels,
-    beside: Option<(Pixels, Pixels)>,
+    beside: Option<[Pixels; 3]>,
 }
 
 /// anchored gives you an element that will avoid overflowing the window bounds.
@@ -113,9 +113,10 @@ impl Anchored {
     }
 
     /// NOSHAPE PATCH (agent design): what stands from `left` to `right` of this place. An element too tall for the
-    /// window under it stands beside that, where it has the room, instead of moving up over it.
-    pub fn beside(mut self, left: Pixels, right: Pixels) -> Self {
-        self.beside = Some((left, right));
+    /// room under it stands beside that, where it fits, instead of moving up over it; where it fits on neither side it
+    /// ends at `free`. It keeps the whole margin of [`Self::snap_to_window_with_margin`].
+    pub fn beside(mut self, left: Pixels, right: Pixels, free: Pixels) -> Self {
+        self.beside = Some([left, right, free]);
         self
     }
 }
@@ -253,13 +254,20 @@ impl Element for Anchored {
         }
         .map(|edge| *edge + client_inset);
 
-        if let Some((left, right)) = self.beside && desired.bottom() > limits.bottom() - edges.bottom {
-            let (left, right) = (bounds.left() + left - desired.size.width, bounds.left() + right);
-            if right + desired.size.width <= limits.right() - edges.right {
-                desired.origin.x = right;
-            } else if left >= limits.left() + edges.left {
-                desired.origin.x = left;
+        if let Some([left, right, free]) = self.beside {
+            let size = desired.size;
+            let (first, last) = (limits.origin + point(edges.left, edges.top), limits.bottom_right() - point(edges.right, edges.bottom));
+            if desired.bottom() > last.y {
+                let [left, right, free] = [left, right, free].map(|x| bounds.left() + x);
+                desired.origin.x = if right + size.width <= last.x {
+                    right
+                } else if left - size.width >= first.x {
+                    left - size.width
+                } else {
+                    free - size.width
+                };
             }
+            desired.origin = point(desired.left().min(last.x - size.width).max(first.x), desired.top().min(last.y - size.height).max(first.y));
         }
 
         // Snap the horizontal edges of the anchored element to the horizontal edges of the window if

@@ -70,6 +70,12 @@ pub fn drawing_cancel(cell: Stateful<Div>) -> Stateful<Div> {
     if floating() { cancel_box(cell, false) } else { sign_cell(cell) }
 }
 
+/// From the left of a drawing dialog's ✓ to the dialog's right side.
+pub fn drawing_signs() -> f32 {
+    let form = &t().form;
+    if floating() { form.header.right + form.header.gap + 2. * form.action.size } else { 56. }
+}
+
 fn sign_cell(cell: Stateful<Div>) -> Stateful<Div> {
     cell.w(px(28.)).h(px(27.)).flex().items_center().justify_center()
 }
