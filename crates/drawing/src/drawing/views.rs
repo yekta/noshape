@@ -532,6 +532,18 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
     }
 }
 
+/// The parts an assembly source is made of: each by its instance's path and its own id ([`occurrence_id`] of the two).
+pub fn occurrence_parts(doc: &Document, key: &SourceKey, assemblies: &mut AssemblyEvaluator) -> Vec<(crate::assembly::eval::InstancePath, BodyId)> {
+    let Some(TabContent::Assembly(stored)) = doc.tab(key.tab).map(|t| &t.content) else { return Vec::new() };
+    let asm = crate::assembly::eval::configured(doc, stored, &key.config);
+    assemblies.evaluate(doc, &asm, &SolveOptions::default(), None).occurrences.iter().map(|o| (o.path.clone(), o.body.clone())).collect()
+}
+
+/// The own ids of the parts assembly `key` shows, by the numbered ones they have in older drawings.
+pub fn numbered_parts(doc: &Document, key: &SourceKey, assemblies: &mut AssemblyEvaluator) -> HashMap<BodyId, BodyId> {
+    occurrence_parts(doc, key, assemblies).iter().enumerate().map(|(i, (path, body))| (numbered_id(i, body), occurrence_id(path, body))).collect()
+}
+
 /// The Reference designator of top-level instance `id` (any assembly of
 /// the document; instance ids are unique).
 fn designator_of(doc: &Document, id: crate::assembly::InstanceId) -> Option<String> {

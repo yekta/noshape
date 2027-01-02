@@ -458,7 +458,7 @@ fn annotation(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             };
             let mut x = Annotation { id: 0, kind: AnnotationKind::Datum { letter }, face, at: at.to_array(), normal: normal.to_array(), up: up.to_array(), offset: None };
             edit_studio(od, tab, "Datum", |ps| {
-                x.id = ps.annotations.iter().map(|y| y.id).max().unwrap_or(0) + 1;
+                x.id = noshape_model::reference::short_id();
                 ps.annotations.push(x);
                 Ok(())
             })?;
@@ -538,7 +538,7 @@ fn annotation(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 }
             }
             edit_studio(od, tab, "Dimension", |ps| {
-                x.id = ps.annotations.iter().map(|y| y.id).max().unwrap_or(0) + 1;
+                x.id = noshape_model::reference::short_id();
                 ps.annotations.push(x);
                 Ok(())
             })?;

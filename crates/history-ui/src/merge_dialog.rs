@@ -21,7 +21,7 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::document::TabContent;
-use noshape_ops::merge_plan::{Change, MergeTab, PROTECTED_NOTICE, Strategy};
+use noshape_ops::merge_plan::{Change, MergeTab, PROTECTED_NOTICE, Strategy, merged_notice};
 use noshape_store::{BranchId, MergePick, MicroversionId};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -571,7 +571,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                     d.reloaded(cx);
                     // Live 2351: "Merged B1 into Main. Revert to before this merge", which restores at once.
                     if !out.up_to_date {
-                        d.info_with_link(format!("Merged {} into {}.", plan2.source, plan2.target), "Revert to before this merge", 35, move |_, cx| revert(&revert_doc, before, cx), cx);
+                        d.info_with_link(merged_notice(&plan2.source, &plan2.target, &out.dropped), "Revert to before this merge", 35, move |_, cx| revert(&revert_doc, before, cx), cx);
                     }
                     Ok(())
                 });

@@ -58,6 +58,19 @@ impl Change {
     }
 }
 
+/// The notice after a merge: what both sides had changed the same is named, as only the source's change is kept.
+pub fn merged_notice(source: &str, target: &str, dropped: &[String]) -> String {
+    const NAMED: usize = 3;
+    let merged = format!("Merged {source} into {target}.");
+    if dropped.is_empty() {
+        return merged;
+    }
+    let names = dropped[..dropped.len().min(NAMED)].join(", ");
+    let more = dropped.len().saturating_sub(NAMED);
+    let names = if more > 0 { format!("{names}, … (+{more})") } else { names };
+    format!("{merged} Where both had changed the same, {source}'s version is kept: {names}.")
+}
+
 /// One changed tab.
 pub struct MergeTab {
     /// Its blob name ("tab/<id>").
@@ -163,7 +176,7 @@ pub fn merge_tabs(s: &Session, from: MicroversionId, restore: bool) -> Result<Me
             continue;
         }
         let drawing = matches!(tab.content, TabContent::Drawing(_));
-        let kind_merges = matches!(tab.content, TabContent::PartStudio(_) | TabContent::Assembly(_));
+        let kind_merges = matches!(tab.content, TabContent::PartStudio(_) | TabContent::Assembly(_) | TabContent::VariableStudio(_));
         let both = oc == Change::Edited && tc == Change::Edited;
         // Live (qa5 DOC2, mg-903): an edited Part Studio / Assembly offers "Merge changes from both" (not a created or
         // deleted tab).

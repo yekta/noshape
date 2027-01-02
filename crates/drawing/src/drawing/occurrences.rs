@@ -79,6 +79,13 @@ pub fn name_parts(drawing: &mut Drawing, of: &NumberedView, model: &SourceModel)
     }
 }
 
+/// The numbered ids of `of` become their parts' own: `names`.
+pub fn name_by(drawing: &mut Drawing, of: &NumberedView, names: &HashMap<BodyId, BodyId>) {
+    if let Some(sheet) = drawing.sheets.get_mut(of.sheet) {
+        sheet.name_numbered(of.view, names);
+    }
+}
+
 /// The parts of `of`, which has gone to another source or state, get the ids they have there: `numbered` (an older
 /// drawing's: its source, an assembly) and `moves`, from the ids there to those in the source it shows.
 pub fn carry_parts(drawing: &mut Drawing, of: &NumberedView, numbered: Option<&SourceModel>, moves: &HashMap<BodyId, BodyId>) {
@@ -89,6 +96,13 @@ pub fn carry_parts(drawing: &mut Drawing, of: &NumberedView, numbered: Option<&S
     sheet.move_parts(of.view, moves);
     if let Some(v) = sheet.view_mut(of.view) {
         v.numbered_in = None;
+    }
+}
+
+/// The parts of view `of` have other ids by now: those in `moves`.
+pub fn move_parts(drawing: &mut Drawing, of: &NumberedView, moves: &HashMap<BodyId, BodyId>) {
+    if let Some(sheet) = drawing.sheets.get_mut(of.sheet) {
+        sheet.move_parts(of.view, moves);
     }
 }
 

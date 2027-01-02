@@ -133,7 +133,7 @@ pub fn ops() -> Vec<Op> {
             group: "history",
             verb: "merge",
             summary: "Merge another workspace or a version into the current one (Merge into current workspace…)",
-            description: "As the Merge dialog: the overall strategy (`strategy`) opens on what the dialog opens on (Merge changes when both workspaces changed something it can merge, Replace when only the source changed, else Keep); `tabs` sets a changed tab's own strategy. With Merge changes, a tab changed only in the source is replaced, one changed only in the current workspace kept, and a Part Studio or Assembly edited on both sides merges feature by feature. Returns the changed tabs with their strategies, the app's notice (\"Merged B1 into Main.\") and `revert_to`: its \"Revert to before this merge\" is history_restore to that microversion.",
+            description: "As the Merge dialog: the overall strategy (`strategy`) opens on what the dialog opens on (Merge changes when both workspaces changed something it can merge, Replace when only the source changed, else Keep); `tabs` sets a changed tab's own strategy. With Merge changes, a tab changed only in the source is replaced, one changed only in the current workspace kept, and a Part Studio or Assembly edited on both sides merges feature by feature. Returns the changed tabs with their strategies, the app's notice (\"Merged B1 into Main.\") and `revert_to`: its \"Revert to before this merge\" is history_restore to that microversion. `dropped` in the answer names what both sides had changed and only one side's change is kept of.",
             fields: vec![
                 doc_field(),
                 opt("branch", s(), "Workspace to merge from (name or id)."),
@@ -359,14 +359,14 @@ fn merge(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let before = od.session.head()?;
     let out = od.session.merge_picked(from, &source, from_branch, |n| picks.get(n).copied().unwrap_or(noshape_store::MergePick::Auto))?;
     let target = od.session.store.branch(od.session.branch).map(|x| x.name).unwrap_or_default();
-    let message = (!out.up_to_date).then(|| format!("Merged {source} into {target}."));
+    let message = (!out.up_to_date).then(|| crate::merge_plan::merged_notice(&source, &target, &out.dropped));
     let word = |s: &Strategy| match s {
         Strategy::Keep => "keep",
         Strategy::Merge => "merge",
         Strategy::Replace => "replace",
     };
     let changed: Vec<serde_json::Value> = tabs.changed.iter().zip(&chosen).map(|(t, s)| json!({ "tab": t.tab.name, "current": t.ours.label(), "source": t.theirs.label(), "strategy": word(s) })).collect();
-    Ok(json!({ "microversion": out.microversion.to_string(), "conflicts": out.conflicts, "up_to_date": out.up_to_date, "strategy": word(&overall), "tabs": changed, "message": message, "revert_to": (!out.up_to_date).then(|| before.to_string()) }).into())
+    Ok(json!({ "microversion": out.microversion.to_string(), "conflicts": out.conflicts, "dropped": out.dropped, "up_to_date": out.up_to_date, "strategy": word(&overall), "tabs": changed, "message": message, "revert_to": (!out.up_to_date).then(|| before.to_string()) }).into())
 }
 
 fn restore(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

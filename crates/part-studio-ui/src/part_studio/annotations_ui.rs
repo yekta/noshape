@@ -126,7 +126,7 @@ impl PartStudioView {
         }
         a.kind = AnnotationKind::Datum { letter };
         self.edit_config("Datum", cx, |ps| {
-            a.id = ps.annotations.iter().map(|x| x.id).max().unwrap_or(0) + 1;
+            a.id = noshape_model::reference::short_id();
             ps.annotations.push(a);
         });
         self.close_datum_tool(cx);

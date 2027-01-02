@@ -439,6 +439,11 @@ impl crate::Document {
     /// Assembly `asm`'s exploded views or named positions changed order: its drawing views keep showing the same one
     /// (one that was removed shows none).
     pub fn remap_assembly_views(&mut self, asm: TabId, list: AssemblyViewList, change: ListChange) {
+        self.move_assembly_views(asm, list, |k| change.map(k));
+    }
+
+    /// As [`Self::remap_assembly_views`], `to`: where the entry at a place is now.
+    pub fn move_assembly_views(&mut self, asm: TabId, list: AssemblyViewList, to: impl Fn(usize) -> Option<usize>) {
         for t in &mut self.tabs {
             let crate::document::TabContent::Drawing(d) = &mut t.content else { continue };
             for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
@@ -449,7 +454,7 @@ impl crate::Document {
                     AssemblyViewList::ExplodedViews => &mut v.explode,
                     AssemblyViewList::NamedPositions => &mut v.named_position,
                 };
-                *slot = slot.and_then(|k| change.map(k));
+                *slot = slot.and_then(&to);
             }
         }
     }

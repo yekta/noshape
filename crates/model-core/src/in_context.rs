@@ -15,6 +15,7 @@
 pub use noshape_model_data::in_context::{AssemblyContext, ContextBody};
 use crate::display::BodyKind;
 use crate::params::{ParamValue, ParamValues};
+use crate::partstudio::PartStudio;
 use crate::reference::{BodyId, FeatureId, Look, Reference, Role, TopoName};
 use crate::regen::context::Body;
 use noshape_kernel as k;
@@ -139,14 +140,166 @@ fn same_looks(then: &[Option<FaceLook>], now: &[Option<FaceLook>]) -> Vec<Option
     now.iter().map(|x| then.iter().position(|y| alike(y, x)).filter(|_| only(then, x) && only(now, x))).collect()
 }
 
-/// Next free context id and its default name ("Context N").
+/// A new context's id and its default name ("Context N").
 pub fn next_context(contexts: &[AssemblyContext]) -> (u32, String) {
-    let id = contexts.iter().map(|c| c.id).max().unwrap_or(0) + 1;
+    let id = crate::reference::short_id();
     let mut n = contexts.len() + 1;
     while contexts.iter().any(|c| c.name == format!("Context {n}")) {
         n += 1;
     }
     (id, format!("Context {n}"))
+}
+
+/// For each of a context's parts, its new place and the numbers of its faces that are others now.
+pub type Places = Vec<(u32, HashMap<u32, u32>)>;
+
+/// A part's context and place now, and the numbers of its faces that are others now.
+type MovedPart = ((u32, u32), HashMap<u32, u32>);
+
+/// Where the parts of a Part Studio's contexts went, by the numbers references knew them by.
+#[derive(Default)]
+pub struct MovedParts {
+    /// By context and part as they were.
+    parts: HashMap<(u32, u32), MovedPart>,
+}
+
+impl MovedParts {
+    /// The parts of `c`, which was the context `was`; `places` are those [`number_alike`] gave.
+    pub fn add(&mut self, was: u32, c: &AssemblyContext, places: Option<Places>) {
+        let places = places.unwrap_or_else(|| (0..c.bodies.len() as u32).map(|p| (p, HashMap::new())).collect());
+        for (part, (now, faces)) in (0..).zip(places) {
+            if (was, part) != (c.id, now) || !faces.is_empty() {
+                self.parts.insert((was, part), ((c.id, now), faces));
+            }
+        }
+    }
+
+    fn of(&self, f: FeatureId) -> Option<&MovedPart> {
+        self.parts.get(&(context_of(f)?, (f.0 & 0xFF_FFFF) as u32))
+    }
+
+    fn feature(&self, f: FeatureId) -> FeatureId {
+        self.of(f).map_or(f, |((context, part), _)| context_feature(*context, *part))
+    }
+
+    fn name(&self, n: &TopoName) -> Option<Arc<TopoName>> {
+        let TopoName::Face { feature, role: Role::New(face) } = n else { return None };
+        let (_, faces) = self.of(*feature)?;
+        Some(Arc::new(TopoName::Face { feature: self.feature(*feature), role: Role::New(faces.get(face).copied().unwrap_or(*face)) }))
+    }
+
+    /// Everything in `ps` but its contexts refers to the parts where they are now.
+    pub fn apply(&self, ps: &mut PartStudio) -> serde_json::Result<()> {
+        if self.parts.is_empty() {
+            return Ok(());
+        }
+        let contexts = std::mem::take(&mut ps.contexts);
+        let mut v = serde_json::to_value(&*ps)?;
+        self.in_value(&mut v);
+        *ps = serde_json::from_value(v)?;
+        ps.contexts = contexts;
+        Ok(())
+    }
+
+    fn in_value(&self, v: &mut serde_json::Value) {
+        use serde_json::Value;
+        match v {
+            Value::Number(n) => {
+                if let Some(f) = n.as_u64().map(FeatureId).filter(|f| self.of(*f).is_some()) {
+                    *v = self.feature(f).0.into();
+                }
+            }
+            Value::Array(list) => list.iter_mut().for_each(|v| self.in_value(v)),
+            Value::Object(fields) => {
+                let name = (fields.len() == 1 && ["Face", "Split", "Edge", "Vertex", "Wire", "Boundary", "Nodes"].iter().any(|k| fields.contains_key(*k)))
+                    .then(|| serde_json::from_value::<TopoName>(Value::Object(fields.clone())).ok())
+                    .flatten();
+                let Some(name) = name else { return fields.values_mut().for_each(|v| self.in_value(v)) };
+                if let Some(now) = name.renamed_throughout(&|n| self.name(n)).and_then(|n| serde_json::to_value(n).ok()) {
+                    *v = now;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// One numbering for the parts and faces a context has on the two sides of a merge and had in their base: `ours` keeps
+/// its own. Every part of any of them has its place in all three afterwards, without a shape where it isn't. The places
+/// and face numbers the parts of `base` and `theirs` got.
+pub fn number_alike(base: &mut AssemblyContext, ours: &mut AssemblyContext, theirs: &mut AssemblyContext) -> [Places; 2] {
+    let gone = |b: &ContextBody| ContextBody { brep: "".into(), ..b.clone() };
+    let same = |a: &ContextBody, b: &ContextBody| a.path == b.path && if a.body.is_some() && b.body.is_some() { a.body == b.body } else { a.part == b.part };
+    let mut all: Vec<ContextBody> = ours.bodies.clone();
+    let mut place = |c: &AssemblyContext, before: Option<&Places>| -> Places {
+        let mut taken = vec![false; all.len()];
+        let mut places = Places::new();
+        for (i, b) in c.bodies.iter().enumerate() {
+            let was = before.and_then(|p| p.get(i));
+            let first = was.map_or(i, |(p, _)| *p as usize);
+            let found = std::iter::once(first).chain(0..taken.len()).find(|p| *p < taken.len() && !taken[*p] && same(&all[*p], b));
+            let p = found.unwrap_or_else(|| {
+                all.push(gone(b));
+                taken.push(false);
+                all.len() - 1
+            });
+            taken[p] = true;
+            let (known, before) = (base.bodies.get(i).map_or(0, |b| b.face_names.len()), was.map(|(_, faces)| faces));
+            places.push((p as u32, alike_faces(&mut all[p].face_names, &b.face_names, known, before)));
+        }
+        places
+    };
+    let of_base = place(base, None);
+    let of_theirs = place(theirs, Some(&of_base));
+    for (c, places) in [(base, &of_base), (theirs, &of_theirs)] {
+        let mut bodies: Vec<ContextBody> = all.iter().map(gone).collect();
+        for (mut b, (p, faces)) in std::mem::take(&mut c.bodies).into_iter().zip(places) {
+            if !faces.is_empty() {
+                let numbers = if b.faces.is_empty() { (0..b.face_names.len() as u32).collect() } else { b.faces };
+                b.faces = numbers.iter().map(|n| faces.get(n).copied().unwrap_or(*n)).collect();
+            }
+            if !b.face_names.is_empty() {
+                b.face_names = all[*p as usize].face_names.clone();
+            }
+            bodies[*p as usize] = b;
+        }
+        c.bodies = bodies;
+    }
+    for (p, b) in all.iter().enumerate() {
+        match ours.bodies.get_mut(p) {
+            Some(own) if !own.face_names.is_empty() => own.face_names = b.face_names.clone(),
+            Some(_) => {}
+            None => ours.bodies.push(gone(b)),
+        }
+    }
+    [of_base, of_theirs]
+}
+
+/// The numbers of the faces called `names` in `all`, which gets those it doesn't have: only numbers that change. The
+/// first `known` were there in the merge's base and are `before` now, also when they are called otherwise since.
+fn alike_faces(all: &mut Vec<u64>, names: &[u64], known: usize, before: Option<&HashMap<u32, u32>>) -> HashMap<u32, u32> {
+    if all.is_empty() {
+        all.extend(names);
+        return HashMap::new();
+    }
+    let mut moved = HashMap::new();
+    for (n, name) in names.iter().enumerate() {
+        if all.get(n) == Some(name) {
+            continue;
+        }
+        let now = match all.iter().position(|a| a == name) {
+            Some(now) => now,
+            None if n < known && n < all.len() => before.and_then(|b| b.get(&(n as u32))).map_or(n, |now| *now as usize),
+            None => {
+                all.push(*name);
+                all.len() - 1
+            }
+        };
+        if now != n {
+            moved.insert(n as u32, now as u32);
+        }
+    }
+    moved
 }
 
 /// Whether `r` names geometry of an in-context snapshot (of context `ctx`,
@@ -304,5 +457,51 @@ mod tests {
         }
         let pair = crate::regen::measure::measure(&ctx, &[face(0), face(2)]);
         assert!(!pair.is_empty(), "{pair:?}");
+    }
+
+    /// Both sides of a merge took another part into the context, each at its next place, and B's face numbers are others.
+    #[test]
+    fn a_context_numbers_its_parts_alike_on_both_sides_of_a_merge() {
+        let part = |path: u64, names: &[u64]| ContextBody {
+            path: vec![path],
+            instance: format!("Part {path} <1>"),
+            part: format!("Part {path}"),
+            color: [0.0; 4],
+            brep: "x".into(),
+            body: Some(BodyId { feature: FeatureId(path), index: 0 }),
+            faces: Vec::new(),
+            face_names: names.to_vec(),
+            hidden: false,
+        };
+        let context = |bodies: Vec<ContextBody>| AssemblyContext {
+            id: 7,
+            name: "Context 1".into(),
+            assembly: crate::document::TabId(1),
+            primary: Vec::new(),
+            primary_body: None,
+            bodies,
+            revision: 0,
+            hidden: Vec::new(),
+            state: 0,
+            origin: None,
+        };
+        let mut base = context(vec![part(1, &[10, 11])]);
+        let mut ours = context(vec![part(1, &[10, 11, 12]), part(2, &[20])]);
+        let mut theirs = context(vec![part(1, &[10, 11, 13]), part(3, &[30])]);
+        let [_, places] = number_alike(&mut base, &mut ours, &mut theirs);
+        for c in [&base, &ours, &theirs] {
+            assert_eq!(c.bodies.iter().map(|b| b.path[0]).collect::<Vec<_>>(), [1, 2, 3]);
+        }
+        assert_eq!(theirs.parts().map(|(p, b)| (p, b.path[0])).collect::<Vec<_>>(), [(0, 1), (2, 3)]);
+        assert_eq!((&theirs.bodies[0].faces, &theirs.bodies[0].face_names), (&vec![0, 1, 3], &vec![10, 11, 12, 13]));
+
+        let face = |part: u32, n: u32| TopoName::Face { feature: context_feature(7, part), role: Role::New(n) };
+        let edge = |a: TopoName, b: TopoName| Reference::Edge(TopoName::edge(Arc::new(a), Arc::new(b), 0));
+        let mut ps = PartStudio { contexts: vec![theirs], ..PartStudio::new() };
+        ps.hidden_defaults = vec![Reference::Face(face(0, 2)), edge(face(0, 2), face(0, 1)), Reference::Face(face(1, 0)), Reference::Body(BodyId { feature: context_feature(7, 1), index: 0 })];
+        let mut moved = MovedParts::default();
+        moved.add(7, &ps.contexts[0], Some(places));
+        moved.apply(&mut ps).unwrap();
+        assert_eq!(ps.hidden_defaults, [Reference::Face(face(0, 3)), edge(face(0, 1), face(0, 3)), Reference::Face(face(2, 0)), Reference::Body(BodyId { feature: context_feature(7, 2), index: 0 })]);
     }
 }

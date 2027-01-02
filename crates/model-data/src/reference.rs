@@ -66,6 +66,14 @@ pub fn id_after(last: u64) -> u64 {
     if id > last.max(COUNTED) { id } else { last.max(COUNTED) + 1 + (rand_u64() & 0xF_FFFF) }
 }
 
+/// Smaller ids than those of [`short_id`] were counted up, in every branch by itself.
+pub const SHORT_IDS_FROM: u32 = 1 << 11;
+
+/// An id of 31 bits for a thing of which a tab has a few (a folder, a context): never the same in two branches.
+pub fn short_id() -> u32 {
+    SHORT_IDS_FROM + (rand_u64() % u64::from((1 << 31) - SHORT_IDS_FROM)) as u32
+}
+
 /// Where a generated face/edge came from in a sketch or wire profile.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Source {

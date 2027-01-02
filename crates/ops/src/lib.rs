@@ -42,6 +42,7 @@ pub mod install;
 pub mod last_viewed;
 pub mod live;
 pub mod material_data;
+mod merge_ids;
 pub mod merge_plan;
 pub mod nested_updates;
 pub mod ops;

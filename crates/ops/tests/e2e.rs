@@ -11769,7 +11769,7 @@ fn assembly_and_part_studio_menu_gaps() {
     let r = call(&mut ctx, "part_annotation", json!({ "tab": "Part Studio 1", "action": "add_datum", "face": top }));
     let letters: Vec<Value> = r["annotations"].as_array().unwrap().iter().map(|a| a["kind"]["datum"].clone()).collect();
     assert_eq!(letters, [json!("A"), json!("B")], "{r}");
-    let r = call(&mut ctx, "part_annotation", json!({ "tab": "Part Studio 1", "action": "delete", "annotation": 1 }));
+    let r = call(&mut ctx, "part_annotation", json!({ "tab": "Part Studio 1", "action": "delete", "annotation": r["annotations"][0]["id"] }));
     assert_eq!(last(&mut ctx), "Delete annotation");
     assert_eq!(r["annotations"].as_array().unwrap().len(), 1, "{r}");
     // Dragging the letter box away (and back).

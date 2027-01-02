@@ -208,6 +208,19 @@ impl VersionGraph {
     }
 }
 
+/// Names a merge reads with other content than stored.
+pub type Edits = BTreeMap<String, Vec<u8>>;
+
+/// What a merge takes its changes from.
+pub struct MergeFrom<'a> {
+    pub head: MicroversionId,
+    pub name: &'a str,
+    /// Checked not to move during the merge.
+    pub branch: Option<BranchId>,
+    /// To the merge base, the target and the source.
+    pub edits: [Edits; 3],
+}
+
 /// How [`Document::merge_with`] treats one name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MergePick {
@@ -232,6 +245,8 @@ pub struct MergeOutcome {
     pub taken_from_source: Vec<String>,
     /// Names changed on both sides, resolved through the callback.
     pub conflicts: Vec<String>,
+    /// What was changed on both sides and is as only one of them has it now, from who resolved the conflicts.
+    pub dropped: Vec<String>,
     /// True if the source was already contained in the target; no
     /// microversion was created.
     pub up_to_date: bool,
@@ -1336,13 +1351,23 @@ impl Document {
         from_name: &str,
         from_branch: Option<BranchId>,
         into: BranchId,
-        mut pick: P,
-        mut resolver: F,
+        pick: P,
+        resolver: F,
     ) -> Result<MergeOutcome>
     where
         P: FnMut(&str) -> MergePick,
         F: FnMut(&str, Option<&[u8]>, Option<&[u8]>, Option<&[u8]>) -> Option<Vec<u8>>,
     {
+        self.merge_from(MergeFrom { head: theirs_head, name: from_name, branch: from_branch, edits: Default::default() }, into, pick, resolver)
+    }
+
+    /// [`Self::merge_with`], reading the merge base, the target and the source with `from`'s edits.
+    pub fn merge_from<P, F>(&mut self, from: MergeFrom, into: BranchId, mut pick: P, mut resolver: F) -> Result<MergeOutcome>
+    where
+        P: FnMut(&str) -> MergePick,
+        F: FnMut(&str, Option<&[u8]>, Option<&[u8]>, Option<&[u8]>) -> Option<Vec<u8>>,
+    {
+        let MergeFrom { head: theirs_head, name: from_name, branch: from_branch, edits } = from;
         self.writable()?;
         let ours_head = self.head(into)?;
         let base = self
@@ -1359,6 +1384,7 @@ impl Document {
                 base,
                 taken_from_source: Vec::new(),
                 conflicts: Vec::new(),
+                dropped: Vec::new(),
                 up_to_date: true,
             });
         }
@@ -1372,8 +1398,11 @@ impl Document {
         if live_head(&tx, into)? != ours_head || from_branch.map(|f| live_head(&tx, f)).transpose()?.is_some_and(|h| h != theirs_head) {
             return Err(StoreError::Corrupt("branch moved during merge".into()));
         }
+        let edited = edits.iter().map(|e| e.iter().map(|(n, data)| Ok((n, put_blob(&tx, data)?))).collect::<Result<BTreeMap<_, _>>>()).collect::<Result<Vec<_>>>()?;
         for name in names {
-            let (b, o, t) = (bm.get(name), om.get(name), tm.get(name));
+            let side = |i: usize, m: &Manifest| edited[i].get(name).or_else(|| m.get(name)).copied();
+            let (b, o, t) = (side(0, &bm), side(1, &om), side(2, &tm));
+            let (b, o, t) = (b.as_ref(), o.as_ref(), t.as_ref());
             let chosen = if let p @ (MergePick::Ours | MergePick::Theirs) = pick(name) {
                 if p == MergePick::Theirs && o != t {
                     taken.push(name.clone());
@@ -1423,6 +1452,7 @@ impl Document {
             base,
             taken_from_source: taken,
             conflicts,
+            dropped: Vec::new(),
             up_to_date: false,
         })
     }

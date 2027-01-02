@@ -1421,9 +1421,8 @@ impl Assembly {
     pub fn listed_mate_count(&self) -> usize {
         self.connectors.len() + self.mates.iter().filter(|m| self.mate_generated_by(m.id).is_none()).count() + self.relations.len() + self.groups.len()
     }
-    /// The highest id of its items: instances, mates, relations, groups, mate connectors, patterns and folders (0: the
-    /// origin's alone).
-    fn last_id(&self) -> u64 {
+    /// The ids of all its items: instances, mates, relations, groups, mate connectors, patterns and folders.
+    pub fn item_ids(&self) -> impl Iterator<Item = u64> + '_ {
         self.instances
             .iter()
             .map(|i| i.id.0)
@@ -1433,8 +1432,11 @@ impl Assembly {
             .chain(self.connectors.iter().map(|c| c.id.0))
             .chain(self.patterns.iter().flat_map(|p| std::iter::once(p.id.0).chain(p.typed.hidden.iter().map(|h| h.instance.id.0))))
             .chain(self.folders.iter().map(|f| f.id.0))
-            .max()
-            .unwrap_or(0)
+    }
+
+    /// The highest id of its items (0: the origin's alone).
+    fn last_id(&self) -> u64 {
+        self.item_ids().max().unwrap_or(0)
     }
 
     /// A new item's id: [`crate::reference::id_after`], so never one that an item which is gone had.
@@ -1848,6 +1850,7 @@ impl Assembly {
 pub mod config;
 pub mod standard;
 pub mod bom;
+pub mod ids;
 pub mod ops;
 mod typed_counts;
 pub use typed_counts::{HiddenCopy, INSTANCE_COUNTS, TypedCounts};

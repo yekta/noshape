@@ -127,8 +127,8 @@ fn changed_since(session: &Session, at: &str, referenced: Vec<SourceKey>) -> Opt
     }
     // Both states as stored, so a document never written back from memory
     // (a new or imported one) compares like with like.
-    let old = Document::from_blobs(&session.store.read_all(mv).ok()?).ok()?;
     let current = Document::from_blobs(&session.store.read_all(head).ok()?).ok()?;
+    let old = crate::merge_ids::state(&session.store, mv, &current)?;
     let (changed, same): (Vec<SourceKey>, Vec<SourceKey>) = {
         let (mut then, mut now) = (ShapeHashes::new(&old), ShapeHashes::new(&current));
         referenced.into_iter().partition(|k| views::shape_hash_in(&mut then, &old, k).is_some_and(|h| views::shape_hash_in(&mut now, &current, k) != Some(h)))
@@ -204,7 +204,7 @@ impl Carry {
     }
 
     fn of(session: &Session, drawing: &mut Drawing, view: NumberedView) -> Option<Self> {
-        let at = |at: &str| Document::from_blobs(&session.store.read_all(at.parse().ok()?).ok()?).ok();
+        let at = |at: &str| crate::merge_ids::state(&session.store, at.parse().ok()?, &session.doc);
         let counted = match (&view.source.version, &view.at) {
             (Some(v), _) => document_of_version(session, v)?,
             (None, Some(a)) => at(a)?,

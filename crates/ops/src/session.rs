@@ -1208,13 +1208,19 @@ impl Session {
     /// into the current workspace with each name's strategy (`pick`: Keep =
     /// `Ours`, Replace = `Theirs`, Merge changes = `Auto`).
     pub fn merge_picked(&mut self, from: MicroversionId, from_name: &str, from_branch: Option<BranchId>, pick: impl FnMut(&str) -> noshape_store::MergePick) -> Result<noshape_store::MergeOutcome> {
-        let outcome = self.store.merge_with(from, from_name, from_branch, self.branch, pick, |name, base, ours, theirs| {
+        let edits = crate::merge_ids::edits(self, from)?;
+        let from = noshape_store::MergeFrom { head: from, name: from_name, branch: from_branch, edits };
+        let mut dropped = Vec::new();
+        let mut outcome = self.store.merge_from(from, self.branch, pick, |name, base, ours, theirs| {
             if name.starts_with("tab/") {
-                noshape_model::merge::merge_from_source(base, ours, theirs)
+                let (merged, lost) = noshape_model::merge::merge_from_source(base, ours, theirs);
+                dropped.extend(lost);
+                merged
             } else {
                 ours.map(|o| o.to_vec())
             }
         })?;
+        outcome.dropped = dropped;
         // Not an undo step; the edits before it stay undoable, each taken back with the merge's changes kept (live
         // 21:00, ver-merge-both-edited-merge: Undo unsuppresses Extrude 2 and keeps B1's features). With none, Undo
         // stays off (ver-merge). Its notice's "Revert to before this merge" is a restore.

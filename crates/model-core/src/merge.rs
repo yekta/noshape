@@ -10,6 +10,7 @@
 use crate::document::{Tab, TabContent};
 use crate::partstudio::{Feature, PartStudio};
 use crate::reference::FeatureId;
+use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -18,6 +19,8 @@ pub struct MergeReport {
     pub added: Vec<FeatureId>,
     pub removed: Vec<FeatureId>,
     pub changed: Vec<FeatureId>,
+    /// Changes of one side that the other side's took the place of: the names of what was changed.
+    pub dropped: Vec<String>,
 }
 
 pub fn merge_part_studio(base: &PartStudio, ours: &PartStudio, theirs: &PartStudio) -> (PartStudio, MergeReport) {
@@ -85,23 +88,15 @@ pub fn merge_part_studio_with(base: &PartStudio, ours: &PartStudio, theirs: &Par
         result.features.insert(insert_at.min(result.features.len()), tf.clone());
         report.added.push(tf.id);
     }
-    // Configuration / properties: take theirs if only they changed.
-    if ours.configuration == base.configuration && theirs.configuration != base.configuration {
-        result.configuration = theirs.configuration.clone();
-    } else if theirs_wins && theirs.configuration != base.configuration {
-        merge_configuration_from_source(&base.configuration, &theirs.configuration, &mut result.configuration);
+    let mut clashes = Clashes::new(theirs_wins);
+    for f in report.conflicts.iter().filter_map(|id| o.get(id)) {
+        clashes.item = Some(f.name.clone());
+        clashes.note("");
     }
-    if ours.part_properties == base.part_properties && theirs.part_properties != base.part_properties {
-        result.part_properties = theirs.part_properties.clone();
-    }
-    if ours.property_tables == base.property_tables && theirs.property_tables != base.property_tables {
-        result.property_tables = theirs.property_tables.clone();
-    }
-    if ours.annotations == base.annotations && theirs.annotations != base.annotations {
-        result.annotations = theirs.annotations.clone();
-    }
-    if ours.default_tolerances == base.default_tolerances && theirs.default_tolerances != base.default_tolerances {
-        result.default_tolerances = theirs.default_tolerances.clone();
+    clashes.item = None;
+    if let Some(rest) = merge_rest(base, ours, theirs, &mut clashes) {
+        report.dropped = clashes.dropped;
+        result = PartStudio { features: result.features, made_order: result.made_order, ..rest };
     }
     let numbers = |ps: &PartStudio, id: FeatureId| ps.feature(id).and_then(|f| f.part_numbers.clone());
     for f in &mut result.features {
@@ -115,28 +110,11 @@ pub fn merge_part_studio_with(base: &PartStudio, ours: &PartStudio, theirs: &Par
     (result, report)
 }
 
-/// A Merge where both sides changed the configuration: the source's inputs if it changed them, and each configured
-/// parameter the source changed takes the source's whole value list (live dm batch 2: Main's Large 50 mm lost to B1's
-/// Small 25 / Large 45, no conflict).
-fn merge_configuration_from_source(base: &crate::configuration::Configuration, theirs: &crate::configuration::Configuration, result: &mut crate::configuration::Configuration) {
-    if theirs.inputs != base.inputs {
-        result.inputs = theirs.inputs.clone();
-    }
-    let same = |a: &crate::configuration::ConfiguredParam, b: &crate::configuration::ConfiguredParam| a.feature == b.feature && a.param == b.param;
-    for t in &theirs.configured {
-        if base.configured.contains(t) {
-            continue;
-        }
-        match result.configured.iter_mut().find(|r| same(r, t)) {
-            Some(r) => *r = t.clone(),
-            None => result.configured.push(t.clone()),
-        }
-    }
-    for b in &base.configured {
-        if !theirs.configured.iter().any(|t| same(t, b)) {
-            result.configured.retain(|r| !same(r, b));
-        }
-    }
+/// Everything but the features: names and properties of the parts, colours, configuration, folders, views, contexts.
+fn merge_rest(base: &PartStudio, ours: &PartStudio, theirs: &PartStudio, clashes: &mut Clashes) -> Option<PartStudio> {
+    let rest = |ps: &PartStudio| serde_json::to_value(PartStudio { features: Vec::new(), made_order: Vec::new(), ..ps.clone() }).ok();
+    let merged = merge_values("", &rest(base)?, &rest(ours)?, &rest(theirs)?, clashes);
+    serde_json::from_value(merged).ok()
 }
 
 /// A Part Studio as `theirs` has it, with the feature values `ours` changed since `base` (what `theirs` changed too stays
@@ -175,16 +153,17 @@ pub fn with_late_values(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option
 
 /// Merge serialized tabs; returns merged bytes (None = deleted).
 pub fn merge_tab_blobs(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
-    merge_tab_blobs_with(base, ours, theirs, false)
+    merge_tab_blobs_with(base, ours, theirs, false).0
 }
 
 /// A Merge of `theirs` (the source) into `ours`: as [`merge_tab_blobs`], a Part Studio's feature changed on both
 /// sides taking the source's (live ver-flow-merge-same-feature: the same feature renamed on both, B1's name wins).
-pub fn merge_from_source(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
+/// Also what was dropped: "Assembly 1: Fastened 1".
+pub fn merge_from_source(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>) -> (Option<Vec<u8>>, Vec<String>) {
     merge_tab_blobs_with(base, ours, theirs, true)
 }
 
-fn merge_tab_blobs_with(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>, theirs_wins: bool) -> Option<Vec<u8>> {
+fn merge_tab_blobs_with(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>, theirs_wins: bool) -> (Option<Vec<u8>>, Vec<String>) {
     let parse = |b: Option<&[u8]>| {
         let mut tab = b.and_then(|b| crate::deep_names::read_json::<Tab>(b).ok())?;
         match &mut tab.content {
@@ -197,48 +176,111 @@ fn merge_tab_blobs_with(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option
     match (parse(base), parse(ours), parse(theirs)) {
         (Some(b), Some(mut o), Some(t)) => {
             if let (TabContent::PartStudio(bp), TabContent::PartStudio(op), TabContent::PartStudio(tp)) = (&b.content, &o.content, &t.content) {
-                let (merged, _) = merge_part_studio_with(bp, op, tp, theirs_wins);
+                let (merged, report) = merge_part_studio_with(bp, op, tp, theirs_wins);
                 o.content = TabContent::PartStudio(merged);
-                if o.name == b.name {
+                if o.name == b.name || theirs_wins && t.name != b.name {
                     o.name = t.name.clone();
                 }
-                return serde_json::to_vec(&o).ok();
+                let dropped = report.dropped.iter().map(|d| format!("{}: {d}", o.name)).collect();
+                return (serde_json::to_vec(&o).ok(), dropped);
             }
-            // Assemblies merge item by item (instances, mates, connectors, …
-            // matched by id; other fields one by one).
-            if let (TabContent::Assembly(_), TabContent::Assembly(_), TabContent::Assembly(_)) = (&b.content, &o.content, &t.content) {
-                let (Ok(bv), Ok(ov), Ok(tv)) = (serde_json::to_value(&b.content), serde_json::to_value(&o.content), serde_json::to_value(&t.content)) else { return ours.map(|x| x.to_vec()) };
-                if let Ok(merged) = serde_json::from_value::<TabContent>(merge_json(&bv, &ov, &tv)) {
+            // Assemblies and Variable Studios merge item by item (instances, mates, connectors, … matched by id, variables
+            // by name; other fields one by one).
+            if let (TabContent::Assembly(_), TabContent::Assembly(_), TabContent::Assembly(_)) | (TabContent::VariableStudio(_), TabContent::VariableStudio(_), TabContent::VariableStudio(_)) = (&b.content, &o.content, &t.content) {
+                let (Ok(bv), Ok(ov), Ok(tv)) = (serde_json::to_value(&b.content), serde_json::to_value(&o.content), serde_json::to_value(&t.content)) else { return (ours.map(|x| x.to_vec()), Vec::new()) };
+                let mut clashes = Clashes::new(theirs_wins);
+                if let Ok(merged) = serde_json::from_value::<TabContent>(merge_values("", &bv, &ov, &tv, &mut clashes)) {
                     o.content = merged;
                 }
-                if o.name == b.name {
+                if o.name == b.name || theirs_wins && t.name != b.name {
                     o.name = t.name.clone();
                 }
-                return serde_json::to_vec(&o).ok();
+                let dropped = clashes.dropped.iter().map(|d| format!("{}: {d}", o.name)).collect();
+                return (serde_json::to_vec(&o).ok(), dropped);
             }
             // Feature Studios merge as a whole: take theirs if only they changed.
             if let (TabContent::FeatureStudio(bf), TabContent::FeatureStudio(of), TabContent::FeatureStudio(tf)) = (&b.content, &o.content, &t.content) {
-                if of == bf && tf != bf {
+                let both = of != bf && tf != bf && of != tf;
+                if tf != bf && (of == bf || theirs_wins) {
                     o.content = TabContent::FeatureStudio(tf.clone());
                 }
-                if o.name == b.name {
+                if o.name == b.name || theirs_wins && t.name != b.name {
                     o.name = t.name.clone();
                 }
-                return serde_json::to_vec(&o).ok();
+                let dropped = if both { vec![o.name.clone()] } else { Vec::new() };
+                return (serde_json::to_vec(&o).ok(), dropped);
             }
-            ours.map(|x| x.to_vec())
+            (if theirs_wins && base != theirs { theirs } else { ours }.map(|x| x.to_vec()), if base != theirs && base != ours && ours != theirs { vec![o.name] } else { Vec::new() })
         }
-        _ => ours.map(|x| x.to_vec()),
+        _ => (ours.map(|x| x.to_vec()), Vec::new()),
+    }
+}
+
+/// Which side a value takes that both changed, and what was dropped for it.
+struct Clashes {
+    theirs_win: bool,
+    /// The item it is in, by its name.
+    item: Option<String>,
+    dropped: Vec<String>,
+}
+
+/// What tells a list's items apart.
+#[derive(Clone, Copy)]
+enum Items {
+    /// These fields of theirs.
+    Fields(&'static [&'static str]),
+    /// The first of these fields they have.
+    Either(&'static [&'static str]),
+    /// Their first value: pairs of a thing and what is said about it.
+    First,
+    /// Nothing but themselves: a set.
+    Themselves,
+}
+
+impl Items {
+    /// The items of list `field`; None: one value (a vector, steps whose order matters).
+    fn of(field: &str) -> Option<Items> {
+        Some(match field {
+            // Renamed, a position keeps its first name as its key.
+            "named_positions" => Items::Either(&["key", "name"]),
+            "exploded_views" | "display_states" | "named_views" => Items::Fields(&["name"]),
+            "configured" => Items::Fields(&["feature", "target", "variable", "param", "field"]),
+            "variables" => Items::Fields(&["name"]),
+            // A pattern's copies.
+            "generated" => Items::Fields(&["seed", "index"]),
+            "hidden" => Items::Fields(&["copy"]),
+            "appearances" => Items::Fields(&["target"]),
+            "property_tables" => Items::Fields(&["part"]),
+            "rows" => Items::Fields(&["config"]),
+            "part_properties" | "placements" | "start" | "mate_values" | "sub_positions" | "occurrences" | "bend_order" | "default_names" | "plane_sizes" | "plane_centers" | "nested" | "nested_deep" => Items::First,
+            "instances" | "patterns" | "features" | "hidden_instances" | "hidden_features" | "hidden_occurrences" | "known" | "position_subs" | "position_drivers" | "pinned_references" | "auto_hidden" | "hidden_defaults" | "made_order" | "suppressed" => Items::Themselves,
+            _ => return None,
+        })
+    }
+
+    fn key(self, item: &Value) -> Option<String> {
+        match self {
+            Items::Fields(names) => {
+                let of: Vec<Option<&Value>> = names.iter().map(|n| item.get(n)).collect();
+                of.iter().any(Option::is_some).then(|| format!("{of:?}"))
+            }
+            Items::Either(names) => names.iter().find_map(|n| item.get(n)).map(Value::to_string),
+            Items::First => item.get(0).map(Value::to_string),
+            Items::Themselves => Some(item.to_string()),
+        }
     }
 }
 
 /// Three-way merge of JSON values: a side's change wins over an unchanged
 /// other side; objects merge key by key; lists of objects that all carry
-/// an `"id"` merge item by item (additions from theirs after the item they
-/// follow there, deletions on one side applied when the other side left
-/// the item alone); anything changed differently on both sides keeps ours.
-pub fn merge_json(base: &serde_json::Value, ours: &serde_json::Value, theirs: &serde_json::Value) -> serde_json::Value {
-    use serde_json::Value;
+/// an `"id"`, and the lists [`Items::of`] knows, merge item by item (additions
+/// from theirs after the item they follow there, deletions on one side applied
+/// when the other side left the item alone); anything changed differently on both sides keeps ours.
+pub fn merge_json(base: &Value, ours: &Value, theirs: &Value) -> Value {
+    merge_values("", base, ours, theirs, &mut Clashes::new(false))
+}
+
+fn merge_values(field: &str, base: &Value, ours: &Value, theirs: &Value, clashes: &mut Clashes) -> Value {
     if ours == theirs || theirs == base {
         return ours.clone();
     }
@@ -251,7 +293,16 @@ pub fn merge_json(base: &serde_json::Value, ours: &serde_json::Value, theirs: &s
             for (k, tv) in t {
                 match (b.get(k), o.get(k)) {
                     (Some(bv), Some(ov)) => {
-                        out.insert(k.clone(), merge_json(bv, ov, tv));
+                        out.insert(k.clone(), merge_values(k, bv, ov, tv, clashes));
+                    }
+                    // Lists and maps are left out while they're empty.
+                    (None, Some(ov)) if ov != tv => {
+                        let empty = match ov {
+                            Value::Array(_) => Value::Array(Vec::new()),
+                            Value::Object(_) => Value::Object(Default::default()),
+                            _ => Value::Null,
+                        };
+                        out.insert(k.clone(), merge_values(k, &empty, ov, tv, clashes));
                     }
                     // Added by theirs only.
                     (None, None) => {
@@ -272,35 +323,102 @@ pub fn merge_json(base: &serde_json::Value, ours: &serde_json::Value, theirs: &s
             }
             Value::Object(out)
         }
-        (Value::Array(b), Value::Array(o), Value::Array(t)) => {
-            let id = |v: &Value| v.get("id").map(|i| i.to_string());
-            let keyed = |a: &Vec<Value>| a.iter().all(|v| id(v).is_some());
-            if !(keyed(b) && keyed(o) && keyed(t)) || (o.is_empty() && t.is_empty()) {
-                return ours.clone();
-            }
-            let find = |a: &Vec<Value>, k: &str| a.iter().find(|v| id(v).as_deref() == Some(k)).cloned();
-            let mut out: Vec<Value> = Vec::with_capacity(o.len().max(t.len()));
-            for ov in o {
-                let k = id(ov).unwrap_or_default();
-                match (find(b, &k), find(t, &k)) {
-                    (Some(bv), Some(tv)) => out.push(merge_json(&bv, ov, &tv)),
-                    // Deleted by theirs: gone unless ours changed it.
-                    (Some(bv), None) if bv == *ov => {}
-                    _ => out.push(ov.clone()),
-                }
-            }
-            for (i, tv) in t.iter().enumerate() {
-                let k = id(tv).unwrap_or_default();
-                if find(b, &k).is_some() || find(o, &k).is_some() {
-                    continue;
-                }
-                let at = t[..i].iter().rev().find_map(|p| out.iter().position(|x| id(x) == id(p))).map_or(0, |p| p + 1);
-                out.insert(at.min(out.len()), tv.clone());
-            }
-            Value::Array(out)
+        // A context's parts, each in its place ([`crate::in_context::number_alike`]).
+        (Value::Array(b), Value::Array(o), Value::Array(t)) if field == "bodies" && b.len() == o.len() && o.len() == t.len() => {
+            let one = |((b, o), t): ((&Value, &Value), &Value)| if o == t || t == b { o.clone() } else if o == b { t.clone() } else { clashes.pick(field, o, t) };
+            Value::Array(b.iter().zip(o).zip(t).map(one).collect())
         }
-        _ => ours.clone(),
+        (Value::Array(b), Value::Array(o), Value::Array(t)) => {
+            let by_id = |v: &Value| v.get("id").map(Value::to_string);
+            let all = |key: &dyn Fn(&Value) -> Option<String>| [b, o, t].iter().all(|l| l.iter().all(|v| key(v).is_some()));
+            let known = Items::of(field);
+            let by_kind = |v: &Value| known.and_then(|k| k.key(v));
+            let key: &dyn Fn(&Value) -> Option<String> = if all(&by_id) {
+                &by_id
+            } else if all(&by_kind) {
+                &by_kind
+            } else {
+                return clashes.pick(field, ours, theirs);
+            };
+            Value::Array(merge_lists(field, b, o, t, key, clashes))
+        }
+        _ => clashes.pick(field, ours, theirs),
     }
+}
+
+impl Clashes {
+    fn new(theirs_win: bool) -> Self {
+        Clashes { theirs_win, item: None, dropped: Vec::new() }
+    }
+
+    fn note(&mut self, field: &str) {
+        self.note_as(field, "");
+    }
+
+    fn note_deleted(&mut self, field: &str) {
+        self.note_as(field, " (deleted)");
+    }
+
+    fn note_as(&mut self, field: &str, more: &str) {
+        let what = self.item.clone().unwrap_or_else(|| field.replace('_', " ")) + more;
+        if !self.dropped.contains(&what) {
+            self.dropped.push(what);
+        }
+    }
+
+    /// `of` with what it drops said of `item` of the list `field`.
+    fn within<T>(&mut self, field: &str, item: &Value, of: impl FnOnce(&mut Self) -> T) -> T {
+        let name = item.get("name").or_else(|| item.get(1)?.get("name")).and_then(Value::as_str).filter(|n| !n.is_empty()).map(str::to_string);
+        let around = self.item.clone();
+        self.item = name.or_else(|| around.clone()).or_else(|| Some(field.replace('_', " ")));
+        let out = of(self);
+        self.item = around;
+        out
+    }
+
+    fn pick(&mut self, field: &str, ours: &Value, theirs: &Value) -> Value {
+        self.note(field);
+        if self.theirs_win { theirs.clone() } else { ours.clone() }
+    }
+}
+
+fn merge_lists(field: &str, base: &[Value], ours: &[Value], theirs: &[Value], key: &dyn Fn(&Value) -> Option<String>, clashes: &mut Clashes) -> Vec<Value> {
+    let index = |l: &[Value]| -> HashMap<Option<String>, usize> { l.iter().enumerate().rev().map(|(i, v)| (key(v), i)).collect() };
+    let (in_base, in_ours, in_theirs) = (index(base), index(ours), index(theirs));
+    let mut out: Vec<Value> = Vec::with_capacity(ours.len().max(theirs.len()));
+    for ov in ours {
+        let k = key(ov);
+        match (in_base.get(&k).map(|i| &base[*i]), in_theirs.get(&k).map(|i| &theirs[*i])) {
+            // A Merge takes the whole value list of a configured parameter the source changed (live dm batch 2: Main's
+            // Large 50 mm lost to B1's Small 25 / Large 45, no conflict).
+            (Some(bv), Some(tv)) if field == "configured" && clashes.theirs_win && bv != tv => out.push(tv.clone()),
+            (Some(bv), Some(tv)) => out.push(clashes.within(field, ov, |c| merge_values("", bv, ov, tv, c))),
+            (None, Some(tv)) => out.push(clashes.within(field, ov, |c| merge_values("", &Value::Null, ov, tv, c))),
+            // Deleted by theirs: gone unless ours changed it.
+            (Some(bv), None) if bv == ov => {}
+            // In a Merge also then, as a Part Studio's features (live ws-1118).
+            (Some(_), None) if clashes.theirs_win => clashes.within(field, ov, |c| c.note_deleted(field)),
+            _ => out.push(ov.clone()),
+        }
+    }
+    let mut follows: Option<Option<String>> = None;
+    for tv in theirs {
+        let k = key(tv);
+        if !in_base.contains_key(&k) && !in_ours.contains_key(&k) {
+            let mut at = follows.as_ref().and_then(|f| out.iter().position(|x| key(x) == *f)).map_or(0, |p| p + 1);
+            // Ours' new ones there go first (live hm0102-doc-mergeall MP4 to MP6).
+            while out.get(at).is_some_and(|x| !in_base.contains_key(&key(x))) {
+                at += 1;
+            }
+            out.insert(at, tv.clone());
+            follows = Some(k);
+        } else if out.iter().any(|x| key(x) == k) {
+            follows = Some(k);
+        } else if in_base.get(&k).is_some_and(|i| &base[*i] != tv) {
+            clashes.within(field, tv, |c| c.note_deleted(field));
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -317,7 +435,7 @@ mod tests {
         let m = merge_json(&base, &ours, &theirs);
         // Ours' edit of 1 and addition of 3 kept, theirs' deletion of 2 and
         // additions of 4 and the mate taken, theirs' rename taken.
-        assert_eq!(m, json!({"instances": [{"id": 1, "x": 5}, {"id": 4, "x": 1}, {"id": 3, "x": 0}], "mates": [{"id": 9}], "name": "b"}));
+        assert_eq!(m, json!({"instances": [{"id": 1, "x": 5}, {"id": 3, "x": 0}, {"id": 4, "x": 1}], "mates": [{"id": 9}], "name": "b"}));
         // Both changed the same value: ours.
         assert_eq!(merge_json(&json!(1), &json!(2), &json!(3)), json!(2));
     }

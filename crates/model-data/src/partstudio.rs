@@ -586,6 +586,7 @@ pub struct PartStudio {
     /// Inspection panel: the applied default tolerances ("ISO 2768-c").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_tolerances: Option<String>,
+    /// (Folders were counted up before [`crate::reference::short_id`].)
     #[serde(default)]
     pub next_folder_id: u32,
     /// Saved camera views (Shift+V).
@@ -1040,9 +1041,7 @@ impl PartStudio {
 
     /// Put features into a new folder; returns its id.
     pub fn new_folder(&mut self, ids: &[FeatureId], name: Option<String>) -> u32 {
-        self.next_folder_id = self.next_folder_id.max(self.folders.iter().map(|f| f.id + 1).max().unwrap_or(0));
-        let id = self.next_folder_id;
-        self.next_folder_id += 1;
+        let id = crate::reference::short_id();
         let name = name.unwrap_or_else(|| {
             let mut n = 1;
             while self.folders.iter().any(|f| f.name == format!("Folder {n}")) {
@@ -1090,9 +1089,7 @@ impl PartStudio {
     pub fn wrap_folder(&mut self, folder: u32, name: String) -> Option<u32> {
         let inner = self.folder(folder)?;
         let (parent, after) = (inner.parent, inner.after);
-        self.next_folder_id = self.next_folder_id.max(self.folders.iter().map(|f| f.id + 1).max().unwrap_or(0));
-        let id = self.next_folder_id;
-        self.next_folder_id += 1;
+        let id = crate::reference::short_id();
         self.folders.push(Folder { id, name, collapsed: true, parent, after });
         if let Some(f) = self.folder_mut(folder) {
             f.parent = Some(id);

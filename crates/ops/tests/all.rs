@@ -22,6 +22,7 @@ mod install;
 mod live;
 mod many_parts;
 mod mate_flip;
+mod merges;
 mod mesh_pixels;
 mod notices;
 mod overflow_fillets;
