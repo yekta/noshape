@@ -1049,14 +1049,14 @@ impl Workspace {
                     .child(
                         self.render_logo(cx)
                             .track_focus(&self.logo_focus)
-                            .on_key_down(|ev: &KeyDownEvent, _, cx| {
+                            .on_key_down(|ev: &KeyDownEvent, window, cx| {
                                 if ev.keystroke.key == "enter" {
-                                    crate::files::show_start_window(cx);
+                                    to_documents(window, cx);
                                 }
                             })
                             .cursor_pointer()
                             // Onshape: the logo goes to the documents page.
-                            .on_click(|_, _, cx| crate::files::show_start_window(cx)),
+                            .on_click(|_, window, cx| to_documents(window, cx)),
                     )
                     .child(self.render_doc_menu(cx))
                     .child(match self.renaming_doc.as_ref() {
@@ -3927,6 +3927,13 @@ pub(crate) fn panel_tab_menu(view: Entity<Workspace>, id: TabId, m: crate::os_me
     m
 }
 
+
+/// The logo: the documents page in front, this window behind it with its open sketch accepted (live2
+/// hm0102-ps-leaveopen).
+fn to_documents(window: &mut Window, cx: &mut App) {
+    crate::quit::leave(window, cx);
+    crate::files::show_start_window(cx);
+}
 
 /// ☰ › Close document: the window closes and the documents page shows (live: the tab goes to the documents page).
 fn close_document(_: &ClickEvent, window: &mut Window, cx: &mut App) {

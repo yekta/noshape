@@ -11,6 +11,9 @@ pub fn insert_description(name: &str) -> String {
     format!("Insert feature : {name}")
 }
 
+/// What was open in a dialog as its document was left.
+pub const SAVED_ON_LEAVING: &str = "Changes saved when Noshape closed.";
+
 /// "Edit : Extrude 1".
 pub fn edit_description(name: &str) -> String {
     format!("Edit : {name}")

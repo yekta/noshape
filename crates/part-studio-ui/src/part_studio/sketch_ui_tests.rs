@@ -13076,6 +13076,8 @@ mod list_bench;
 mod toolbar_highlight;
 #[path = "sm_feel_tests.rs"]
 mod sm;
+#[path = "leaving_tests.rs"]
+mod leaving;
 #[path = "late_arrow_tests.rs"]
 mod late_arrow;
 #[path = "late_logic_tests.rs"]

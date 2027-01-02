@@ -1,5 +1,7 @@
 //! Quitting waits for a change that is still being worked out and belongs in its document (the value an arrow was let
 //! go at just before ✓): the windows say so, and after [`LIMIT`] the app quits without it.
+//! What a view keeps of its own as its document closes ([`before_leaving`]: an open sketch) goes in on every way out:
+//! the app quitting, by whatever asked for it, a window closing, the start page.
 
 use gpui_kit::*;
 use std::rc::{Rc, Weak};
@@ -10,11 +12,20 @@ pub const LIMIT: Duration = Duration::from_secs(7);
 const LOOK_AGAIN: Duration = Duration::from_millis(20);
 
 type Then = Box<dyn FnOnce(&mut App)>;
+type Keep = Rc<dyn Fn(&mut Window, &mut App)>;
+
+struct Leaving {
+    window: WindowId,
+    view: AnyWeakEntity,
+    keep: Keep,
+}
 
 #[derive(Default)]
 struct Quit {
     coming: Vec<Weak<()>>,
     then: Option<Then>,
+    leaving: Vec<Leaving>,
+    watched: Option<[Subscription; 2]>,
 }
 
 impl Global for Quit {}
@@ -34,6 +45,48 @@ pub fn coming(cx: &mut App) -> Coming {
 
 fn is_coming(cx: &App) -> bool {
     cx.try_global::<Quit>().is_some_and(|q| q.coming.iter().any(|c| c.strong_count() > 0))
+}
+
+/// `keep` runs when the view's window closes or the app ends, before its document is closed.
+pub fn before_leaving<V: 'static>(window: &Window, cx: &mut Context<V>, keep: impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static) {
+    watch(cx);
+    let view = cx.entity().downgrade();
+    let leaving = Leaving {
+        window: window.window_handle().window_id(),
+        view: view.clone().into(),
+        keep: Rc::new(move |window, cx| {
+            let _ = view.update(cx, |v, cx| keep(v, window, cx));
+        }),
+    };
+    let all = &mut cx.default_global::<Quit>().leaving;
+    all.retain(|l| l.view.is_upgradable());
+    all.push(leaving);
+}
+
+/// Before a document asks to be closed on quit: what runs on quit runs in the order it was asked for.
+pub(crate) fn watch(cx: &mut App) {
+    if cx.default_global::<Quit>().watched.is_some() {
+        return;
+    }
+    let closing = cx.on_window_closing(leave);
+    let quitting = cx.on_app_quit(|cx| {
+        for window in cx.windows() {
+            if let Err(e) = window.update(cx, |_, window, cx| leave(window, cx)) {
+                log::warn!("quit: a window couldn't keep what was open in it: {e:#}");
+            }
+        }
+        async {}
+    });
+    cx.default_global::<Quit>().watched = Some([closing, quitting]);
+}
+
+/// The document in `window` is left: by the start page too, its window still there behind it.
+pub fn leave(window: &mut Window, cx: &mut App) {
+    let id = window.window_handle().window_id();
+    let here: Vec<_> = cx.default_global::<Quit>().leaving.iter().filter(|l| l.window == id).map(|l| l.keep.clone()).collect();
+    for keep in here {
+        keep(window, cx);
+    }
 }
 
 /// The app quits once what is on its way is stored.

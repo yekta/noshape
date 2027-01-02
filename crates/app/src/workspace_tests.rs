@@ -774,6 +774,45 @@ fn ctrl_or_shift_click_on_a_tab_opens_it_in_a_new_window(cx: &mut TestAppContext
     }
 }
 
+/// A new sketch open in its tab, another tab in front: it stays open there, and the document's window closed
+/// keeps it (live2 hm0102-ps-leaveopen).
+#[gpui::test]
+fn closing_a_document_keeps_the_sketch_open_in_a_tab_behind(cx: &mut TestAppContext) {
+    let (w, ws, [studio, a, ..]) = workspace(cx, "close-sketch");
+    let activate = |cx: &mut TestAppContext, t: TabId| {
+        cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(t, window, cx))).unwrap();
+        draw(cx, w);
+    };
+    activate(cx, studio);
+    let ps = cx.update(|cx| ws.read(cx).active_studio()).expect("the Part Studio");
+    let begun = std::time::Instant::now();
+    while !ps.read_with(cx, |v, _| v.dialog_open()) {
+        assert!(begun.elapsed().as_secs() < 300, "no sketch");
+        cx.update_window(w, |_, window, cx| {
+            ps.update(cx, |v, cx| {
+                v.selection = vec![noshape_model::reference::Reference::Plane(noshape_model::reference::DatumPlane::Top)];
+                v.start_feature("sketch", window, cx);
+            })
+        })
+        .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        draw(cx, w);
+    }
+    draw(cx, w);
+    activate(cx, a);
+    let doc = ws.read_with(cx, |ws, _| ws.doc.clone());
+    let sketches = |d: &DocModel| match &d.session.doc.tab(studio).unwrap().content {
+        noshape_model::TabContent::PartStudio(ps) => ps.features.iter().filter(|f| f.type_id == "sketch").map(|f| f.name.clone()).collect::<Vec<_>>(),
+        _ => Vec::new(),
+    };
+    assert!(ps.read_with(cx, |v, _| v.dialog_open()), "another tab leaves it open");
+    assert_eq!(doc.read_with(cx, |d, _| sketches(d)), ["Sketch 1"], "and not accepted");
+    drop((ps, ws));
+    cx.update_window(w, |_, window, _| window.remove_window()).unwrap();
+    cx.run_until_parked();
+    assert_eq!(doc.read_with(cx, |d, _| sketches(d)), ["Sketch 1", "Sketch 2"]);
+}
+
 /// Import… of files that aren't CAD reads them off the UI thread: nothing changes in the pick's own frame, then each
 /// becomes a file tab right after the active one with the last one's toast (live doc-plus-import-png); a file that
 /// can't be read says so instead of being dropped silently.

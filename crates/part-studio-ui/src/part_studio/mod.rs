@@ -289,6 +289,12 @@ struct EditSession {
     sketch_reached: bool,
 }
 
+impl EditSession {
+    fn is_changed(&self, cx: &App) -> bool {
+        self.is_new || self.history.restored || self.history.opened != self.dialog.read(cx).feature
+    }
+}
+
 /// An edit of the document among a draft's steps.
 struct DocStep {
     at: usize,
@@ -743,6 +749,7 @@ impl PartStudioView {
 
     pub fn new(doc: Entity<DocModel>, tab: TabId, gpu: Gpu, window: &mut Window, cx: &mut Context<Self>) -> Self {
         OPEN_VIEWS.with(|m| m.borrow_mut().insert((doc.entity_id(), tab), cx.entity().downgrade()));
+        noshape_app_core::quit::before_leaving(window, cx, Self::keep_open_sketch);
         let view = cx.entity().downgrade();
         let viewport = cx.new(|cx| {
             let mut vp = Viewport::new(gpu.clone(), window, cx);
@@ -4527,7 +4534,25 @@ impl PartStudioView {
         }
     }
 
+    /// The document is left: an open sketch is accepted, and nobody is asked (live2 hm0102-ps-leaveopen); one only looked
+    /// at closes as it was.
+    fn keep_open_sketch(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.sketch.is_none() {
+            return;
+        }
+        if self.edit.as_ref().is_some_and(|e| e.is_changed(cx)) {
+            self.accept_edit_as(false, Some(noshape_ops::studio::SAVED_ON_LEAVING), window, cx);
+        } else {
+            self.cancel_edit(window, cx);
+        }
+    }
+
     fn accept_edit(&mut self, repeat: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.accept_edit_as(repeat, None, window, cx);
+    }
+
+    /// ✓, its step in the history named `step` instead of after the feature.
+    fn accept_edit_as(&mut self, repeat: bool, step: Option<&str>, window: &mut Window, cx: &mut Context<Self>) {
         self.end_sketch_solve(window, cx);
         // Live (ui (10-26 c), VAR-INVALID): a value of the wrong type keeps
         // the dialog open; nothing is created. Nor does one out of range (live errors-1123: Hole depth 0).
@@ -4544,7 +4569,8 @@ impl PartStudioView {
         // Onshape (live): a feature with an error can be committed (Enter;
         // the ✓ button is disabled); the model falls back to the state
         // before it and the row shows the error.
-        if let Some(ed) = &self.sketch {
+        // (Left open, the sketch is kept and the user's options stay: live saves them as its ✓ runs.)
+        if step.is_none() && let Some(ed) = &self.sketch {
             ed.save_options_if_changed();
         }
         // A Transform still pending applies (live tf203-origin-coincident: the dragged line stored moved).
@@ -4607,7 +4633,11 @@ impl PartStudioView {
         let config_values = self.config_values.clone();
         let (accepted, undo_before) = (feature.clone(), manipulators::undo_mark(&self.doc.read(cx).session));
         self.doc.update(cx, |doc, cx| {
-            let desc = if is_new { noshape_ops::studio::insert_description(&name) } else { noshape_ops::studio::edit_description(&name) };
+            let desc = match step {
+                Some(step) => step.to_string(),
+                None if is_new => noshape_ops::studio::insert_description(&name),
+                None => noshape_ops::studio::edit_description(&name),
+            };
             // A sketch closed with ✓ is an undo step even with no change (live behaviours: "Closing a sketch with OK and
             // no change still enables undo"; tm460-sketch-edit).
             // So is an edit the dialog changed anything in, though changed back (live2 ev1212 pattern edits: count 3→5→3,
@@ -4656,7 +4686,7 @@ impl PartStudioView {
         // an existing sketch left unchanged: nothing is lost (live ui-parity
         // edit-earlier-feature-final), nor for one only solved anew as it opened, its variable changed since (live2
         // hm1223-userflow6 s312).
-        let changed = self.edit.as_ref().is_some_and(|e| e.is_new || e.history.restored || e.history.opened != e.dialog.read(cx).feature);
+        let changed = self.edit.as_ref().is_some_and(|e| e.is_changed(cx));
         if self.sketch.is_some()
             && changed
             && let Some(e) = &self.edit

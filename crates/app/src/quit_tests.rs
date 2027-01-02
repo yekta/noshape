@@ -123,3 +123,41 @@ fn the_system_is_told_to_wait_for_a_change_on_its_way(cx: &mut TestAppContext) {
     assert_eq!(told.get(), 1, "once, and only after it was asked to wait");
     assert!(ask(cx));
 }
+
+/// Each window's views keep what is theirs as that window closes, the others' as the app ends, once each, and before the
+/// documents are closed.
+#[gpui::test]
+fn what_a_view_keeps_goes_in_before_its_document_closes(cx: &mut TestAppContext) {
+    struct Kept;
+    impl gpui_kit::Render for Kept {
+        fn render(&mut self, _: &mut gpui_kit::Window, _: &mut gpui_kit::Context<Self>) -> impl gpui_kit::IntoElement {
+            gpui_kit::div()
+        }
+    }
+    let path = noshape_ui_test_support::test_dir("noshape-quit-leaving").join("l.noshape");
+    let session = crate::session::Session::create(&path, Document::new()).unwrap();
+    let doc = cx.new(|cx| {
+        let mut d = DocModel::new(session);
+        d.close_on_quit(cx);
+        d
+    });
+    let tab = doc.read_with(cx, |d, _| d.session.doc.tabs[0].id);
+    let said = Rc::new(std::cell::RefCell::new(Vec::new()));
+    let [first, _second] = ["first", "second"].map(|name| {
+        let (said, doc) = (said.clone(), doc.clone());
+        cx.add_window(move |window, cx| {
+            noshape_app_core::quit::before_leaving(window, cx, move |_: &mut Kept, _, cx| {
+                said.borrow_mut().push(name);
+                doc.update(cx, |d, cx| d.edit_studio(tab, name, cx, |ps| ps.rollback = Some(name.len())));
+            });
+            Kept
+        })
+    });
+    first.update(cx, |_, window, _| window.remove_window()).unwrap();
+    assert_eq!(*said.borrow(), ["first"]);
+    cx.quit();
+    assert_eq!(*said.borrow(), ["first", "second"]);
+    drop(doc);
+    let stored = crate::session::Session::open(&path).unwrap();
+    assert!(matches!(&stored.doc.tab(tab).unwrap().content, noshape_model::TabContent::PartStudio(ps) if ps.rollback == Some("second".len())));
+}

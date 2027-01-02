@@ -414,6 +414,7 @@ impl DocModel {
         if self.quit_commit.is_some() {
             return;
         }
+        crate::quit::watch(cx);
         self.quit_commit = Some(cx.on_app_quit(|this, cx| {
             this.flush_pending(cx);
             this.session.store.suspend();
