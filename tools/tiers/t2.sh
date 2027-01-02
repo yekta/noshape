@@ -24,4 +24,6 @@ if [ -n "$part" ]; then
   what=()
   for p in $("$PY" tools/tiers/t2-names.py --packages . "$part" | tr -d "\r"); do what+=(-p "$p"); done
 fi
-cargo test "${what[@]}" --no-fail-fast "$@" -- --ignored --exact "${names[@]}"
+# (The parts of heavy tests: one at a time, each with the memory and the cores to itself.)
+one=(); case $part in shell-corpus|knurls|parity) one=(--test-threads=1);; esac
+cargo test "${what[@]}" --no-fail-fast "$@" -- ${one[@]+"${one[@]}"} --ignored --exact "${names[@]}"
