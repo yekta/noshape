@@ -10384,9 +10384,16 @@ fn the_configurations_box_takes_a_typed_variable(cx: &mut TestAppContext) {
 }
 
 /// Live 12-30: with three inputs the assembly's Configurations box stays 80 px high, a header of 35 px over rows 28 px
-/// apart, and they scroll; its splitter makes it higher.
+/// apart, and they scroll; its splitter makes it higher. The new looks show two inputs, and a third scrolls.
 #[gpui::test]
 fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_configurations_box_keeps_its_height_and_scrolls", crate::theme::set_dark) {
+        return;
+    }
+    let new = noshape_ui::floating();
+    let row = noshape_ui::setting_row(28.);
+    let with_one = noshape_ui::setting_row(35.) + row + noshape_ui::row_gap(16.) + 1.;
+    let resting = if new { with_one + row } else { 80. };
     let (window, view) = pattern_assembly(cx, "cfg-box-height");
     let add = |cx: &mut TestAppContext, kind: &'static str, name: &'static str| {
         let id = cx.update(|cx| view.update(cx, |v, cx| v.edit("Configure", cx, |a| noshape_ops::asm_config::add_input(a, kind, Some(name))).unwrap()));
@@ -10399,17 +10406,20 @@ fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) 
     let near = |a: f32, b: f32| (a - b).abs() < 0.5;
     let variant = add(cx, "List", "Variant");
     let one = height(cx);
-    assert!(near(one, 80.), "one input: {one}");
+    assert!(near(one, if new { with_one } else { 80. }), "one input: {one}");
     let size = add(cx, "Variable", "Height");
+    let two = height(cx);
+    assert!(near(two, resting), "two inputs: {two}");
+    assert_eq!(cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), !new, "the second scrolls in Classic only");
     add(cx, "List", "Finish");
     let three = height(cx);
-    assert!(near(three, 80.), "three inputs: {three}");
+    assert!(near(three, resting), "three inputs: {three}");
     assert!(cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "the others scroll");
     let pane = bounds(cx, "cfg-box".into()).unwrap();
     let field = |cx: &mut TestAppContext, id: &str| bounds(cx, format!("cfgbox-field-{id}")).expect("the input's field");
     let (first, second) = (field(cx, &variant), field(cx, &size));
-    assert!(near(f32::from(second.center().y - first.center().y), 28.), "rows 28 px apart: {first:?} {second:?}");
-    assert!(near(f32::from(pane.right() - first.right()), 25.), "room for the scrollbar: {first:?} in {pane:?}");
+    assert!(near(f32::from(second.center().y - first.center().y), row), "rows {row} px apart: {first:?} {second:?}");
+    assert!(new || near(f32::from(pane.right() - first.right()), 25.), "room for the scrollbar: {first:?} in {pane:?}");
     let grip = gpui_kit::point(pane.center().x, pane.bottom());
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_mouse_down(grip, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
@@ -10420,7 +10430,7 @@ fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) 
     draw(cx, window);
     draw(cx, window);
     let dragged = height(cx);
-    assert!((dragged - 180.).abs() < 2., "dragged 100 px down: {dragged}");
+    assert!((dragged - resting - 100.).abs() < 2., "dragged 100 px down: {dragged}");
     assert!(!cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "all three show");
 }
 
