@@ -6,7 +6,8 @@
 //! offset values, flip). The configuration chosen above the instance list
 //! (or for a subassembly instance) is applied before solving.
 
-use super::{AsmMateConnector, Assembly, InstanceId, InstancePattern, Mate, MateId, MateType};
+use super::{AsmMateConnector, Assembly, Instance, InstanceId, InstancePattern, InstanceSource, Mate, MateId, MateType, PatternKind, Placement};
+use crate::document::TabId;
 use crate::configuration::{ConfigInput, ConfigInputKind, ConfigValues, Configuration, ListOption};
 use crate::params::ParamValue;
 use noshape_units::ExprValue;
@@ -363,6 +364,83 @@ impl Assembly {
                 (v[1], v[2]) = (cos * v[1] - sin * v[2], sin * v[1] + cos * v[2]);
             }
         }
+    }
+}
+
+impl Assembly {
+    /// Groups of older files ([`Group::offsets_left_out`]) showed the parts fixed in a flexible subassembly beside their
+    /// places in it. The subassembly moves to where they stand, so that they have their own places in it again and all
+    /// stays as shown; its pattern copies go along. A group holding one that can't (something is mated to its origin, or
+    /// it holds more subassemblies) stays as it is.
+    pub fn upgrade_grouped_subassemblies<'a>(&mut self, assembly: &dyn Fn(TabId) -> Option<&'a Assembly>) {
+        let mut grouped: Vec<InstanceId> = Vec::new();
+        for g in 0..self.groups.len() {
+            if self.groups[g].suppressed {
+                continue;
+            }
+            let members: Vec<InstanceId> = self.group_members(&self.groups[g]).into_iter().filter(|id| !grouped.contains(id) && self.instance(*id).is_some_and(|i| !i.suppressed)).collect();
+            grouped.extend(&members);
+            let Some(shown_from) = members.first().and_then(|id| self.instance(*id)).map(|i| i.placement.to_dmat4()) else { continue };
+            if !self.groups[g].offsets_left_out {
+                continue;
+            }
+            let mut moved = Vec::new();
+            let mut all = true;
+            let mut copies = Vec::new();
+            for i in members.iter().filter_map(|id| self.instance(*id)).filter(|i| i.lock.is_flexible()) {
+                let InstanceSource::Assembly { assembly: tab, .. } = &i.source else { continue };
+                let Some(sub) = assembly(*tab) else { continue };
+                if let Some(p) = self.generated_by(i.id) {
+                    copies.push((matches!(p.kind, PatternKind::Mirror { .. }), p.generated.iter().find(|c| c.instance == i.id).map(|c| c.seed)));
+                    continue;
+                }
+                match sub.own_places_again(i, shown_from) {
+                    Some(places) => moved.push((i.id, places)),
+                    None => all = false,
+                }
+            }
+            if !all || copies.iter().any(|(mirrored, seed)| *mirrored || !moved.iter().any(|(id, _)| Some(*id) == *seed)) {
+                continue;
+            }
+            for (id, (at, nested)) in moved {
+                let Some(i) = self.instance_mut(id) else { continue };
+                let by = i.placement.to_dmat4().inverse() * at;
+                i.placement = Placement::from_dmat4(&at);
+                i.nested = nested.clone();
+                let copies: Vec<InstanceId> = self.patterns.iter().filter(|p| !matches!(p.kind, PatternKind::Mirror { .. })).flat_map(|p| &p.generated).filter(|c| c.seed == id).map(|c| c.instance).collect();
+                for copy in copies {
+                    if let Some(c) = self.instance_mut(copy) {
+                        c.placement = Placement::from_dmat4(&(c.placement.to_dmat4() * by));
+                        c.nested = nested.clone();
+                    }
+                }
+            }
+            self.groups[g].offsets_left_out = false;
+        }
+    }
+
+    /// Where `instance` of this assembly has to stand for the parts fixed in it, shown from `shown_from`, to have their
+    /// own places, and the places of its parts there.
+    fn own_places_again(&self, instance: &Instance, shown_from: glam::DMat4) -> Option<(glam::DMat4, Vec<(InstanceId, Placement)>)> {
+        let origin_used = self.mates.iter().any(|m| !m.suppressed && m.connectors().any(|c| c.is_origin())) || self.connectors.iter().any(|c| c.on.is_origin());
+        if origin_used || !instance.nested_deep.is_empty() {
+            return None;
+        }
+        let held: Vec<InstanceId> = self.groups.iter().filter(|g| !g.suppressed).map(|g| self.group_members(g)).filter(|m| m.iter().any(|id| self.instance(*id).is_some_and(|i| i.fixed))).flatten().collect();
+        let stored = |i: &Instance| instance.nested.iter().find(|(id, _)| *id == i.id).map_or(i.placement, |(_, p)| *p).to_dmat4();
+        let on_frame = |i: &&Instance| i.fixed || held.contains(&i.id);
+        let here = instance.placement.to_dmat4();
+        let at = match self.instances.iter().filter(|i| !i.suppressed).find(on_frame) {
+            Some(first) => shown_from * stored(first) * first.placement.to_dmat4().inverse(),
+            None => here,
+        };
+        let back = at.inverse();
+        let same = |a: &glam::DMat4, b: &glam::DMat4| a.abs_diff_eq(*b, 1e-9);
+        let nested = self.instances.iter().filter_map(|i| {
+            let p = back * if on_frame(&i) { shown_from } else { here } * stored(i);
+            (!same(&p, &i.placement.to_dmat4())).then(|| (i.id, Placement::from_dmat4(&p)))
+        });
+        Some((at, nested.collect()))
     }
 }
 

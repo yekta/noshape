@@ -448,7 +448,25 @@ impl Document {
                 tabs.push(tab);
             }
         }
-        Ok(Document { settings, tabs })
+        let mut doc = Document { settings, tabs };
+        doc.upgrade_grouped_subassemblies();
+        Ok(doc)
+    }
+
+    /// The flexible subassemblies in groups of older versions ([`crate::assembly::Group::offsets_left_out`]).
+    fn upgrade_grouped_subassemblies(&mut self) {
+        let old = |t: &Tab| matches!(&t.content, TabContent::Assembly(a) if a.groups.iter().any(|g| g.offsets_left_out));
+        for i in 0..self.tabs.len() {
+            if !old(&self.tabs[i]) {
+                continue;
+            }
+            let TabContent::Assembly(mut a) = self.tabs[i].content.clone() else { continue };
+            a.upgrade_grouped_subassemblies(&|tab| match self.tab(tab).map(|t| &t.content) {
+                Some(TabContent::Assembly(sub)) => Some(&**sub),
+                _ => None,
+            });
+            self.tabs[i].content = TabContent::Assembly(a);
+        }
     }
 }
 

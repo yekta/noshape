@@ -909,6 +909,65 @@ fn a_grouped_subassemblys_fixed_parts_stay_in_it() {
     }
 }
 
+/// A document whose grouped subassembly an older version had moved (the place of the part fixed in it was stored beside
+/// its own, and the group's offset left out): opened, all stands where that version showed it, and stays there when the
+/// part is unfixed in the subassembly's own tab; a pattern's copy holds together as its seed does.
+#[test]
+fn a_subassembly_moved_by_an_older_version_stays_when_its_part_is_unfixed() {
+    for first in [5, 3] {
+        let mut f = doc_with(vec![block_studio()]);
+        let mut ev = AssemblyEvaluator::new();
+        let studio = f.studios[0];
+        let (body, _) = body_of(&mut ev, &f.doc, studio);
+        let part = |id: u64, at: DVec3, fixed: bool| part_instance(id, &format!("Block <{id}>"), studio, body.clone(), at, fixed);
+        let sub = f.doc.add_tab("Sub", TabContent::Assembly(Box::new(Assembly { instances: vec![part(1, DVec3::new(0.01, 0.002, 0.0), true), part(2, DVec3::new(0.07, 0.0, 0.003), false)], ..Default::default() })));
+        let turn = DQuat::from_rotation_z(0.4);
+        let at = Placement { translation: [-0.1, 0.01, 0.005], rotation: [turn.x, turn.y, turn.z, turn.w] };
+        let mut seed = Instance::new(InstanceId(5), "Sub <1>".into(), InstanceSource::Assembly { assembly: sub, config: ConfigValues::default() }, at);
+        seed.nested = vec![(InstanceId(1), Placement { translation: [0.033, -0.02, 0.001], rotation: [0.0, 0.0, 0.0, 1.0] })];
+        let mut asm = Assembly { instances: vec![part(3, DVec3::new(-0.12, 0.03, 0.005), false), seed], ..Default::default() };
+        asm.patterns.push(InstancePattern {
+            id: MateId(70),
+            name: "Linear pattern 1".into(),
+            kind: PatternKind::Linear { direction: MateConnectorRef::origin(), distance: ExprValue::new("200 mm"), count: 2, opposite: false, equal_spacing: false, second: None, centered: false, third: None },
+            seeds: vec![InstanceId(5)],
+            generated: vec![],
+            suppressed: false,
+            typed: Default::default(),
+        });
+        let copy = asm.sync_pattern(MateId(70))[0];
+        let group = Group { id: MateId(30), name: "Group 1".into(), instances: vec![InstanceId(first), InstanceId(8 - first)], suppressed: false, patterns: Vec::new(), hidden: false, offsets_left_out: true };
+        asm.groups.push(group);
+        let top = f.doc.add_tab("Top", TabContent::Assembly(Box::new(asm)));
+        let mut places = |doc: &Document| {
+            let TabContent::Assembly(asm) = &doc.tab(top).unwrap().content else { panic!() };
+            let res = ev.evaluate(doc, asm, &SolveOptions::default(), None);
+            let place = |path: &[u64]| {
+                let path: Vec<InstanceId> = path.iter().map(|p| InstanceId(*p)).collect();
+                res.occurrences.iter().find(|o| o.path == path).unwrap().transform.transform_point3(DVec3::ZERO)
+            };
+            [place(&[3]), place(&[5, 1]), place(&[5, 2]), place(&[copy.0, 1]), place(&[copy.0, 2])]
+        };
+        let shown = places(&f.doc);
+        let mut doc = Document::from_blobs(&f.doc.to_blobs()).unwrap();
+        for fixed in [true, false] {
+            if let TabContent::Assembly(s) = &mut doc.tab_mut(sub).unwrap().content {
+                s.instances[0].fixed = fixed;
+            }
+            let now = places(&doc);
+            for k in 0..3 {
+                assert!((now[k] - shown[k]).length() < 1e-9, "first {first}, fixed {fixed}, part {k}: {:?} is not {:?}", now[k], shown[k]);
+            }
+            for k in [1, 2] {
+                let apart = now[k + 2] - now[k];
+                assert!((apart - DVec3::new(0.0, 0.0, 0.2)).length() < 1e-9, "first {first}, fixed {fixed}: the copy's part {k} is {apart:?} from the seed's");
+            }
+        }
+        let TabContent::Assembly(asm) = &doc.tab(top).unwrap().content else { panic!() };
+        assert!(!asm.groups[0].offsets_left_out);
+    }
+}
+
 #[test]
 fn group_moves_rigidly_and_gear_relation() {
     let f = doc_with(vec![block_studio(), plate_with_hole(), pin_studio()]);
