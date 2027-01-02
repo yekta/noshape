@@ -1081,6 +1081,11 @@ Chamfer 2, lora-enclosure-ribs-3 OLED Hole Slope Chamfer and both Main Fillet In
 Plane 1 and Mirror 1, loft-guide-curves-driven-pattern-2 Sweep 1 (live not asked or reason not traced). The second group
 is accepted for 0.4.129 only: each gets a reason or a cure, skasm traces them, a kernel cause goes to core.
 
+## SHEET-METAL-HOLES-WITH-REAPPLY (lead, 2027-01-02)
+A pattern of holes in active sheet metal with "Reapply features" on: live gives an info and builds nothing (behaviours.md
+59339, twice). Ours makes the copies as it does without Reapply: where Onshape refuses and we can do the work, we do it.
+The copies must be real holes in the flat pattern too, and a file made this way opens the same in every later version.
+
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
 - `python3 -I -W ignore /root/lead-scratch/bin/declined.py <your session file>` says for each such result whether a message came with it. If one did, you may run the command again.
