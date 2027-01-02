@@ -393,7 +393,7 @@ fn closed_wall(frame: &PlaneFrame, w: &Shape, sources: &[SourcedEdge], t_out: f6
         }
     }
     let edge_sources = tag_sources(&face, &outer, &inner, sources, None);
-    Ok(Profile { shape: face, frame: *frame, edge_sources, key, from_face: false, was: Default::default() })
+    Ok(Profile { shape: face, frame: *frame, edge_sources, key, from_face: false })
 }
 
 /// Whether a closed loop runs counter-clockwise around `n` in the direction
@@ -545,7 +545,7 @@ fn open_wall(frame: &PlaneFrame, w: &Shape, sources: &[SourcedEdge], t1: f64, t2
     };
     let face = k::make_face(&kernel_plane(frame), &outline, &[]).map_err(kerr("Failed to create sheet body from source and offset wire."))?;
     let edge_sources = tag_sources(&face, &o1, &o2, sources, Some((ws, we)));
-    Ok(Profile { shape: face, frame: *frame, edge_sources, key, from_face: false, was: Default::default() })
+    Ok(Profile { shape: face, frame: *frame, edge_sources, key, from_face: false })
 }
 
 /// Source of every edge of a thin region (see the module docs).

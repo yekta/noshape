@@ -412,10 +412,6 @@ pub struct Region {
     /// Lines between touching regions that `union_touching` removed from inside this one.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub joined: Vec<EntityId>,
-    /// What `union_touching` made of its regions while arcs run along and back stayed in the loops (up to 0.4.127),
-    /// where that differs: the sides were named by it.
-    #[serde(skip)]
-    pub before: Vec<Region>,
 }
 
 impl Region {
@@ -1172,7 +1168,7 @@ impl Arrangement {
             }
             boundary.sort();
             boundary.dedup();
-            regions.push((Region { id: RegionId { boundary, ordinal: 0 }, outer, holes: hl, joined: Vec::new(), before: Vec::new() }, DVec2::ZERO));
+            regions.push((Region { id: RegionId { boundary, ordinal: 0 }, outer, holes: hl, joined: Vec::new() }, DVec2::ZERO));
         }
         // Ordinals for identical boundary sets, by their outer boxes' centres
         // (worked out only for those).
@@ -1387,29 +1383,8 @@ pub fn find_region_in(regions: &[Region], id: &RegionId) -> Option<Region> {
 /// Per input region: the union at its group's first region, `None` at the others. A group whose remaining pieces
 /// don't chain into one outer loop plainly stays as it was.
 pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
-    let (mut out, groups, slivers) = union_by(regions, true);
-    if !slivers && regions.iter().all(|r| std::iter::once(&r.outer).chain(&r.holes).all(|l| l.slits().is_empty())) {
-        return out;
-    }
-    let (old, _, _) = union_by(regions, false);
-    for (g, r) in out.iter_mut().enumerate() {
-        let Some(r) = r else { continue };
-        let was = || old.iter().zip(&groups).filter(|(_, of)| **of == g).filter_map(|(o, _)| o.as_ref());
-        if was().count() != 1 || was().any(|o| o.outer != r.outer || o.holes != r.holes) {
-            r.before = was().cloned().collect();
-        }
-    }
-    out
-}
-
-/// [`union_touching`], each region's group, and whether two loops went as one but for slivers. `cut`: without the slits
-/// in the loops and with such loops taken as one (not: as up to 0.4.127).
-fn union_by(regions: &[Region], cut: bool) -> (Vec<Option<Region>>, Vec<usize>, bool) {
     let close = |a: DVec2, b: DVec2| (a - b).length() < 1e-9;
-    let loops = |r: &Region| -> Vec<ProfileLoop> {
-        let own = std::iter::once(&r.outer).chain(&r.holes);
-        if cut { own.flat_map(ProfileLoop::without_slits).collect() } else { own.cloned().collect() }
-    };
+    let loops = |r: &Region| -> Vec<ProfileLoop> { std::iter::once(&r.outer).chain(&r.holes).flat_map(ProfileLoop::without_slits).collect() };
     let all: Vec<Vec<ProfileLoop>> = regions.iter().map(loops).collect();
     // (Ordered: the pairs, and so the loops joined and where they start, the same every run.)
     let mut by_entity: std::collections::BTreeMap<EntityId, Vec<(usize, usize, usize)>> = std::collections::BTreeMap::new();
@@ -1459,20 +1434,13 @@ fn union_by(regions: &[Region], cut: bool) -> (Vec<Option<Region>>, Vec<usize>, 
     let areas: Vec<Vec<f64>> = all.iter().map(|ls| ls.iter().map(ProfileLoop::signed_area).collect()).collect();
     let whole = |ra: usize, la: usize, rb: usize, lb: usize| {
         let n = shared(ra, la, rb, lb) + shared(rb, lb, ra, la);
-        n == all[ra][la].segments.len() && n == all[rb][lb].segments.len()
-    };
-    let but_slivers = |ra: usize, la: usize, rb: usize, lb: usize| {
         let (a, b) = (areas[ra][la], areas[rb][lb]);
-        cut && a * b < 0.0 && (a + b).abs() < 1e-4 * a.abs()
+        n == all[ra][la].segments.len() && n == all[rb][lb].segments.len() || a * b < 0.0 && (a + b).abs() < 1e-4 * a.abs()
     };
-    let mut slivers = false;
     let mut dropped = std::collections::HashSet::new();
     for &((ra, la, sa), (rb, lb, sb), line) in &pairs {
         if !line && !cusp && !whole(ra, la, rb, lb) {
-            if !but_slivers(ra, la, rb, lb) {
-                continue;
-            }
-            slivers = true;
+            continue;
         }
         dropped.insert((ra, la, sa));
         dropped.insert((rb, lb, sb));
@@ -1480,7 +1448,6 @@ fn union_by(regions: &[Region], cut: bool) -> (Vec<Option<Region>>, Vec<usize>, 
         parent[x.max(y)] = x.min(y);
     }
     let mut out: Vec<Option<Region>> = regions.iter().cloned().map(Some).collect();
-    let mut groups: Vec<usize> = (0..regions.len()).collect();
     for g in 0..regions.len() {
         let members: Vec<usize> = (0..regions.len()).filter(|&i| root(&mut parent, i) == g).collect();
         if members.len() < 2 {
@@ -1490,7 +1457,7 @@ fn union_by(regions: &[Region], cut: bool) -> (Vec<Option<Region>>, Vec<usize>, 
         let mut joined: Vec<EntityId> = Vec::new();
         for &ri in &members {
             joined.extend(regions[ri].joined.iter().copied());
-            for lp in std::iter::once(&regions[ri].outer).chain(&regions[ri].holes).filter(|_| cut) {
+            for lp in std::iter::once(&regions[ri].outer).chain(&regions[ri].holes) {
                 let slits = lp.slits();
                 joined.extend(slits.iter().map(|&(i, _)| lp.sources[i].entity));
             }
@@ -1511,11 +1478,10 @@ fn union_by(regions: &[Region], cut: bool) -> (Vec<Option<Region>>, Vec<usize>, 
         let (Some(outer), None) = (outer.next(), outer.next()) else { continue };
         for &ri in &members {
             out[ri] = None;
-            groups[ri] = g;
         }
-        out[g] = Some(Region { id: regions[g].id.clone(), outer, holes, joined, before: Vec::new() });
+        out[g] = Some(Region { id: regions[g].id.clone(), outer, holes, joined });
     }
-    (out, groups, slivers)
+    out
 }
 
 /// Whether segment `i` of the loop starts or ends where the loop turns straight back (within ~0.1°).

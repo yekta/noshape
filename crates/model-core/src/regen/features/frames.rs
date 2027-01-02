@@ -751,7 +751,7 @@ pub fn frame(ev: &mut EvalCtx) -> FResult<()> {
             let n_edges = pf.count(ShapeType::Edge);
             let edge_sources = (0..n_edges).map(|k| piece_source(&s.name, feature, k as u16)).collect();
             let frame = crate::display::PlaneFrame { origin: start, x: xs, y: s.t0.cross(xs), normal: s.t0 };
-            let prof = Profile { shape: pf, frame, edge_sources, key: Source::Topo(s.name.clone()), from_face: false, was: Default::default() };
+            let prof = Profile { shape: pf, frame, edge_sources, key: Source::Topo(s.name.clone()), from_face: false };
             let on_axis = !s.line && sweepable(s, &prof.shape, xs)?;
             let res = if s.line {
                 k::extrude(&prof.shape, s.t0 * (s.length + plan.ext0 + plan.ext1))?
@@ -1156,7 +1156,7 @@ pub fn gusset(ev: &mut EvalCtx) -> FResult<()> {
         let fshape = k::make_face_from_wire(&wire, true)?;
         let n_edges = fshape.count(ShapeType::Edge);
         let frame = crate::display::PlaneFrame { origin: base[0], x: d1, y: e.cross(d1), normal: e };
-        let prof = Profile { shape: fshape, frame, edge_sources: (0..n_edges).map(|i| piece_source(&ename, feature, i as u16)).collect(), key: Source::Topo(ename.clone()), from_face: false, was: Default::default() };
+        let prof = Profile { shape: fshape, frame, edge_sources: (0..n_edges).map(|i| piece_source(&ename, feature, i as u16)).collect(), key: Source::Topo(ename.clone()), from_face: false };
         let res = k::extrude(&prof.shape, e * th)?;
         let names = sweep_names(ev, &prof, &res, true, true);
         let id = BodyId { feature, index: count };
@@ -1313,7 +1313,7 @@ pub fn end_cap(ev: &mut EvalCtx) -> FResult<()> {
         let pf = if start_shift.length() > 0.0 { profile_face.translated(start_shift)? } else { profile_face };
         let n_edges = pf.count(ShapeType::Edge);
         let frame = crate::display::PlaneFrame { origin: frame_plane.origin, x: frame_plane.unit_x(), y: frame_plane.unit_y(), normal: n };
-        let prof = Profile { shape: pf, frame, edge_sources: (0..n_edges).map(|i| piece_source(&fname, feature, i as u16)).collect(), key: Source::Topo(fname.clone()), from_face: false, was: Default::default() };
+        let prof = Profile { shape: pf, frame, edge_sources: (0..n_edges).map(|i| piece_source(&fname, feature, i as u16)).collect(), key: Source::Topo(fname.clone()), from_face: false };
         let res = k::extrude(&prof.shape, dir * t)?;
         let mut names = sweep_names(ev, &prof, &res, true, true);
         let mut shape = res.shape;

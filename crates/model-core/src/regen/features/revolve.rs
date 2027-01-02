@@ -113,7 +113,7 @@ fn surface(ev: &mut EvalCtx) -> FResult<()> {
             })
             .collect();
         let key = edge_sources.first().cloned().unwrap_or(crate::reference::Source::Index(i as u32));
-        let p = Profile { shape: w, frame, edge_sources, key, from_face: false, was: Default::default() };
+        let p = Profile { shape: w, frame, edge_sources, key, from_face: false };
         let tool = if full_revolve(ev) {
             let res = k::revolve(&p.shape, origin, axis, TAU).map_err(revolve_failed)?;
             let names = sweep_names(ev, &p, &res, false, false);
@@ -414,7 +414,6 @@ fn partial(ev: &EvalCtx, p: &Profile, origin: DVec3, axis: DVec3) -> FResult<Nam
                 edge_sources: p.edge_sources.clone(),
                 key: p.key.clone(),
                 from_face: p.from_face,
-                was: p.was.clone(),
             };
             revolve_side(ev, &turned, origin, axis, first, true, false)
         }

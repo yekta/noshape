@@ -514,7 +514,7 @@ fn extrude_profile(ev: &EvalCtx, p: &Profile, dir: DVec3) -> FResult<NamedShape>
             }
         }
         let empty = crate::naming::ShapeNames::default();
-        names_for(&r2.shape, p.was.rename(ev, &p.key, ev.name_result(&[&empty], &r2.history, &r2.shape, &roles, None)))
+        names_for(&r2.shape, ev.name_result(&[&empty], &r2.history, &r2.shape, &roles, None))
     };
     // Both sides the same way (std's isStartBoundOpposite false): opExtrude's solid runs between the two caps, not
     // from the profile (asm-suspension's Knuckle Extrude 2: up to a face 20 mm short of it, then through all).

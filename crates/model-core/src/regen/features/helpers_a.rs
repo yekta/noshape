@@ -177,7 +177,7 @@ pub fn match_edge_sources(shape: &Shape, sources: &[SourcedEdge]) -> Vec<Source>
 pub fn wire_profile(wire: Shape, sources: &[SourcedEdge], key: Source) -> Profile {
     let edge_sources = match_edge_sources(&wire, sources);
     let frame = crate::display::PlaneFrame::TOP;
-    Profile { shape: wire, frame, edge_sources, key, from_face: false, was: Default::default() }
+    Profile { shape: wire, frame, edge_sources, key, from_face: false }
 }
 
 // ------------------------------------------------------------------ naming
