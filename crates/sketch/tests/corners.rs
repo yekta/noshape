@@ -8,7 +8,7 @@ struct Case {
     name: String,
     sk: Sketch,
     id: HashMap<String, EntityId>,
-    /// The sizes, each as drawn and at 1 (metres).
+    /// The sizes, each as drawn and at 1 (metres, radians).
     sizes: Vec<(ConstraintId, f64, f64)>,
     live: Vec<serde_json::Value>,
 }
@@ -60,9 +60,11 @@ fn read(d: &serde_json::Value) -> Case {
     let mut sizes = vec![];
     for c in list("constraints") {
         let of: Vec<EntityId> = c[1].as_array().unwrap().iter().map(|n| id[n.as_str().unwrap()]).collect();
-        let (a, second, value) = (of[0], of.get(1).copied(), c[2].as_f64().map(|v| v * MM));
+        let unit = if c[0] == "Angle" { 1f64.to_radians() } else { MM };
+        let (a, second, value) = (of[0], of.get(1).copied(), c[2].as_f64().map(|v| v * unit));
         let b = || second.unwrap();
         let kind = match (c[0].as_str().unwrap(), value) {
+            ("Fix", _) => ConstraintKind::Fix { entity: a },
             ("Horizontal", _) => ConstraintKind::Horizontal { a, b: second },
             ("Vertical", _) => ConstraintKind::Vertical { a, b: second },
             ("Coincident", _) => ConstraintKind::Coincident { a, b: b() },
@@ -76,11 +78,12 @@ fn read(d: &serde_json::Value) -> Case {
             ("Diameter", Some(value)) => ConstraintKind::Diameter { curve: a, value },
             ("HorizontalDistance", Some(value)) => ConstraintKind::HorizontalDistance { a, b: b(), value },
             ("VerticalDistance", Some(value)) => ConstraintKind::VerticalDistance { a, b: b(), value },
+            ("Angle", Some(value)) => ConstraintKind::Angle { a, b: b(), value },
             o => panic!("{o:?}"),
         };
         let n = sk.add_constraint(kind).unwrap();
         match (value, c[3].as_f64()) {
-            (Some(drawn), Some(new)) => sizes.push((n, drawn, new * MM)),
+            (Some(drawn), Some(new)) => sizes.push((n, drawn, new * unit)),
             (Some(_), None) => sk.set_driving(n, false).unwrap(),
             _ => {}
         }

@@ -228,6 +228,9 @@ impl Sketch {
             let own: Vec<EntityId> = comp.iter().flat_map(|u| std::iter::once(*u).chain(self.entity(*u).map(|e| e.point_refs()).unwrap_or_default())).collect();
             let was: Vec<(EntityId, Geometry)> = own.iter().filter_map(|e| self.entity(*e).map(|x| (*e, x.geometry.clone()))).collect();
             let before: HashMap<EntityId, Geometry> = was.iter().cloned().collect();
+            if self.carry_the_corners(&comp, &comp_cons) {
+                continue;
+            }
             let mut settled = self.place_component(&comp, &comp_cons, &unit_of);
             if !settled {
                 self.put_back(was.clone());
@@ -928,6 +931,137 @@ impl Sketch {
                 still.insert(c);
             }
         }
+        self.take_places(&done, comp);
+        true
+    }
+
+    /// The corner arcs of `comp`, each with the two lines it runs on into and the point where those meet, when every round of
+    /// it is one: a given radius, Tangent to both, and a point on both (what sketch Fillet leaves).
+    fn rounded_corners(&self, comp: &[EntityId]) -> Option<Vec<(EntityId, [EntityId; 2], EntityId)>> {
+        let on = |p: EntityId, l: EntityId| self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, l) || (a, b) == (l, p)));
+        let mut out = Vec::new();
+        for &u in comp {
+            match self.kind(u) {
+                Some(EntityKind::Line | EntityKind::Point) => {}
+                Some(EntityKind::Arc) if self.size_is_given(u) => {
+                    let lines: Vec<EntityId> = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
+                        ConstraintKind::Tangent { a, b } if a == u => Some(b),
+                        ConstraintKind::Tangent { a, b } if b == u => Some(a),
+                        _ => None,
+                    }).collect();
+                    let &[a, b] = lines.as_slice() else { return None };
+                    let corner = comp.iter().copied().find(|p| self.kind(*p) == Some(EntityKind::Point) && on(*p, a) && on(*p, b))?;
+                    out.push((u, [a, b], corner));
+                }
+                _ => return None,
+            }
+        }
+        (!out.is_empty()).then_some(out)
+    }
+
+    /// Places a part whose only rounds are such corners (live2 01-02, a hook on a web: snapa to snapg): its lowest point stays,
+    /// or goes only the way it has to. A line that something gives a direction keeps it and its length, of two at a new Angle
+    /// the second. Where a corner's radius changes, the line beyond it comes along whole, or where it can't turns about the
+    /// corner, which stays where it was on the line before. Lines that only join two points give. False, and as it was, where
+    /// that doesn't solve.
+    fn carry_the_corners(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+        let unheld = self.unheld_constraints(1e-9);
+        let changed: Vec<ConstraintKind> = cons.iter().filter(|(c, _)| unheld.contains(c)).filter_map(|(c, _)| Some(self.constraint(*c)?.kind.clone())).collect();
+        let places = |k: &ConstraintKind| matches!(k, ConstraintKind::Angle { .. } | ConstraintKind::HorizontalDistance { .. } | ConstraintKind::VerticalDistance { .. } | ConstraintKind::Radius { .. });
+        if !changed.iter().all(places) {
+            return false;
+        }
+        let Some(corners) = self.rounded_corners(comp) else { return false };
+        let held: Vec<EntityId> = comp.iter().copied().filter(|u| {
+            self.kind(*u) == Some(EntityKind::Line) && self.constraints().any(|c| c.driving && !matches!(c.kind, ConstraintKind::Coincident { .. }) && c.kind.entities().contains(u))
+        }).collect();
+        // (Without a line that gives, its sizes say where everything goes.)
+        if !comp.iter().any(|u| self.kind(*u) == Some(EntityKind::Line) && !held.contains(u)) {
+            return false;
+        }
+        let ends = |u: EntityId| self.endpoints(u).map(|(a, b)| [a, b]).into_iter().flatten();
+        let low = held.iter().flat_map(|u| ends(*u)).filter_map(|p| Some((p, self.point(p)?))).min_by(|a, b| a.1.y.total_cmp(&b.1.y).then(a.1.x.total_cmp(&b.1.x)));
+        let Some((low, at)) = low else { return false };
+        // From the lowest line on, over the lines that are held.
+        let mut order: Vec<EntityId> = held.iter().copied().filter(|u| ends(*u).any(|p| p == low)).collect();
+        let mut i = 0;
+        while i < order.len() {
+            let u = order[i];
+            i += 1;
+            for (_, us) in cons.iter().filter(|(_, us)| us.contains(&u)) {
+                let next: Vec<EntityId> = us.iter().copied().filter(|v| !order.contains(v) && (held.contains(v) || self.kind(*v) != Some(EntityKind::Line))).collect();
+                order.extend(next);
+            }
+        }
+        let place = |u: &EntityId| order.iter().position(|v| v == u).unwrap_or(usize::MAX);
+        let opts = SolveOptions { analyze: false, constructive: false, ..Default::default() };
+        let solve = |from: &Sketch| {
+            let mut sub = from.clone();
+            if sub.solve_trial(&opts) {
+                return Some(sub);
+            }
+            let mut sub = from.clone();
+            (sub.solve_inner(&opts).is_solved() && sub.collapsed_beyond(from, &opts).is_empty()).then_some(sub)
+        };
+        let Some(mut base) = self.sub_sketch(comp, cons, &|_| true, &BTreeSet::new()) else { return false };
+        let with = |base: &Sketch, kind: ConstraintKind| {
+            let mut sub = base.clone();
+            sub.add_constraint(kind).ok()?;
+            Some(sub)
+        };
+        let turns = |u: EntityId| changed.iter().any(|k| matches!(k, ConstraintKind::Angle { a, .. } if *a == u));
+        let resized = |u: EntityId| changed.iter().any(|k| matches!(k, ConstraintKind::Radius { curve, .. } if *curve == u));
+        let beyond: Vec<(EntityId, EntityId, EntityId)> = corners.iter().filter(|(u, ..)| resized(*u)).map(|(_, [a, b], p)| if place(a) <= place(b) { (*a, *b, *p) } else { (*b, *a, *p) }).collect();
+        for &u in held.iter().filter(|u| !turns(**u) && !beyond.iter().any(|(_, b, _)| b == *u)) {
+            if !self.hold_direction(&mut base, u) {
+                return false;
+            }
+        }
+        if solve(&base).is_none() {
+            return false;
+        }
+        // (The lowest line goes as a whole, its length before its place.)
+        if let Some(&u) = order.first().filter(|u| !beyond.iter().any(|(_, b, _)| b == *u)) {
+            let mut sized = base.clone();
+            if self.hold_size(&mut sized, u) && solve(&sized).is_some() {
+                base = sized;
+            }
+        }
+        let origin = base.add_point(at);
+        if base.add_constraint(ConstraintKind::Fix { entity: origin }).is_err() {
+            return false;
+        }
+        let across = [ConstraintKind::HorizontalDistance { a: origin, b: low, value: 0.0 }, ConstraintKind::VerticalDistance { a: origin, b: low, value: 0.0 }];
+        let mut stays = 0;
+        for kind in across {
+            if let Some(sub) = with(&base, kind).filter(|sub| solve(sub).is_some()) {
+                base = sub;
+                stays += 1;
+            }
+        }
+        if stays == 0 {
+            return false;
+        }
+        for (first, next, corner) in beyond {
+            let mut whole = base.clone();
+            if self.hold_direction(&mut whole, next) && self.hold_size(&mut whole, next) && solve(&whole).is_some() {
+                base = whole;
+                continue;
+            }
+            let near = ends(first).filter_map(|p| Some((p, self.point(p)?.distance(self.point(corner)?)))).min_by(|a, b| a.1.total_cmp(&b.1));
+            let Some(about) = near.and_then(|(p, d)| with(&base, ConstraintKind::Distance { a: p, b: corner, value: d, mode: Default::default() })).filter(|sub| solve(sub).is_some()) else { return false };
+            base = about;
+        }
+        let mut done = solve(&base);
+        for &u in order.iter().filter(|u| held.contains(u)) {
+            let mut sized = base.clone();
+            if self.hold_size(&mut sized, u)
+                && let Some(sub) = solve(&sized)
+            {
+                (base, done) = (sized, Some(sub));
+            }
+        }
+        let Some(done) = done.filter(|sub| !sub.spoils(self)) else { return false };
         self.take_places(&done, comp);
         true
     }
