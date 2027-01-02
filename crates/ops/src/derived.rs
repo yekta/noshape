@@ -250,6 +250,11 @@ pub fn set_document_scanner(f: fn() -> Vec<std::path::PathBuf>) {
     let _ = DOCUMENT_SCANNER.set(f);
 }
 
+/// The local document files the app lists.
+pub(crate) fn library_documents() -> Vec<std::path::PathBuf> {
+    DOCUMENT_SCANNER.get().map(|f| f()).unwrap_or_default()
+}
+
 /// A document's id: its first microversion (stable across copies of the file).
 pub fn document_id(path: &std::path::Path) -> Option<noshape_store::MicroversionId> {
     let store = noshape_store::Document::open_read_only(path).ok()?;
@@ -277,7 +282,7 @@ pub fn import_ref(path: &str) -> Option<ExternalRef> {
     let file = match known {
         Some(f) => f,
         None => {
-            let files = DOCUMENT_SCANNER.get().map(|f| f()).unwrap_or_default();
+            let files = library_documents();
             let mut ids = DOCUMENT_IDS.lock();
             for path in files {
                 if let Some(id) = document_id(&path) {

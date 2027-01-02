@@ -273,7 +273,7 @@ fn copy(src: &Document, other: &mut Document, id: TabId, parent: Option<TabId>, 
 
 /// The ids `ids` (old, new) replaced in a tab's data: as numbers, and as the hex text features and imports hold. An id
 /// beside a version (a tab of another document), a pinned view's and one inside an external reference stay.
-fn renumber(data: &mut Value, ids: &[(TabId, TabId)]) {
+pub(crate) fn renumber(data: &mut Value, ids: &[(TabId, TabId)]) {
     let new_of = |n: u64| ids.iter().find(|(old, _)| old.0 == n).map(|(_, new)| *new);
     match data {
         Value::Number(n) => {

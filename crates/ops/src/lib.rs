@@ -64,6 +64,7 @@ pub mod standard_props;
 pub mod studio;
 pub mod tab_move;
 pub mod tab_refs;
+mod tab_relink;
 pub mod tool_search;
 pub mod ui_parity;
 pub mod values;
