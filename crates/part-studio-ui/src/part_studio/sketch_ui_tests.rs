@@ -1022,7 +1022,7 @@ fn a_patterns_count_label_takes_an_expression(cx: &mut TestAppContext) {
     };
     let follow = |cx: &mut TestAppContext, n: usize| {
         set_n(cx, &n.to_string());
-        let regions = |cx: &App| view.read(cx).display.sketches.iter().find(|s| s.feature == sketch).map_or(0, |s| s.regions.len());
+        let regions = |cx: &gpui_kit::App| view.read(cx).display.sketches.iter().find(|s| s.feature == sketch).map_or(0, |s| s.regions.len());
         wait_until(cx, window, |cx| regions(cx) == n);
     };
     finish(cx);

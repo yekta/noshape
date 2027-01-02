@@ -875,7 +875,7 @@ mod tests {
         d.sketch.solve();
         let spacing = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { .. })).unwrap().id;
         for (n, step) in [(6, 2), (2, 3), (5, 1), (3, 4), (6, 1), (2, 1), (4, 3)] {
-            d.sketch.set_dimension_value(spacing, step as f64 * STEP).unwrap();
+            d.sketch.set_dimension_value(spacing, step as f64 * STEP.x).unwrap();
             following(&mut d, n as f64);
             assert_eq!(d.sketch.solve().status, noshape_sketch::SolveStatus::Solved, "{n} at {step}");
             assert_eq!(circles(&d).into_keys().collect::<Vec<_>>(), (0..n).map(|i| (i * step, 0)).collect::<Vec<_>>(), "{n} at {step}");

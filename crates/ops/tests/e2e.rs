@@ -1418,6 +1418,28 @@ fn sketch_pattern_counts_refuse_what_is_no_count() {
     assert_eq!(entities(&mut ctx, &sk, "circle").len(), 5);
 }
 
+/// A polygon's sides by an expression, drawn so and retyped so: kept with it and followed.
+#[test]
+fn a_polygons_sides_follow_their_variable() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("polygon-sides.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "value": "5" }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "Top" }))["sketch"].as_str().unwrap().to_string();
+    let e = try_call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "inscribed_polygon", "points": [[20, 15], [30, 15]], "sides": "#n - 3" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("sides"), "{e:?}");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "inscribed_polygon", "points": [[20, 15], [30, 15]], "sides": "#n + 1" }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "circumscribed_polygon", "points": [[90, 15], [100, 15]], "sides": "#n" }] }));
+    let sides = |ctx: &mut Ctx| {
+        let g = call(ctx, "sketch_get", json!({ "sketch": sk }));
+        let p: Vec<_> = g["patterns"].as_array().unwrap().iter().map(|p| (p["count_expression"].as_str().map(String::from), p["count"].as_u64().unwrap())).collect();
+        (p, entities(ctx, &sk, "line").into_iter().filter(|l| l["construction"] != true).count())
+    };
+    let (a, b) = (Some("#n + 1".to_string()), Some("#n".to_string()));
+    assert_eq!(sides(&mut ctx), (vec![(a.clone(), 6), (b.clone(), 5)], 11));
+    call(&mut ctx, "variable_set", json!({ "variable": "n", "value": "8" }));
+    assert_eq!(sides(&mut ctx), (vec![(a, 9), (b, 8)], 17));
+}
+
 /// Live sk39-polygon-count-label-6: an Inscribed polygon is a circular pattern of its first side in the model; its
 /// count retyped (its "44x" label) makes it closed again with that many sides, its vertices on one circle.
 #[test]

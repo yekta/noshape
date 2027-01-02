@@ -13,7 +13,7 @@ use glam::DVec2;
 use noshape_model::sketch_pattern::{CIRCULAR_COUNTS, LINEAR_COUNTS, POLYGON_SIDES, whole_count};
 use noshape_scene::sketch_mode::{self as sm, PatternHandle, SketchEditor, Tool};
 use noshape_sketch::{EntityId, EntityKind};
-use noshape_units::{Dim, Quantity};
+use noshape_units::{Dim, Quantity, UnitPrefs};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -512,14 +512,17 @@ fn mirror(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 }
 
 /// A count as the tools' boxes take it: a whole number, or an expression that gives one; with its text.
-fn count_value(a: &Args, name: &str, counts: std::ops::RangeInclusive<usize>, t: &SketchTarget, vars: &BTreeMap<String, Quantity>) -> Result<Option<(f64, String)>, OpError> {
-    let Some(v) = a.get(name) else { return Ok(None) };
+pub(super) fn count_text_value(v: &Value, name: &str, counts: std::ops::RangeInclusive<usize>, units: &UnitPrefs, vars: &BTreeMap<String, Quantity>) -> Result<(usize, String), OpError> {
     let text = value_text(v).map_err(|e| e.with_param(name))?;
-    let value = noshape_units::evaluate_as(&text, Dim::UNITLESS, &t.units, vars).map_err(|e| OpError::param(name, &format!("`{text}`: {e}")))?.value;
+    let value = noshape_units::evaluate_as(&text, Dim::UNITLESS, units, vars).map_err(|e| OpError::param(name, &format!("`{text}`: {e}")))?.value;
     match whole_count(value, &counts) {
-        Some(n) => Ok(Some((n as f64, text))),
+        Some(n) => Ok((n, text)),
         None => Err(OpError::param(name, &format!("`{text}` must come to a whole number from {} to {}", counts.start(), counts.end()))),
     }
+}
+
+fn count_value(a: &Args, name: &str, counts: std::ops::RangeInclusive<usize>, t: &SketchTarget, vars: &BTreeMap<String, Quantity>) -> Result<Option<(f64, String)>, OpError> {
+    a.get(name).map(|v| count_text_value(v, name, counts, &t.units, vars).map(|(n, text)| (n as f64, text))).transpose()
 }
 
 /// The pattern tools: select the seeds (or open the pattern to edit), set
