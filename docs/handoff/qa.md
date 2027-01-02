@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-02 14:57)
+# QA handoff (agent qa; current state only, updated 2027-01-02 17:45)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and edits code only for player fixes the lead orders. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -6,27 +6,23 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-docs (detached at origin/main):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-02 14:57 UTC)
+## START HERE (2027-01-02 17:45 UTC)
 
-- **RULE FOR EVERY VERDICT (lead 01-02, and 12-14 before that; I missed it for 27fc90e0b0): every saved document, public and private, opened by the candidate AND by the last release, compared by status, missing picks, bodies and places.** `dcheck.py` does NOT do this (it only tests the app's
-  own fault list). Nothing may go from Ok to Error. Public: 261 saved + 943 changed sizes (skasm's `opensaved.py`, `o943b.py` in vibe2 ~/keep/skasm/bn), or `cure/patdocs.sh <label> <program>` with LIST=<file of paths> (patterns, mirrors, Derived: cure/pat.lst, 98). Private: `priv129/run.sh <label> <program>` (here only, folder 700).
-  All by /root/keep/core/opencheck.py, whose answers of the older program are kept. Also `asm/plrun.sh <program>` (patterns, then a fillet, chamfer or shell; built by the last release, changed on the candidate).
-- **Release 0.4.129, 16:57 UTC, commit 518740dbf5 (branch release/v0.4.129, CI run 53305047871). GO or HOLD by 16:30; if more time is needed, say so by 16:00.** Programs: `asm/g9` (CI's own Linux app, stripped), `asm/r9` (skasm's CLI), 0.4.128 `encl/noshape128`.
-  Nothing worse than 0.4.128 so far: 98 saved documents with patterns (2 better), the 42 files, 39 private documents (38 same, 1 better), box 41 right (0.4.128: 18), hands.sh 257/0, undo10 40/40, killmid and killnow right, plrun 28/28 and da.py 7 shapes (same as 0.4.128, not by hand),
-  tab round New 18/20 and Classic 18/20 (the two known misses each), three documents by hand with mates and dimensions.
-  Intended: hunting-knife-7 and -8 Part 1 (solver, skasm), display_mesh_fillet (stub gone, by hand 261.44), cli-72L-died. Still to come: the goggles reference model (needs more than 4 GB in both versions; vibe2 ~/tmp/qa-gog, run.log), bool's comparison (mates, dimensions, names; infento's 257-face Part 19 and
-  Part 17's 2 lost faces) and skasm's list of 261 + 943, both by 16:15. Then the install and update check on three systems after 16:57.
-- **Memory (lead 01-02 14:21, after the second time it ran out): at most TWO programs of mine here, each with 4 GB and no swap:** `/root/qa-scratch/bin/lim.sh <command…>` (waits for a place, limits, prints the peak). The lead logs the five biggest programs to /tmp/lead/mem.log below 8 GB.
-- **Found beside it:** DRW-DIMENSION-TAKES-ANOTHER-EDGE-WHEN-A-PATTERN-SHRINKS (psui, 3 Jan 16:57; `asm/dimj.py`; live asked EP4). In `drawing_get` a dangling dimension has `lost`, `attached` stays true. The bore round (core, 0.4.130): by hand 2.9306, 26.2005, 72.3394 mm3 at 1, 3, 5 mm (`asm/bus.py`, bus2.py; bushing2-0-joshua).
-  `query_entities` stops at 200 faces without `limit`. Core's P3: two flat ledges at the vent's blunt corners (`priv129/dmi3.py`).
-- **0.4.130 as well:** SKETCH-SLOT-ONE-BAD-PICK-MAKES-NONE (skasm, P1, cure written): take hm0101-sk-slotapart--t1 must match at s87.
-- **Undo and kills (01-02):** `undo10.py` (74 chains) and `killmid.py`, `killnow.py` (140 kills) right. An open sketch or dialog is dropped on Quit without a question: QUIT-WITH-A-SKETCH-OPEN-LOSES-IT (design, 03 Jan; live asked OS1 to OS4; `gui/killapp.sh`, `gui/openedit.sh`, `oedump.py`).
-- **Dissolve (look, 0.4.130):** right on look's build (dissol, dissol2, diswa, diswb, subx, lvl); again on green. Dissolve can't be undone in live either. After it look's MOVED-SUBASSEMBLY-LEAVES-ITS-PATTERN-AXIS-BEHIND: `patsub.py <program>` must be 0 BAD (7 today); live asked PO1 to PO3. look's import stack for 0.4.130 right too (samename, splitway; US1 asked).
-- **Silent faults of 01-02, 11:40 to 12:00 (tickets at the top of TICKETS):** merging branches (`merge1.py` edits, `merge2.py` part data, `merge3.py` things both sides added: psui, P0), two programs at once (`two3.py`, psui), a Derived from another document
-  (`linkder.py`, skasm), a renamed or moved document (`reff.py`, skasm), the Agent API and linked parts (`lsub.py`). Right: every way to copy, duplicate, paste, move or restore (`copies.py`, `copyall.py <program> <docs>`), updating to a newer version of a source (`upd.py`).
-  Live is asked MP1 to MP6, DP1 to DP3, SP1 to SP3 (REQUESTS). psui's and skasm's fixes come for 03 Jan 16:57: merge2.py and merge3.py must be 0 BAD, reff.py no DIFF.
-- **Notes of 0.4.129:** known problems ordered under three headings (lead); the rename line and the merge line are in.
-- **Waiting for an answer:** design or live2: what a click beside an open list does in Onshape (ours flips the switch in New's Extrude and Classic's Configurations, as before; a ticket if live only closes the list).
+- **0.4.129: GO given 17:35 for 643a1995d0** (release/v0.4.129, CI run 53322255832; TICKETS bfdc13cc74). The lead cuts. Not measured: dji-goggles-integra-ref (bool runs it with 8 GB). Accepted by name: learning-center-michael-1; cli-72L-died
+  named in the blockers section. Programs: `asm/g10` (CI's app of 741cc565bf; skasm's copy is a link to it, bool's rnew a hard link: never overwrite, a new program gets a new name), `asm/g11` (same from the final run). 0.4.128: `encl/noshape128`, app `cfgkeep/app128`.
+- **RULE FOR EVERY VERDICT (lead; DECISIONS 3ab9174ad6, TESTS.md "Names" and "Directions"):** every saved document, public and private, and the changed sizes, candidate against the last release: statuses, missing picks, bodies, places; names, edge directions,
+  mates with rotation, dimensions, later features. All of it: `asm/go10.sh <program>` (infm.py asm|dim|fil, turn.py, dirs.py, rz.py, corekeeps.py; results asm/go10/), `priv129/run.sh <label> <program> 1`, `asm/plrun.sh`, `asm/da.py`, `boxchk/run.sh`, `asm/hands.sh`,
+  `asm/gui/tabround.sh <app> light <out>` (18 of 20), a round by hand (`asm/gui/byh.sh`, `handinf.sh`). skasm's `/root/skasm-scratch/bin/dirs.py` tells "the curve runs the other way" (HOLD) from "only the face lists it the other way" (no fault).
+  A reading broken off by a stop says "RolledBack" in every feature: read it again, it is no result. Leave dji_goggles_integra_ref out at 4 GB (`SKIP=integra_ref`), in dirs.lst too.
+- **Once 0.4.129 is published:** `gh workflow run qa-os.yml -R yekta/noshape -f update_from=0.4.128` (maybe `-f restarts=2`), the real Mac with `/root/qa-scratch/bin/macinst.sh <new> <old> <older>` as a unit. Then the clean-up (look inside first, full paths), then
+  0.4.127 against 0.4.128 over the saved documents (`BASE=<0.4.127> dirs.py encl/noshape128 @ dirs.lst 0 1`): how often names and directions move from release to release.
+- **Comes and goes:** infento with 47 dimensions, all marked lost in one of seven openings of 0.4.128 (`asm/go10/dim11.txt`, 01-02 16:51), never in 0.4.129's program. c2-genesis-trunk-hanger once with 14 edges swapped (RIB-DIFFERS-FROM-RUN-TO-RUN). `dimdir.py <runs> <program>…` repeats it.
+- **Memory (lead): at most TWO programs of mine here, each in `systemd-run --scope -p MemoryMax=4G -p MemorySwapMax=0`.** Nothing of mine in /tmp. Large private documents on vibe2, only with 8 GB free and no land check running.
+- **Ended 01-02 17:38 (the lead asked):** qa-drags, qa-dragfollow, qa-whole2, qa-p117 and their waiting tickets on spark; all were on builds before 0.4.129. To do again on a new build: the drag recordings (worse than in 0.4.126 goes to the lead at once), p117's rest (asm/p117-log.txt has 68 results), New look part A (768 played).
+- **0.4.130 also** (`asm/next130.md` has all of it): live's connector directions (five blocks on a plate, offset; merged lines; tool order; cut edges), core-keepnames (turn.py slit, slit2, slita ok; way.py's one Extrude closes), bool's 39bd268d7b again, core's bore round (`bus.py`, `bus2.py`), design's open sketch through Quit
+  (`gui/leaveall.sh`), psui-silh (dim0.py, dim0b.py, dimj.py, da.py, infm.py dim), look's Dissolve (`family.sh <program> look`, lvl.py), SKETCH-SLOT-ONE-BAD-PICK-MAKES-NONE, moved3.py and moved5.py.
+- **0.4.131 (03 Jan 16:57):** merge2.py, merge3.py 0 BAD; two3.py; reff.py; linkder.py; dimj.py. Later: expnest.py.
+- Replay hm1228-drw-tworefsb whole once psui's 079f39be60 and aecb1e5495 are on main; remove worktree qa-scripts. List open and a click beside it: no ticket until live2's hm0102-ps-formclick.
 - **0.4.130 (03 Jan 04:57), verdict by 04:00: `bash /root/qa-scratch/asm/family.sh <program> [core look psui skasm]`**, one run at a time, every agent runs its part before it queues, I run all once everything is on main. Rule: DECISIONS
   A-PART-IS-NEVER-SWAPPED-SILENTLY. Owners: core ids of parts one feature makes (also Sweep, Frame) and derived parts; look STEP Update… (assembly first, then parts, then derived of an import); psui drawings and contexts; skasm Group, patterned holes
   in sheet metal, edge lost. Expected to stay BAD there: "pieces of a divided face / edge" (core, the release after) and "one picked line deleted" (owner open). Mirror, then Flange, Hem or Corner break on skasm's holes build first (smo.py, pairs.py,
@@ -37,8 +33,6 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-d
   Found beside it: `suboff.py`, `suboff2.py` (SUBTRACT-OFFSET-DROPPED, core: a plain pin inwards), `open2.py` (ribs, twisted thin sweeps, core); these three are in family.sh as KNOWN OPEN and stay BAD for 0.4.130.
 - **Silent faults, where it was right:** regs.py (regions), holes.py, skref.py (sketches on model faces), spairs.py, sm1.py, exp.py, famundo.py. **Wrong, with tickets of 01-02 at the top of TICKETS:** topf.py/tope.py, many.py, lost1.py, hid.py, stale.py, vars2.py. Live is asked:
   REQUESTS C9 to C11, E, F, G1, I, J, K, L1 to L5. C9/C10: if live moves the parts without a tilt, ASM-MATED-COPY-DRAG-TURNS becomes P1 (psui); C11: if live moves the other part, P1 too. To judge against live: regs.py's three "(to judge)" lines.
-- **Still running:** qa-drags (waitdrag.log, DRAGS-DONE, then rsync to rel127/dragold and `bin/drag3.py`; any worse than in 0.4.126 go to the lead at once), qa-p117 (same/p117.log, then the same on a5/7697412b/noshape, `bin/abcmp.py`; the 100 others
-  count as not measured). Player repair is on main (dec2f2e3f4): replay hm1228-drw-tworefsb whole once psui's 079f39be60 and aecb1e5495 are in, remove worktree qa-scripts.
 - **Waiting for a cure:** skasm's hook cure -> `cure/picks2.py <program>` (59 and 66, 30 and 45 in 0.4.127); core's drill tip -> `cone1.py drill,cbtip,cone,dent`; bool's patterns -> `dd.py`, c3.py, c4.py. cure/own/mv.py for 84955a5eac.
 - **Later:** infento-1dc32b-1230 translated again by core: old and new side by side (Extrude 52 joined 162,695.979 mm3, 385 faces, 1,322 edges, Transform 15 Ok). ue470-split-front, -front-mid, -right (step 186).
   SKETCH-TEXT-OF-A-TEXT-VARIABLE-REFUSED waits for live's V1. Keep rel127/screws until bool is done. New look parts B to I: below.
