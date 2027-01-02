@@ -945,6 +945,13 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   - Right to refuse, as live does: plate 20 x 10 at 3 mm and plate 20 x 8 at 1 mm, the top face picked (the foot and the rim's round have no room beside each other).
   Aim: the mitred corners; then the plate's top face builds again.
 - [ ] P2 **FILLET-MESH-OPEN-AT-SEAM (core)** (side: ours, not new; core 01-01) compat-pattern edge (100,15,2.5), 3 mm: the round's display mesh is open along the cylinder's seam, on main (with propagation) and core-second. The cause isn't looked into.
+- [ ] P2 **FILLET-FACES-KNOWN-ONLY-BY-NUMBER (core)** (side: ours; not new, 0.4.128 too; qa + core 01-02; after the part ids) Where a sketch is off by a
+  hair, a Fillet can leave some of its faces without the name of the edge they round: they get "new face no. 0, 1, ..." in the order of their places. Which
+  ones depends on that hair, so at the next change of a size or of the solver the numbers go to other faces or to none, and mates, dimensions and later
+  features on them, and on the edges and corners beside them, are lost. learning-center-michael at changed size 1: the sketch at 69.750000087 mm for
+  69.75, 5 of Fillet 2's 21 faces numbered (the faces come from the kernel step `blend.by_tools`, as extruded surfaces; of two mirrored rounds one is
+  named, the other not). Since 0.4.129 that sketch is exact and all 21 have names; the 5 numbers of 0.4.128 can't be told apart (DECISIONS, 78f3836f02).
+  Wanted: every face of a Fillet named by the edge or corner it rounds, however it was built. Not looked at: Chamfer, Shell, Draft, Extrude up to a face.
 - [ ] P1 **FILLET-ROUND-RUNS-ON-BELOW-FLUSH-BOSSES (core)** (side: ours, a wrong body that says Ok; not new: 0.4.128 too; bool 01-02)
   Block 90 x 20 x 10 mm, four bosses 8 x 8 x 4 on its top, flush with its front (x 9 to 17, pattern of 4 at 18 mm): the front's top edge is in
   five pieces. One piece alone is rounded right. All five in one Fillet (R0.5) give one round from x 0 to 90: it runs on below the bosses and
