@@ -2775,7 +2775,8 @@ impl AssemblyEvaluator {
                 hash = hash.rotate_left(5) ^ p.version(&tab);
             }
         }
-        if opts.custom_features.is_some() {
+        if let Some(p) = &opts.custom_features {
+            hash = hash.rotate_left(5) ^ p.files_version();
             for t in &doc.tabs {
                 if matches!(t.content, TabContent::FeatureStudio(_)) {
                     hash = hash.rotate_left(5) ^ hash_of(&serde_json::to_string(&t.content).unwrap_or_default());
