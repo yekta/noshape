@@ -1399,11 +1399,10 @@ impl Assembly {
     pub fn listed_mate_count(&self) -> usize {
         self.connectors.len() + self.mates.iter().filter(|m| self.mate_generated_by(m.id).is_none()).count() + self.relations.len() + self.groups.len()
     }
-    /// Fresh id for instances, mates, relations, groups, connectors and patterns
-    /// (unique within the assembly; never 0, which is the origin).
-    pub fn next_id(&self) -> u64 {
-        let m = self
-            .instances
+    /// The highest id of its items: instances, mates, relations, groups, mate connectors, patterns and folders (0: the
+    /// origin's alone).
+    fn last_id(&self) -> u64 {
+        self.instances
             .iter()
             .map(|i| i.id.0)
             .chain(self.mates.iter().map(|m| m.id.0))
@@ -1413,9 +1412,21 @@ impl Assembly {
             .chain(self.patterns.iter().flat_map(|p| std::iter::once(p.id.0).chain(p.typed.hidden.iter().map(|h| h.instance.id.0))))
             .chain(self.folders.iter().map(|f| f.id.0))
             .max()
-            .unwrap_or(0);
-        m + 1
+            .unwrap_or(0)
     }
+
+    /// A new item's id: [`crate::reference::id_after`], so never one that an item which is gone had.
+    pub fn next_id(&self) -> u64 {
+        crate::reference::id_after(self.last_id())
+    }
+
+    /// The id of the next thing a pattern makes, `of` its seed: the same each time the same pattern is evaluated (in a
+    /// preview, in another configuration), and another than any other pattern gives.
+    fn next_copy_id(&self, pattern: MateId, of: u64, index: u64) -> u64 {
+        let last = self.last_id();
+        last + 1 + (crate::stable_hash::stable_hash(&(pattern.0, of, index, last)) & 0xF_FFFF)
+    }
+
     /// Onshape-style instance name: `Base <n>` with the next free n.
     pub fn next_instance_name(&self, base: &str) -> String {
         let mut n = 1;
@@ -1687,7 +1698,7 @@ impl Assembly {
             let mut made = Vec::new();
             for m in seed_mates.iter().filter(|m| m.instances().iter().filter_map(|i| order(*i)).max() == order(g.seed)) {
                 let mut c = m.clone();
-                c.id = MateId(self.next_id());
+                c.id = MateId(self.next_copy_id(id, m.id.0, g.index));
                 c.name = self.next_feature_name(m.mate_type.name());
                 let mut whole = true;
                 for r in std::iter::once(&mut c.a).chain(std::iter::once(&mut c.b)).chain(c.extra.iter_mut()) {
@@ -1733,12 +1744,12 @@ impl Assembly {
                 continue;
             }
             let Some(src) = self.instance(seed).cloned() else { continue };
-            let nid = InstanceId(self.next_id());
+            let nid = InstanceId(self.next_copy_id(id, seed.0, index));
             let name = self.next_instance_name(Self::base_name(&src.name));
             self.instances.push(Instance { id: nid, name, source: src.source.clone(), placement: placement.unwrap_or(src.placement), fixed: false, hidden: src.hidden, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: src.best_tessellation, contents: src.contents, reference_designator: None, unsuppressed_if: src.unsuppressed_if.clone() });
             let mut mate_id = None;
             if let (Some(sm), Some(t)) = (&seed_mate, &target) {
-                let mid = MateId(self.next_id());
+                let mid = MateId(self.next_copy_id(id, sm.id.0, index));
                 let mut m = sm.clone();
                 m.id = mid;
                 // (Named as the seed's: live asm42-replicate-dissolve s14 lists "Revolute 1" three times.)
