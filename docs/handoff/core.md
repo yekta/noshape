@@ -1,9 +1,9 @@
 # core: state
 
-(14:35 01-02 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(14:48 01-02 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## First now: three changes for 0.4.130, in the land queue by 00:30 UTC on 01-03, in this order
-1. **core-bore 3f96bf4d13** (FILLET-UNDER-A-BORE): build and tests wait on spark (off/bore-build.log), then `core-keep/bore/check.sh` there: the picks whose edge ends on a curved wall and box 1's 133, then the documents. qa checks the green build against 2.9306, 26.2005 and 72.3394 mm³ at 1, 3 and 5 mm.
+1. **core-bore 3f01cd1720** (FILLET-UNDER-A-BORE): tests wait on ymini2 (off/roundwall3.log), the build on spark (off/bore-build.log), then `core-keep/bore/check.sh` there, two tickets: the picks whose edge ends on a curved wall and box 1's 133 (off/bore-check.log), and the documents (off/bore-docs.log). qa checks the green build against 2.9306, 26.2005 and 72.3394 mm³ at 1, 3 and 5 mm.
 2. **core-tip 9c1e8cfb0b** (drill tips in moved and patterned parts; Fillet's rare crash), base 21412de48f: its tests (off/tip-test.log), bool's repeat on Derived features by 22:00, clamp-hms's pick 500 times.
 3. **core-partids 31a5993aa0** (part ids): build and tests (off/der-build.log), documents (off/der-docs.log), times (off/der-time2.log). Lands with psui's drawing part or not at all: go or no-go at 19:30, the last sha to psui by 22:30.
 
