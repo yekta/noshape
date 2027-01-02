@@ -181,6 +181,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   406361.236 26/56, foam 165365.539. 224 Transform 24: Ducktail base 561350.918 32/82, foam 225609.216. 245 Fillet 13: 7" wheel house 133644.170 51/121 (has its own row). 341 Transform 46: battery block 732616.000 26/48, two
   connectors 4417.865 3/2. Every line of it: `/root/qa-scratch/cure/steps2.log` (FIRST). Done when: each is right or has a row of its own.
 
+## qa 01-02: found while checking what the Configurations panel keeps
+
+- [ ] P2 **SKETCH-TEXT-OF-A-TEXT-VARIABLE-REFUSED (skasm)** (side: ours by reading, live asked as V1, REQUESTS 01-02; 0.4.128, made up) A sketch text that is an expression can show a length, an angle or a number, but not a
+  text. A Variable of kind Any with the value "AB", and the text `#label` or `"No. " ~ #label`: the sketch gets a warning, `#label: "AB" is a string, not a value`, and the text keeps its name instead of its value. A
+  configuration variable of kind Text, text `#txt`: "undefined variable `#txt`". `"L " ~ #L` with a length works. So one label that differs per configuration, what a Text input is for, can't be made. Where:
+  `eval_text_expression` in crates/model-core/src/regen/features/sketch.rs only asks `eval_text` for a number, a length and an angle. Done when: both kinds show their letters, a change of either redraws them, and live's
+  answer to V1 is matched. Replay: `/root/qa-scratch/cfgkeep/txt.py`.
+
 ## qa 01-02: found while repairing the recordings' player
 
 - [ ] P2 **ASM-UNLOCKED-SUBASSEMBLY-HAS-NO-LOCK-ICON (skasm)** (side: ours, Classic and New) In live the row of every unlocked subassembly carries an open lock at its end, always, not only when hovered: tooltip "Lock Sub <1> at current position"; one click locks it, and the icon is then a closed lock, "Locked at current position". Ours shows a lock only once the subassembly is locked, so locking takes the right-click menu (Lock/follow position to… › Lock current position). Code: assembly_view.rs, the `.filter(|l| is_top && !l.is_flexible())` before "Lock icon of a locked subassembly"; the tooltip's words are in our translations already. Live: hm0101-asm-heldlock and hm0101-asm-snaplock, step 19 (t1 and t2); behaviours.md "Flexible: there is no Make flexible / Make rigid in live any more". docs/parity/assembly.md L24 and G12 say ✅.
