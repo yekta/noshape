@@ -2830,7 +2830,7 @@ fn a_chosen_configuration_leaves_assemblies_and_drawings_alone() {
     let seen = |ctx: &mut Ctx| {
         let assembly = call(ctx, "assembly_list", json!({ "tab": "Assembly 1" }))["instances"].clone();
         let drawing = call(ctx, "drawing_get", json!({ "drawing": "Part Studio 1 Drawing 1" }))["views"].clone();
-        let faces = ["inst:1", "inst:2"].map(|i| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": i, "kind": "faces" })));
+        let faces = ["Part 1 <1>", "Part 1 <2>"].map(|i| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": i, "kind": "faces" })));
         assert_ne!(faces[0]["faces"], faces[1]["faces"], "40 mm and 30 mm high");
         (assembly, drawing, faces)
     };

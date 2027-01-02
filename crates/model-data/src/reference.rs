@@ -56,6 +56,16 @@ pub fn rand_u64() -> u64 {
     u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]])
 }
 
+/// An id above `last`, the highest one in use, that nothing had before, here or in another branch: ids count the time (the
+/// milliseconds since 2026 and twelve random bits), and those of earlier versions, counted up from 1, lie below them all.
+pub fn id_after(last: u64) -> u64 {
+    const YEAR_2026_MS: u128 = 1_767_225_600_000;
+    const COUNTED: u64 = 1 << 32;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
+    let id = (now.saturating_sub(YEAR_2026_MS) as u64) << 12 | rand_u64() & 0xFFF;
+    if id > last.max(COUNTED) { id } else { last.max(COUNTED) + 1 + (rand_u64() & 0xF_FFFF) }
+}
+
 /// Where a generated face/edge came from in a sketch or wire profile.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Source {
@@ -343,6 +353,18 @@ impl Reference {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Above every id counted up by an earlier version, also one that only a missing reference still names, and never the
+    /// same in two branches of a document.
+    #[test]
+    fn a_new_id_is_nobody_elses() {
+        let mut ids: Vec<u64> = (0..50).map(|_| id_after(7)).collect();
+        ids.sort();
+        assert!(ids[0] > 1 << 32 && ids[49] < 1 << 53);
+        let last = ids[49] + (1 << 40);
+        assert!((0..50).all(|_| id_after(last) > last));
+        assert!((0..4).any(|_| id_after(last) != id_after(last)));
+    }
 
     /// c2-curve-pattern-composite's Auto Boolean unions `qCreatedBy(features)`, a FeatureList map iterated by
     /// feature id: live keeps Extrude 1's part first because its id sorts first. Translated ids sort the same, every

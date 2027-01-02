@@ -278,6 +278,8 @@ impl PatternSession {
 pub struct PatternSession {
     pub kind: PatternDialogKind,
     pub editing: Option<MateId>,
+    /// The new pattern's id, the same in every preview.
+    new_id: MateId,
     pub name: String,
     pub seeds: Vec<InstanceId>,
     pub axis: Option<MateConnectorRef>,
@@ -1469,6 +1471,7 @@ impl AssemblyView {
         PatternSession {
             kind,
             editing: None,
+            new_id: self.assembly(cx).map_or(MateId(0), |a| MateId(a.next_id())),
             name,
             seeds,
             axis: None,
@@ -1715,7 +1718,7 @@ impl AssemblyView {
         let (second, third) = (s.kind == PatternDialogKind::Linear && s.second, s.kind == PatternDialogKind::Linear && s.second && s.third);
         let mut typed = noshape_model::assembly::TypedCounts::of([&shown(counted, &s.count), &shown(second, &s.count2), &shown(third, &s.count3)]);
         typed.hidden = was.map(|p| p.typed.hidden.clone()).unwrap_or_default();
-        let id = s.editing.unwrap_or_else(|| MateId(asm.next_id()));
+        let id = s.editing.unwrap_or(s.new_id);
         // Replicate takes several seeds (the first matched, the others following it); a part pattern one.
         let seeds = if s.kind == PatternDialogKind::PartPattern { s.seeds[..1].to_vec() } else { s.seeds.clone() };
         Ok(InstancePattern { id, name: s.name.clone(), kind, seeds, generated, typed, suppressed: false })
@@ -1818,7 +1821,7 @@ impl AssemblyView {
         let mate = s.mate.filter(|_| s.kind == PatternDialogKind::Replicate && s.scope_refs.is_empty() && !s.seeds.is_empty())?;
         let generated = s.editing.and_then(|id| asm.pattern(id)).map(|p| p.generated.clone()).unwrap_or_default();
         let kind = PatternKind::Replicate { mate, all_instances: false, scope: Some(self.replicate_scope(s, cx)), scope_refs: Vec::new() };
-        Some(InstancePattern { id: s.editing.unwrap_or_else(|| MateId(asm.next_id())), name: s.name.clone(), kind, seeds: s.seeds.clone(), generated, typed: Default::default(), suppressed: false })
+        Some(InstancePattern { id: s.editing.unwrap_or(s.new_id), name: s.name.clone(), kind, seeds: s.seeds.clone(), generated, typed: Default::default(), suppressed: false })
     }
 
     pub(super) fn accept_pattern(&mut self, cx: &mut Context<Self>) {
