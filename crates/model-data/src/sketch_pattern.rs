@@ -868,6 +868,21 @@ mod tests {
     }
 
     #[test]
+    fn the_count_and_the_spacing_change_in_one_solve() {
+        let mut d = patterned(3, 1);
+        pin(&mut d);
+        d.patterns[0].texts.count = count_text("#n");
+        d.sketch.solve();
+        let spacing = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { .. })).unwrap().id;
+        for (n, step) in [(6, 2), (2, 3), (5, 1), (3, 4), (6, 1), (2, 1), (4, 3)] {
+            d.sketch.set_dimension_value(spacing, step as f64 * STEP).unwrap();
+            following(&mut d, n as f64);
+            assert_eq!(d.sketch.solve().status, noshape_sketch::SolveStatus::Solved, "{n} at {step}");
+            assert_eq!(circles(&d).into_keys().collect::<Vec<_>>(), (0..n).map(|i| (i * step, 0)).collect::<Vec<_>>(), "{n} at {step}");
+        }
+    }
+
+    #[test]
     fn a_circular_patterns_hidden_copies_come_back_to_their_places() {
         let mut d = SketchData::default();
         let c = d.sketch.add_circle(DVec2::new(0.02, 0.0), 0.002);
