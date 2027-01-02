@@ -262,7 +262,7 @@ fn an_import_translates_off_the_ui_thread_and_bubbles_as_live(cx: &mut TestAppCo
     let doc = cx.update(|cx| ws.read(cx).doc.clone());
     let tabs = |cx: &mut TestAppContext| doc.read_with(cx, |d, _| d.session.doc.ordered_tabs().iter().map(|t| t.name.clone()).collect::<Vec<_>>());
     let before = tabs(cx);
-    cx.update(|cx| crate::import_dialog::import(&doc, std::slice::from_ref(&good), Default::default(), Some(c), true, cx));
+    cx.update(|cx| crate::import_dialog::import(&doc, std::slice::from_ref(&good), Default::default(), Some(c), crate::import_dialog::FileSource::Disk, cx));
     assert_eq!(tabs(cx), before, "nothing added before the file is read");
     cx.run_until_parked();
     draw(cx, w);
@@ -288,7 +288,7 @@ fn an_import_translates_off_the_ui_thread_and_bubbles_as_live(cx: &mut TestAppCo
     // tab (the later one nearest it), each with its bubble.
     let plate = dir.join("plate.step");
     std::fs::copy(&good, &plate).unwrap();
-    cx.update(|cx| crate::import_dialog::import(&doc, &[good.clone(), plate.clone()], Default::default(), Some(c), true, cx));
+    cx.update(|cx| crate::import_dialog::import(&doc, &[good.clone(), plate.clone()], Default::default(), Some(c), crate::import_dialog::FileSource::Disk, cx));
     cx.run_until_parked();
     let newest = doc.read_with(cx, |d, _| d.session.store.history(d.session.branch).unwrap().iter().take(3).map(|m| m.description.clone()).collect::<Vec<_>>());
     assert_eq!(newest, ["Import document", "Import document", "Insert tab(s) : block.step, plate.step"]);
@@ -310,7 +310,7 @@ fn an_import_translates_off_the_ui_thread_and_bubbles_as_live(cx: &mut TestAppCo
     let now = vcx.debug_bounds("toast-top").expect("plate's bubble in its place");
     assert_eq!((now.top(), cx.update(|cx| ws.read(cx).shown_toast().map(str::to_string)).as_deref()), (top.top(), Some("plate.step has been imported.")));
     assert!(cx.update(|cx| ws.read(cx).waiting_toasts().is_empty()));
-    cx.update(|cx| crate::import_dialog::import(&doc, std::slice::from_ref(&broken), Default::default(), Some(c), true, cx));
+    cx.update(|cx| crate::import_dialog::import(&doc, std::slice::from_ref(&broken), Default::default(), Some(c), crate::import_dialog::FileSource::Disk, cx));
     cx.run_until_parked();
     assert!(kept(cx, "broken.step"), "a file that didn't translate is kept too");
     assert!(doc.read_with(cx, |d, _| d.notice_link("broken.step uploaded but failed to translate.").is_some_and(|l| l.label == "Open document")));
@@ -377,7 +377,7 @@ fn a_bare_assembly_is_uploaded_only_once_upload_only_is_ticked(cx: &mut TestAppC
     let before = tabs(cx);
     let d = dialog_window(cx);
     let open = |cx: &mut TestAppContext| cx.update_window(d, |_, window, cx| gpui_kit::component::WindowExt::has_active_dialog(window, cx)).unwrap();
-    cx.update_window(d, |_, window, cx| crate::import_dialog::open(doc.clone(), vec![probe.clone()], Some(c), true, window, cx)).unwrap();
+    cx.update_window(d, |_, window, cx| crate::import_dialog::open(doc.clone(), vec![probe.clone()], Some(c), window, cx)).unwrap();
     draw(cx, d);
     VisualTestContext::from_window(d, cx).simulate_keystrokes("enter");
     draw(cx, d);
@@ -967,7 +967,7 @@ fn a_file_update_reimports_into_the_same_part_studio(cx: &mut TestAppContext) {
     let v1 = step("v1", &[[0.0, 0.0, 40.0, 30.0], [60.0, 0.0, 80.0, 20.0]]);
     let v2 = step("v2", &[[0.0, 0.0, 40.0, 30.0], [60.0, 0.0, 80.0, 20.0], [-40.0, 0.0, -20.0, 20.0]]);
     let doc = cx.update(|cx| ws.read(cx).doc.clone());
-    cx.update(|cx| crate::import_dialog::import(&doc, std::slice::from_ref(&v1), Default::default(), Some(c), true, cx));
+    cx.update(|cx| crate::import_dialog::import(&doc, std::slice::from_ref(&v1), Default::default(), Some(c), crate::import_dialog::FileSource::Disk, cx));
     cx.run_until_parked();
     draw(cx, w);
     let tabs = |cx: &mut TestAppContext| doc.read_with(cx, |d, _| d.session.doc.ordered_tabs().iter().map(|t| (t.name.clone(), t.id)).collect::<Vec<_>>());
@@ -1332,7 +1332,7 @@ fn in_the_new_look_imports_tiles_end_with_its_buttons(cx: &mut TestAppContext) {
     let doc = cx.update(|cx| ws.read(cx).doc.clone());
     let d = dialog_window(cx);
     let file = noshape_ui_test_support::test_dir("noshape-workspace-import-tiles").join("block.step");
-    cx.update_window(d, |_, window, cx| crate::import_dialog::open(doc.clone(), vec![file], Some(c), true, window, cx)).unwrap();
+    cx.update_window(d, |_, window, cx| crate::import_dialog::open(doc.clone(), vec![file], Some(c), window, cx)).unwrap();
     draw(cx, d);
     let mut vcx = VisualTestContext::from_window(d, cx);
     let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
@@ -1361,7 +1361,7 @@ fn in_the_new_look_import_and_workspace_protection_have_switches(cx: &mut TestAp
         let d = dialog_window(cx);
         cx.update_window(d, |_, window, cx| match page {
             true => crate::import_dialog::open_for_page(vec![file.clone()], Box::new(|_, _, _, _| {}), window, cx),
-            false => crate::import_dialog::open(doc.clone(), vec![file.clone()], Some(c), true, window, cx),
+            false => crate::import_dialog::open(doc.clone(), vec![file.clone()], Some(c), window, cx),
         })
         .unwrap();
         draw(cx, d);

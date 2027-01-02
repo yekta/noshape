@@ -20,8 +20,7 @@ const COMPOSITES: std::ops::Range<u32> = 468..626;
 pub fn numbers_after_update(old: &ParamValues, new: &ParamValues) -> Option<ImportNumbers> {
     let (was, is) = (file_bodies(old).ok()?, file_bodies(new).ok()?);
     let (was, is) = (was.in_order(), is.in_order());
-    let parts = |l: &[(&k::Shape, Option<&str>, Option<usize>)]| -> Vec<Part> { l.par_iter().map(|(s, name, _)| Part::of(s, *name)).collect() };
-    let same = who_is_who(&parts(&was), &parts(&is));
+    let same = who_is_who(&parts_of(&was), &parts_of(&is));
     let faces = |l: &[(&k::Shape, Option<&str>, Option<usize>)]| -> Vec<u32> { l.iter().map(|b| b.0.count(ShapeType::Face) as u32).collect() };
     let meshes = |l: &[(&k::Shape, Option<&str>, Option<usize>)]| l.iter().filter_map(|b| b.2).max().map_or(0, |m| m + 1);
     let had = ImportNumbers::of(old);
@@ -60,6 +59,17 @@ pub fn numbers_after_update(old: &ParamValues, new: &ParamValues) -> Option<Impo
     }
     numbers.next = next;
     (had.is_some() || numbers != ImportNumbers::by_place(&faces(&is), meshes(&is))).then_some(numbers)
+}
+
+/// Whether Imports with these parameters hold the same parts: names, shapes and places, in any order.
+pub fn same_parts(a: &ParamValues, b: &ParamValues) -> bool {
+    let (Ok(a), Ok(b)) = (file_bodies(a), file_bodies(b)) else { return false };
+    let (a, mut b) = (parts_of(&a.in_order()), parts_of(&b.in_order()));
+    a.len() == b.len() && a.iter().all(|p| b.iter().position(|q| p.name == q.name && p.is_same(q)).map(|i| b.swap_remove(i)).is_some())
+}
+
+fn parts_of(bodies: &[(&k::Shape, Option<&str>, Option<usize>)]) -> Vec<Part> {
+    bodies.par_iter().map(|(s, name, _)| Part::of(s, *name)).collect()
 }
 
 /// What tells a file's part from the others.

@@ -63,20 +63,26 @@ impl Choice {
     }
 }
 
-/// Show the modal for `paths`; Import adds the tabs (after `after`; the view stays, as live's).
-/// `keep_files`: also keep each file as a file tab in "CAD Imports" (Import;
-/// not when translating an existing file tab).
-pub fn open(doc: Entity<DocModel>, paths: Vec<PathBuf>, after: Option<TabId>, keep_files: bool, window: &mut Window, cx: &mut App) {
+/// Where the files of an import are from.
+#[derive(Clone, Copy)]
+pub(crate) enum FileSource {
+    /// The disk: each is kept as a file tab in "CAD Imports".
+    Disk,
+    /// This file tab.
+    Tab(TabId),
+}
+
+/// Show the modal for `paths`; Import adds the tabs (after `after`; the view stays, as live's) and keeps the files.
+pub fn open(doc: Entity<DocModel>, paths: Vec<PathBuf>, after: Option<TabId>, window: &mut Window, cx: &mut App) {
     let ok_paths = paths.clone();
     let on_ok = move |c: Choice, _: &mut Window, cx: &mut App| {
-        import(&doc, &ok_paths, c, after, keep_files, cx);
+        import(&doc, &ok_paths, c, after, FileSource::Disk, cx);
     };
-    // A CAD file tab's own Import… has no Join adjacent surfaces (live2 2403).
-    show(paths, false, keep_files, Rc::new(on_ok), window, cx);
+    show(paths, false, true, Rc::new(on_ok), window, cx);
 }
 
 /// A file tab's Import…: the dialog at once while `written` puts the file at `path`; Import waits for it.
-pub fn open_written(doc: Entity<DocModel>, path: PathBuf, written: Task<bool>, after: TabId, window: &mut Window, cx: &mut App) {
+pub fn open_written(doc: Entity<DocModel>, path: PathBuf, written: Task<bool>, tab: TabId, window: &mut Window, cx: &mut App) {
     let written = std::cell::RefCell::new(Some(written));
     let paths = vec![path];
     let ok_paths = paths.clone();
@@ -86,7 +92,7 @@ pub fn open_written(doc: Entity<DocModel>, path: PathBuf, written: Task<bool>, a
         cx.spawn(async move |cx| {
             let ok = written.await;
             cx.update(|cx| match ok {
-                true => import(&doc, &paths, c, Some(after), false, cx),
+                true => import(&doc, &paths, c, Some(tab), FileSource::Tab(tab), cx),
                 false => doc.update(cx, |_, cx| cx.emit(DocEvent::Error("Translate failed: cannot write a temporary file".into()))),
             })
         })
@@ -369,16 +375,16 @@ fn wrapped_lines(text: &str, bold: usize, breaks: &[usize]) -> Vec<(String, Stri
 /// `noshape_ops::import`).
 /// A CAD file tab's Update… (live 2430): the new file imported at once with the dialog's defaults (Import to this
 /// document, appearances), its tabs right after the active tab, the same toast; no modal.
-pub fn reimport(doc: &Entity<DocModel>, path: PathBuf, cx: &mut App) {
+pub fn reimport(doc: &Entity<DocModel>, path: PathBuf, tab: TabId, cx: &mut App) {
     let after = doc.read(cx).session.active_tab;
-    import(doc, &[path], Choice { appearances: true, ..Default::default() }, after, false, cx);
+    import(doc, &[path], Choice { appearances: true, ..Default::default() }, after, FileSource::Tab(tab), cx);
 }
 
 /// The files read on a background thread (the dialog closes at once; live shows no progress either, the tabs come when
 /// translated), then their tabs added after `after` and live's bubble: "<file> has been imported. Open document", or
 /// for a file that didn't translate a red "<file> uploaded but failed to translate. Open document" with the file kept in CAD
 /// Imports (live import-export-1118); the reason goes to the Notifications bell (live IM3).
-pub(crate) fn import(doc: &Entity<DocModel>, paths: &[PathBuf], c: Choice, after: Option<TabId>, keep_files: bool, cx: &mut App) {
+pub(crate) fn import(doc: &Entity<DocModel>, paths: &[PathBuf], c: Choice, after: Option<TabId>, from: FileSource, cx: &mut App) {
     use noshape_ops::import as imp;
     let units = doc.read(cx).session.doc.settings.units;
     let choice = c.ops();
@@ -386,23 +392,29 @@ pub(crate) fn import(doc: &Entity<DocModel>, paths: &[PathBuf], c: Choice, after
     cx.spawn(async move |cx| {
         // Live (import-undo-1123): the kept files come first, in their own history entry ("Insert tab(s) : <file>",
         // +1.5 s), while the translation runs; its tabs come in a second.
-        if keep_files && !choice.upload_only {
+        let mut tabs = match from {
+            FileSource::Tab(tab) => vec![Some(tab)],
+            FileSource::Disk => Vec::new(),
+        };
+        if matches!(from, FileSource::Disk) && !choice.upload_only {
             let files = {
                 let paths = paths.clone();
                 cx.background_spawn(async move { imp::file_tabs(&paths) }).await
             };
-            let names = files.iter().map(|f| f.file_name.clone()).collect::<Vec<_>>().join(", ");
+            let names = files.iter().flatten().map(|f| f.file_name.clone()).collect::<Vec<_>>().join(", ");
             cx.update(|cx| {
                 let Some(doc) = doc.upgrade() else { return };
-                if !files.is_empty() {
-                    doc.update(cx, |doc, cx| doc.edit_document(&format!("Insert tab(s) : {names}"), cx, |d| imp::add_kept_files(d, files)));
+                if !names.is_empty() {
+                    doc.update(cx, |doc, cx| doc.edit_document(&format!("Insert tab(s) : {names}"), cx, |d| tabs = imp::add_kept_files(d, files)));
                 }
             });
         }
         // Each file translated and added on its own, with its own bubble (live import-into-doc-1123: two files, two
         // tabs 2.5 s apart, two toasts); Combine makes one tab of them all.
         let groups: Vec<Vec<PathBuf>> = if choice.combine || choice.upload_only { vec![paths] } else { paths.into_iter().map(|p| vec![p]).collect() };
+        let mut tabs = tabs.into_iter();
         for paths in groups {
+            let tabs: Vec<Option<TabId>> = tabs.by_ref().take(paths.len()).collect();
             let read = {
                 let paths = paths.clone();
                 cx.background_spawn(async move { imp::read_inputs(&paths, &choice, false, &units) }).await
@@ -415,7 +427,7 @@ pub(crate) fn import(doc: &Entity<DocModel>, paths: &[PathBuf], c: Choice, after
                     if !inputs.is_empty() {
                         let description = imp::description();
                         let mut failed = Vec::new();
-                        doc.edit_document(&description, cx, |d| (first, failed) = imp::apply(d, inputs, &choice, after, &units));
+                        doc.edit_document(&description, cx, |d| (first, failed) = imp::apply(d, inputs.in_tabs(tabs), &choice, after, &units));
                         errors.extend(failed);
                     }
                     for e in &errors {

@@ -69,7 +69,7 @@ fn update(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let c = ImportChoice::defaults(std::slice::from_ref(&path));
         let (inputs, _) = import::read_inputs(std::slice::from_ref(&path), &c, false, &units);
         let after = od.window.active_tab.or(od.session.active_tab);
-        od.session.edit_document(&import::description(), |d| import::apply(d, inputs, &c, after, &units))?;
+        od.session.edit_document(&import::description(), |d| import::apply(d, inputs.in_tabs(vec![Some(tab)]), &c, after, &units))?;
         updated = od.doc().tabs.iter().filter(|t| !before.contains(&t.id) && doc::is_part_studio(&t.content)).map(|t| t.id).collect();
     }
     let mut studios = Vec::new();

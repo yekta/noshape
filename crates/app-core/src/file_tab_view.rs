@@ -441,19 +441,21 @@ pub fn update_with(doc: &Entity<DocModel>, tab: TabId, path: std::path::PathBuf,
             doc.update(cx, |d, cx| d.edit_document(&format!("Update {name}"), cx, |d| updated = noshape_ops::import::update_file(d, tab, update)));
             // A CAD file imported nowhere is imported again at once, with the Import dialog's defaults (live 2430).
             if cad && updated.is_empty() && let Some(reimport) = REIMPORT.get() {
-                reimport(&doc, path, cx);
+                reimport(&doc, path, tab, cx);
             }
         });
     })
     .detach();
 }
 
-/// The app's import of a CAD file into the document with the Import dialog's defaults, its tabs after the active one
-/// (`set_reimport`).
-static REIMPORT: std::sync::OnceLock<fn(&Entity<DocModel>, std::path::PathBuf, &mut App)> = std::sync::OnceLock::new();
+/// The app's import of a file tab's CAD file (also at the path) into the document with the Import dialog's defaults, its
+/// tabs after the active one (`set_reimport`).
+static REIMPORT: std::sync::OnceLock<Reimport> = std::sync::OnceLock::new();
+/// The document, the file's path and its tab.
+pub type Reimport = fn(&Entity<DocModel>, std::path::PathBuf, TabId, &mut App);
 
 /// Set at startup by the app (its import lives above this crate).
-pub fn set_reimport(f: fn(&Entity<DocModel>, std::path::PathBuf, &mut App)) {
+pub fn set_reimport(f: Reimport) {
     let _ = REIMPORT.set(f);
 }
 

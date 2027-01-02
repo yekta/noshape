@@ -3807,7 +3807,7 @@ pub(crate) fn import_picked(doc: Entity<DocModel>, after: Option<TabId>, handle:
     }
     // Live: the view stays on the open tab (the new tabs go after it).
     cx.defer(move |cx| {
-        let _ = handle.update(cx, |_, window, cx| crate::import_dialog::open(doc, cad, after, true, window, cx));
+        let _ = handle.update(cx, |_, window, cx| crate::import_dialog::open(doc, cad, after, window, cx));
     });
 }
 

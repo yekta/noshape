@@ -11847,7 +11847,7 @@ fn an_imported_assembly_updated_with_the_same_file_stays_as_it_is() {
         assert_eq!(files.len(), 2, "{format}: one from each import, {tabs}");
         for tab in files {
             let u = call(&mut ctx, "import_update", json!({ "tab": tab["id"], "file": file.to_str().unwrap() }));
-            assert_eq!(u["updated"].as_array().unwrap().len(), 2, "{format}: {u}");
+            assert_eq!(u["updated"].as_array().unwrap().len(), 1, "{format}, each file's own import: {u}");
             assert_eq!(state(&mut ctx), before, "{format}");
         }
     }

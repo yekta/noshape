@@ -8,6 +8,7 @@
 use super::common::*;
 use super::curve::LENGTH_UNIT_NAMES;
 use super::{Category, FeatureType};
+use crate::document::TabId;
 use crate::params::{Hints, NumSpec, ParamSpec, ParamValue, ParamValues, QueryFilter};
 
 pub fn register(out: &mut Vec<FeatureType>) {
@@ -102,9 +103,22 @@ pub fn import_foreign() -> FeatureType {
 /// file, as up to 0.4.128.
 const IMPORTED_PARTS: &str = "importedParts";
 
+/// The file tab an Import's file is (its id): what Update… of that tab changes. Imports up to 0.4.129 know only the file's
+/// name.
+const FILE_TAB: &str = "fileTab";
+
 /// Whether `id` is a parameter that only keeps track of something, for no dialog or list.
 pub fn is_internal(id: &str) -> bool {
-    id == IMPORTED_PARTS
+    id == IMPORTED_PARTS || id == FILE_TAB
+}
+
+/// The file tab the Import with these parameters is from.
+pub fn file_tab_of(params: &ParamValues) -> Option<TabId> {
+    u64::from_str_radix(params.text(FILE_TAB), 16).ok().map(TabId)
+}
+
+pub fn set_file_tab(params: &mut ParamValues, tab: TabId) {
+    params.set(FILE_TAB, ParamValue::Text(tab.to_string()));
 }
 
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
