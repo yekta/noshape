@@ -1401,8 +1401,10 @@ impl FeatureDialog {
         fn stored(this: &FeatureDialog, key: &str) -> Tolerance {
             Tolerance::parse(this.get_value(key)).unwrap_or_default()
         }
-        let mut col = v_flex().w(noshape_ui::text_width(148.)).flex_none();
-        // Precision, then type: 148 px selects with their name as tooltip.
+        // The new look gives them the dialog's width and the room its other rows have.
+        let roomy = noshape_ui::floating();
+        let mut col = if roomy { v_flex().flex_1().min_w_0().gap(px(noshape_ui::row_gap(0.))) } else { v_flex().w(noshape_ui::text_width(148.)).flex_none() };
+        // Precision, then type, with their name as tooltip.
         let k = key.to_string();
         let items = Tolerance::PRECISIONS.iter().map(|(_, l)| (SharedString::from(*l), SharedString::from(*l))).collect();
         let prec = self.os_select(&format!("{key}#precision"), items, Tolerance::precision_label(t.precision), move |this, id, cx| {
@@ -1453,7 +1455,7 @@ impl FeatureDialog {
             col = col.child(
                 h_flex()
                     .h(noshape_ui::md(28.))
-                    .child(div().px(noshape_ui::spaced(5.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_name(label)))
+                    .child(div().px(noshape_ui::spaced(5.)).when(roomy, |d| d.pl(noshape_ui::text_inset()).pr_0()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_name(label)))
                     .child(div().flex_1().min_w_0().map(noshape_ui::setting_field).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).xsmall().map(noshape_ui::kit_field))),
             );
         }
@@ -1497,7 +1499,12 @@ impl FeatureDialog {
                     .text_color(noshape_ui::role::text_primary())
                     .opacity(noshape_ui::muted(0.5))
                     .children(lines.iter().map(|l| div().child(*l)));
-                col = col.child(h_flex().h(noshape_ui::md(22.)).child(label).child(div().flex_1().min_w_0().child(sel)));
+                let label = if roomy {
+                    noshape_ui::setting_name(div()).pl(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::cut_name(lines.join(" ")))
+                } else {
+                    label
+                };
+                col = col.child(h_flex().h(noshape_ui::md(22.)).child(label).child(div().flex_1().min_w_0().map(noshape_ui::setting_field).child(sel)));
             }
         }
         // Live: div.quantity-tolerance-indent.node-indent-line-end (20 px): a
@@ -1508,7 +1515,7 @@ impl FeatureDialog {
             .relative()
             .child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))
             .child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(10.)).bottom_0().w(noshape_ui::spaced(5.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())));
-        h_flex().w_full().items_stretch().child(indent).child(col).into_any_element()
+        h_flex().w_full().items_stretch().pt(px(noshape_ui::row_gap(0.))).child(indent).child(col).into_any_element()
     }
 
     /// Move pick `from` to position `to` within a selection field.

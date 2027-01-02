@@ -138,10 +138,11 @@ nothing in a cell covers a line.
 **Names beside fields** (user, 12-30 and 1-2). A name beside its field, dropdown, button or switch keeps at least `form.name-gap` (12) to it,
 everywhere: a long name wraps or is cut before it eats into that room (`name_beside`, `label_row`, `table_setting`). A screen never types the
 distance. The ruler tests measure it on every screen they open.
-In a panel or a dialog of settings **the field or list beside a name is 40 % of the row** (`form.field-share`), so that all of them start in one line and
+In a panel or a dialog of settings **the field or list beside a name is 45 % of the row** (`form.field-share`), so that all of them start in one line and
 end in one. The name has the rest, ends in "…" where that is too little, and shows itself whole in a tooltip then (`setting_name` with a
-`cut_name`, `setting_field`, `config_box_row`). Several things beside one name, as a field and its unit, share the 40 %. A switch ends its row and its
-name has all the room before it. A field without a name beside it is as wide as the row.
+`cut_name`, `setting_field`, `config_box_row`). Several things beside one name, as a field and its unit, share the 45 %. A switch ends its row and its
+name has all the room before it. A field without a name beside it is as wide as the row. A dialog whose fields already line up keeps their width
+(Standard content, the drawing dialogs). A value too long for its field ends in "…" too, until one types in the field.
 
 **One size for the small parts.** An icon stands 6 px from its name to the eye (`icon_gap`), on toolbars, buttons and tabs alike; key chips
 stand 4 px apart and 8 px after the text. Every dropdown is 32 px high like the buttons and fields beside it, with one arrow (`arrow_size`);

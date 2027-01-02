@@ -2431,6 +2431,8 @@ pub(super) struct PrepaintState {
     /// First line of inline completion (painted after cursor on same line)
     ghost_first_line: Option<ShapedLine>,
     ghost_lines_height: Pixels,
+    /// NOSHAPE PATCH (agent design): where a line too long for its field ends, and the "…" painted there.
+    cut: Option<(Pixels, ShapedLine)>,
 }
 
 impl PrepaintState {
@@ -3129,6 +3131,22 @@ impl<M: InputModeKind> Element for TextElement<M> {
         let hitbox = window.insert_hitbox(input_bounds, HitboxBehavior::Normal);
 
         let token_elements = self.prepaint_tokens(&last_layout, bounds, token_elements, window, cx);
+        // NOSHAPE PATCH (agent design): with `TextBoxLook`, a field nobody types in ends a text that is too long in "…".
+        let state = self.state.read(cx);
+        let plain = !multi_line && token_elements.is_empty() && last_layout.text_align == TextAlign::Left && bounds.origin.x == input_bounds.origin.x;
+        let cut = (plain && cx.has_global::<super::TextBoxLook>() && !state.focus_handle.is_focused(window))
+            .then(|| last_layout.lines.first()?.wrapped_lines.first())
+            .flatten()
+            .filter(|line| line.width > input_bounds.size.width + px(0.5))
+            .map(|line| {
+                let run = TextRun { len: "…".len(), font: text_style.font(), color: text_color, background_color: None, underline: None, strikethrough: None };
+                let dots = window.text_system().shape_line("…".into(), text_size, &[run], None);
+                (line.end_within(input_bounds.size.width - dots.width), dots)
+            });
+        #[cfg(feature = "text-room")]
+        if let Some((end, dots)) = &cut {
+            window.note_area(format!("cut-{}", self.state.entity_id()), Bounds::new(point(input_bounds.left() + *end, input_bounds.top()), size(dots.width, input_bounds.size.height)));
+        }
         PrepaintState {
             token_elements,
             hitbox,
@@ -3152,6 +3170,7 @@ impl<M: InputModeKind> Element for TextElement<M> {
             ghost_first_line,
             ghost_lines,
             ghost_lines_height,
+            cut,
         }
     }
 
@@ -3354,14 +3373,22 @@ impl<M: InputModeKind> Element for TextElement<M> {
             );
 
             // Paint the actual line
-            _ = line.paint(
-                p,
-                line_height,
-                text_align,
-                Some(prepaint.last_layout.content_width),
-                window,
-                cx,
-            );
+            let room = prepaint.cut.as_ref().map(|(end, _)| gpui::ContentMask {
+                bounds: Bounds::from_corners(point(p.x - line_height, p.y - line_height), point(p.x + *end, p.y + line_height * 2.)),
+            });
+            window.with_content_mask(room, |window| {
+                _ = line.paint(
+                    p,
+                    line_height,
+                    text_align,
+                    Some(prepaint.last_layout.content_width),
+                    window,
+                    cx,
+                );
+            });
+            if let Some((end, dots)) = &prepaint.cut {
+                _ = dots.paint(point(p.x + *end, p.y), line_height, TextAlign::Left, None, window, cx);
+            }
             offset_y += line.size(line_height).height;
 
             if Some(row) == prepaint.current_row {
