@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-02 07:45)
+# QA handoff (agent qa; current state only, updated 2027-01-02 08:58)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and edits code only for player fixes the lead orders. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -6,7 +6,7 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-docs (detached at origin/main):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-02 07:45 UTC)
+## START HERE (2027-01-02 08:58 UTC)
 
 - **0.4.128 is out, GO on all three systems** (updates from 0.4.127 and 0.4.126 with two restarts, fresh install; pictures in /root/qa-scratch/compat/relcheck-0.4.128/shots).
 - **Next release 0.4.129, 16:57 UTC.** New sketch solver in (the lead's decision after the 42 files). To check on its candidate: enclosures A to D, the 72 box cases, the gap walk, the chosen configuration
@@ -19,8 +19,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-d
   log formgap/build.log). Then on Spark ~/keep/qa/formgap: `bash run.sh <441-444> <light|dark|classic> <take> <walk|plain|open|typed|drag>` for qaw-config, -extrude, -fillet, -insert, -prefs (Classic: qaw-config).
   Expected: names and sentences of one control belong to its row; headings, dividers, group sentences dead; greyed controls keep their area; an open list only closes. Before: formgap/gaps-main.md, main/.
   A wrong switch flipped: lead and design at once. Dialogs with lists of their own (Visibility conditions' preview) wait for 18a5ebe7: once, apart.
-- **psui's mate on a pattern's copy (d68276d4), once on main:** by hand in the app: a copy of /root/psui-scratch/copymate/mate-on-a-copy.noshape, tab "Linear", opens and the mate isn't red; then from scratch three
-  parts, first fixed, second patterned (linear, circular, mirrored) without a mate, the last copy mated to the third part, copy picked first: the pattern moves, the third part stays.
+- **Assemblies made up (lead 08:27): done.** /root/qa-scratch/asm, `. ./env.sh; $PY box1.py | gear1.py | hang.py`: hinged box 62 steps and gear drive right in places, freedom, overlaps, mass, parts list but for the tickets
+  of 01-02 at the top of TICKETS (two P0). Live is asked: REQUESTS C9 to C11, E1 to E6, F1 to F4, G1. C9/C10: if live moves the parts without a tilt, ASM-MATED-COPY-DRAG-TURNS becomes P1 (psui, with the flipped mate);
+  C11: if live moves the other part, P1 too. The short list went to the lead 08:57.
+- **P0 ASM-GROUPED-SUBASSEMBLY-WALKS-AWAY (skasm, wanted in 0.4.129):** once on green `for f in walk2 walk3 moved: PROG=<program> $PY $f.py` and `$PY moved2.py check <program>` (nine documents that 0.4.128 itself had moved:
+  each opens as saved and then stays; 8 of 9 wrong today), then by hand in the app with group-walks.noshape. If it misses the release: "join the subassembly with a Fastened mate instead of a Group".
+- **P0 DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART (psui, its own release):** `kinds.py look <program> kinds-keep`, `... kinds-top top`, `... kinds-128` (saved by 0.4.128), `kinds.py same <program> kinds-128`, `marks.py <program>`,
+  `PROG=<program> $PY gdrwt.py`; nothing may start with BAD. One after the other, they share files. Left to do by hand in the app then: a note with a leader, a datum and a weld on a part (the operations tie them to no part).
+- **psui's mate on a pattern's copy:** on main 27d4cffd8f, verified.
 - **Box cases** (`boxchk/run2.sh <program> <tag>`, `run.sh`, `infento.py new=<program>`): green e1efffe652 24 ok, 48 BAD. After each of core's and skasm's box cures; only news go to the lead.
 - **Enclosures** (/root/qa-scratch/encl, `. ./env.sh`, `PROG=` the program): A (a.py), B (b.py), C (c.py), D round part (d.py, `change <from> <step>`): all features and size changes right on the new solver but two of D's (OFFSET-OF-A-THREADED-BORE-REFUSED).
   `newgreen.sh <tag> <sha...>` runs all once a green holds the shas. Cures to replay: core's drill tip (`cone1.py drill,cbtip,cone,dent` all ok, dent direct1 "round + 2 sides" -378.058), bool's patterns (`dd.py`, c3.py, c4.py).
