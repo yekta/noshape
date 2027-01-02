@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-02 12:37)
+# QA handoff (agent qa; current state only, updated 2027-01-02 13:46)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and edits code only for player fixes the lead orders. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -6,18 +6,18 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-docs (detached at origin/main):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-02 12:37 UTC)
+## START HERE (2027-01-02 13:46 UTC)
 
-- **Next release 0.4.129, 16:57 UTC. GO or HOLD by about 16:30** on the commit the lead names after the last landing at 14:00. Notes' known problems: /root/lead-scratch/notes/v0.4.129.draft.md.
-  To check: the 72 box cases, Infento fix and STL export (Part 17 back to about 0.2 s), draft fix, gap walk, enclosures A to D, Group fix, saved documents (statuses AND bodies AND positions; solids not closed by name),
-  chosen configuration values (done on 761d54a28f), a mate on a pattern's copy. Then the 3-OS install and update check.
-- **Done on green 651ae05e9b (program asm/g4; 9d23e77f5e = asm/g3):** the Group fix (walk2, walk3, moved, moved2, family.sh, by mouse; the leftover is skasm's P2 ASM-OLD-GROUPED-SUB-JUMPS-ONCE: `moved3.py`, `moved5.py <program>`, docs/moved/copy.noshape); the form rows
-  (formgap/gaps-new.md; again: `formgap/gapwalk-l.sh <program>` about 25 minutes, Classic's click cases `formgap/classic2.sh`, `dead.py`, `report.py`; the player worktree noshape-wt/qa-player must be as new as the program); the release change (gui/mkrel.py, by mouse);
-  hands.sh 0 BAD. On 9d23e77f5e: the 72 box comparisons 41 right, names of the 31 wrong in boxchk/wrong31-names.txt (core has them); `dcheck.py`; enclosures A, B, C.
-- **Done on green b375aa5ecd (program asm/g5):** the grooved board (`/root/qa-scratch/venv/bin/python gui/btr.py <program> after both`: 3380 of 3380 faces, before 2354; both big faces drawn in Classic and New; gui/priv/cmp-all.png, private: delete gui/priv after the release), the 72 box comparisons as before
-  (41 right, the same 31 wrong), hands.sh 0 BAD, STL of six made-up parts equal to 0.4.128 (`/root/qa-scratch/venv/bin/python /root/qa-scratch/stlcmp/cmp.py <program> <older>`, 15 s, no open edges).
-- **Still to do for 0.4.129:** look's bb559f7f (STEP assembly Update…; replaces 0b22a009) once it's on green: `twice.py`, `impsep.py`, `samename.py` (its three "box and box" lines stay BAD in 0.4.129), then the line "Don't use "Update..."" in the notes becomes asm/note-after-0b22a009.txt and line 34's "ONLY IF IT LANDS" goes; not on main by 14:00 = the
-  warning stays whole. If look's e9fce221 (faster STL) is in: cmp.py again. Known problems final by 13:30 (design takes them over). Then on the commit the lead names at about 14:00: dcheck.py, family.sh, hands.sh, encl/newgreen.sh, the 72 (`boxchk/run2.sh <program> <tag>` against g5-box2.txt), install and update check on three systems.
+- **RULE FOR EVERY VERDICT (lead 01-02, and 12-14 before that; I missed it for 27fc90e0b0): every saved document, public and private, opened by the candidate AND by the last release, compared by status, missing picks, bodies and places.** `dcheck.py` does NOT do this (it only tests the app's
+  own fault list). Nothing may go from Ok to Error. Public: 261 saved + 943 changed sizes (skasm's `opensaved.py`, `o943b.py` in vibe2 ~/keep/skasm/bn), or `cure/patdocs.sh <label> <program>` with LIST=<file of paths> (patterns, mirrors, Derived: cure/pat.lst, 98). Private: `priv129/run.sh <label> <program>` (here only, folder 700).
+  All by /root/keep/core/opencheck.py, whose answers of the older program are kept. Also `asm/plrun.sh <program>` (patterns, then a fillet, chamfer or shell; built by the last release, changed on the candidate).
+- **Release 0.4.129, 16:57 UTC, commit 518740dbf5 (branch release/v0.4.129) = 27fc90e0b0 without bool's 39bd268d7b. GO or HOLD by 16:30; if more time is needed, say so by 16:00.** Program: skasm's, vibe2 ~/keep/skasm/bn/r129 (x86; skasm writes when it's complete).
+  Why: cf-sheet-metal-hem as saved, Transform 1 Ok -> Error (also at six changed sizes), and hunting-knife-8's Split 4; a Derived copies parts without the links from a wall's old names to its new ones.
+  Right on 27fc90e0b0 (program asm/g7; stays valid): skasm's five sketch changes in both looks, the round through the tabs in both looks, chosen configuration values (also after the update from 0.4.128), STEP Update…, STL, grooved board, hands.sh, the 42 files but hunting-knife-8, Undo chains and kills.
+  Again on the new program: hem, hunting-knife-8 (`cure/knife.py <file> <program…>`), private documents, patdocs.sh, plrun.sh, the 72 box comparisons (`boxchk/run2.sh`; B7's cases fall back to 0.4.128's, nothing else may get worse), the 42 files (`cure/run42c.sh`, `cure/diff42.py`), hands.sh, undo10.py, a short round by hand.
+  Then the install and update check on three systems.
+- **At most three app windows or document programs of mine on this machine, 6 GB free (lead 01-02 13:34, after it ran out of memory):** start everything through `/root/qa-scratch/bin/when3.sh <command…>`.
+- **0.4.130 as well:** SKETCH-SLOT-ONE-BAD-PICK-MAKES-NONE (skasm, P1, cure written): take hm0101-sk-slotapart--t1 must match at s87.
 - **Undo and kills (01-02):** `undo10.py` (74 chains) and `killmid.py`, `killnow.py` (140 kills) right. An open sketch or dialog is dropped on Quit without a question: QUIT-WITH-A-SKETCH-OPEN-LOSES-IT (design, 03 Jan; live asked OS1 to OS4; `gui/killapp.sh`, `gui/openedit.sh`, `oedump.py`).
 - **Dissolve (look, 0.4.130):** right on look's build (dissol, dissol2, diswa, diswb, subx, lvl); again on green. Dissolve can't be undone in live either. After it look's MOVED-SUBASSEMBLY-LEAVES-ITS-PATTERN-AXIS-BEHIND: `patsub.py <program>` must be 0 BAD (7 today); live asked PO1 to PO3. look's import stack for 0.4.130 right too (samename, splitway; US1 asked).
 - **Silent faults of 01-02, 11:40 to 12:00 (tickets at the top of TICKETS):** merging branches (`merge1.py` edits, `merge2.py` part data, `merge3.py` things both sides added: psui, P0), two programs at once (`two3.py`, psui), a Derived from another document
