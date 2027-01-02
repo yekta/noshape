@@ -184,7 +184,6 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   eight joints. Goal: a smooth outline and even shading at 300 %, still at most 45,862 triangles at Fine. Before: /root/keep/look/joint-corner-before.png.
   core cures the fold itself on branch core-step (a loft's side no longer runs backwards; not built yet): look at the corner again once that is on main, before any
   work on the mesh. The limit stays for folded faces from anywhere else.
-- [ ] P1 **IMPORT-UPDATE-HITS-ANOTHER-FILE-OF-THE-SAME-NAME (look)** (side: ours, a wrong part with Ok; look 01-02, main of 01-02 08:28; older, by reading) Two different files with one name in a document (d1/cover.step with a Lid, d2/cover.step with a Foot):
 - [x] P1 **IMPORT-UPDATE-HITS-ANOTHER-FILE-OF-THE-SAME-NAME (look)** (side: ours, a wrong part with Ok; look 01-02, main of 01-02 08:28; older, by reading) Two different files with one name in a document (d1/cover.step with a Lid, d2/cover.step with a Foot):
   CAD Imports, the first cover.step, Update... with d1/cover.step: the Foot's Part Studio holds the Lid too, no error. An Import knows its file only by the name (`foreignId`, ops import.rs `is_import_of`), so Update... of one file tab takes
   every Import of a file of that name. Cure: the Import keeps its file tab's id (hidden), written by every new import and every Update...; older documents: by the name while only one file tab has it, else by the file tab whose own file gives

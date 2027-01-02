@@ -1,24 +1,25 @@
-# look: handoff (2027-01-02, 13:34 UTC)
+# look: handoff (2027-01-02, 15:10 UTC)
 
 Older text: docs/handoff/archive/look.md and this file's history. Scratch `/root/look-scratch` (S). Thread 79032dce. The new look shows only with
 `NOSHAPE_THEME=light|dark`. My worktrees: S/next, S/stackland, S/thinland, S/thinland-gate. Detached runs are systemd units `look-*`.
 
 ## In flight, in the lead's order
-1. **Five commits for 0.4.130** (`agent/look-130`, S/thinland; queued 13:33 as c40480f9, log `S/land130.log`): the matching of parts on Update... with its saved list, files of
-   the same name, split documents, the Dissolve, the pattern axis. Checked: tests, a red run for each cure, clippy (ymini2, `S/smf.log` "SMF asm2"); qa's patsub.py 32 of 32,
-   family.sh 0 BAD, 30 documents saved by the older program and 420 others (3,737 places) unmoved. Program `S/keep/noshape-cli-130b`. Each one's line for the notes is in
-   `S/notes-ready.txt`: into v0.4.130.draft.md with the sha as it lands. Ours until live answers: REQUESTS J8 to J15, DS1 to DS4, PO1 to PO5, qa's US1.
-2. **EXPORT-OF-AN-ASSEMBLY-LOSES-ITS-SUBASSEMBLIES**: `agent/look-export-levels` (S/thinland-gate, on top of 1). STEP and Parasolid as Onshape's own files (each placed
-   subassembly a product "Sub <1>"); IGES stays flat (live's IGES not known). g++-13 fine; waits for ymini2 (`zz_l/levels.sh`, "SMF levels"); then rebase, qa's expnest.py.
-3. **New-look stack**: `agent/look-stack` (S/stackland), 30 commits on main. All faults found on a fast Mac mended; the full interface tests repeat on ymini (`S/stk22.log`, "23");
-   the pictures' limits on spark (`S/s22.log`). Then app build, whole-app Classic comparison, land.sh. Classic faults it cures must be named in the report.
-4. IMPORT-ALLOW-FAULTY-PARTS: `agent/look-faulty-new`, on top of 1 (core's note /root/core-scratch/off/faulty/NOTE-look.md; its crossing check made quicker); g++-13 fine, tests on ymini2 after 2 ("SMF faulty", `S/faulty-go.sh`). Still: time on large files, tell bool and the lead before it lands.
-5. Found, ticket in `S/group-above-ticket.md` (lands with this file): a Group above doesn't hold a loose subassembly's parts (live asked, PO4).
-6. **EXPORT-OF-A-HUGE-BODY-RUNS-TEN-MINUTES**: `agent/look-huge-new` (on top of 1), not built yet. The body holds no solid, only one open face: every format names it now; over 1 km no finer than 1 cm a kilometre.
-   Next: `S/huge/h2.sh` on ymini2, ticket text `S/huge/ticket-add.txt`.
+1. **Landed for 0.4.130 (2 January 15:06, ddc48e2de4)**: the matching of parts on Update..., files of the same name, split documents, the Dissolve, the pattern axis; notes are in the draft. qa runs patsub.py,
+   family.sh, lvl.py and the Dissolve scripts on the green build. Ours until live answers: REQUESTS J8 to J15, DS1 to DS5, PO1 to PO5, qa's US1.
+2. **Six commits for 3 January 16:57 or later**: `agent/look-jan3f` (S/thinland, on 1, one commit each, tickets ticked): IGES names, the handle's field in the view, the Fastened with a hinge,
+   STEP / Parasolid with subassemblies, Allow faulty parts, the huge export. `agent/look-all3` (S/thinland-gate) is the same tree, which the runs take. Green on ymini2: kernel, assembly, both
+   studios, app-core, clippy. Still: each fault put back (`zz_r/red.sh`, "SMF red"), the Linux program (`S/cli3-wait.sh`, when vibe2 has 16 GB) -> `S/keep/noshape-cli-jan3`, then
+   `S/jan3chk-go.sh`: qa's hand4, expnest, patsub, family, and 287 saved assemblies before and after (`S/jan3-solve.txt`; skasm: look at Slider, Cylindrical, Planar mates facing the other way);
+   pictures of the field (`S/fld`, "SMF field"); the crossing check's time on large files. Tell bool and the lead before the faulty parts land, design after. Rebase on main when 1 is there.
+3. **New-look stack**: `agent/look-stack` (S/stackland), 30 commits on main. All interface tests, clippy and the Classic pictures are green on ymini but the two ball tests, whose measure was too strict;
+   repeat with a red run on ymini (`S/stk22.log`, "24"); the pictures' limits on spark (`S/s22.log`). Then app build, whole-app Classic comparison, land.sh. Classic faults it cures must be named in the report. On top, never built: `agent/look-asm-prefs`
+   (ASM-IGNORES-GRAPHICS-PREFERENCES; compare Classic's hover matrix and a frame's time without a graphics card).
+4. **ASM-GROUP-ABOVE-LEAVES-A-LOOSE-SUBASSEMBLYS-PARTS**: after live's PO4; tell skasm the functions first (its second Group: branch skasm-secondgroup, `prepare_inner`).
+5. IMPORT-PARASOLID-LOSES-SUBASSEMBLIES: after live's XA.
+6. On this machine: one lane, every program through `S/capped/` (4 GB each), nothing in /tmp. vibe2 under 4 GB free: touch ~/land/hold and tell the lead.
 7. **Smooth surfaces**: `agent/look-smooth-3` cb28c290c5 (S/next), checks green. Left: 82dc181e and 242a83fe timed quietly, turns4, the joints' real counts, slow picks,
    the pick matrix, gate. 269c06e4 (folded view 113, was 73) goes to the lead with the final numbers.
-8. ASM-HANDLE-FIELD-OFF-VIEW (waits for live2), MESH-FOLDED-LOFT-CORNER (after core-step), thin torus, loose edge, foam, slow frame: whenever the rest waits.
+8. MESH-FOLDED-LOFT-CORNER (after core-step), thin torus, loose edge, foam, slow frame: whenever the rest waits.
 
 ## Orders that stay
 - Nothing goes to the user before a separate check of rounding, line widths, parallels and spacing: icon reviewer (5e628222), then me at 200 %.
