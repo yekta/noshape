@@ -1826,7 +1826,7 @@ impl VariableStudioView {
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsRowDrag>, _, cx| {
                     let (Some(clip), Some(n)) = (this.rows_clip.get(), this.studio(cx).map(|s| s.variables.len())) else { return };
                     // Outside the table no drop line, and a release there does nothing (live vs-rowdrag-1122).
-                    if !e.bounds.contains(&e.event.position) {
+                    if !e.over() {
                         if this.row_drop.take().is_some() {
                             cx.notify();
                         }

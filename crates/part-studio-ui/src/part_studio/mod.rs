@@ -5816,7 +5816,7 @@ impl PartStudioView {
                         if lit { eye } else { crate::ui::hover_reveal(eye, "dg-row") }
                     })
                     .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<RollbackDrag>, _, cx| {
-                        if !e.bounds.contains(&e.event.position) || this.ui.rollback_drop_dg.as_ref() == Some(&r4) {
+                        if !e.over() || this.ui.rollback_drop_dg.as_ref() == Some(&r4) {
                             return;
                         }
                         this.ui.rollback_tip_off = true;
@@ -7423,7 +7423,7 @@ impl PartStudioView {
             // Live (feel/featurelist.json): a collapsed folder's middle third drops inside (at its end), its top and
             // bottom thirds before and after it; an expanded folder's top half before it, its bottom half inside (first).
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<FeatureDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let f = f32::from(e.event.position.y - e.bounds.top()) / f32::from(e.bounds.size.height).max(1.);
@@ -7462,7 +7462,7 @@ impl PartStudioView {
             // ev1212-fl-folder-rollback-above-folder-undo-redo s15: the bar below Sketch 2, F1 rolled back); a collapsed
             // folder's bottom half after its last feature, an expanded one's inside at its top (as a feature's drop).
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<RollbackDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let zone = if e.event.position.y >= e.bounds.center().y { 2 } else { 0 };
@@ -8381,7 +8381,7 @@ impl PartStudioView {
             // The row under it lights as hovered, its geometry too (live cov-1120 R8, m1-bar-drag.png; gpui's hover
             // sleeps during a drag).
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<RollbackDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let slot = Some((i, e.event.position.y >= e.bounds.center().y));
@@ -8446,7 +8446,7 @@ impl PartStudioView {
             // before the row (line on its top edge), the lower half after it
             // (line on its bottom edge); the row gets the hover fill.
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<FeatureDrag>, _, cx| {
-                if !e.bounds.contains(&e.event.position) {
+                if !e.over() {
                     return;
                 }
                 let x = f32::from(e.event.position.x);

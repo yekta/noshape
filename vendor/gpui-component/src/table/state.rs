@@ -1857,7 +1857,7 @@ where
                 let (drag_entity_id, drag_col_ix) = (drag.entity_id, drag.col_ix);
 
                 let gap =
-                    if drag_entity_id == cx.entity_id() && e.bounds.contains(&e.event.position) {
+                    if drag_entity_id == cx.entity_id() && e.over() {
                         table.drag_gap_at(e.event.position.x, drag_col_ix)
                     } else {
                         None

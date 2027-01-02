@@ -89,11 +89,18 @@ pub struct DragMoveEvent<T> {
 
     /// The bounds of this element.
     pub bounds: Bounds<Pixels>,
+    /// NOSHAPE PATCH (agent design): where this element takes the pointer, also past its bounds.
+    pub hit_area: Bounds<Pixels>,
     drag: PhantomData<T>,
     dragged_item: Arc<dyn Any>,
 }
 
 impl<T: 'static> DragMoveEvent<T> {
+    /// NOSHAPE PATCH (agent design): whether the pointer is over this element, where a drop would reach it.
+    pub fn over(&self) -> bool {
+        self.hit_area.contains(&self.event.position)
+    }
+
     /// Returns the drag state for this event.
     pub fn drag<'b>(&self, cx: &'b App) -> &'b T {
         cx.active_drag
@@ -391,7 +398,8 @@ impl Interactivity {
                     (listener)(
                         &DragMoveEvent {
                             event: event.clone(),
-                            bounds: hitbox.bounds,
+                            bounds: hitbox.element.unwrap_or(hitbox.bounds),
+                            hit_area: hitbox.bounds,
                             drag: PhantomData,
                             dragged_item: Arc::clone(&drag.value),
                         },
@@ -2485,7 +2493,7 @@ impl Interactivity {
                 // NOSHAPE PATCH: a hit area larger than the element isn't clipped by the element's own mask.
                 let hit_area = window.hit_area(bounds);
                 let reaching = (hit_area != bounds && self.should_insert_hitbox(&style, window, cx))
-                    .then(|| window.insert_hitbox(hit_area, self.hitbox_behavior));
+                    .then(|| Hitbox { element: Some(bounds), ..window.insert_hitbox(hit_area, self.hitbox_behavior) });
 
                 window.with_text_style(style.text_style().cloned(), |window| {
                     window.with_content_mask(

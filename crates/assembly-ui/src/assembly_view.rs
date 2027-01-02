@@ -5695,7 +5695,7 @@ impl AssemblyView {
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<behaviors::InstanceDrag>, _, cx| {
                 // Live asm-feel3-1118: the line moves from the gap above the row to the one below at the row's middle
                 // (hm1224-asm-treedrag s11: on it, below).
-                let at = e.bounds.contains(&e.event.position).then(|| (top, e.event.position.y >= e.bounds.center().y));
+                let at = e.over().then(|| (top, e.event.position.y >= e.bounds.center().y));
                 if at.is_some() && this.ui.list_drop != at {
                     this.ui.list_drop = at;
                     cx.notify();

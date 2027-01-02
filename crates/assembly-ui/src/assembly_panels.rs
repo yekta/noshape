@@ -3643,7 +3643,7 @@ impl AssemblyView {
                         if e.drag(cx).view != i {
                             return;
                         }
-                        let inside = e.bounds.contains(&e.event.position);
+                        let inside = e.over();
                         let slot = inside.then(|| (((e.event.position.y - e.bounds.top()) / px(crate::ui::row_h())).round().max(0.) as usize).min(rows));
                         let new = slot.map(|b| (i, b));
                         if this.ui.explode_rb_drop != new {
