@@ -4,6 +4,7 @@
 mod bench;
 mod constraints_more;
 mod corners;
+mod drag_over_split_copy;
 mod dwg;
 mod free_arc;
 mod free_shapes_follow;
