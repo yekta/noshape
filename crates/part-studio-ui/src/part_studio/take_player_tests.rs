@@ -33,6 +33,8 @@ struct Player {
     menu: Option<noshape_model::reference::FeatureId>,
     /// In a timed drag, the app stands still from this many ms after the press, for so long.
     stall: Option<(u64, u64)>,
+    /// This step's script did in live what was done here too.
+    acted: bool,
 }
 
 fn pair(v: &Value) -> Option<(f64, f64)> {
@@ -515,8 +517,9 @@ impl Player {
                 self.open_value(cx, *values.last().ok_or("a double-click on a value that isn't there")?)?;
                 // (The pointer went there: its way on crosses what lies below the value, live2 hm1228-sk-slotside s83.)
                 self.pointer = pair(&live["js"]["px"]).or(hit).or(self.pointer);
+                self.acted = true;
             }
-            "js" if self.scripted(cx, s, live)? => {}
+            "js" if self.scripted(cx, s, live)? => self.acted = true,
             "shot" | "js" => {}
             "key" => {
                 let key = s["key"].as_str().unwrap_or_default();
@@ -695,7 +698,7 @@ impl Player {
 }
 
 /// What the player leaves out of a step it plays: such a take is played partly, its states are no proof for that step.
-/// (Views come from live's camera, and a take's `js` only reads.)
+/// (Views come from live's camera; for a take's `js` see `unplayed_script`.)
 fn left_out(s: &Value) -> Option<&'static str> {
     let has = |k: &str| !s[k].is_null();
     if opens_value(s).is_none() && ["ours", "ours_on", "ours_from"].into_iter().any(has) {
@@ -707,6 +710,17 @@ fn left_out(s: &Value) -> Option<&'static str> {
         "key" if has("hold") => Some("the key held on"),
         _ => None,
     }
+}
+
+/// live2's scripts that only read the page or take a picture of it.
+const READING_SCRIPTS: &str = include_str!("take_reading_scripts.txt");
+
+/// A step's script that may have clicked, dragged or typed in live, which the player doesn't know. One that ended in an
+/// error found nothing to click.
+fn unplayed_script<'a>(s: &'a Value, live: &Value) -> Option<&'a str> {
+    let name = s["file"].as_str().filter(|_| s["do"] == "js")?.rsplit('/').next()?;
+    let known = READING_SCRIPTS.split_whitespace().any(|r| r == name);
+    (!known && live["js"]["error"].is_null()).then_some(name)
 }
 
 /// Which of the sketch's values a script of live2's double-clicks: a slot's diameter, an Offset's distance, a closed slot's
@@ -1047,7 +1061,7 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
     let walk = version.is_some_and(|(day, n)| (day, n.parse::<u32>().unwrap_or(0)) >= ("2026-12-08", 10)).then_some(10.0);
     cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, _| vp.set_clock(noshape_scene::sketch_mode::input_now)));
     let stall = pair(&take["stall"]).map(|(start, ms)| (start as u64, ms as u64));
-    let mut p = Player { window, stall, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None, field: None, menu: None };
+    let mut p = Player { window, stall, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None, field: None, menu: None, acted: false };
     // (The oldest takes wrote no camera: they never leave the home view, whose scale their clicks show to 0.7 px.)
     let home = seen.iter().all(|s| s["state"]["camera"].is_null()).then(|| {
         let (px_per_mm, w, h) = if p.width.is_none() { (3.43, 1673.0, 886.0) } else { (3.7626, 1292.0, 973.0) };
@@ -1060,6 +1074,7 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
     let mut in_dialog = false;
     for (i, s) in steps.iter().enumerate() {
         let live = seen.get(i).unwrap_or(&Value::Null);
+        p.acted = false;
         let played = if !(command && plane.is_some()) {
             let between = p.between(cx, s, live);
             if !command && (s["key"] == "Space" || s["on"].get("empty").is_some()) {
@@ -1121,6 +1136,9 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
         }
         if let Some(what) = left_out(s) {
             left.push(json!({ "step": i + 1, "what": what }));
+        }
+        if let Some(name) = unplayed_script(s, live).filter(|_| !p.acted) {
+            left.push(json!({ "step": i + 1, "what": format!("what its script {name} does") }));
         }
         // The view this step left live in, for the next one.
         if let Some(c) = camera(i).or_else(|| (i + 1..steps.len()).take(12).find_map(camera).filter(|_| p.shift == (0.0, 0.0))) {
@@ -1187,6 +1205,12 @@ fn plays_live_sketch_takes(cx: &mut TestAppContext) {
     }
 }
 
+/// No script of the steps played went by without its clicks.
+fn assert_scripts_played(played: &Value) {
+    let missed: Vec<_> = played["left_out"].as_array().unwrap().iter().filter(|l| l["what"].as_str().unwrap().contains("its script")).collect();
+    assert!(missed.is_empty(), "{missed:?}");
+}
+
 /// The document a take starts from, of starts.json; none for an empty one.
 fn start_of(take: &Value, starts: &Value, dir: &std::path::Path) -> Option<Value> {
     let name = take["start"].as_str().filter(|s| *s != "empty")?;
@@ -1209,6 +1233,7 @@ fn a_quick_click_beside_the_line_just_clicked_takes_its_own_line(cx: &mut TestAp
     };
     let (take, live) = (part(read("hm1219-sktools4-equal--t1.json")), part(read("live/hm1219-sktools4-equal--t1.json")));
     let played = play(cx, None, &take, &live);
+    assert_scripts_played(&played);
     let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
     assert_eq!(last["state"]["selection"]["count"], 2, "{last}");
 }
@@ -1224,6 +1249,7 @@ fn a_stall_as_a_drag_starts_keeps_the_next_click(cx: &mut TestAppContext) {
     for stall in [Value::Null, json!([430, 60]), json!([445, 60]), json!([430, 120])] {
         take["stall"] = stall.clone();
         let played = play(cx, None, &take, &live);
+        assert_scripts_played(&played);
         let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
         assert_eq!((&last["step"], &last["state"]["selection"]["count"]), (&json!(124), &json!(1)), "stalled {stall}: {}", played["stopped"]);
     }
@@ -1237,6 +1263,7 @@ fn undo_takes_the_plane_picked_after_sketch_out_again(cx: &mut TestAppContext) {
     let (mut take, live) = (read("hm1224-edgecoin--t1.json"), read("live/hm1224-edgecoin--t1.json"));
     take["steps"].as_array_mut().unwrap().truncate(213);
     let played = play(cx, None, &take, &live);
+    assert_scripts_played(&played);
     let tool = |n: usize| &played["steps"][n - 1]["state"]["sketch"]["tool"];
     assert_eq!((tool(201), tool(213)), (&json!("Midpoint"), &Value::Null), "{}", played["stopped"]);
     assert_eq!(played["stopped"], Value::Null);
@@ -1251,10 +1278,14 @@ fn a_scripted_double_click_opens_the_value_it_hit(cx: &mut TestAppContext) {
     let (mut take, live) = (read("hm1228-sk-ofsstep--t1.json"), read("live/hm1228-sk-ofsstep--t1.json"));
     take["steps"].as_array_mut().unwrap().truncate(96);
     let played = play(cx, None, &take, &live);
+    assert_scripts_played(&played);
     assert_eq!(played["stopped"], Value::Null);
     let text = |steps: &Value| steps["steps"][95]["state"]["focus"]["text"].clone();
     assert_eq!(text(&played), text(&live));
     assert!(played["left_out"].as_array().unwrap().iter().all(|l| l["step"] != json!(96)), "{}", played["left_out"]);
+    take["steps"][92]["file"] = json!("/x/clicks_there.js");
+    let played = play(cx, None, &take, &live);
+    assert!(played["left_out"].as_array().unwrap().contains(&json!({ "step": 93, "what": "what its script clicks_there.js does" })), "{}", played["left_out"]);
 }
 
 /// The constraints a take's clicks give are live's. hm1217-dimreach-c1: a grid of circles, then one between each two of a
@@ -1275,6 +1306,7 @@ fn a_takes_clicks_give_lives_constraints(cx: &mut TestAppContext) {
         scenario["steps"].as_array_mut().unwrap().truncate(at[at.len() - 1]);
         let live = read(format!("live/{take}.json"));
         let played = play(cx, start_of(&scenario, &starts, &dir), &scenario, &live);
+        assert_scripts_played(&played);
         let steps = played["steps"].as_array().unwrap();
         for n in at {
             let ours = steps.iter().find(|s| s["step"] == json!(n)).unwrap_or_else(|| panic!("{take}: no step {n}"));
@@ -1303,6 +1335,7 @@ fn a_step_of_a_take_leaves_the_selection_and_the_open_box_as_in_live(cx: &mut Te
         let live = read(format!("live/{take}.json"));
         let scenario = read(format!("{take}.json"));
         let played = play(cx, start_of(&scenario, &starts, &dir), &scenario, &live);
+        assert_scripts_played(&played);
         let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
         let of = |state: &Value| {
             let kinds: Vec<_> = state["selection"]["items"].as_array().into_iter().flatten().map(|i| (i["kind"].clone(), i["of"].clone())).collect();
