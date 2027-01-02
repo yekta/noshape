@@ -113,3 +113,79 @@ fn a_suppressed_parts_annotations_are_lost_until_it_is_back() {
     with(&mut ctx, "assembly_set_state", "Rail <1>", json!({ "suppressed": false }));
     assert_eq!(texts(&mut ctx, FLAT), on_their_parts(["2", "3", "4"]));
 }
+
+/// Its first view changed to a configuration without the Pin before anything was stored with the parts' own ids.
+#[test]
+fn an_older_drawing_keeps_to_its_parts_in_another_configuration() {
+    let (mut ctx, _) = older("configured");
+    call(&mut ctx, "config_add_input", json!({ "tab": "Assembly 1", "kind": "checkbox", "name": "Pinned" }));
+    call(&mut ctx, "config_configure", json!({ "tab": "Assembly 1", "instance": "Pin <1>", "param": "suppressed", "input": "Pinned" }));
+    call(&mut ctx, "config_set_value", json!({ "tab": "Assembly 1", "instance": "Pin <1>", "param": "suppressed", "configuration": false, "value": true }));
+    call(&mut ctx, "drawing_update", json!({ "drawing": FLAT }));
+    let before = texts(&mut ctx, FLAT);
+    assert_eq!(before, on_their_parts(["2", "3", "4"]));
+    let view = call(&mut ctx, "drawing_get", json!({ "drawing": FLAT, "edges": false }))["views"][0]["id"].clone();
+    for (pinned, what) in [(false, "without the Pin"), (true, "with it again")] {
+        call(&mut ctx, "drawing_change_configuration", json!({ "drawing": FLAT, "view": view, "configuration": { "Pinned": pinned } }));
+        let now = texts(&mut ctx, FLAT);
+        let but_items = |t: &[String]| t.iter().enumerate().filter(|(i, _)| ![2, 7, 12].contains(i)).map(|(_, t)| t.clone()).collect::<Vec<_>>();
+        assert_eq!(but_items(&now), but_items(&before), "{what}");
+    }
+    assert_eq!(texts(&mut ctx, FLAT), before);
+}
+
+/// A drawing made before the assembly's last change, moved to another document, which has no history of that state.
+#[test]
+fn an_older_drawing_moved_to_another_document_keeps_to_its_parts() {
+    let want = ["30", "50", "70", "40", "80", "-", "-", "-"];
+    let (mut ctx, _) = older("moved_from");
+    let name = format!("noshape-drawing-parts-moved-{}", std::process::id());
+    let moved = call(&mut ctx, "tab_move_to_document", json!({ "tabs": [NESTED], "name": name }))["document"].clone();
+    call(&mut ctx, "document_close", json!({}));
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": moved }));
+    assert_eq!(texts(&mut ctx, NESTED), want);
+    call(&mut ctx, "drawing_update", json!({ "drawing": NESTED }));
+    assert_eq!(texts(&mut ctx, NESTED), want, "updated");
+}
+
+/// `drawing` with the numbered ids v0.4.128 would have stored.
+fn numbered(ctx: &mut Ctx, drawing: &str) {
+    let od = ctx.doc(None).unwrap();
+    let (tab, mut d) = od.session.doc.tabs.iter().find_map(|t| match &t.content {
+        TabContent::Drawing(d) if t.name == drawing => Some((t.id, d.clone())),
+        _ => None,
+    }).unwrap();
+    let m = SheetModel::build(od, tab, d.clone(), 0, &[]);
+    let places: std::collections::HashMap<_, _> = m.sources.values().flat_map(|s| s.numbered.iter().map(|(n, id)| (id.clone(), n.clone()))).collect();
+    let mut count = 0;
+    d.sheets[0].part_refs(&mut |_, id| if let Some(n) = places.get(id) { *id = n.clone(); count += 1; });
+    assert!(count > 0, "no part id in {drawing}");
+    od.session.edit_tab(tab, "Older", |c| *c = TabContent::Drawing(d)).unwrap();
+}
+
+/// A view of another document's version moved to a version whose list has one part less before it.
+#[test]
+fn an_older_drawing_of_a_version_keeps_to_its_parts_in_the_next() {
+    let (mut ctx, library) = older("library");
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    call(&mut ctx, "assembly_delete", json!({ "tab": "Assembly 1", "instances": ["Pin <1>"] }));
+    call(&mut ctx, "history_create_version", json!({ "name": "V2" }));
+    call(&mut ctx, "document_close", json!({}));
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": library.with_file_name("uses_library.noshape") }));
+    let drawing = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3" }))["drawing"].clone();
+    let drawing = drawing.as_str().unwrap();
+    let view = json!({ "drawing": drawing, "document": library, "version": "V1", "source": "Assembly 1", "orientation": "top", "scale": 1, "position": [150, 150] });
+    call(&mut ctx, "drawing_insert_view", view);
+    let corner = call(&mut ctx, "drawing_get", json!({ "drawing": drawing }))["views"][0]["bounds"]["min"].clone();
+    let at = |x: f64, y: f64| [corner[0].as_f64().unwrap() + x, corner[1].as_f64().unwrap() + y];
+    for (length, y) in [(30.0, 20.0), (50.0, 40.0), (70.0, 60.0)] {
+        call(&mut ctx, "drawing_dimension", json!({ "drawing": drawing, "picks": [at(length - 3.0, y + 12.0)], "place": at(length / 2.0, y + 15.0) }));
+    }
+    assert_eq!(texts(&mut ctx, drawing), ["30", "50", "70"]);
+    numbered(&mut ctx, drawing);
+    assert_eq!(texts(&mut ctx, drawing), ["30", "50", "70"], "as v0.4.128 stored it");
+    call(&mut ctx, "drawing_update_references", json!({ "drawing": drawing }));
+    assert_eq!(texts(&mut ctx, drawing), ["30", "50", "70"], "at V2, without the Pin");
+}
