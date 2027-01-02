@@ -1316,7 +1316,7 @@ impl PartStudioView {
             )
             // Live (4): the main window's Measure and Analysis tools sit at
             // the flat view's bottom right.
-            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(noshape_ui::md(30.)).px(noshape_ui::spaced(5.)).gap(noshape_ui::between(5.)).children(self.eval_buttons("flat", false, cx))))
+            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().joined().occlude().absolute().bottom_0().right_0().h(noshape_ui::md(30.)).px(noshape_ui::spaced(5.)).gap(noshape_ui::between(5.)).children(self.eval_buttons("flat", false, cx))))
             .into_any_element()
     }
 }

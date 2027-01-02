@@ -23,9 +23,15 @@ pub fn toolbar() -> Div {
     panel().flex_row().items_center().joined().gap(px(t.space.xxs)).h(px(t.size.toolbar)).px(px(t.tool.room)).rounded(px(t.tool.bar_radius))
 }
 
+/// The line between two groups of tools; the space beside it is no tool's.
 pub fn toolbar_separator() -> Div {
     let t = t();
-    div().flex_none().w(px(t.tool.line_width)).h(px(t.tool.line_height)).mx(px(t.tool.line_margin)).bg(paint(t.border.subtle))
+    div().row_break().flex_none().w(px(t.tool.line_width)).h(px(t.tool.line_height)).mx(px(t.tool.line_margin)).bg(paint(t.border.subtle))
+}
+
+/// Empty space instead of that line, as no tool's.
+pub fn toolbar_space(width: f32) -> Div {
+    div().row_break().flex_none().w(px(width)).h(px(t().tool.line_height))
 }
 
 /// A button of the rail that opens a panel; `news` puts a dot on it (an error in the panel).

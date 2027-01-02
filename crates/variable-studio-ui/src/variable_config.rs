@@ -351,6 +351,7 @@ impl VariableStudioView {
         let list = matches!(input.kind, ConfigInputKind::List { .. });
         let has_ids = matches!(input.kind, ConfigInputKind::List { .. } | ConfigInputKind::Checkbox { .. });
         let header = h_flex()
+            .row_break()
             .h(noshape_ui::md(35.))
             .flex_none()
             .px(noshape_ui::spaced(6.))

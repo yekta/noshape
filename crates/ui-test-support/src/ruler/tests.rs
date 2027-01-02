@@ -1,7 +1,7 @@
 //! What the ruler leaves out, and that the same fault in plain sight is still a fault.
 
 use super::*;
-use gpui::{ContentMask, Edges, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, white};
+use gpui::{ContentMask, Edges, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, prelude::FluentBuilder as _, white};
 
 const FIELD: [f32; 4] = [8., 40., 284., 32.];
 
@@ -334,30 +334,38 @@ impl gpui::Render for SmallTargets {
 }
 
 struct Fields {
+    across: bool,
     shared: bool,
     line: bool,
 }
 
 impl gpui::Render for Fields {
     fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+        let (across, shared) = (self.across, self.shared);
         let field = |id: &'static str| div().id(id).flex_none().w(px(200.)).h(px(32.)).on_click(|_, _, _| {});
-        let form = div().flex().flex_col().gap(px(8.)).child(field("first"));
-        let form = if self.line { form.child(div().row_break().flex_none().w(px(200.)).h(px(1.))) } else { form };
-        let form = form.child(field("second"));
-        if self.shared { form.shares_rows() } else { form }
+        let line = div().row_break().flex_none().map(|d| if across { d.w(px(1.)).h(px(32.)) } else { d.w(px(200.)).h(px(1.)) }).bg(gpui::black());
+        let form = div().flex().gap(px(if self.line { 4. } else { 8. })).map(|d| if across { d } else { d.flex_col() });
+        let form = form.child(field("first")).children(self.line.then_some(line)).child(field("second"));
+        match (shared, across) {
+            (true, true) => form.joined(),
+            (true, false) => form.shares_rows(),
+            _ => form,
+        }
     }
 }
 
 #[cfg(debug_assertions)]
 #[gpui::test]
-fn a_space_between_two_fields_that_neither_takes_is_a_fault(cx: &mut TestAppContext) {
-    for (shared, line, faults) in [(false, false, 1), (true, false, 0), (false, true, 0)] {
-        let window = cx.add_window(|_, _| Fields { shared, line }).into();
-        cx.run_until_parked();
-        let mut ruler = ruler();
-        ruler.measure_dead(cx, window, "test");
-        assert_eq!(ruler.dead.len(), faults, "shared {shared}, line {line}: {:?}", ruler.dead);
-        assert!(ruler.dead.keys().all(|at| at.starts_with("8 px between first")), "{:?}", ruler.dead);
+fn a_space_between_two_neighbours_that_neither_takes_is_a_fault(cx: &mut TestAppContext) {
+    for (across, said) in [(false, "8 px between first"), (true, "8 px across between first")] {
+        for (shared, line, faults) in [(false, false, 1), (true, false, 0), (false, true, 0)] {
+            let window = cx.add_window(|_, _| Fields { across, shared, line }).into();
+            cx.run_until_parked();
+            let mut ruler = ruler();
+            ruler.measure_dead(cx, window, "test");
+            assert_eq!(ruler.dead.len(), faults, "across {across}, shared {shared}, line {line}: {:?}", ruler.dead);
+            assert!(ruler.dead.keys().all(|at| at.starts_with(said)), "{:?}", ruler.dead);
+        }
     }
 }
 

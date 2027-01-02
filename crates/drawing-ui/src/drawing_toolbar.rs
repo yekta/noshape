@@ -87,7 +87,7 @@ impl TbTool {
         // Named by its tooltip without the shortcut, for the ui-parity driver (tests/ui-parity: `{"tool": "Note"}`).
         let tip = self.tip;
         let quiet = help == Some(tip);
-        let button = div().id(SharedString::from(format!("tbh-{}", self.id))).flex_none().on_hover(cx.listener(move |this, on: &bool, window, cx| this.tool_hover(tip, *on, window, cx))).child(self.render_button(ed, quiet, cx));
+        let button = div().joined().id(SharedString::from(format!("tbh-{}", self.id))).flex_none().on_hover(cx.listener(move |this, on: &bool, window, cx| this.tool_hover(tip, *on, window, cx))).child(self.render_button(ed, quiet, cx));
         crate::ui_script::wrap(button.into_any_element(), || format!("tool:{}", tip.split(" (").next().unwrap_or(tip)))
     }
 
@@ -336,6 +336,7 @@ impl DrawingEditor {
         let grown = f32::from(cell()) / CELL;
         let (medium, compact) = (container < 1707. * grown, container < 1373. * grown);
         let mut bar = crate::ui::toolbar()
+            .joined()
             .when(!noshape_ui::floating(), |b| b.pl(noshape_ui::spaced(4.)))
             .child(crate::ui::undo_redo_with(&self.doc, f32::from(cell()), ("Undo (ctrl+z)", "Redo (ctrl+y)"), cx))
             .child(sep())

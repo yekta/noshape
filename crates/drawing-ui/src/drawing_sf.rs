@@ -111,16 +111,16 @@ impl DrawingEditor {
             let kind = h_flex().mb(px(noshape_ui::row_gap(0.))).child(name.ml(noshape_ui::text_inset()).flex_1()).child(picker);
             vec![v_flex().child(kind).children(around).child(brackets).into_any_element()]
         } else {
-            vec![h_flex().gap(noshape_ui::room(7.)).items_center().child(name).child(picker).children(around).child(brackets).into_any_element()]
+            vec![h_flex().joined().gap(noshape_ui::room(7.)).items_center().child(name).child(picker).children(around).child(brackets).into_any_element()]
         };
         let cell = |e: &Entity<InputState>| Input::new(e).text_size(noshape_ui::text_step(13.33)).xsmall().w(noshape_ui::length::field_sm()).map(noshape_ui::kit_field).into_any_element();
-        let cells = h_flex()
+        let cells = h_flex().joined()
             .gap(noshape_ui::room(7.))
             .items_center()
-            .child(v_flex().gap(noshape_ui::room(3.5)).children(left.iter().map(cell)))
+            .child(v_flex().joined().gap(noshape_ui::room(3.5)).children(left.iter().map(cell)))
             .child(div().text_size(noshape_ui::text_step(40.)).text_color(noshape_ui::role::text_primary()).child("√"))
-            .child(v_flex().gap(noshape_ui::room(3.5)).child(cell(input)).children(right.iter().map(cell)));
-        let bottom = h_flex()
+            .child(v_flex().joined().gap(noshape_ui::room(3.5)).child(cell(input)).children(right.iter().map(cell)));
+        let bottom = h_flex().joined()
             .gap(noshape_ui::room(7.))
             .child(Button::new("dr-sf-lay").label(lay.map(|l| l.glyph()).unwrap_or(" ")).small().map(noshape_ui::outlined_pick).dropdown_caret(true).tooltip("Direction lay").os_dropdown_menu("dr-sf-lay-dd", false, move |m, w, cx| fill_os_menu(m, &lays, &ed2, w, cx)))
             .child(Button::new("dr-sf-add").label("+").small().when(noshape_ui::floating(), |b| b.w(noshape_ui::md(0.))).map(noshape_ui::outlined).tooltip("Add row").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {

@@ -578,6 +578,7 @@ pub fn param_row_plain(label: impl Into<SharedString>, field: impl IntoElement) 
         return noshape_ui::form_field(Some(label.into_any_element()), None, field, Vec::new()).pt(px(noshape_ui::row_gap(0.)));
     }
     h_flex()
+        .joined()
         .flex_none()
         .w(noshape_ui::row_width(194.))
         .h(noshape_ui::md(26.))
@@ -661,7 +662,7 @@ pub fn result_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> St
 }
 
 fn result_line(id: impl Into<ElementId>) -> Stateful<Div> {
-    h_flex().id(id).h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::side_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
+    h_flex().id(id).joined().h(noshape_ui::item_height(24.)).map(noshape_ui::list_item).pl(px(noshape_ui::side_room(6.))).pr(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
 }
 
 /// A [`result_row`] that says what went wrong: in the new look a long one goes on in a second line, so it is read whole.

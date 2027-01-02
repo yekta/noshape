@@ -7,7 +7,7 @@ use crate::shortcuts::{self, Tab};
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, CursorStyle, Modifiers, PaintedItem, TestAppContext, VisualTestContext, Window, point, px, size};
 use noshape_ui_test_support::ruler::Ruler;
-use noshape_ui_test_support::run_in_each_theme;
+use noshape_ui_test_support::{run_in_each_theme, run_in_every_look};
 
 const TABS: [Tab; 7] = [Tab::General, Tab::PartStudio, Tab::Assembly, Tab::View3d, Tab::Sketch, Tab::FeatureStudio, Tab::Drawing];
 
@@ -51,7 +51,7 @@ fn ruler() -> Ruler {
 /// Every item of Preferences has one of the five sizes, at rest and under the pointer.
 #[gpui::test]
 fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
-    if run_in_each_theme(module_path!(), "every_box_of_preferences_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !run_in_every_look(module_path!(), "every_box_of_preferences_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let window = open(Page::Preferences, cx);
@@ -179,7 +179,7 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
 /// So has every item of what Preferences opens: Edit shortcut and its dialogs.
 #[gpui::test]
 fn every_box_of_preferences_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
-    if run_in_each_theme(module_path!(), "every_box_of_preferences_dialogs_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !run_in_every_look(module_path!(), "every_box_of_preferences_dialogs_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let window = open(Page::Preferences, cx);

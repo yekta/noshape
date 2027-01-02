@@ -996,7 +996,7 @@ impl DrawingEditor {
         let mut col = v_flex().flex_1().min_h_0();
         let has_text = self.chooser.url.as_ref().is_some_and(|s| !s.read(cx).value().trim().is_empty());
         col = col.child(
-            h_flex()
+            h_flex().joined()
                 .m(noshape_ui::spaced(6.))
                 .mt(noshape_ui::line_room(6.))
                 .mx(px(noshape_ui::side_room(6.)))

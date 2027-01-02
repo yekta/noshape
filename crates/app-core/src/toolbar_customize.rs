@@ -360,6 +360,7 @@ pub fn panel<V: 'static>(
         .child(body)
         .child(
             h_flex()
+                .joined()
                 .h(noshape_ui::text_line(42.))
                 .pt(noshape_ui::spaced(6.))
                 .px(noshape_ui::spaced(3.))

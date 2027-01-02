@@ -195,6 +195,7 @@ impl PartStudioView {
         let suggested = crate::tool_synonyms::suggestions(synonyms, &self.palette_query, !items.is_empty());
         let suggestions = (!suggested.is_empty()).then(|| {
             h_flex()
+                .joined()
                 .px(noshape_ui::spaced(14.))
                 .pt(noshape_ui::spaced(10.))
                 // Live menus/tool-search-export.png: 24 px down to the results.
@@ -290,6 +291,7 @@ impl PartStudioView {
                         .map(noshape_ui::finder_body)
                         .child(
                             v_flex()
+                                .joined()
                                 .w(noshape_ui::length::finder_list())
                                 .flex_none()
                                 .when(!noshape_ui::floating(), |d| d.gap(noshape_ui::between(2.)))

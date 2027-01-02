@@ -458,6 +458,7 @@ impl Render for GraphicsPrefsDialog {
             .child(div().id("gp-body").flex_1().overflow_y_scroll().child(body))
             .child(
                 h_flex()
+                    .joined()
                     .h(noshape_ui::md(34.))
                     .flex_none()
                     .px(noshape_ui::spaced(6.))

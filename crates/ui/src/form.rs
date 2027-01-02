@@ -212,7 +212,7 @@ pub fn own_header(header: Div) -> Div {
 
 /// [`own_header`] for a [`list_form`].
 pub fn list_header(header: Div) -> Div {
-    let header = header.row_break();
+    let header = header.row_break().joined();
     if !floating() {
         return header;
     }
@@ -372,6 +372,7 @@ pub fn beside_icon(row: Div) -> Div {
 
 /// A line of such a row and its icon: a button as high as the field, in line with it under the name.
 pub fn icon_beside(line: Div) -> Div {
+    let line = line.joined();
     if floating() { line.items_end().gap(px(t().space.xs)) } else { line }
 }
 
@@ -534,6 +535,7 @@ pub fn form_header() -> Div {
     let look = &t().form.header;
     line(look.gap)
         .row_break()
+        .joined()
         .flex_none()
         .h(px(look.height))
         .pt(header_top())
@@ -1412,7 +1414,7 @@ pub fn pick_chip(chip: Stateful<Div>, wide: bool, error: bool, later: bool) -> S
         (false, true) => (t.state.pressed, t.text.faint),
         (false, false) => (t.accent.soft, t.text.selected),
     };
-    chip.flex().items_center().min_w_0().max_w_full().when(wide, |d| d.w_full()).h(px(t.size.control_small)).pl(px(pick_side())).rounded(px(t.radius.small)).bg(paint(fill)).text_size(px(t.font.size.body)).text_color(paint(text))
+    chip.flex().items_center().joined().min_w_0().max_w_full().when(wide, |d| d.w_full()).h(px(t.size.control_small)).pl(px(pick_side())).rounded(px(t.radius.small)).bg(paint(fill)).text_size(px(t.font.size.body)).text_color(paint(text))
 }
 
 /// A chip that only names what was taken, in the look of a [`pick_chip`]; Classic keeps it as it came.
@@ -1684,7 +1686,7 @@ pub fn side_button(button: Stateful<Div>, on: bool, underlined: bool) -> Statefu
 /// `own` is the room Classic keeps above it; the new look keeps the dialog's side margin below it.
 pub fn form_foot(own: f32) -> Div {
     let look = &t().form.foot;
-    let foot = line(look.gap).row_break().flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right));
+    let foot = line(look.gap).row_break().joined().flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right));
     if crate::floating() { foot.pt(px(t().space.xs)).pb(px(look.left)) } else { foot.pt(px(own)) }
 }
 

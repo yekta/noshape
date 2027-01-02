@@ -675,7 +675,7 @@ impl Render for AddItemsDialog {
         };
         let side = f32::from(noshape_ui::room(6.));
         let kind_tabs = h_flex().border_b_1().border_color(noshape_ui::role::border_divider()).map(|d| noshape_ui::kind_tabs_at(d, side)).children(ADD_KINDS.iter().enumerate().map(|(i, (l, _))| tab_button(i, l, cx)).collect::<Vec<_>>());
-        let mut left = v_flex().w(px(noshape_ui::t().release.picker)).h_full().pl(noshape_ui::modal_beside(6.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider()));
+        let mut left = v_flex().shares_rows().w(px(noshape_ui::t().release.picker)).h_full().pl(noshape_ui::modal_beside(6.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider()));
         // Release management › "Allow adding items from other documents"; off, the document's title row comes first
         // (live rel-1121b rl-b-add).
         if !self.obsolete && release_settings().allow_other_documents {
@@ -2596,6 +2596,7 @@ impl Render for ReleaseDialog {
                         d.child(
                             h_flex()
                                 .pt(noshape_ui::room(6.))
+                                .joined()
                                 .gap(noshape_ui::room(4.))
                                 .text_size(noshape_ui::text_step(14.))
                                 .when(noshape_ui::floating(), |d| d.flex_wrap())

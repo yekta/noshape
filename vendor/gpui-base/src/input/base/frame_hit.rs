@@ -34,6 +34,8 @@ use super::{kind::InputModeKind, state::InputBaseState};
 struct Claim {
     /// The text element's bounds: presses there are its own.
     inner: Bounds<Pixels>,
+    /// The frame's, which its hitbox reaches past to a neighbour (`InteractiveElement::joined`).
+    frame: Bounds<Pixels>,
     press: Rc<dyn Fn(&MouseDownEvent, &mut Window, &mut App)>,
     /// The right button's release (the input's context menu opens on it).
     release: Rc<dyn Fn(&MouseUpEvent, &mut Window, &mut App)>,
@@ -61,7 +63,7 @@ fn push_frame(bounds: Bounds<Pixels>) {
 fn pop_frame(window: &mut Window) -> Option<(Hitbox, Claim)> {
     let frame = FRAMES.with(|frames| frames.borrow_mut().pop())?;
     let claim = frame.claim?;
-    let hitbox = window.insert_hitbox(frame.bounds, HitboxBehavior::Normal);
+    let hitbox = window.insert_hitbox(window.hit_area(frame.bounds), HitboxBehavior::Normal);
     window.last_hitbox_takes_row();
     Some((hitbox, claim))
 }
@@ -86,7 +88,7 @@ fn paint_frame(hit: &(Hitbox, Claim), window: &mut Window) {
         // Only the frame's own content ran before (bubbling goes inside
         // out): the kit frame focusing its own handle, a control on it. The
         // press is the input's: it takes the focus back and places the caret.
-        if hitbox.bounds.contains(&event.position) {
+        if claim.frame.contains(&event.position) {
             (claim.press)(event, window, cx);
         } else {
             // In the space the field shares with the rows around it: the caret goes to its text, on the line nearest to
@@ -182,7 +184,7 @@ impl<M: InputModeKind> Element for FrameHitArea<M> {
             // press in its padding (focusing the frame, not the input) before
             // an outer frame's handler runs; its own claim takes it back.
             for frame in frames.borrow_mut().iter_mut().filter(|f| f.bounds.contains(&bounds.origin)) {
-                frame.claim = Some(Claim { inner: bounds, press: press.clone(), release: release.clone(), keep: keep.clone(), focused: focused.clone() });
+                frame.claim = Some(Claim { inner: bounds, frame: frame.bounds, press: press.clone(), release: release.clone(), keep: keep.clone(), focused: focused.clone() });
             }
         });
     }

@@ -149,7 +149,7 @@ fn lined(row: Div) -> Div {
 
 /// The controls of a row, in one line.
 fn controls() -> Div {
-    let row = h_flex();
+    let row = h_flex().joined();
     if noshape_ui::floating() { lined(row) } else { row.items_start() }
 }
 
@@ -260,9 +260,9 @@ fn arrowhead_glyph(t: noshape_model::drawing::sheet::ArrowType) -> impl IntoElem
 /// `side` in and `gap` apart.
 fn picture_pair(names: f32, side: f32, gap: f32) -> Div {
     if noshape_ui::floating() {
-        return h_flex().pl(noshape_ui::panel_text(13.) + px(names - 14.)).pr(noshape_ui::panel_side(0.)).gap(noshape_ui::between(8.));
+        return h_flex().joined().pl(noshape_ui::panel_text(13.) + px(names - 14.)).pr(noshape_ui::panel_side(0.)).gap(noshape_ui::between(8.));
     }
-    h_flex().pl(noshape_ui::spaced(side)).gap(noshape_ui::between(gap))
+    h_flex().joined().pl(noshape_ui::spaced(side)).gap(noshape_ui::between(gap))
 }
 
 /// The size of one picture of a [`picture_pair`]: `high` in Classic, `even` in the new look.
@@ -809,7 +809,7 @@ impl DrawingEditor {
                             ),
                     )
                 });
-                h_flex()
+                h_flex().joined()
                     .gap(noshape_ui::between(6.))
                     .map(lined)
                     .child(fills(div(), w.unwrap_or(141.)).relative().child(input).child(caret.absolute().right(line).top(line)).children(list))
@@ -854,7 +854,7 @@ impl DrawingEditor {
                     .child(input)
                     .child(arrow(format!("dp-wt-up-{i}"), true))
                     .child(arrow(format!("dp-wt-dn-{i}"), false));
-                h_flex().gap(noshape_ui::between(6.)).map(lined).child(boxed).children(unit).into_any_element()
+                h_flex().joined().gap(noshape_ui::between(6.)).map(lined).child(boxed).children(unit).into_any_element()
             }
             FieldKind::Text if noshape_ui::floating() => lined(h_flex()).child(fills(div(), 160.).child(input)).into_any_element(),
             FieldKind::Text => div().w(noshape_ui::text_width(160.)).child(input).into_any_element(),
@@ -1925,7 +1925,7 @@ impl DrawingEditor {
                     }))
                 })
         };
-        h_flex()
+        h_flex().joined()
             .gap(px(gap))
             .child(toggle(ids.0, "B", false, b, |f| f.bold = !f.bold, cx))
             .child(toggle(ids.1, "I", true, i, |f| f.italic = !f.italic, cx))
@@ -1955,7 +1955,7 @@ impl DrawingEditor {
                     }, cx)
                 }))
         };
-        h_flex().gap(noshape_ui::between(3.)).child(toggle(ids.0, "B", false, rt.bold, cx)).child(toggle(ids.1, "I", true, rt.italic, cx)).into_any_element()
+        h_flex().joined().gap(noshape_ui::between(3.)).child(toggle(ids.0, "B", false, rt.bold, cx)).child(toggle(ids.1, "I", true, rt.italic, cx)).into_any_element()
     }
 
     /// Update properties from a template… with a DWT tab: the drawing
@@ -2026,7 +2026,7 @@ impl DrawingEditor {
             // 14 px #555 9 px in) and Lock drawing properties enabled;
             // before, the Lock checkbox is greyed (no tooltip).
             .child(
-                h_flex()
+                h_flex().joined()
                     .h(noshape_ui::xl(if template.is_some() { 33. } else { 30. }))
                     .pt(noshape_ui::inset(4.))
                     .pr(noshape_ui::panel_side(7.))

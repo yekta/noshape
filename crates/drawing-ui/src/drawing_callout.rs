@@ -394,13 +394,13 @@ impl DrawingEditor {
                         .child(div().id("callout-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_callout_dlg(false, cx)))),
                 )
                 .child(
-                    v_flex()
+                    v_flex().shares_rows()
                         .pt(noshape_ui::spaced(4.))
                         .px(px(noshape_ui::side_room(4.)))
                         .pb(px(noshape_ui::side_room(4.)))
                         .gap(px(noshape_ui::row_gap(4.)))
                         .child(
-                            h_flex()
+                            h_flex().joined()
                                 .gap(noshape_ui::between(2.))
                                 .child(prop("callout-part", crate::assets::icon("callout-part", 18., cx), "Part property", true, part_props))
                                 .child(prop("callout-bom", crate::assets::icon("callout-bom", 18., cx), "BOM table property", true, bom_props))
@@ -409,10 +409,10 @@ impl DrawingEditor {
                                 .child(prop("callout-cut", crate::ui::glyph("cut-list", 18., ink).into_any_element(), "Cut list table property", has_cut_list, tokens_of("Cut list"))),
                         )
                         .child(boxed(ABOVE, box_width(), 26., cx))
-                        .child(h_flex().gap(noshape_ui::between(10.)).child(boxed(LEFT, SIDE_WIDTH, 66., cx)).child(boxed(CENTRE, centre_width(), 66., cx)).child(boxed(RIGHT, SIDE_WIDTH, 66., cx)))
+                        .child(h_flex().joined().gap(noshape_ui::between(10.)).child(boxed(LEFT, SIDE_WIDTH, 66., cx)).child(boxed(CENTRE, centre_width(), 66., cx)).child(boxed(RIGHT, SIDE_WIDTH, 66., cx)))
                         .child(boxed(BELOW, box_width(), 26., cx))
                         .child(
-                            h_flex()
+                            h_flex().joined()
                                 .gap(if noshape_ui::floating() { noshape_ui::between(10.) } else { noshape_ui::between(2.) })
                                 .when(noshape_ui::floating(), |d| d.w(px(box_width())))
                                 .child(symbols)

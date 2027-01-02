@@ -2206,6 +2206,7 @@ impl StartView {
             .h_full()
             .flex_none()
             .pt(px(noshape_ui::t().start.rail_top))
+            .joined()
             .gap(noshape_ui::room(9.))
             .map(|d| noshape_ui::line_beside(d, false, crate::theme::rgba(noshape_ui::t().start.side_line)))
             .children(buttons)
@@ -2949,7 +2950,7 @@ impl StartView {
                     // Live documents/23: the search box is centred between the 220 px left
                     // column and a 388 px right block (x 681–1071 at 1919 px).
                     // The update banner (the app's, start_hooks) beside the account menu, inside the block's fixed width.
-                    .child(div().debug_selector(|| "start-menus".into()).w(px(noshape_ui::t().start.menus)).flex_none().flex().justify_end().items_center().gap(noshape_ui::room(8.)).pr(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 10. })).child(self.render_bell(cx)).child(help_menu(cx)).child(user_menu(cx))),
+                    .child(div().debug_selector(|| "start-menus".into()).w(px(noshape_ui::t().start.menus)).flex_none().flex().justify_end().items_center().joined().gap(noshape_ui::room(8.)).pr(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 10. })).child(self.render_bell(cx)).child(help_menu(cx)).child(user_menu(cx))),
             )
             .into_any_element()
     }

@@ -1311,7 +1311,7 @@ impl Render for OsMenu {
             .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
             .when(documents, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)))
             .when(native, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)).border_color(noshape_ui::role::menu_native_edge()))
-            .when(choices, |d| d.border_0().popover_style(cx).map(noshape_ui::choice_room).min_w(noshape_ui::text_width(128.)))
+            .when(choices, |d| d.border_0().joined().popover_style(cx).map(noshape_ui::choice_room).min_w(noshape_ui::text_width(128.)))
             .when(tools, |d| d.bg(cx.theme().popover).rounded(px(TOOLS_CORNER)))
             .when(framed, noshape_ui::menu_frame)
             .text_color(if choices || tools { cx.theme().popover_foreground } else { noshape_ui::role::text_primary().into() })
@@ -1327,6 +1327,7 @@ impl Render for OsMenu {
                     d.child(
                         v_flex()
                             .id("menu-scroll")
+                            .joined()
                             .gap_y(px(line))
                             .px(px(line))
                             .max_w(px(TOOLS_W.1))

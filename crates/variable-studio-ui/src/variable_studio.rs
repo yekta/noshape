@@ -1652,6 +1652,7 @@ impl VariableStudioView {
             .child(
                 h_flex()
                     .shares_rows()
+                    .joined()
                     .h(noshape_ui::md(35.))
                     .px(noshape_ui::spaced(6.))
                     .bg(noshape_ui::role::surface_table_head())

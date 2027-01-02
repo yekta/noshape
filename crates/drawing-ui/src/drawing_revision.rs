@@ -430,7 +430,7 @@ impl DrawingEditor {
                                 this.apply_revision_dlg(cx);
                             }))),
                         )
-                        .child(row("Fixed corner", h_flex().gap(noshape_ui::between(4.)).children(corners).into_any_element()))
+                        .child(row("Fixed corner", h_flex().joined().gap(noshape_ui::between(4.)).children(corners).into_any_element()))
                         .when(inserting, |v| v.child(div().mx(noshape_ui::text_inset()).px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Click in the drawing to place the table"))),
                 )
                 .into_any_element(),

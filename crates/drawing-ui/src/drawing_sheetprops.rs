@@ -236,6 +236,7 @@ impl DrawingEditor {
         };
         let row = |label: &'static str, body: AnyElement, extra: Option<AnyElement>| {
             h_flex()
+                .joined()
                 .h(px(noshape_ui::line_row(28.)))
                 .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(label))
                 .child(div().flex_1().min_w_0().child(body))

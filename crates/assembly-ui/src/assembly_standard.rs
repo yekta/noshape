@@ -495,13 +495,13 @@ impl AssemblyView {
         // Live: a 26 px borderless icon button 9 px right of the select.
         let auto = div()
             .id("std-auto-size-btn")
-            .map(|d| if newer { d.h(noshape_ui::md(28.)).ml(noshape_ui::spaced(3.)) } else { d.size(noshape_ui::md(26.)).ml(noshape_ui::spaced(9.)) })
+            .map(|d| if newer { d.h(noshape_ui::md(28.)) } else { d.size(noshape_ui::md(26.)) })
             .rounded(noshape_ui::corner(5.25))
             .map(|d| noshape_ui::icon_tool(d, true, self.ui.std.auto_size, [noshape_ui::role::assembly_auto_size(), noshape_ui::role::surface_well()]))
             .child(crate::assets::icon(&icon_path("auto-size"), 20., cx))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_toggle_auto_size(cx)));
         let auto = crate::ui::with_rich_tooltip("std-auto-size", "Auto-size fastener", "Fits the size to a hole. Turn it on, then select the hole's edge or its round face.", auto);
-        params.push(row(c.size_label(), 27., h_flex().child(if newer { div().flex_1().min_w_0().child(size_select).into_any_element() } else { size_select }).when(!editing, |d| d.child(auto)).into_any_element()));
+        params.push(row(c.size_label(), 27., h_flex().joined().child(if newer { div().flex_1().min_w_0().child(size_select).into_any_element() } else { size_select }).when(!editing, |d| d.child(div().flex_none().ml(noshape_ui::spaced(if newer { 3. } else { 9. })).child(auto))).into_any_element()));
         // The component's own selects after Size (live: Drive type, Series,
         // Bearing face, Head slot, Head type…), then Length and Thread length.
         for p in &c.params {
@@ -613,7 +613,7 @@ impl AssemblyView {
                 .child(btn("std-props-cancel", "Cancel").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(false, cx))));
             body = body
                 .child(row("Part number", 27., field(number)))
-                .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
+                .child(row("Description", 27., h_flex().joined().child(field(description)).child(reset).into_any_element()))
                 .child(div().mx(px(noshape_ui::side_room(7.))).mt(noshape_ui::spaced(6.)).when(newer, |d| d.mb(px(noshape_ui::row_gap(0.) / 2.))).py(noshape_ui::spaced(6.)).flex().justify_center().bg(noshape_ui::role::surface_info()).border_1().border_color(noshape_ui::role::border_info()).rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::note_box).child("Property changes apply company/user wide."));
             if newer { under = Some(foot(buttons)) } else { body = body.child(buttons) }
             body = body.child(rule());
@@ -623,7 +623,7 @@ impl AssemblyView {
                 .tooltip(crate::ui::tooltip("Edit company/user wide part properties for this configuration"))
                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.std_props_open(window, cx)));
             body = body
-                .child(row("Part number", 27., h_flex().child(readonly(props.part_number.clone())).child(pencil).into_any_element()))
+                .child(row("Part number", 27., h_flex().joined().child(readonly(props.part_number.clone())).child(pencil).into_any_element()))
                 .child(row("Description", 27., readonly(props.description.clone().unwrap_or_else(|| spec.description())).into_any_element()))
                 .child(div().mt(room(4.)).child(rule()));
         }
@@ -730,8 +730,8 @@ impl AssemblyView {
                 )
                 .size_full(),
             )
-            .child(div().id("up").absolute().top_0().left_0().w_full().h(px(ARROW)).on_click(step(-26.5, handle.clone())))
-            .child(div().id("down").absolute().bottom_0().left_0().w_full().h(px(ARROW)).on_click(step(26.5, handle.clone())))
+            .child(div().id("scroll-up").absolute().top_0().left_0().w_full().h(px(ARROW)).on_click(step(-26.5, handle.clone())))
+            .child(div().id("scroll-down").absolute().bottom_0().left_0().w_full().h(px(ARROW)).on_click(step(26.5, handle.clone())))
             .into_any_element()
     }
 

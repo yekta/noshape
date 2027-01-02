@@ -9180,7 +9180,7 @@ fn a_click_beside_an_explode_steps_fields_takes_the_keyboard_off_them(cx: &mut T
 /// Every item of the assembly's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_assembly_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_assembly_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_assembly_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let (window, _view) = pattern_assembly(cx, "new-look-scale");
@@ -9343,7 +9343,7 @@ fn a_long_measure_of_the_assembly_scrolls_to_its_last_result(cx: &mut TestAppCon
 /// The same of the dialogs that no tool opens, each in a window of its own.
 #[gpui::test]
 fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     type Open = fn(&mut AssemblyView, InstanceId, noshape_model::assembly::MateId, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
@@ -9503,7 +9503,7 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
 /// The same of the settings Insert asks for of a configured Part Studio: a list, a switch and a number.
 #[gpui::test]
 fn every_box_of_a_configuration_in_insert_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_a_configuration_in_insert_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_a_configuration_in_insert_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let path = two_parts_document(cx, "insert-config-scale", |ctx| {
@@ -9530,7 +9530,7 @@ fn every_box_of_a_configuration_in_insert_stands_on_the_scale(cx: &mut TestAppCo
         }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    assert!(named(cx), "the configuration's switch");
+    assert!(named(cx) || !noshape_ui::floating(), "the configuration's switch");
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     ruler.measure(cx, window, "a configuration in Insert");
     ruler.measure_hovered(cx, window, "a configuration in Insert, hovered", draw);

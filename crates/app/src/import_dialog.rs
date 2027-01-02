@@ -300,6 +300,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                     .when(!bare && !native && !stl, |d| {
                         d.child(
                             h_flex()
+                                .joined()
                                 .gap(noshape_ui::between(14.))
                                 .when(noshape_ui::floating(), |row| row.w_full().items_stretch().gap(px(noshape_ui::t().space.md)))
                                 .child(tile("imp-single", !c.combine && !c.split, if page { "Import to a single document" } else { "Import to this document" }, None, "import-tile-single", (false, false), choice.clone()))

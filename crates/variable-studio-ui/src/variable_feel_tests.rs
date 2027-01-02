@@ -489,7 +489,7 @@ fn every_box_of_the_variable_studio_stands_on_the_scale(cx: &mut TestAppContext)
     use crate::variable_insert::InsertTarget;
     use gpui_kit::component::WindowExt as _;
     use noshape_ops::vs_config as vsc;
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_variable_studio_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_variable_studio_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let (window, view) = studio(cx, "new-look-scale");

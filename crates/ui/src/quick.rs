@@ -20,10 +20,10 @@ pub fn quick_tool(id: impl Into<ElementId>) -> Stateful<Div> {
 /// The tools in rows, Classic's `across` and `down` px apart.
 pub fn quick_rows(tools: Vec<AnyElement>, across: f32, down: f32) -> Div {
     let gap = |own: f32| px(if floating() { 0. } else { own });
-    let mut rows = div().flex().flex_col().gap(gap(down));
+    let mut rows = div().flex().flex_col().joined().gap(gap(down));
     let mut tools = tools.into_iter().peekable();
     while tools.peek().is_some() {
-        rows = rows.child(div().flex().items_center().gap(gap(across)).children(tools.by_ref().take(PER_ROW)));
+        rows = rows.child(div().flex().items_center().joined().gap(gap(across)).children(tools.by_ref().take(PER_ROW)));
     }
     rows
 }

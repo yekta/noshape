@@ -74,6 +74,8 @@ pub struct Ruler {
     /// What takes a click and is drawn narrower or lower than the smallest item, and where that was first seen.
     tiny: BTreeMap<String, String>,
     dead: BTreeMap<String, String>,
+    /// Nothing but `dead` is measured.
+    only_gaps: bool,
 }
 
 mod even;
@@ -272,11 +274,11 @@ fn shapes_at(quads: &[Quad], lines: &[Underline], scale: f32, area: Bounds<Pixel
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
         crate::assert_look_asked();
-        Self::of(steps, gap, room, typed)
+        Self { only_gaps: std::env::var(crate::THEME).is_ok_and(|look| look == "classic"), ..Self::of(steps, gap, room, typed) }
     }
 
     fn of(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, field_fills: Vec::new(), label: None, labels: Vec::new(), uneven: BTreeMap::new(), square: BTreeSet::new(), unlit: BTreeMap::new(), checks: BTreeSet::new(), standing: Vec::new(), tiny: BTreeMap::new(), dead: BTreeMap::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, field_fills: Vec::new(), label: None, labels: Vec::new(), uneven: BTreeMap::new(), square: BTreeSet::new(), unlit: BTreeMap::new(), checks: BTreeSet::new(), standing: Vec::new(), tiny: BTreeMap::new(), dead: BTreeMap::new(), only_gaps: false }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -912,6 +914,11 @@ impl Ruler {
     /// Notes every filled or outlined box of an item's height whose height isn't one of the five, or whose rounding isn't its
     /// height's. (A 17 px check mark and the 2 px ring around what has the keyboard are no items.)
     pub fn measure(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
+        if self.only_gaps {
+            #[cfg(debug_assertions)]
+            self.measure_dead(cx, window, what);
+            return;
+        }
         let [side, bare] = self.typed;
         if !cx.update(|cx| cx.has_global::<TextBoxLook>()) {
             cx.update(|cx| cx.set_global(TextBoxLook { side, bare }));
@@ -1244,6 +1251,10 @@ impl Ruler {
 
     /// Moves the pointer onto each item there, only those inside `within`, and measures.
     fn measure_under_pointer(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, within: Option<Bounds<Pixels>>, draw: impl Fn(&mut TestAppContext, AnyWindowHandle)) {
+        if self.only_gaps {
+            draw(cx, window);
+            return self.measure(cx, window, what);
+        }
         let mut areas = VisualTestContext::from_window(window, cx).pointer_areas();
         areas.retain(|a| (17. ..=58.).contains(&f32::from(a.size.height)) && a.size.width > px(16.) && within.is_none_or(|w| w.contains(&a.center())));
         areas.dedup();
@@ -1310,24 +1321,32 @@ impl Ruler {
         })
     }
 
-    /// Notes a space between two neighbours, one above the other, that neither takes. What lies in different cards, or has
-    /// a line or a text between it, is no neighbour.
+    /// Notes a space between two neighbours, one above or beside the other, that neither takes. What lies in different cards,
+    /// or has a line or a text between it, is no neighbour.
     #[cfg(debug_assertions)]
     fn measure_dead(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
         let (scale, dead, items) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.dead_gaps(), w.painted_in_order())).unwrap();
         let holds = |o: Bounds<Pixels>, i: Bounds<Pixels>| [i.left() - o.left(), i.top() - o.top(), o.right() - i.right(), o.bottom() - i.bottom()].iter().all(|d| *d > px(-1.1));
-        for (above, below, free) in dead {
+        for gpui::DeadGap { first, second, place: gap, down, free } in dead {
             // Between the folds of two lines of code lies a line that has none.
-            if above.id.as_ref().is_some_and(|id| id.to_string().starts_with("fold-icon-")) {
+            if first.id.as_ref().is_some_and(|id| id.to_string().starts_with("fold-icon-")) {
                 continue;
             }
-            let (a, b) = (above.drawn, below.drawn);
-            let gap = Bounds::from_corners(point(a.left().max(b.left()), a.bottom()), point(a.right().min(b.right()), b.top()));
+            // A scrollbar stands apart from what it scrolls.
+            if [&first, &second].iter().any(|item| item.id.as_ref().is_some_and(|id| matches!(id.to_string().as_str(), "scroll-up" | "scroll-down"))) {
+                continue;
+            }
+            // Between a feature's dialog and the button on the view's edge lies the view.
+            if [&first, &second].iter().any(|item| item.id.as_ref().is_some_and(|id| id.to_string() == "feature-dialog")) {
+                continue;
+            }
+            let (a, b) = (first.drawn, second.drawn);
             let parted = items.iter().any(|item| match item {
-                PaintedItem::Text { bounds, .. } => bounds.center().y > gap.top() && bounds.center().y < gap.bottom() && bounds.left() < gap.right() && bounds.right() > gap.left(),
+                PaintedItem::Text { bounds, .. } => bounds.intersects(&gap) && (if down { gap.top() < bounds.center().y && bounds.center().y < gap.bottom() } else { gap.left() < bounds.center().x && bounds.center().x < gap.right() }),
                 PaintedItem::Quad(q) => {
                     let place = q.bounds.map(|v| px(v.0 / scale));
-                    let line = place.size.height < px(1.6) && place.size.width > gap.size.width / 2. && place.intersects(&gap);
+                    let [thick, long, room] = if down { [place.size.height, place.size.width, gap.size.width] } else { [place.size.width, place.size.height, gap.size.height] };
+                    let line = thick < px(1.6) && long > room / 2. && place.intersects(&gap);
                     let larger = |own: Bounds<Pixels>| place.size.height > own.size.height + px(3.) || place.size.width > own.size.width + px(3.);
                     line || (holds(place, a) && !holds(place, b) && larger(a)) || (holds(place, b) && !holds(place, a) && larger(b))
                 }
@@ -1340,7 +1359,8 @@ impl Ruler {
                 let made = item.made.map(|at| format!("{}:{}", at.file(), at.line())).unwrap_or_default();
                 format!("{id} ({made})")
             };
-            self.dead.entry(format!("{} px between {} and {}", f32::from(free), said(&above), said(&below))).or_insert_with(|| what.into());
+            let across = if down { "" } else { " across" };
+            self.dead.entry(format!("{} px{across} between {} and {}", f32::from(free), said(&first), said(&second))).or_insert_with(|| what.into());
         }
     }
 
@@ -1388,6 +1408,10 @@ impl Ruler {
 
     /// Measures an open dialog that picks from documents, at each side of its switch (Current document | Other documents).
     pub fn measure_sources(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, draw: impl Fn(&mut TestAppContext, AnyWindowHandle)) {
+        // (Classic has no such switch everywhere.)
+        if self.only_gaps && VisualTestContext::from_window(window, cx).debug_bounds("source-tabs").is_none() {
+            return self.measure(cx, window, what);
+        }
         for (k, from_left) in [(1, true), (2, false), (3, true)] {
             let tabs = VisualTestContext::from_window(window, cx).debug_bounds("source-tabs").unwrap_or_else(|| panic!("{what} has no document switch"));
             let x = if from_left { tabs.left() + px(16.) } else { tabs.right() - px(16.) };

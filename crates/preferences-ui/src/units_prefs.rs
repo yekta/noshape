@@ -177,6 +177,7 @@ impl Render for UnitsPrefsView {
             rows.push(
                 h_flex()
                     .id(("units-row", i))
+                    .joined()
                     .items_end()
                     .mb(noshape_ui::room(12.))
                     .child(v_flex().w(px(UNIT_W)).child(label(shown_label(&name))).child(div().mt(noshape_ui::room(5.)).child(unit)))

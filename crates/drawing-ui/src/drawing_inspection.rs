@@ -448,7 +448,7 @@ impl DrawingEditor {
                 text.extend(["Number:".into(), v]);
             }
             // Text height · Border shape · Border size, each underlined with its caret (live: 74 / 166 / 166 px).
-            let cell = |w: f32, child: AnyElement| div().w(px(w)).h(noshape_ui::md(24.)).flex().items_center().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(child);
+            let cell = |w: f32, child: AnyElement| div().joined().w(px(w)).h(noshape_ui::md(24.)).flex().items_center().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(child);
             let mut opts = h_flex().joined().px(noshape_ui::inset(1.)).gap(noshape_ui::card_gap(3.)).h(noshape_ui::md(28.));
             if let Some(h) = height.as_ref() {
                 let field = h_flex().map(|d| if noshape_ui::floating() { d.w_full().pr(noshape_ui::spaced(4.)) } else { d.w(noshape_ui::text_width(72.)).pl(noshape_ui::spaced(1.)).pr(noshape_ui::spaced(4.)) }).child(div().flex_1().child(Input::new(h).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_label()));

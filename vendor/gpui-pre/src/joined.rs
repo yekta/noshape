@@ -15,7 +15,7 @@ const REACH_ACROSS: Pixels = px(20.);
 const SHARED: Pixels = px(2.);
 
 /// Two edges closer than this are one.
-const SAME: Pixels = px(0.51);
+const SAME: Pixels = px(1.01);
 
 /// A child of a joined container and the room it answers for.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -26,7 +26,7 @@ pub(crate) struct HitCell {
 
 impl Window {
     /// The area that reacts to the pointer for an element at `bounds`.
-    pub(crate) fn hit_area(&self, bounds: Bounds<Pixels>) -> Bounds<Pixels> {
+    pub fn hit_area(&self, bounds: Bounds<Pixels>) -> Bounds<Pixels> {
         self.hit_cell.map_or(bounds, |cell| cell.reach(bounds))
     }
 

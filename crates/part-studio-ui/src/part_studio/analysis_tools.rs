@@ -1874,7 +1874,7 @@ pub(super) fn setting_row(line: Div, name: &'static str, field: impl IntoElement
     if noshape_ui::floating() {
         return noshape_ui::form_field(Some(name.into_any_element()), None, field, aside);
     }
-    line.h(noshape_ui::md(26.)).text_size(noshape_ui::text_step(12.)).child(div().flex_none().text_color(noshape_ui::role::text_secondary()).child(name)).child(div().flex_1().child(field)).children(aside)
+    line.joined().h(noshape_ui::md(26.)).text_size(noshape_ui::text_step(12.)).child(div().flex_none().text_color(noshape_ui::role::text_secondary()).child(name)).child(div().flex_1().child(field)).children(aside)
 }
 
 /// A panel's checkbox the ui-parity runner finds by its label (`{"checkbox": "Flip stripes"}`, runner 2026-11-14.8);

@@ -1543,9 +1543,9 @@ impl PartStudioView {
             .collect();
         self.ui.measure_readout = readout;
         let l = |x: f64| self.measure_fmt(Quantity::new(x, Dim::LENGTH), cx);
-        let mut row = h_flex().gap(noshape_ui::between(12.)).pr(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary()).whitespace_nowrap().map(noshape_ui::corner_values);
+        let mut row = h_flex().joined().gap(noshape_ui::between(12.)).pr(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary()).whitespace_nowrap().map(noshape_ui::corner_values);
         for (label, m) in line {
-            let item = h_flex().gap(noshape_ui::between(4.)).child(format!("{label}:"));
+            let item = h_flex().joined().gap(noshape_ui::between(4.)).child(format!("{label}:"));
             row = row.child(match m {
                 // Live (part-studio/qa4-r5-s9-4): "Point:  X↘ 40.000 mm
                 // Y↗ 0.000 mm  Z↑ 10.000 mm": each value after a grey letter

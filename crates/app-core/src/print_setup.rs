@@ -117,7 +117,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
                 .map(noshape_ui::flyout_body)
                 .child(noshape_ui::flyout_row(div(), 194.).child(crate::os_ui::select_field_flat("print-paper", pr::PAPERS.iter().map(|p| p.0.to_string()).collect(), Vec::new(), usize::MAX, paper, pick(Action::Paper))))
                 .child(noshape_ui::flyout_row(div(), 194.).child(crate::os_ui::select_field_flat("print-orientation", pr::ORIENTATIONS.iter().map(|o| o.to_string()).collect(), Vec::new(), usize::MAX, orientation, pick(Action::Orientation))))
-                .child(h_flex().mt(noshape_ui::inset(6.)).pl(noshape_ui::inset(6.)).gap(noshape_ui::between(8.)).child(small("print-print", "Print").on_click(act(Action::Print))).child(small("print-download", "Download image").on_click(act(Action::Download))))
+                .child(h_flex().joined().mt(noshape_ui::inset(6.)).pl(noshape_ui::inset(6.)).gap(noshape_ui::between(8.)).child(small("print-print", "Print").on_click(act(Action::Print))).child(small("print-download", "Download image").on_click(act(Action::Download))))
         )
         .child(div().flex_1())
         .child(

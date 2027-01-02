@@ -171,8 +171,8 @@ impl DrawingEditor {
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_note_color(c, w, cx)))
         };
         let group = |cells: &[u32], key: &str, cx: &mut Context<Self>| {
-            let mut a = h_flex().gap(noshape_ui::between(2.));
-            let mut b = h_flex().gap(noshape_ui::between(2.));
+            let mut a = h_flex().joined().gap(noshape_ui::between(2.));
+            let mut b = h_flex().joined().gap(noshape_ui::between(2.));
             for (i, c) in cells.iter().enumerate() {
                 let s = swatch(SharedString::from(format!("nc-{key}-{i}")), split(*c), cx);
                 if i < 3 {
@@ -181,7 +181,7 @@ impl DrawingEditor {
                     b = b.child(s);
                 }
             }
-            h_flex().gap(noshape_ui::between(13.)).child(a).child(b)
+            h_flex().joined().gap(noshape_ui::between(13.)).child(a).child(b)
         };
         let tab = |id: &'static str, label: &'static str, on: bool, m: bool, cx: &mut Context<Self>| {
             div()
@@ -210,7 +210,7 @@ impl DrawingEditor {
                     cx.notify();
                 }))
         };
-        let mut body = v_flex().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.));
+        let mut body = v_flex().joined().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.));
         if mixer {
             body = body.child(crate::color_mixer::mixer(&mix, noshape_ui::MIXER, |v: &mut Self| v.note_color.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_note_color(c, window, cx), cx));
         } else {
@@ -228,7 +228,7 @@ impl DrawingEditor {
         };
         body = body
             .child(div().mt(noshape_ui::spaced(6.)).h(noshape_ui::xs(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(noshape_ui::role::border_field()).map(|d| noshape_ui::page_swatch(d, join(color))))
-            .child(h_flex().mt(noshape_ui::spaced(4.)).gap(noshape_ui::between(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
+            .child(h_flex().joined().mt(noshape_ui::spaced(4.)).gap(noshape_ui::between(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
         // Custom colors: ⊞ adds the current colour.
         let mut custom_row = h_flex().joined().gap(noshape_ui::between(2.)).mt(noshape_ui::spaced(4.));
         for (i, (c, kept)) in self.own_colors().into_iter().enumerate() {

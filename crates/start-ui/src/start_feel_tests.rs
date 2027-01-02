@@ -826,7 +826,7 @@ fn in_the_new_look_the_magnifier_is_in_the_field_and_details_on_a_card(cx: &mut 
 /// Every item of the Documents page, as a list and as tiles, and of its menus has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_documents_page_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_documents_page_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_documents_page_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let (window, view) = page(cx, "on-scale");
@@ -881,7 +881,7 @@ fn every_box_of_the_documents_page_stands_on_the_scale(cx: &mut TestAppContext) 
 /// Every item of Preferences' pages has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_preferences_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_preferences_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     use crate::preferences_window::{Page, show};

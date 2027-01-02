@@ -323,7 +323,7 @@ fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful
 /// The card's content and look for the update's phase (None: nothing to say).
 fn card_content(u: &Updates) -> Option<(os::BubbleKind, AnyElement)> {
     let v = u.release.as_ref()?.version().to_string();
-    let row = || h_flex().gap(noshape_ui::between(10.)).items_center();
+    let row = || h_flex().joined().gap(noshape_ui::between(10.)).items_center();
     Some(match &u.phase {
         Phase::Idle => return None,
         Phase::Downloading => {

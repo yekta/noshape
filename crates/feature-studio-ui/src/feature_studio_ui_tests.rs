@@ -937,7 +937,7 @@ fn the_toolbar_fits_the_smallest_window(cx: &mut TestAppContext) {
 /// Every item of a Feature Studio and what its tools open has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_a_feature_studio_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_a_feature_studio_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_a_feature_studio_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     cx.update(gpui_kit::init);
@@ -1061,7 +1061,7 @@ fn scale_ruler() -> noshape_ui_test_support::ruler::Ruler {
 /// the five sizes and lights up where it takes the click, its filter and Monitor menus too.
 #[gpui::test]
 fn every_box_of_the_notices_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_notices_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_notices_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     cx.update(gpui_kit::init);
@@ -1113,7 +1113,7 @@ fn the_notices_keep_their_heights_in_both_looks(cx: &mut TestAppContext) {
 /// and the bar of a version: all on the scale.
 #[gpui::test]
 fn every_box_of_a_profiled_studio_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_a_profiled_studio_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_a_profiled_studio_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     cx.update(gpui_kit::init);
@@ -1176,7 +1176,7 @@ fn is_drawn(cx: &mut TestAppContext, window: AnyWindowHandle, id: &'static str) 
 /// place, and the lines, the rename row and all three kinds of search stand on the scale.
 #[gpui::test]
 fn every_box_of_the_search_results_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_search_results_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_search_results_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     cx.update(gpui_kit::init);
@@ -1239,7 +1239,7 @@ fn every_box_of_the_search_results_stands_on_the_scale(cx: &mut TestAppContext) 
 /// under its line.
 #[gpui::test]
 fn every_box_over_the_code_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_over_the_code_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_over_the_code_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     cx.update(|cx| {

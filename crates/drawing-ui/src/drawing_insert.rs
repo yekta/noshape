@@ -526,7 +526,7 @@ impl DrawingEditor {
                         }))),
                 )
                 .child(
-                    h_flex()
+                    h_flex().joined()
                         .h(px(noshape_ui::line_row(30.)))
                         .px(px(noshape_ui::side_room(4.)))
                         .gap(px(noshape_ui::row_gap(3.)))

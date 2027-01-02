@@ -378,7 +378,7 @@ impl DrawingEditor {
             if joint == WeldJoint::None {
                 return vec![h_flex().h(row_height()).pl(px(picker_left())).child(picker).into_any_element()];
             }
-            let main = h_flex().h(row_height()).pl(px(row_left())).gap(px(field_gap())).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
+            let main = h_flex().joined().h(row_height()).pl(px(row_left())).gap(px(field_gap())).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
             let contours: Vec<(Option<String>, String, bool, SetSpec)> = WeldContour::ALL.iter().map(|&c| (None, c.name().to_string(), c == side.contour, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.contour = c } else { s.arrow.contour = c }) as SetSpec)).collect();
             let finishes: Vec<(Option<String>, String, bool, SetSpec)> = FINISHES.iter().map(|&(f, n)| (None, n.to_string(), side.finish == f, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.finish = f.into() } else { s.arrow.finish = f.into() }) as SetSpec)).collect();
             let c_label = if side.contour == WeldContour::None { String::new() } else { side.contour.name().to_string() };
@@ -472,17 +472,17 @@ impl DrawingEditor {
             text.extend(captions(false));
             serde_json::json!({ "kind": "drawing-panel", "title": "Weld symbol", "text": text })
         });
-        let settings = v_flex()
+        let settings = v_flex().shares_rows()
             .pb(noshape_ui::spaced(8.))
             .child(
-                noshape_ui::switch_row(h_flex(), 30.)
+                noshape_ui::switch_row(h_flex().joined(), 30.)
                     .pl(noshape_ui::spaced(6.))
                     .child(first(div(), 6., 145.).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
                     .when(iso, |r| r.child(among_fields(div()).child(check("weld-flip-id", "Flip identification line", s.flip_id_line, !s.symmetric, |s| s.flip_id_line = !s.flip_id_line, cx))))
                     .when(!iso, |r| r.child(div().map(|d| if noshape_ui::floating() { field_name(d) } else { d.pr(noshape_ui::spaced(6.)) }).child("Joint spacer")).child(dropdown("weld-spacer".into(), spacer_icon(s.spacer).map(str::to_string), String::new(), spacers))),
             )
             .child(
-                noshape_ui::switch_row(h_flex(), 30.)
+                noshape_ui::switch_row(h_flex().joined(), 30.)
                     .pl(noshape_ui::spaced(6.))
                     .child(first(div(), 6., 149.).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
                     .child(among_fields(div()).when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(6.))).child(check("weld-sym", "Symmetric", s.symmetric, both && !(!iso && !no_spacer), |s| s.symmetric = !s.symmetric, cx))),
@@ -490,6 +490,7 @@ impl DrawingEditor {
             .when(s.stagger, |v| {
                 v.child(
                     h_flex()
+                        .joined()
                         .h(noshape_ui::lg(44.))
                         .when(noshape_ui::floating(), |d| d.flex_none())
                         .px(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 20. }))

@@ -45,7 +45,7 @@ pub fn grip<E: Styled + ParentElement>(bar: E) -> E {
 /// The field's row; `lead` stands before it where the look has room for it.
 pub fn dimension_row(bare: bool, lead: impl FnOnce() -> Div) -> Div {
     let look = &t().dimension;
-    let row = line(0.).h(px(if bare { look.bare_height } else { look.height }));
+    let row = line(0.).joined().h(px(if bare { look.bare_height } else { look.height }));
     if bare {
         return row;
     }

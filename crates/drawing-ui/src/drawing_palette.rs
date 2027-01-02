@@ -1054,9 +1054,9 @@ impl DrawingEditor {
             toggles = toggles.children(fit_vis).children(fit_stack).children(hole_override.take());
             (fit_lists, None)
         } else {
-            (Vec::new(), (!fit_lists.is_empty()).then(|| h_flex().gap(gap(3.)).pt(noshape_ui::nudge(3.)).children(fit_lists).children(fit_vis).children(fit_stack).into_any_element()))
+            (Vec::new(), (!fit_lists.is_empty()).then(|| h_flex().joined().gap(gap(3.)).pt(noshape_ui::nudge(3.)).children(fit_lists).children(fit_vis).children(fit_stack).into_any_element()))
         };
-        let tol_row = h_flex()
+        let tol_row = h_flex().joined()
             .gap(gap(4.))
             .pt(noshape_ui::nudge(3.))
             .when(hole, |e| {

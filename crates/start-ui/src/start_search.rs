@@ -599,6 +599,7 @@ impl Render for AdvancedSearch {
         v_flex()
             .id("adv-search")
             .occlude()
+            .shares_rows()
             .w(noshape_ui::length::panel())
             .bg(noshape_ui::role::surface_panel())
             .border_1()

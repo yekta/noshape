@@ -509,7 +509,7 @@ impl AssemblyView {
         );
         // As live's: where the two groups don't fit side by side, Add column and ⋯ take a second line.
         let line = noshape_ui::md(26.);
-        let group = |grow: f32| h_flex().h(line).min_w_0().gap(noshape_ui::between(1.)).flex_grow(grow);
+        let group = |grow: f32| h_flex().h(line).min_w_0().joined().gap(noshape_ui::between(1.)).flex_grow(grow);
         let header = div()
             .flex()
             .flex_wrap()

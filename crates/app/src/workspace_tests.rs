@@ -498,7 +498,7 @@ fn opening_a_left_panel_moves_no_rail_button(cx: &mut TestAppContext) {
 /// the rail, the Tab manager and the tab bar's menus (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_document_window_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_document_window_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_document_window_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let (w, ws, [part, _, _, active]) = workspace(cx, "on-scale");
@@ -592,7 +592,7 @@ fn a_tall_dialog_ends_where_the_tab_bar_begins(cx: &mut TestAppContext) {
 /// So has every item of the Import dialog, for a file of each kind and for several.
 #[gpui::test]
 fn every_box_of_the_import_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_import_dialog_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_import_dialog_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     cx.update(gpui_kit::init);
@@ -610,7 +610,7 @@ fn every_box_of_the_import_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn every_box_of_move_to_document_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_move_to_document_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_move_to_document_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let (w, ws, [_, a, ..]) = workspace(cx, "move-to-document");

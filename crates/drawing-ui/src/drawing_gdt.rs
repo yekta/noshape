@@ -434,6 +434,7 @@ impl DrawingEditor {
                         // The tolerance cell: 221 x 34, the active one 2 px `#abcbff`.
                         let active = focus.0 == ri && (BEFORE..=AFTER).contains(&focus.1);
                         h_flex()
+                            .joined()
                             .w(noshape_ui::text_width(221.))
                             .h(noshape_ui::md(34.))
                             .flex_none()

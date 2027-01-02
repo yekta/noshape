@@ -1540,6 +1540,7 @@ impl PartStudioView {
         let mut col = v_flex().map(|d| noshape_ui::pane_flush(d, 5.)).mt(noshape_ui::spaced(-5.)).child(
             h_flex()
                 .shares_rows()
+                .joined()
                 .h(noshape_ui::lg(44.))
                 .pl(noshape_ui::inset(8.))
                 .pr(noshape_ui::inset(3.))
@@ -3359,6 +3360,7 @@ impl PartStudioView {
         // its top, a 1 px #d7d7d7 line one pixel above its bottom.
         h_flex()
             .relative()
+            .joined()
             .ml(noshape_ui::spaced(-7.))
             .mr(noshape_ui::spaced(-6.))
             .h(noshape_ui::xl(46.))
@@ -3373,7 +3375,7 @@ impl PartStudioView {
             // Live (dom/psb-r-inspection-1.json): the tools' centers sit 33,
             // 84, 120, 158, 194 and 230 px right of Datum's.
             .child(tool("insp-datum", "datum", "Datum", cx))
-            .child(h_flex().ml(noshape_ui::spaced(3.)).child(tool("insp-dimension", "dimension", "Dimension", cx)).child(dim_caret))
+            .child(h_flex().joined().ml(noshape_ui::spaced(3.)).child(tool("insp-dimension", "dimension", "Dimension", cx)).child(dim_caret))
             .child(div().ml(noshape_ui::spaced(7.)).child(tool("insp-gtol", "insp-gtol", "Geometric tolerance", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-weld", "insp-weld", "Weld symbol", cx)))
             .child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).mt(noshape_ui::inset(5.)).ml(noshape_ui::spaced(3.)).bg(noshape_ui::role::border_subtle()))

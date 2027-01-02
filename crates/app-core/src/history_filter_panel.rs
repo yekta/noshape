@@ -187,6 +187,7 @@ impl Render for HistoryFilterPanel {
         v_flex()
             .id("hist-filter-panel")
             .occlude()
+            .shares_rows()
             .w(px(LABELS + field_w))
             .bg(noshape_ui::role::surface_panel())
             .border_1()

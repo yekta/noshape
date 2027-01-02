@@ -774,9 +774,10 @@ impl Render for TabManager {
             )
             // Live document/30: the search box 6 px under the header, the filter row
             // 40 px, rows from y 154.
-            .when(self.show_search, |d| d.child(div().debug_selector(|| "tm-search-field".into()).px(px(noshape_ui::row_side(6.))).pt(noshape_ui::inset(6.)).pb(noshape_ui::above_rows()).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(noshape_app_core::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).when(noshape_ui::floating(), |d| d.flex().items_center()).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)))), cx))))
+            .when(self.show_search, |d| d.child(div().debug_selector(|| "tm-search-field".into()).joined().px(px(noshape_ui::row_side(6.))).pt(noshape_ui::inset(6.)).pb(noshape_ui::above_rows()).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(noshape_app_core::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).when(noshape_ui::floating(), |d| d.flex().items_center()).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)))), cx))))
             .when(self.show_filters, |d| d.child(
                 h_flex()
+                    .joined()
                     .h(noshape_ui::lg(41.))
                     .px(px(noshape_ui::row_side(6.)))
                     .gap(noshape_ui::between(4.))

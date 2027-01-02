@@ -836,7 +836,7 @@ fn the_middle_of_a_history_row_opens_the_version(cx: &mut TestAppContext) {
 /// Every item of the history panel, its page and their menus has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_history_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_history_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_history_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).over_tabs(px(noshape_ui::page_end()));

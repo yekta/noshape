@@ -285,7 +285,7 @@ impl DrawingEditor {
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().overflow_hidden().whitespace_nowrap().child(font_label))
             .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()));
-        let row1 = h_flex()
+        let row1 = h_flex().joined()
             .h(noshape_ui::md(30.))
             .map(|row| if noshape_ui::floating() { row.gap(px(noshape_ui::t().space.sm)) } else { row.ml(noshape_ui::spaced(-1.)).gap(noshape_ui::between(1.)) })
             .child(div().when(noshape_ui::floating(), |d| d.flex_1()).child(with_menu(font_box, "note-font", true, true, fonts)))
@@ -330,7 +330,7 @@ impl DrawingEditor {
             entry("Bottom to top", None, st.bottom_to_top, std::rc::Rc::new(|s: &mut NoteStyle| s.bottom_to_top = true)),
             entry("Top to bottom", None, !st.bottom_to_top, std::rc::Rc::new(|s: &mut NoteStyle| s.bottom_to_top = false)),
         ];
-        let row2 = h_flex()
+        let row2 = h_flex().joined()
             .h(noshape_ui::md(30.))
             .pl(noshape_ui::spaced(1.))
             .gap(noshape_ui::between(2.))
@@ -443,7 +443,7 @@ impl DrawingEditor {
         let tf_on = key_at.is_some() && !is_date;
         let tf_btn = popup("note-tf", "note-text-format", "Text format", tf_on, cx);
         let df_btn = popup("note-df", "note-date", "Date time format", is_date, cx);
-        let row3 = h_flex()
+        let row3 = h_flex().joined()
             .h(noshape_ui::md(30.))
             .pl(noshape_ui::spaced(1.))
             .gap(noshape_ui::between(2.))
@@ -582,10 +582,10 @@ impl DrawingEditor {
         let shape_sel = with_menu(shape_sel.when(noshape_ui::switches(), |d| d.w_full()), "note-flag-shape", flag_on, true, shapes);
         let size_sel = with_menu(size_sel, "note-flag-size", flag_on, true, sizes);
         let flag_rows = if noshape_ui::switches() {
-            let fields = h_flex().w_full().gap(px(noshape_ui::t().space.sm)).child(div().flex_1().child(shape_sel)).child(size_sel);
+            let fields = h_flex().joined().w_full().gap(px(noshape_ui::t().space.sm)).child(div().flex_1().child(shape_sel)).child(size_sel);
             vec![flag_box.into_any_element(), fields.into_any_element()]
         } else {
-            let row = h_flex()
+            let row = h_flex().joined()
                 .h(noshape_ui::md(28.))
                 .child(flag_box.w(noshape_ui::text_width(85.)).pl(noshape_ui::spaced(4.)))
                 .child(div().w(noshape_ui::spaced(14.)))

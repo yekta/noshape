@@ -767,8 +767,9 @@ impl AssemblyView {
                     .border_l_1()
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
+                    .joined()
                     .child(
-                        h_flex().flex_1().justify_center().child(
+                        h_flex().joined().flex_1().justify_center().child(
                             div()
                                 .id("np-add")
                                 .debug_selector(|| "np-add".into())
@@ -792,7 +793,7 @@ impl AssemblyView {
                                 .map(|d| crate::ui_script::mark(d, || "button:Add a new named position for this assembly".into())),
                         ),
                     )
-                    .child(div().pr(px(noshape_ui::side_room(10.))).child(crate::ui::help_mark("Named positions", noshape_ui::role::icon_help_faint()))),
+                    .child(div().joined().pr(px(noshape_ui::side_room(10.))).child(crate::ui::help_mark("Named positions", noshape_ui::role::icon_help_faint()))),
             )
             .into_any_element()
     }

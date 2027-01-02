@@ -420,7 +420,7 @@ impl DrawingEditor {
         let tool = |id: &'static str, t: SkTool, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
             crate::ui_script::mark(crate::ui::form_tool(crate::ui::tool_button(id, icon, cur == Some(t), cx)), move || format!("button:{tip}")).tooltip(tip).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.hatch_profile_tool(t, cx))).into_any_element()
         };
-        let tools = h_flex()
+        let tools = h_flex().joined()
             .pl(px(noshape_ui::padded_side(4., 9.)))
             .pb(noshape_ui::spaced(3.))
             .gap(noshape_ui::between(2.))

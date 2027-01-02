@@ -683,7 +683,7 @@ impl DrawingEditor {
                             })),
                     )
                 };
-                group = group.child(h_flex().pl(noshape_ui::spaced(22.)).gap(noshape_ui::between(4.)).child(flip("hole-table-flip-x", "X", d.flip_x, |d| d.flip_x = !d.flip_x, cx)).child(flip("hole-table-flip-y", "Y", d.flip_y, |d| d.flip_y = !d.flip_y, cx)));
+                group = group.child(h_flex().joined().pl(noshape_ui::spaced(22.)).gap(noshape_ui::between(4.)).child(flip("hole-table-flip-x", "X", d.flip_x, |d| d.flip_x = !d.flip_x, cx)).child(flip("hole-table-flip-y", "Y", d.flip_y, |d| d.flip_y = !d.flip_y, cx)));
             }
         }
         // The further views: their name (× drops it) and Origin.

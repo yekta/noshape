@@ -539,6 +539,7 @@ impl AssemblyView {
         });
         let name_cell = self.cfg_cell_text(format!("in-name-{iid}"), input.name.clone(), (noshape_ui::text_step(16.), noshape_ui::medium()), true, rename.clone(), cx);
         let header = h_flex()
+            .row_break()
             .h(noshape_ui::md(35.))
             .flex_none()
             .px(noshape_ui::spaced(6.))
@@ -1128,7 +1129,7 @@ impl AssemblyView {
                 .child("Configurations")
                 .into_any_element()
         } else {
-            h_flex().map(noshape_ui::page_tabs).child(tab("acfg-tab-configs", "Configurations", !self.ui.cfg_props_tab, cx)).child(tab("acfg-tab-props", "Configured assembly properties", self.ui.cfg_props_tab, cx)).into_any_element()
+            h_flex().row_break().map(noshape_ui::page_tabs).child(tab("acfg-tab-configs", "Configurations", !self.ui.cfg_props_tab, cx)).child(tab("acfg-tab-props", "Configured assembly properties", self.ui.cfg_props_tab, cx)).into_any_element()
         };
         let body: AnyElement = if empty {
             self.render_asm_config_empty(cx)

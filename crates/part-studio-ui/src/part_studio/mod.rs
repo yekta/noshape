@@ -5283,12 +5283,11 @@ impl PartStudioView {
             })
             .child(h_flex().debug_selector(|| "tb-tools-room".into()).h_full().flex_initial().min_w_0().overflow_hidden().child(bar))
             .when(!hidden, |d| {
-                d.children(crate::ui::search_tools_line()).child(
+                d.child(crate::ui::search_tools_line()).child(
                     crate::ui::search_tools_toggle("tb-search", self.palette.is_some())
                         .debug_selector(|| "tb-search".into())
                         .flex_none()
                         .relative()
-                        .ml(crate::ui::search_tools_margin())
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_palette(window, cx))),
                 )
             })
@@ -5946,7 +5945,7 @@ impl PartStudioView {
             );
             if open {
                 rows.push(
-                    v_flex()
+                    v_flex().joined()
                         .relative()
                         .id("dg-rows")
                         // The rollback bar released over Origin, a plane or the header lands at the top (live2 rb-followup

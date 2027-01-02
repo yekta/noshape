@@ -218,6 +218,8 @@ pub use test::*;
 pub use text_system::*;
 pub use util::{FutureExt, Timeout};
 pub use view::*;
+#[cfg(debug_assertions)]
+pub use rows::DeadGap;
 pub use window::*;
 // NOSHAPE PATCH (agent perf)
 pub use external_texture::*;

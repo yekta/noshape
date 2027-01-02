@@ -247,6 +247,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         } else {
             dialog.w(noshape_ui::text_width(260.)).title(
                 h_flex()
+                    .joined()
                     .w_full()
                     .h(noshape_ui::lg(36.))
                     .pl(noshape_ui::spaced(8.))

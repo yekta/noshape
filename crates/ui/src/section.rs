@@ -62,6 +62,7 @@ pub fn section_plane<E: Styled>(card: E) -> E {
 
 /// The line of its field and buttons, under the grip.
 pub fn section_plane_row(row: Div) -> Div {
+    let row = row.joined();
     if !floating() {
         return row.px(px(5.)).py(px(4.)).gap(px(5.));
     }

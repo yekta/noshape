@@ -1201,6 +1201,7 @@ impl FeatureStudioView {
         let out_anchor = self.outline_anchor.clone();
         h_flex()
             .flex_none()
+            .joined()
             .child(
                 // Live workflow 26: 149 px for "Module outline", growing with a symbol's name to ~204 px, then truncated.
                 tool("fs-outline-btn".into(), self.outline.is_some())

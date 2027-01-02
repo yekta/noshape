@@ -82,7 +82,7 @@ pub use measure::*;
 pub use menu::{cell_select, key_fill, menu, menu_columns, menu_frame, menu_frame_ends, menu_item, menu_keys, menu_line, menu_line_height, menu_row_box, menu_row_corner, menu_row_icon, menu_separator, menu_hover, menu_widest, popup_menu_look, select_box, select_focus, shortcut, window_room};
 pub use modal::*;
 pub use page::*;
-pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
+pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator, toolbar_space};
 pub use progress::*;
 pub use standing::{StripPlace, strip_place};
 pub use quick::{quick_bar, quick_page, quick_rows, quick_size, quick_tool};

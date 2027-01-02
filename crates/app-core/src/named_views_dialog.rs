@@ -121,6 +121,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             h_flex()
                 .h(noshape_ui::lg(40.))
                 .px(noshape_ui::spaced(5.))
+                .joined()
                 .gap(noshape_ui::between(5.))
                 // Live: a focused 2 px blue underline (1 px + inset), italic
                 // placeholder, text 6 px down; the field's top at 115, 1 px
@@ -148,6 +149,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                 h_flex()
                     .h(noshape_ui::lg(40.))
                     .px(noshape_ui::spaced(5.))
+                    .joined()
                     .gap(noshape_ui::between(5.))
                     .child(div().w(noshape_ui::length::field_wide()).child(select))
                     // Live psb/nv-911 / nv-915: a solid #333 ⊗ in an #aaa border once a

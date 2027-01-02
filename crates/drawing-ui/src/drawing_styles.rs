@@ -427,12 +427,12 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let mut body = v_flex()
+        let mut body = v_flex().shares_rows()
             .pt(noshape_ui::spaced(14.))
             .child(row("Font", select("st-font", font_label.clone(), 220., font_items)))
             .child(row("Text height", unit(select("st-height", h_label, 80., presets(own.height, base_h, set_height)))))
             .child(row("Color", swatch))
-            .child(row("Arrowhead", h_flex().gap(noshape_ui::between(10.)).child(unit(select("st-arrow", a_label, 80., presets(own.arrow, base_arrow, set_arrow)))).child(arrow_picker).into_any_element()));
+            .child(row("Arrowhead", h_flex().joined().gap(noshape_ui::between(10.)).child(unit(select("st-arrow", a_label, 80., presets(own.arrow, base_arrow, set_arrow)))).child(arrow_picker).into_any_element()));
         if dims {
             // Text justification keeps "(Drawing)" on the inherited value
             // (live 474: "Center (Drawing)"); alignment shows plain values.

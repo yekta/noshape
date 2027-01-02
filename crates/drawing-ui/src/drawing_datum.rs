@@ -756,7 +756,7 @@ impl DrawingEditor {
                                     })))
                                 })
                                 .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::md(26.)).gap(noshape_ui::after_name(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Distance:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
-                                .child(h_flex().pt(noshape_ui::spaced(2.)).child(flip(("dt-flipx", k), "X", opts.flip_x, true, cx)).child(flip(("dt-flipy", k), "Y", opts.flip_y, false, cx)))
+                                .child(h_flex().joined().pt(noshape_ui::spaced(2.)).child(flip(("dt-flipx", k), "X", opts.flip_x, true, cx)).child(flip(("dt-flipy", k), "Y", opts.flip_y, false, cx)))
                             })
                             .when(opts.angular, |e| {
                                 let invalid = opts.origin.is_some() && !matches!(opts.origin_ref, Some(noshape_model::drawing::PointRef::Center { .. }));
@@ -849,6 +849,7 @@ impl DrawingEditor {
                                     .child(
                                         // Live panel-lists s21: the buttons' centres 30 px apart.
                                         h_flex()
+                                            .joined()
                                             .pt(noshape_ui::spaced(2.))
                                             .gap(noshape_ui::between(5.))
                                             .child(toggle(("dt-aflip", k), "Flip", opts.angle_flip, cx, Box::new(move |this, _, cx| {

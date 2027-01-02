@@ -3709,9 +3709,10 @@ impl AssemblyView {
                 .border_color(noshape_ui::role::border_subtle())
                 .bg(noshape_ui::role::surface_quiet())
                 .map(noshape_ui::page_foot)
+                .joined()
                 .child(div().flex_1())
                 .when(!views.is_empty(), |d| d.child(add_button("ex-add", cx)))
-                .child(h_flex().flex_1().justify_end().pr(px(noshape_ui::side_room(14.))).child(super::props::help_dot("Exploded views"))),
+                .child(h_flex().joined().flex_1().justify_end().pr(px(noshape_ui::side_room(14.))).child(super::props::help_dot("Exploded views"))),
         )
         .into_any_element()
     }
@@ -5765,6 +5766,7 @@ impl AssemblyView {
                 .pt(noshape_ui::spaced(6.))
                 .px(px(noshape_ui::side_room(6.)))
                 .pb(noshape_ui::spaced(6.))
+                .joined()
                 .gap(noshape_ui::between(6.))
                 .child(
                     div()

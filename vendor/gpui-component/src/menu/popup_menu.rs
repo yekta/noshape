@@ -1597,6 +1597,7 @@ impl Render for PopupMenu {
                     .id("items")
                     .p_1()
                     .gap_y_0p5()
+                    .joined()
                     // (A tool list's 1 px insets are zero-height rows 1 px
                     // gap away: padding on the scroll container counted as
                     // 2 px of overflow and a two-row list scrolled, qa4 F31.)

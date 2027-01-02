@@ -316,7 +316,7 @@ impl Render for ImportPanel {
             })));
         // The new look ends the panel above the tabs.
         let low = window.viewport_size().height - self.anchor.get().bottom() - px(noshape_ui::page_end());
-        let mut body = v_flex().w(noshape_ui::length::pane()).h(noshape_ui::text_line(530.) + px(noshape_ui::drawing_bar_more(32.))).when(noshape_ui::floating(), |d| d.max_h(low)).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_subtle()).shadow(noshape_ui::popup_shadow(6., 12., 0.2)).map(noshape_ui::page_popover).child(header).child(sources);
+        let mut body = v_flex().shares_rows().w(noshape_ui::length::pane()).h(noshape_ui::text_line(530.) + px(noshape_ui::drawing_bar_more(32.))).when(noshape_ui::floating(), |d| d.max_h(low)).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_subtle()).shadow(noshape_ui::popup_shadow(6., 12., 0.2)).map(noshape_ui::page_popover).child(header).child(sources);
 
         // Other documents without a document chosen: the document list.
         if self.other && self.other_doc.is_none() {

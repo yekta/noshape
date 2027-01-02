@@ -5746,7 +5746,7 @@ impl PartStudioView {
         let ink = noshape_ui::tool_ink(noshape_ui::role::accent_fill());
         let letter = px(noshape_ui::padded_side(25., noshape_ui::t().size.md.icon));
         let side = |own: f32| noshape_ui::md(own);
-        let mut row = h_flex().child(
+        let mut row = h_flex().joined().child(
             crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.ml(noshape_ui::spaced(1.)).w(noshape_ui::text_width(218.)).flex_none() }).debug_selector(|| "sk-text-font".into()), || "dropdown:Font".into()).child(
                 // Live (sketch-text-font-typed-ok): the text box keeps the keyboard through a pick.
                 crate::os_ui::select_field_rows("sk-text-font", SKETCH_FONTS.iter().map(|f| f.name.to_string()).collect(), at, 26., move |i, window, cx| {
@@ -9264,8 +9264,8 @@ impl PartStudioView {
         // green check (or Enter) closes the sketch.
         let toolbar = crate::ui::toolbar()
             .child(bar)
-            .children(crate::ui::search_tools_line())
-            .child(crate::ui::search_tools_toggle("sk-search", self.palette.is_some()).ml(crate::ui::search_tools_margin()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_palette(window, cx))));
+            .child(crate::ui::search_tools_line())
+            .child(crate::ui::search_tools_toggle("sk-search", self.palette.is_some()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_palette(window, cx))));
         if disabled {
             // (A press on it takes the keyboard from the Sketch plane field, live hm1224-edgemid2 s495.)
             let off = div()

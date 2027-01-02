@@ -5778,7 +5778,7 @@ fn assert_painted_texts_are_translated() {
 /// Every item of the drawing's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_drawing_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_drawing_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     note_painted_texts();
@@ -5844,7 +5844,7 @@ fn an_edit_in_a_version_leaves_the_sheet_as_it_was(cx: &mut TestAppContext) {
 fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
     use crate::drawing_view::{TableTool, Tool};
     use noshape_model::drawing::weld::WeldJoint;
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_drawings_filled_dialogs_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_the_drawings_filled_dialogs_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     SUGGESTED.set(true);

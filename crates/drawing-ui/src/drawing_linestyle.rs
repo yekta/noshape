@@ -214,7 +214,7 @@ impl DrawingEditor {
                 )
                 .child(row("Linestyle", select("ls-pattern", crate::i18n::word("line", d.pattern.name()).into(), 150., patterns).into_any_element()))
                 .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(noshape_ui::floating(), |b| b.w_full()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().map(noshape_ui::kit_field)).into_any_element()))
-                .child(row("Thickness", h_flex().gap(noshape_ui::between(6.)).child(wide(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses).into_any_element())).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(17.5)).map(noshape_ui::tall_button).when(noshape_ui::floating(), |b| b.w(noshape_ui::md(17.5)).p_0()).child(swatch).os_dropdown_menu("ls-color-dd", true, {
+                .child(row("Thickness", h_flex().joined().gap(noshape_ui::between(6.)).child(wide(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses).into_any_element())).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(17.5)).map(noshape_ui::tall_button).when(noshape_ui::floating(), |b| b.w(noshape_ui::md(17.5)).p_0()).child(swatch).os_dropdown_menu("ls-color-dd", true, {
                     let ed = ed.clone();
                     move |mut m, _, _| {
                         for (l, on, f) in &colors {

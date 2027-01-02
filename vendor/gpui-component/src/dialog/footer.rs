@@ -49,6 +49,8 @@ impl Styled for DialogFooter {
 impl RenderOnce for DialogFooter {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         h_flex()
+            // NOSHAPE PATCH (agent design): no dead space between its buttons.
+            .joined()
             .gap_2()
             .justify_end()
             .line_height(relative(1.25))

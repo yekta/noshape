@@ -884,9 +884,9 @@ impl PartStudioView {
             cx.notify();
         }));
         let grid = |colors: &[u32], cols: usize, cx: &mut Context<Self>| {
-            let mut col = v_flex();
+            let mut col = v_flex().joined();
             for row in colors.chunks(cols) {
-                col = col.child(h_flex().children(row.iter().map(|h| swatch(*h, cx))));
+                col = col.child(h_flex().joined().children(row.iter().map(|h| swatch(*h, cx))));
             }
             col
         };
@@ -913,8 +913,8 @@ impl PartStudioView {
         } else {
             v_flex()
                 .h(noshape_ui::text_line(noshape_ui::swatch_room(162., 8)))
-                .child(h_flex().h(noshape_ui::md(27.)).child(h_flex().w(px(noshape_ui::swatch_room(noshape_ui::padded_side(64., 66.), 3))).pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).children(PALETTE_TOP_A.iter().map(|h| swatch(*h, cx)))).child(h_flex().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).children(PALETTE_TOP_B.iter().map(|h| swatch(*h, cx)))))
-                .child(h_flex().items_start().child(div().w(px(noshape_ui::swatch_room(noshape_ui::padded_side(65., 66.), 3))).pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).child(grid(&PALETTE_GREYS, 3, cx))).child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).child(grid(&PALETTE_GRID, 8, cx))))
+                .child(h_flex().joined().h(noshape_ui::md(27.)).child(h_flex().w(px(noshape_ui::swatch_room(noshape_ui::padded_side(64., 66.), 3))).joined().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).children(PALETTE_TOP_A.iter().map(|h| swatch(*h, cx)))).child(h_flex().joined().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).children(PALETTE_TOP_B.iter().map(|h| swatch(*h, cx)))))
+                .child(h_flex().joined().items_start().child(div().joined().w(px(noshape_ui::swatch_room(noshape_ui::padded_side(65., 66.), 3))).pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).child(grid(&PALETTE_GREYS, 3, cx))).child(div().joined().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).child(grid(&PALETTE_GRID, 8, cx))))
                 .into_any_element()
         };
         // Live: a 12 px `#666` label 5 px in, a 13 px black value over a
@@ -1104,15 +1104,15 @@ impl PartStudioView {
                 .child(noshape_ui::appearance_tabs([tab("ap-tab-palette", "Palette", !mixer, false, 115., cx), tab("ap-tab-mixer", "Mixer", mixer, true, 105., cx)]))
                 .child(noshape_ui::appearance_body(body))
                 .child(
-                    noshape_ui::appearance_colour_row(h_flex().h(noshape_ui::md(27.)).flex_none())
+                    noshape_ui::appearance_colour_row(h_flex().joined().h(noshape_ui::md(27.)).flex_none())
                         .child(noshape_ui::appearance_chosen(noshape_ui::text_width(66.), noshape_ui::text_line(22.)).ml(px(noshape_ui::padded_side(6., 0.))).child(div().size_full().rounded(noshape_ui::appearance_chosen_corner()).bg(color(rgb, alpha))))
                         .child(slider)
                         .child(div().flex_1())
                         .child(field("A", &a_in, noshape_ui::appearance_alpha_width(30.), f_a)),
                 )
-                .child(noshape_ui::appearance_code_row(h_flex().h(noshape_ui::md(27.)).flex_none()).child(field("#", &hex, noshape_ui::appearance_code_width(60.), f_hex)).child(field("R", &ch[0], noshape_ui::appearance_channel_width(30.), f_ch[0])).child(field("G", &ch[1], noshape_ui::appearance_channel_width(30.), f_ch[1])).child(field("B", &ch[2], noshape_ui::appearance_channel_width(30.), f_ch[2])))
+                .child(noshape_ui::appearance_code_row(h_flex().joined().h(noshape_ui::md(27.)).flex_none()).child(field("#", &hex, noshape_ui::appearance_code_width(60.), f_hex)).child(field("R", &ch[0], noshape_ui::appearance_channel_width(30.), f_ch[0])).child(field("G", &ch[1], noshape_ui::appearance_channel_width(30.), f_ch[1])).child(field("B", &ch[2], noshape_ui::appearance_channel_width(30.), f_ch[2])))
                 .child(noshape_ui::appearance_label(div().ml(noshape_ui::text_inset()).h(noshape_ui::md(26.)).flex_none().pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(5.))).child("Custom colors"))
-                .child(h_flex().min_h(noshape_ui::md(26.)).flex_none().flex_wrap().pl(noshape_ui::spaced(6.)).children(own_swatches).child(add_own))
+                .child(h_flex().joined().min_h(noshape_ui::md(26.)).flex_none().flex_wrap().pl(noshape_ui::spaced(6.)).children(own_swatches).child(add_own))
                 .when(is_part, |d| {
                     d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(noshape_ui::name_beside(div().ml(noshape_ui::text_inset()), px(0.)).when(noshape_ui::floating(), |d| d.truncate()).text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
                         .child(div().ml(noshape_ui::text_inset()).h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))

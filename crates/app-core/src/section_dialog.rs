@@ -279,7 +279,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .pt(noshape_ui::spaced(7.))
                 .gap(px(if floating { noshape_ui::t().form.gap } else { 5. }))
                 .child(
-                    h_flex().items_start().when(floating, |d| d.gap(px(noshape_ui::t().space.xs))).child(planes_field).child(
+                    h_flex().joined().items_start().when(floating, |d| d.gap(px(noshape_ui::t().space.xs))).child(planes_field).child(
                         // Live (part-studio/71): a 20 px plane sprite in the 26 px side button.
                         div()
                             .id("sec-view-plane")

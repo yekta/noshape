@@ -495,6 +495,7 @@ impl Render for ReleasePrefsView {
                 .pt(noshape_ui::room(8.))
                 .child(
                     h_flex()
+                        .joined()
                         .gap(noshape_ui::room(6.))
                         .child(toggle("rm-require-approver", "Require an approver in the Release dialog", approver, |s| s.require_approver = !s.require_approver, cx))
                         .child(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx))),

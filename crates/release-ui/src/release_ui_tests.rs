@@ -469,7 +469,7 @@ fn the_sample_revision_list_says_where_it_went(cx: &mut TestAppContext) {
 /// Every item of company settings' pages has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_company_settings_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_company_settings_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_company_settings_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     use crate::company_settings::{Section, show};
@@ -496,7 +496,7 @@ fn every_box_of_company_settings_stands_on_the_scale(cx: &mut TestAppContext) {
 /// Every item of the release dialog has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_a_release_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_a_release_dialog_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_a_release_dialog_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let (window, _, _) = dialog(cx, "on-scale", Mode::Release, "R1");
@@ -510,7 +510,7 @@ fn every_box_of_a_release_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn every_box_of_add_items_to_release_stands_on_the_scale(cx: &mut TestAppContext) {
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_add_items_to_release_stands_on_the_scale", crate::theme::set_dark).is_some() {
+    if !noshape_ui_test_support::run_in_every_look(module_path!(), "every_box_of_add_items_to_release_stands_on_the_scale", crate::theme::set_dark) {
         return;
     }
     let (window, view, _) = dialog(cx, "add-items", Mode::Release, "R1");

@@ -337,7 +337,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .items_start()
             .pt(noshape_ui::room(9.))
             .child(div().w(noshape_ui::text_width(171.)).flex_none().pl(words_at - pad).pt(noshape_ui::room(2.)).text_size(noshape_ui::name_size(18.)).line_height(noshape_ui::text_line(27.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
-            .child(h_flex().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(656.)) }).h(noshape_ui::text_line(80.)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
+            .child(h_flex().joined().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(656.)) }).h(noshape_ui::text_line(80.)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
         // The table.
         let change_cell = |c: Change, kept: Option<bool>, id: String, last: &Option<(String, i64)>| {
             let cell = h_flex().id(SharedString::from(id)).w(px(COL_CHANGE)).flex_none().gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary());

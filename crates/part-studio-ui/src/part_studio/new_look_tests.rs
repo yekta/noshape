@@ -14,6 +14,10 @@ fn in_theme(test: &str) -> bool {
     noshape_ui_test_support::run_in_each_theme(module_path!(), test, crate::theme::set_dark).is_none()
 }
 
+fn in_every_look(test: &str) -> bool {
+    noshape_ui_test_support::run_in_every_look(module_path!(), test, crate::theme::set_dark)
+}
+
 /// How many corners the top rim of a 20 mm wide round at the origin has in the faces of each part of `d` that has one.
 fn rims(d: &noshape_model::display::StudioDisplay, top: f32) -> Vec<usize> {
     let corners = |m: &noshape_model::display::MeshBuffers| {
@@ -466,7 +470,7 @@ fn a_menu_never_covers_the_button_that_opened_it(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
-    if !in_theme("every_box_of_the_part_studio_stands_on_the_scale") {
+    if !in_every_look("every_box_of_the_part_studio_stands_on_the_scale") {
         return;
     }
     let (window, view, _, _) = block_part(cx, "new-look-scale");
@@ -582,7 +586,7 @@ fn every_name_field_stands_on_the_scale(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
-    if !in_theme("every_box_of_an_open_sketch_stands_on_the_scale") {
+    if !in_every_look("every_box_of_an_open_sketch_stands_on_the_scale") {
         return;
     }
     let (window, _view) = sketch_with(cx, "new-look-sketch-scale", Tool::CornerRect);
@@ -613,7 +617,7 @@ fn sketch_beside_drawings(cx: &mut TestAppContext, name: &str, tool: Tool) -> (A
 /// The dialogs of the sketch's Text, Insert image and Insert DXF or DWG.
 #[gpui::test]
 fn every_box_of_the_sketchs_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
-    if !in_theme("every_box_of_the_sketchs_dialogs_stands_on_the_scale") {
+    if !in_every_look("every_box_of_the_sketchs_dialogs_stands_on_the_scale") {
         return;
     }
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
@@ -690,7 +694,7 @@ fn insert_images_done_keeps_clear_of_the_picture_in_the_smallest_window(cx: &mut
 
 #[gpui::test]
 fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext) {
-    if !in_theme("every_box_of_the_document_pickers_stands_on_the_scale") {
+    if !in_every_look("every_box_of_the_document_pickers_stands_on_the_scale") {
         return;
     }
     type Open = fn(&mut PartStudioView, &mut gpui_kit::Window, &mut gpui_kit::Context<PartStudioView>);
@@ -856,7 +860,7 @@ fn assert_dialogs_on_scale(cx: &mut TestAppContext, name: &str, dialogs: &[(&str
 /// What the rows' and the view's menus open.
 #[gpui::test]
 fn every_box_of_the_part_studios_menu_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {
-    if !in_theme("every_box_of_the_part_studios_menu_dialogs_stands_on_the_scale") {
+    if !in_every_look("every_box_of_the_part_studios_menu_dialogs_stands_on_the_scale") {
         return;
     }
     use crate::part_studio::{appearance::EditTarget, behaviors::IsolateMode, create_selection::CsTarget};
@@ -908,7 +912,7 @@ fn every_box_of_the_part_studios_menu_dialogs_stands_on_the_scale(cx: &mut TestA
 /// The panels at the right and those of the analysis tools.
 #[gpui::test]
 fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppContext) {
-    if !in_theme("every_box_of_the_part_studios_panels_stands_on_the_scale") {
+    if !in_every_look("every_box_of_the_part_studios_panels_stands_on_the_scale") {
         return;
     }
     use crate::part_studio::sheet_metal_panel::{FlatRow, FlatSelectOther};
@@ -992,7 +996,7 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
 
 #[gpui::test]
 fn every_box_of_export_stands_on_the_scale(cx: &mut TestAppContext) {
-    if !in_theme("every_box_of_export_stands_on_the_scale") {
+    if !in_every_look("every_box_of_export_stands_on_the_scale") {
         return;
     }
     let (window, _, _, _) = block_part(cx, "new-look-export-scale");

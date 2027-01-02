@@ -24,6 +24,15 @@ pub fn run_in_each_theme(module: &str, test: &str, set_dark: fn(bool)) -> Option
     Some(["light", "dark"].map(|theme| run_again(module, test, |run| run.env(THEME, theme))))
 }
 
+/// [`run_in_each_theme`] and once more in Classic, where a [`ruler::Ruler`] only looks for dead space between neighbours: the
+/// sizes there are Onshape's. True inside such a run.
+pub fn run_in_every_look(module: &str, test: &str, set_dark: fn(bool)) -> bool {
+    if std::env::var_os(THEME).is_none() {
+        run_again(module, test, |run| run.env(THEME, "classic"));
+    }
+    run_in_each_theme(module, test, set_dark).is_none()
+}
+
 const THEME: &str = "NOSHAPE_THEME";
 
 /// Runs `test` of the test module `module` in a process of its own, for a test that changes what the whole process

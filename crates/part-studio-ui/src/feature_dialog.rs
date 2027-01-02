@@ -1553,14 +1553,10 @@ impl FeatureDialog {
     fn reorder_button(&self, path: &str, cx: &mut Context<Self>) -> AnyElement {
         let on = self.reordering.contains(path);
         let p = path.to_string();
-        div()
+        let button = div()
             .id(SharedString::from(format!("reorder-{path}")))
-            .absolute()
-            .top_0()
-            .right(noshape_ui::spaced(2.))
             .h(noshape_ui::item_height(24.))
             .w(noshape_ui::text_width(if on { 29. } else { 20. }))
-            .map(|d| noshape_ui::beside_name(d, if on { 24. } else { 20. }))
             .flex()
             .items_center()
             .justify_center()
@@ -1578,8 +1574,9 @@ impl FeatureDialog {
                     this.reordering.insert(p.clone());
                 }
                 cx.notify();
-            }))
-            .into_any_element()
+            }));
+        // Over the list, beside its title: the space under it is the title's.
+        noshape_ui::beside_name(div().row_break().absolute().top_0().right(noshape_ui::spaced(2.)), if on { 24. } else { 20. }).child(button).into_any_element()
     }
 
     /// A row's ≡ grip in reorder mode (live: 20 x 20, `ns-resize`, in place
@@ -3899,7 +3896,7 @@ impl FeatureDialog {
                     button(c, cpath, cx)
                 });
                 let first = button(s, path.to_string(), cx);
-                h_flex().w_full().px(noshape_ui::inset(1.)).py(noshape_ui::inset(3.)).gap(noshape_ui::between(6.)).child(first).children(second).into_any_element()
+                h_flex().joined().w_full().px(noshape_ui::inset(1.)).py(noshape_ui::inset(3.)).gap(noshape_ui::between(6.)).child(first).children(second).into_any_element()
             }
             ParamKind::Bool { .. } if s.hints.has(Hints::GROUP_LABEL) => {
                 // A plain collapsible group title (live variable.fs "Axis
@@ -4261,6 +4258,7 @@ impl FeatureDialog {
                 } else {
                     h_flex()
                         .form_row()
+                        .joined()
                         .mr(noshape_ui::spaced(-1.))
                         .ml(noshape_ui::spaced(-2.))
                         .min_h(noshape_ui::text_line(26.) + px(icon_dy * 3.))
@@ -4742,6 +4740,7 @@ impl FeatureDialog {
                         }
                         let row = h_flex()
                             .id(SharedString::from(format!("dq-{path}-{k}")))
+                            .joined()
                             .h(noshape_ui::sm(24.))
                             .pl(noshape_ui::spaced(6.))
                             .pr(noshape_ui::spaced(4.))
@@ -4897,7 +4896,7 @@ impl FeatureDialog {
                                 cx.notify();
                             }))
                     });
-                    return Some(v_flex().w_full().child(h_flex().w_full().items_start().gap(noshape_ui::between(2.)).px(noshape_ui::inset(1.)).pt(noshape_ui::spaced(5.)).child(field).children(cs)).into_any_element());
+                    return Some(v_flex().w_full().child(h_flex().joined().w_full().items_start().gap(noshape_ui::between(2.)).px(noshape_ui::inset(1.)).pt(noshape_ui::spaced(5.)).child(field).children(cs)).into_any_element());
                 }
                 // Live (dialogs/fillet-12): a bordered box captioned with the
                 // array's name, its items, and a full-width "Add <item>" button.

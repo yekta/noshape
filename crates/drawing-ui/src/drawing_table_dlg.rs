@@ -723,6 +723,7 @@ impl DrawingEditor {
                 .when(!editing && bom, |v| {
                     v.child(
                         h_flex()
+                            .joined()
                             .px(px(noshape_ui::side_room(4.)))
                             .pt(noshape_ui::spaced(2.))
                             .gap(noshape_ui::between(4.))

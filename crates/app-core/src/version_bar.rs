@@ -89,6 +89,7 @@ pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Ve
                 .h(noshape_ui::item_height(32.))
                 .mt(noshape_ui::spaced(-4.))
                 .px(noshape_ui::spaced(20.))
+                .joined()
                 .gap(noshape_ui::between(10.))
                 .bg(noshape_ui::role::surface_panel())
                 .rounded_b(noshape_ui::corner(10.))

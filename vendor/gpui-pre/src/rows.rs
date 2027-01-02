@@ -9,6 +9,10 @@ use smallvec::SmallVec;
 /// Two rows further apart than this have something else between them.
 const APART: Pixels = px(24.);
 
+/// The same for two things beside each other.
+#[cfg(debug_assertions)]
+const ASIDE: Pixels = px(12.);
+
 /// How far the first and the last row reach to the form's edge.
 const EDGE: Pixels = px(16.);
 
@@ -42,6 +46,22 @@ impl RowPart {
     pub(crate) fn is_mark(self) -> bool {
         matches!(self, RowPart::Row | RowPart::Break | RowPart::Form)
     }
+}
+
+/// A space between two neighbours that neither takes.
+#[cfg(debug_assertions)]
+#[derive(Clone, Debug)]
+pub struct DeadGap {
+    /// The upper or the left one.
+    pub first: crate::PressedItem,
+    /// The lower or the right one.
+    pub second: crate::PressedItem,
+    /// All of the space between them.
+    pub place: Bounds<Pixels>,
+    /// They stand one above the other.
+    pub down: bool,
+    /// How much of the way from one to the other is dead.
+    pub free: Pixels,
 }
 
 /// Where a hitbox was before it reached further.
@@ -109,10 +129,10 @@ impl Window {
         (0..places.len()).filter(|i| !inner(*i)).map(|i| places[i]).collect()
     }
 
-    /// Two neighbours, one above the other, with a space between them that neither takes, and how much of it is dead, in
-    /// the most recently rendered frame. A line or a heading between them (`InteractiveElement::row_break`) may be dead.
+    /// The spaces between two neighbours, one above or beside the other, that neither takes, in the most recently rendered
+    /// frame. A line or a heading between them (`InteractiveElement::row_break`) may be dead.
     #[cfg(debug_assertions)]
-    pub fn dead_gaps(&self) -> Vec<(crate::PressedItem, crate::PressedItem, Pixels)> {
+    pub fn dead_gaps(&self) -> Vec<DeadGap> {
         let frame = &self.rendered_frame;
         let takes = |p: crate::Point<Pixels>| {
             let hit = frame.hit_test(p);
@@ -124,28 +144,39 @@ impl Window {
             });
             places.collect::<SmallVec<[_; 4]>>()
         };
-        let seen = |h: &&Hitbox| h.item.as_ref().is_some_and(|i| holds(h.content_mask.bounds, i.drawn) && takes(i.drawn.center()).contains(&i.drawn));
-        let items: Vec<crate::PressedItem> = frame.hitboxes.iter().filter(seen).filter_map(|h| h.item.clone()).collect();
+        let field = |h: &Hitbox| (h.part == RowPart::Control).then(|| crate::PressedItem { drawn: h.drawn_bounds(), inset: Default::default(), clicks: true, id: None, made: None });
+        let seen = |mask: Bounds<Pixels>, i: &crate::PressedItem| holds(mask, i.drawn) && takes(i.drawn.center()).contains(&i.drawn);
+        let mut items: Vec<crate::PressedItem> = Vec::new();
+        for h in &frame.hitboxes {
+            let Some(item) = h.item.clone().or_else(|| field(h)).filter(|i| seen(h.content_mask.bounds, i)) else { continue };
+            if !items.iter().any(|i| i.drawn == item.drawn) {
+                items.push(item);
+            }
+        }
         let breaks: Vec<Bounds<Pixels>> = frame.hitboxes.iter().filter(|h| h.part == RowPart::Break).map(|h| h.seen()).collect();
         let mut dead = Vec::new();
-        for above in &items {
-            for below in &items {
-                let (a, b) = (above.drawn, below.drawn);
-                let (left, right) = (a.left().max(b.left()), a.right().min(b.right()));
-                if right - left < px(4.) || b.top() - a.bottom() <= SAME || b.top() - a.bottom() > APART {
-                    continue;
-                }
-                let gap = Bounds::from_corners(point(left, a.bottom()), point(right, b.top()));
-                let between = |o: &Bounds<Pixels>| !o.intersect(&gap).is_empty() && !(holds(*o, a) && holds(*o, b));
-                // The space around the buttons of a break is as dead as the break.
-                let in_break = breaks.iter().any(|o| holds(*o, a) || holds(*o, b));
-                if in_break || breaks.iter().chain(items.iter().map(|i| &i.drawn)).any(between) {
-                    continue;
-                }
-                let places = (0..f32::from(gap.size.height).round() as usize).map(|k| point(gap.center().x, gap.top() + px(k as f32 + 0.5)));
-                let free = places.filter(|p| takes(*p).iter().all(|o| holds(*o, a) && holds(*o, b))).count();
-                if free > 1 {
-                    dead.push((above.clone(), below.clone(), px(free as f32)));
+        for first in &items {
+            for second in &items {
+                let (a, b) = (first.drawn, second.drawn);
+                let under = Bounds::from_corners(point(a.left().max(b.left()), a.bottom()), point(a.right().min(b.right()), b.top()));
+                let beside = Bounds::from_corners(point(a.right(), a.top().max(b.top())), point(b.left(), a.bottom().min(b.bottom())));
+                for (gap, down) in [(under, true), (beside, false)] {
+                    let (long, room, most) = if down { (gap.size.width, gap.size.height, APART) } else { (gap.size.height, gap.size.width, ASIDE) };
+                    if long < px(4.) || room <= SAME || room > most {
+                        continue;
+                    }
+                    let between = |o: &Bounds<Pixels>| !o.intersect(&gap).is_empty() && !(holds(*o, a) && holds(*o, b));
+                    // The space around the buttons of a break is as dead as the break, if it lies over or under them.
+                    let in_break = down && breaks.iter().any(|o| holds(*o, a) || holds(*o, b));
+                    if in_break || breaks.iter().chain(items.iter().map(|i| &i.drawn)).any(between) {
+                        continue;
+                    }
+                    let steps = (0..f32::from(room).round() as usize).map(|k| px(k as f32 + 0.5));
+                    let places = steps.map(|k| if down { point(gap.center().x, gap.top() + k) } else { point(gap.left() + k, gap.center().y) });
+                    let free = places.filter(|p| takes(*p).iter().all(|o| holds(*o, a) && holds(*o, b))).count();
+                    if free > 1 {
+                        dead.push(DeadGap { first: first.clone(), second: second.clone(), place: gap, down, free: px(free as f32) });
+                    }
                 }
             }
         }

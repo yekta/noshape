@@ -5313,7 +5313,7 @@ impl AssemblyView {
             bar = bar.child(sep()).child(self.render_toolset(set, tools, ids, pos >= collapse_from, cx));
         }
         let bar = bar
-            .child(crate::ui::search_tools_line().filter(|_| !prefs.hide_search).unwrap_or_else(|| div().w(noshape_ui::spaced(10.))))
+            .child(if noshape_ui::floating() && !prefs.hide_search { crate::ui::search_tools_line() } else { noshape_ui::toolbar_space(10.) })
             .when(!prefs.hide_search, |d| {
                 d.child(crate::ui::search_tools_toggle("asm-search", self.ui.tool_search.is_some()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                     if this.ui.tool_search.is_some() {
@@ -6408,7 +6408,7 @@ impl AssemblyView {
                     if let Some(n) = result.node(&[id]) {
                         this.push_children(n, depth + 1, &mut out, cx);
                     }
-                    v_flex().children(out).into_any_element()
+                    v_flex().joined().children(out).into_any_element()
                 }));
             }
         };
@@ -6420,7 +6420,7 @@ impl AssemblyView {
                 let (mut out, mut sel) = (Vec::new(), None);
                 let filtering = !this.ui.filter.is_empty();
                 this.push_pattern_rows(p, &asm, &result, filtering, &mut out, &mut sel, cx);
-                v_flex().children(out).into_any_element()
+                v_flex().joined().children(out).into_any_element()
             }));
         };
         let mut shown_folders: HashSet<MateId> = HashSet::new();
@@ -6504,7 +6504,7 @@ impl AssemblyView {
             rows.push(Rc::new(|this: &mut Self, cx: &mut Context<Self>| this.pending_pattern_row(cx).unwrap_or_else(|| div().into_any_element())));
         }
         // The mates folder and its rows (and the filter's "…"): one item.
-        rows.push(Rc::new(move |this: &mut Self, cx: &mut Context<Self>| v_flex().w_full().children(this.mates_section(hidden, cx)).into_any_element()));
+        rows.push(Rc::new(move |this: &mut Self, cx: &mut Context<Self>| v_flex().w_full().joined().children(this.mates_section(hidden, cx)).into_any_element()));
         // The list keeps its scroll position across rebuilds.
         let state = self.ui.list_state.get_or_insert_with(|| ListState::new(0, ListAlignment::Top, noshape_ui::spaced(300.))).clone();
         if state.item_count() != rows.len() {
@@ -6525,7 +6525,7 @@ impl AssemblyView {
         let rows = list(state, move |ix, _, cx| {
             let Some(f) = rows.get(ix).cloned() else { return div().into_any_element() };
             // The list drops an item's own margin: the column keeps the 1 px above and below a row's fill.
-            v_flex().w_full().child(view.update(cx, |this, cx| f(this, cx))).into_any_element()
+            v_flex().w_full().joined().child(view.update(cx, |this, cx| f(this, cx))).into_any_element()
         });
         div().size_full().debug_selector(|| "asm-list".into()).child(rows.size_full()).into_any_element()
     }
@@ -6702,7 +6702,8 @@ impl AssemblyView {
                 v_flex()
                     .relative()
                     .w_full()
-                    .children(mate_rows.into_iter().map(|r| div().w_full().pl(mates_side(17., 0)).child(r)))
+                    .joined()
+                    .children(mate_rows.into_iter().map(|r| v_flex().w_full().joined().pl(mates_side(17., 0)).child(r)))
                     .child(noshape_ui::list_guide(div().absolute().left(noshape_ui::spaced(9.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                     .child(noshape_ui::list_guide(div().absolute().left(noshape_ui::spaced(5.)).bottom_0().w(noshape_ui::spaced(8.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                     .into_any_element(),

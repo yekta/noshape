@@ -2064,6 +2064,7 @@ impl Render for HistoryPanel {
                     .pr(noshape_ui::panel_side(6.))
                     // As high as the other panels' beside the rail.
                     .when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().form.header.height)))
+                    .row_break()
                     .joined().gap(noshape_ui::room(4.))
                     .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Versions and history"))
                     // Live order (document/22): release, create version, compare, ×.

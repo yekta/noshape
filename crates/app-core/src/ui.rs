@@ -1033,13 +1033,9 @@ pub fn search_tools_w() -> f32 {
 }
 
 /// The new look's line between the last tool and [`search_tools_toggle`].
-pub fn search_tools_line() -> Option<Div> {
-    noshape_ui::floating().then(tool_separator)
-}
-
-/// Classic's room there: Onshape's 10 px.
-pub fn search_tools_margin() -> Pixels {
-    if noshape_ui::floating() { px(0.) } else { noshape_ui::spaced(10.) }
+pub fn search_tools_line() -> Div {
+    // (Classic: Onshape's 10 px, 2 of them the toolbar's own gap.)
+    if noshape_ui::floating() { tool_separator() } else { noshape_ui::toolbar_space(8.) }
 }
 
 /// The "Search tools…" box at the right end of a toolbar (§3.2); while the
@@ -1109,6 +1105,7 @@ pub fn undo_redo_actions(state: (bool, bool), cx: &App) -> AnyElement {
     };
     h_flex()
         .flex_none()
+        .joined()
         .gap(noshape_ui::between(2.))
         .child(button("undo", "undo", "Undo (cmd+z/ctrl+z)", can_undo, Box::new(crate::actions::Undo), cx))
         .child(button("redo", "redo", "Redo (ctrl+y/shift+cmd+z)", can_redo, Box::new(crate::actions::Redo), cx))

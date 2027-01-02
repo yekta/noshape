@@ -86,6 +86,12 @@ the group's own edge; the hover, pressed and selected shape is drawn inset insid
 exactly one item under it, and hover, click, right click, drag, drop and tooltip all use that same area. The components do this
 themselves: a container never puts a plain `gap` or margin between such items. A divider or a real group break may be dead.
 
+Dead on purpose are only these spaces: between two groups of tools (the new look draws a line there, Classic leaves the space empty); between a
+heading, a header or a row of tabs and what stands under it; between two rows of a table with a line between them, also for the buttons in those
+rows; between a list and the field or button it hangs from, and its scrollbar; between a card and the bars around it; around what the model itself places (the boxes of
+dimensions, the signs of constraints, a polygon's arrows, the symbols on a sheet); and between the marks that fold code. The test that opens every
+dialog, tool and menu of a studio looks for any other dead space, in both looks.
+
 The same holds for the rows of a form (user, 01-02): switches, checkboxes, dropdowns and value, text and pick fields one below the other, in every
 dialog and panel (the Configurations panel, feature dialogs, Preferences). Two neighbours share the space between them, each to its middle, also
 where the kinds differ (a switch above a field). A click there does what a click on that row's control does (flips the switch, opens the dropdown,

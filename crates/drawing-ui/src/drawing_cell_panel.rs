@@ -239,7 +239,7 @@ impl DrawingEditor {
         let override_box = || div().pl(noshape_ui::spaced(6.)).pr(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(crate::drawing_chrome::DrCheckbox::new("cp-override").inline().native().label("Override").checked(false).disabled(true));
         let cell_text = if single { self.cell_text(cs.table, r0, c0) } else { String::new() };
         let row1 = if bom {
-            h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).gap(noshape_ui::between(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(8.)).overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(cell_text)).child(override_box())
+            h_flex().joined().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).gap(noshape_ui::between(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(8.)).overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(cell_text)).child(override_box())
         } else if sizes_only { h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).joined().gap(noshape_ui::between(2.)).child(size_cols).child(size_rows) } else { h_flex()
             .h(noshape_ui::md(30.))
             .pl(noshape_ui::spaced(1.))
@@ -370,7 +370,7 @@ impl DrawingEditor {
         let valigns = [(CellVAlign::Top, "Top", "note-valign-top"), (CellVAlign::Middle, "Middle", "note-valign-middle"), (CellVAlign::Bottom, "Bottom", "note-valign-bottom")];
         let valign_icon = valigns.iter().find(|v| v.0 == first.valign).map(|v| v.2).unwrap_or("note-valign-middle");
         let valign: Vec<(String, bool, FormatEdit)> = valigns.iter().map(|&(v, l, _)| (l.to_string(), first.valign == v, std::rc::Rc::new(move |f: &mut CellFormat| f.valign = v) as FormatEdit)).collect();
-        let row2 = h_flex()
+        let row2 = h_flex().joined()
             .h(noshape_ui::md(30.))
             .ml(noshape_ui::spaced(-1.))
             .gap(noshape_ui::between(1.))
@@ -446,7 +446,7 @@ impl DrawingEditor {
                             cx.notify();
                         }))),
                 )
-                .child(v_flex().p(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(row1).child(row2))
+                .child(v_flex().shares_rows().p(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(row1).child(row2))
                 .into_any_element(),
         )
     }

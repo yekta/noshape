@@ -200,14 +200,14 @@ impl DrawingEditor {
                     cx.notify();
                 }))
         };
-        let mut body = v_flex().p(px(noshape_ui::side_room(10.))).gap(noshape_ui::between(8.));
+        let mut body = v_flex().joined().p(px(noshape_ui::side_room(10.))).gap(noshape_ui::between(8.));
         if mixer {
             // Live 712: the saturation / value square and the hue strip.
             body = body.child(crate::color_mixer::mixer(&mix, noshape_ui::MIXER, |v: &mut Self| v.color_dlg.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_color(c, window, cx), cx));
         } else {
-            let mut grid = v_flex().gap(noshape_ui::between(2.));
+            let mut grid = v_flex().joined().gap(noshape_ui::between(2.));
             for (r, chunk) in palette().chunks(8).enumerate() {
-                let mut row = h_flex().gap(noshape_ui::between(2.));
+                let mut row = h_flex().joined().gap(noshape_ui::between(2.));
                 for (i, c) in chunk.iter().enumerate() {
                     row = row.child(swatch(SharedString::from(format!("cd-pal-{r}-{i}")), *c, 22., cx));
                 }

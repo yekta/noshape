@@ -1735,7 +1735,8 @@ impl Workspace {
             crate::os_menu::open_anchored(point(px(crate::ui::rail_w()), h - px(noshape_ui::page_end())), Anchor::BottomLeft, menu, window, cx);
         });
         if let Some(ix) = items.iter().position(|(id, _, _)| self.active == Some(*id)).filter(|_| self.reveal_active_tab) {
-            self.tab_scroll.scroll_to_item(ix);
+            // (The new look's strip begins with its room.)
+            self.tab_scroll.scroll_to_item(ix + usize::from(noshape_ui::floating()));
             self.reveal_active_tab = false;
         }
         // Live (qa5 TABS1): while a tab is dragged it leaves the bar, the
@@ -1755,8 +1756,13 @@ impl Workspace {
             .h_full()
             .items_start()
             .pl(noshape_ui::spaced(5.))
-            // Room for the first tab's shadow, which the strip would cut.
-            .when(noshape_ui::floating(), |d| d.ml(px(-noshape_ui::t().space.sm)).pl(px(noshape_ui::t().space.sm + 5.)))
+            // Room for the first tab's shadow, which the strip would cut. What stands before the strip has half of the
+            // space between them (`before_tabs`), the tab has the other half.
+            .when(noshape_ui::floating(), |d| {
+                let (gap, side) = (noshape_ui::t().shell.tab.gap, noshape_ui::t().space.sm);
+                let room = div().flex_none().h_full().w(px(side - gap)).mr(px(gap + 5.) - noshape_ui::between(2.));
+                d.ml(px(-side - (gap + 5.) / 2.)).pl(px(0.)).child(room)
+            })
             .joined()
             .gap(noshape_ui::between(2.))
             .overflow_x_scroll()
@@ -1794,7 +1800,7 @@ impl Workspace {
         let crumbs_el = open_name.map(|name| {
             let folder = open.unwrap_or(TabId(0));
             let grey = noshape_ui::role::surface_tab();
-            let mut row = h_flex().flex_none().h_full().items_start().child(
+            let mut row = h_flex().joined().flex_none().h_full().items_start().child(
                 breadcrumb("tab-home", grey, None, false)
                     .pl(noshape_ui::spaced(8.))
                     .pr(noshape_ui::spaced(5.))
@@ -1839,6 +1845,14 @@ impl Workspace {
             }
             row.child(self.folder_crumb(folder, name, grey, cx)).into_any_element()
         });
+        let before_tabs = |last: AnyElement| match noshape_ui::floating() {
+            true => div().joined().flex_none().h_full().pr(px((noshape_ui::t().shell.tab.gap + 5.) / 2.)).child(last).into_any_element(),
+            false => last,
+        };
+        let (add, crumbs_el) = match crumbs_el {
+            Some(crumbs) => (add.into_any_element(), Some(before_tabs(crumbs))),
+            None => (before_tabs(add.into_any_element()), None),
+        };
         let order: Vec<TabId> = items.iter().map(|(id, ..)| *id).filter(|id| gap.is_none_or(|(d, _)| d != *id)).collect();
         for (id, name, kind) in items {
             if gap.is_some_and(|(d, _)| d == id) {
