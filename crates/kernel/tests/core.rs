@@ -496,6 +496,40 @@ fn a_shape_read_from_its_bytes_has_its_very_numbers() {
     }
 }
 
+/// So has what only a vertex lies on: an edge joined with another's leaves its curve to the vertex they end at.
+#[test]
+fn a_vertex_read_from_its_bytes_lies_on_the_very_same_curve() {
+    let text = |s: &Shape| String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
+    let plain = text(&make_box(&Plane::xy(), 1.1, 2.3, 3.7).unwrap());
+    // (One more at the end of a table, which starts with its name and how many it holds, and its number.)
+    let one_more = |text: &str, table: &str, next: &str, line: &str| {
+        let (before, rest) = text.split_once(&format!("\n{table} ")).unwrap();
+        let (count, rest) = rest.split_once('\n').unwrap();
+        let (held, after) = rest.split_once(&format!("{next} ")).unwrap();
+        let n = count.trim().parse::<usize>().unwrap() + 1;
+        (format!("{before}\n{table} {n}\n{held}{line}\n{next} {after}"), n)
+    };
+    for i in 1..60 {
+        let d = DVec3::new(f64::from(i), 1.3 - f64::from(i % 5), 0.7 * f64::from(i % 3)).normalize();
+        let x = d.cross(DVec3::new(0.3, -0.4, 1.7)).normalize();
+        let (y, flat) = (d.cross(x), DVec2::new(f64::from(i), -1.3).normalize());
+        let (with, line) = one_more(&plain, "Curves", "Polygon3D", &format!("1 1 2 3 {} {} {} ", d.x, d.y, d.z));
+        let (with, on_face) = one_more(&with, "Curve2ds", "Curves", &format!("1 1 2 {} {} ", flat.x, flat.y));
+        let plane = format!("1 1 2 3 {} {} {} {} {} {} {} {} {} ", d.x, d.y, d.z, x.x, x.y, x.z, y.x, y.y, y.z);
+        let (with, face) = one_more(&with, "Surfaces", "Triangulations", &plane);
+        let (before, vertex) = with.split_once("\nVe\n").unwrap();
+        let (own, after) = vertex.split_once("\n0 0\n").unwrap();
+        let on = format!("0.5 1 {line} 0\n0.5 2 {on_face} {face} 0\n0.5 3 0.25 {face} 0");
+        let s = Shape::from_brep_bytes(format!("{before}\nVe\n{own}\n{on}\n0 0\n{after}").as_bytes()).unwrap();
+        let was = text(&s);
+        assert_eq!(was.lines().count(), plain.lines().count() + 6, "{i}: the vertex lies on all three");
+        let read = Shape::from_bin_bytes(&s.to_bin_bytes(false).unwrap()).unwrap();
+        let is = text(&read);
+        let changed = was.lines().zip(is.lines()).find(|(a, b)| a != b);
+        assert!(was == is, "{i}: {changed:?}");
+    }
+}
+
 /// Shapes written together have in common again what they had: a body at two places, one whose parts stand at their
 /// place's inverse, two bodies with a face in common. Each is the same text again; cut short, they are an error.
 #[test]

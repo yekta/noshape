@@ -61,6 +61,8 @@
 #include <BRep_CurveRepresentation.hxx>
 #include <BRep_TEdge.hxx>
 #include <BRep_TFace.hxx>
+#include <BRep_TVertex.hxx>
+#include <BRep_PointRepresentation.hxx>
 #include <BinTools_ShapeSet.hxx>
 #include <TopLoc_Datum3D.hxx>
 #include <TopoDS_Iterator.hxx>
@@ -1039,6 +1041,8 @@ public:
       face(*static_cast<const BRep_TFace*>(s.TShape().get()));
     else if (s.ShapeType() == TopAbs_EDGE)
       edge(*static_cast<const BRep_TEdge*>(s.TShape().get()));
+    else if (s.ShapeType() == TopAbs_VERTEX)
+      vertex(*static_cast<const BRep_TVertex*>(s.TShape().get()));
     for (TopoDS_Iterator it(s, false, false); it.More(); it.Next())
       shape(it.Value());
   }
@@ -1206,6 +1210,34 @@ private:
         location(c->Location2());
         top(c->Surface());
         top(c->Surface2());
+      }
+    }
+  }
+
+  // (A vertex may lie on a curve no edge has any more: one joined with another's.)
+  void vertex(const BRep_TVertex& v)
+  {
+    for (const occ::handle<BRep_PointRepresentation>& p : v.Points())
+    {
+      location(p->Location());
+      if (p->IsPointOnCurve())
+        top(p->Curve());
+      else if (p->IsPointOnCurveOnSurface())
+      {
+        top(p->PCurve());
+        top(p->Surface());
+      }
+      else if (p->IsPointOnSurface())
+      {
+        // (BinTools reads its two parameters the other way round.)
+        value(
+          std::array{p->Parameter(), p->Parameter2()},
+          [&] { return std::array{p->Parameter2(), p->Parameter()}; },
+          [&](const std::array<double, 2>& exact) {
+            p->Parameter(exact[0]);
+            p->Parameter2(exact[1]);
+          });
+        top(p->Surface());
       }
     }
   }
@@ -1401,6 +1433,17 @@ private:
       add(c.PCurve2().get());
   }
 
+  void point(const BRep_PointRepresentation& p)
+  {
+    location(p.Location());
+    if (p.IsPointOnCurve())
+      add(p.Curve().get());
+    if (p.IsPointOnCurveOnSurface())
+      add(p.PCurve().get());
+    if (p.IsPointOnCurveOnSurface() || p.IsPointOnSurface())
+      add(p.Surface().get());
+  }
+
   void shape(const TopoDS_Shape& s)
   {
     location(s.Location());
@@ -1415,6 +1458,9 @@ private:
     else if (s.ShapeType() == TopAbs_EDGE)
       for (const occ::handle<BRep_CurveRepresentation>& c : static_cast<const BRep_TEdge*>(s.TShape().get())->Curves())
         curve(*c);
+    else if (s.ShapeType() == TopAbs_VERTEX)
+      for (const occ::handle<BRep_PointRepresentation>& p : static_cast<const BRep_TVertex*>(s.TShape().get())->Points())
+        point(*p);
     for (TopoDS_Iterator it(s, false, false); it.More(); it.Next())
       shape(it.Value());
   }
