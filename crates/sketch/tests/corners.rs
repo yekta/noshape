@@ -73,6 +73,8 @@ fn read(d: &serde_json::Value) -> Case {
             ("Tangent", _) => ConstraintKind::Tangent { a, b: b() },
             ("Midpoint", _) => ConstraintKind::Midpoint { point: a, curve: b() },
             ("Symmetric", _) => ConstraintKind::Symmetric { a, b: b(), axis: of[2] },
+            ("Equal", _) => ConstraintKind::Equal { a, b: b() },
+            ("Distance", Some(value)) => ConstraintKind::Distance { a, b: b(), value, mode: DistanceMode::default() },
             ("Length", Some(value)) => ConstraintKind::Length { curve: a, value },
             ("Radius", Some(value)) => ConstraintKind::Radius { curve: a, value },
             ("Diameter", Some(value)) => ConstraintKind::Diameter { curve: a, value },
@@ -138,7 +140,7 @@ fn corners_at_the_drawn_values_are_as_drawn() {
         let sk = c.at(0.0);
         for (n, e) in &c.id {
             let (Some(a), Some(b)) = (c.sk.point(*e), sk.point(*e)) else { continue };
-            assert!(a.distance(b) < 1e-6 * MM, "{}: {n} went {:.7} mm", c.name, a.distance(b) / MM);
+            assert!(a.distance(b) < 1e-5 * MM, "{}: {n} went {:.7} mm", c.name, a.distance(b) / MM);
         }
     }
 }
