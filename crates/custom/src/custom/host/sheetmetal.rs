@@ -1619,6 +1619,82 @@ fn fresh_part_names(ev: &crate::regen::eval::EvalCtx, part: &Shape, probes: &[Op
     crate::naming::name_faces(&crate::naming::FaceNamingInput { feature: ev.feature, args: &[&names], records: &[], out_count: part.count(ShapeType::Face), out_face_key: &key, roles: &BTreeMap::new(), generated_role: None, parent_rank: None, aliases: None })
 }
 
+/// The part's new faces (those `fresh` numbered by place, an order a changed thickness can turn: a wall's side and its
+/// bend's pass each other where it reaches the bend's radius) named by the definition entity each comes from and its side
+/// of it, each number another name of its face. A face off its wall's two sides (a form's) keeps its number.
+fn name_by_source(
+    p: &mut PartOf,
+    fresh: &[crate::naming::Name],
+    feature: FeatureId,
+    instance: u32,
+    (def, topo, db): (&Definition, &Topo, &crate::regen::context::Body),
+    taken: &mut std::collections::HashSet<crate::naming::Name>,
+    aliases: &mut Vec<(crate::naming::Name, crate::naming::Name)>,
+) {
+    use crate::reference::{Role, Source, TopoName};
+    let named = |of: &crate::naming::Name, outer: bool| {
+        let role = if outer { Role::Profile(Source::Topo(of.clone())) } else { Role::Offset(of.clone()) };
+        Arc::new(TopoName::face(feature, role))
+    };
+    let faces = p.solid.faces();
+    let outward = |fi: usize, (at, n): (DVec3, DVec3)| match faces[fi].face_surface() {
+        Ok(k::Surface::Cylinder { origin, axis, .. }) => {
+            let r = at - origin;
+            (r - axis * (r.dot(axis) / axis.length_squared())).dot(n) > 0.0
+        }
+        _ => true,
+    };
+    let source = |fi: usize| -> Option<crate::naming::Name> {
+        let (at, n) = (*p.probes.get(fi)?)?;
+        match *p.sources.0.get(fi)? {
+            Def::Face(w) => {
+                let wall = topo.faces.get(w)?;
+                let side = wall.normal_at_point(at).ok()?.dot(n);
+                let off = k::distance(&k::make_vertex(at).ok()?, wall).ok()?.distance;
+                let depth = if side > 0.0 { def.front } else { def.back };
+                let on_side = side.abs() > 1.0 - 1e-6 && (off - depth).abs() < 1e-6;
+                on_side.then_some(db.faces.get(w)?).map(|of| named(of, side > 0.0))
+            }
+            Def::Edge(e) => Some(named(db.edges.get(e)?, outward(fi, (at, n)))),
+            Def::Vertex(v) => Some(named(db.vertices.get(v)?, outward(fi, (at, n)))),
+        }
+    };
+    let mut groups: BTreeMap<crate::naming::Name, Vec<usize>> = BTreeMap::new();
+    for fi in 0..p.names.len().min(fresh.len()) {
+        let is_new = p.names[fi].renamed(&|x| (*x == *fresh[fi]).then(|| fresh[fi].clone())).is_some();
+        if let Some(name) = source(fi).filter(|_| is_new) {
+            groups.entry(name).or_default().push(fi);
+        }
+    }
+    let mut renames: Vec<(usize, crate::naming::Name)> = Vec::new();
+    for (name, mut of) in groups {
+        let name = if taken.contains(&name) { Arc::new(TopoName::face(feature, Role::Copy { instance, of: name })) } else { name };
+        if let [fi] = of[..] {
+            renames.push((fi, name));
+            continue;
+        }
+        // By the way they face first, which no size changes.
+        of.sort_by_cached_key(|&fi| {
+            let (n, key) = (p.probes[fi].map_or(DVec3::ZERO, |x| x.1), crate::regen::context::face_key(&p.solid, fi));
+            ([n.x, n.y, n.z].map(|x| (x * 1e6).round() as i64), key.map(|x| (x * 1e9).round() as i64), fi)
+        });
+        renames.extend(of.into_iter().enumerate().map(|(o, fi)| (fi, Arc::new(TopoName::Split { parent: name.clone(), by: feature, ordinal: o as u16 }))));
+    }
+    let made: HashMap<&TopoName, &crate::naming::Name> = renames.iter().map(|(fi, n)| (&*fresh[*fi], n)).collect();
+    let renamed = |n: &crate::naming::Name| n.renamed(&|x| made.get(x).map(|to| (*to).clone())).map(Arc::new);
+    for (_, to) in aliases.iter_mut() {
+        if let Some(n) = renamed(to) {
+            *to = n;
+        }
+    }
+    for (fi, _) in &renames {
+        if let Some(n) = renamed(&p.names[*fi]) {
+            aliases.push((std::mem::replace(&mut p.names[*fi], n.clone()), n));
+        }
+    }
+    taken.extend(p.names.iter().cloned());
+}
+
 /// A bend's developed strip: the tangent lines on its two walls (from the
 /// bend's start to its end), unfolded with each wall.
 #[derive(Clone)]
@@ -2980,6 +3056,12 @@ fn update_sheet_metal_geometry(i: &mut Interp, a: Vec<Value>) -> R<Value> {
                     }
                 }
                 taken.extend(p.names.iter().cloned());
+                if !ev.ctx.legacy_sheet_metal_names
+                    && let Some(db) = ev.ctx.bodies.iter().find(|b| b.id == def.body).cloned()
+                {
+                    let instance = def.body.index << 8 | k as u32;
+                    name_by_source(p, &fresh_names, ev.feature, instance, (def, &topo, &db), &mut taken, &mut relief_aliases);
+                }
                 let part_faces = p.solid.faces();
                 for &fi in &p.members {
                     if let Some(n) = wall_faces(&topo, fi, &part_faces, &p.named(Def::Face(fi))).0.first() {

@@ -1413,6 +1413,7 @@ fn a_rolled_walls_faces_keep_their_names_with_exact_arcs() {
         }
     }
     let mut s = Studio::new();
+    s.ps.legacy_sheet_metal_names = true;
     let mut sk = noshape_sketch::Sketch::new();
     let p = [(0.0, 0.0), (40.0, 0.0), (40.0, 12.0), (0.0, 12.0)].map(|(x, y)| sk.add_point(glam::DVec2::new(mm(x), mm(y))));
     let c = sk.add_point(glam::DVec2::new(mm(40.0), mm(6.0)));
@@ -1444,6 +1445,82 @@ fn a_rolled_walls_faces_keep_their_names_with_exact_arcs() {
     let outer = outer.1.expect("the curl's outer cylinder is a new face");
     assert_eq!(caps.len(), 2);
     assert!(caps.iter().all(|c| c.is_some_and(|c| c > outer)), "outer cylinder New({outer}), caps {caps:?}: the caps come after it");
+}
+
+/// A sheet of a 30 mm wall up from (0, 0) and a 50 mm one along x, 20 mm deep, bent at 2.3 mm.
+fn bent_sheet(thickness: &str) -> Studio {
+    let mut s = Studio::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let p = [(0.0, 30.0), (0.0, 0.0), (50.0, 0.0)].map(|(x, y)| sk.add_point(glam::DVec2::new(mm(x), mm(y))));
+    let lines = [sk.add_line_between(p[0], p[1]).unwrap(), sk.add_line_between(p[1], p[2]).unwrap()];
+    let sketch = s.add("sketch", |pv| {
+        pv.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+        pv.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+    });
+    s.ok();
+    s.add("sheetMetalStart", |pv| {
+        pv.set("process", en("EXTRUDE"));
+        pv.set("sketchCurves", ParamValue::Query(lines.iter().map(|e| Reference::SketchEntity { sketch, entity: e.0 }).collect()));
+        pv.set("depth", expr("20 mm"));
+        pv.set("thickness", expr(thickness));
+        pv.set("radius", expr("2.3 mm"));
+    });
+    s
+}
+
+fn set_thickness(s: &mut Studio, thickness: &str) {
+    s.ps.features.iter_mut().find(|f| f.type_id == "sheetMetalStart").unwrap().params.set("thickness", expr(thickness));
+}
+
+/// A bent sheet's faces keep their names when its thickness passes its bend's radius (they were numbered by place: the
+/// wall's side and the bend's outside passed each other, and picks on them went to the other one).
+#[test]
+fn a_bent_sheets_faces_keep_their_names_when_it_gets_thicker() {
+    let faces = |t: &str| {
+        let r = bent_sheet(t).ok();
+        let b = r.context.bodies[part(&r)].clone();
+        let of = b.shape.faces().into_iter().zip(b.faces.iter().cloned());
+        of.map(|(f, n)| (n, f.bounding_box(false).unwrap().center() * 1e3, f.is_planar(), f.normal_at_point(f.centroid().unwrap()).unwrap())).collect::<Vec<_>>()
+    };
+    let (thin, thick) = (faces("1.6 mm"), faces("3 mm"));
+    assert_eq!((thin.len(), thick.len()), (14, 14));
+    for (name, at, flat, normal) in &thin {
+        let (_, to, still_flat, now) = thick.iter().find(|(n, ..)| n == name).unwrap_or_else(|| panic!("no face {name:?} in the thicker sheet"));
+        assert!(flat == still_flat && at.distance(*to) < 3.0 && normal.dot(*now) > 0.9, "{name:?}: at {at:?} facing {normal:?}, then at {to:?} facing {now:?}");
+    }
+}
+
+/// A Flange and a Hem on either edge of a wall's end stay there when the sheet's thickness passes its bend's radius, as
+/// built with that thickness ("Select edges to flange." on the edge inside the bend).
+#[test]
+#[ignore = "T2: sheet metal / frames (P3), long std regenerations"]
+fn flanges_and_hems_hold_when_the_thickness_passes_the_bend_radius() {
+    let build = |t: &str, ty: &str, last: bool| {
+        let mut s = bent_sheet(t);
+        let r = s.ok();
+        let b = &r.context.bodies[part(&r)];
+        let mid = |e: &noshape_kernel::Shape| e.endpoints().map(|(a, b)| (a + b) * 0.5e3).unwrap();
+        let mut ends: Vec<(f64, Reference)> = b.shape.edges().iter().zip(&b.edges).filter(|(e, _)| (mid(e).y - 30.0).abs() < 1e-6 && (mid(e).z.abs() - 10.0).abs() < 1e-6).map(|(e, n)| (mid(e).x, Reference::Edge((**n).clone()))).collect();
+        assert_eq!(ends.len(), 2);
+        ends.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let edge = ends.swap_remove(last as usize).1;
+        s.add(ty, |p| {
+            p.set("edges", ParamValue::Query(vec![edge]));
+            p.set(if ty == "sheetMetalHem" { "length" } else { "distance" }, expr("14 mm"));
+        });
+        s
+    };
+    for ty in ["sheetMetalFlange", "sheetMetalHem"] {
+        for last in [false, true] {
+            for (from, to) in [("1.6 mm", "3 mm"), ("3 mm", "1.6 mm")] {
+                let mut s = build(from, ty, last);
+                s.ok();
+                set_thickness(&mut s, to);
+                let (changed, built) = (volume_mm3(&s.ok()), volume_mm3(&build(to, ty, last).ok()));
+                assert!((changed - built).abs() < 1e-3, "{ty} {last}, {from} to {to}: {changed} mm³, built with it {built}");
+            }
+        }
+    }
 }
 
 /// Move face on an active sheet metal part runs std's sheet metal aware Move face: the model's end edge moves and

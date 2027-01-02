@@ -222,13 +222,14 @@ impl Feature {
 /// Fillet leaving its smooth picks among sharp ones out ([`PartStudio::legacy_smooth_picks`]); 25, an import's B-spline
 /// faces within live's tolerance of an analytic surface made that surface ([`PartStudio::legacy_import_analytic`]); 26, a
 /// loft along a path whose cut sections cross its single-edge profiles' seam built ([`PartStudio::legacy_loft_path_seams`]);
+/// 27, a sheet metal part's new faces named by what they come from ([`PartStudio::legacy_sheet_metal_names`]);
 /// 0, older studios.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScopeRule(pub u8);
 
 impl Default for ScopeRule {
     fn default() -> Self {
-        ScopeRule(26)
+        ScopeRule(27)
     }
 }
 
@@ -552,6 +553,11 @@ pub struct PartStudio {
     /// (ScopeRule < 26: refused, "sections don't match"): its lofts and later features build as they did.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy_loft_path_seams: bool,
+    /// Saved with sheet metal before its parts' new faces were named by the wall, bend or edge they come from
+    /// (ScopeRule < 27: numbered by place, an order a changed thickness or size can turn): its references keep finding
+    /// the faces they found.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_sheet_metal_names: bool,
     /// Rollback bar position: number of features evaluated (None = all).
     #[serde(default)]
     pub rollback: Option<usize>,
@@ -819,6 +825,10 @@ impl PartStudio {
         }
         if self.scope_rule.0 < 26 && self.features.iter().any(|f| f.type_id == "loft") {
             self.legacy_loft_path_seams = true;
+        }
+        // (Any feature: custom ones may make sheet metal too.)
+        if self.scope_rule.0 < 27 && !self.features.is_empty() {
+            self.legacy_sheet_metal_names = true;
         }
         self.scope_rule = ScopeRule::default();
     }
