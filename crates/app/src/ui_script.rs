@@ -142,7 +142,7 @@ fn fail(msg: &str) -> ! {
 }
 
 /// The run.py this app's recordings need (its own `PLAYER`).
-const PLAYER: u32 = 1;
+const PLAYER: u32 = 2;
 
 /// Why the scenario can't be played as live did it: an older run.py (`player`, its number) started this app, or a script
 /// of live's (`js`) came with neither our own step for it nor run.py's word that it only read the page (`reads`).
@@ -2395,7 +2395,8 @@ mod tests {
 
     #[test]
     fn a_script_of_lives_that_nothing_plays_stops_the_run() {
-        use super::unplayed;
+        use super::{unplayed, PLAYER};
+        let (now, old) = (PLAYER.to_string(), (PLAYER - 1).to_string());
         let script = |extra: serde_json::Value| {
             let mut step = json!({ "do": "js", "file": "/x/slotdbl.js" });
             step.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
@@ -2403,10 +2404,10 @@ mod tests {
         };
         let why = unplayed(&script(json!({})), None).expect("an old run.py passed it over");
         assert!(why.contains("step 2, slotdbl.js"), "{why}");
-        assert_eq!(unplayed(&script(json!({ "reads": true })), Some("1")), None);
+        assert_eq!(unplayed(&script(json!({ "reads": true })), Some(&now)), None);
         assert_eq!(unplayed(&script(json!({ "ours": { "do": "dblclick" } })), None), None);
         assert_eq!(unplayed(&json!({ "steps": [{ "do": "wait" }] }), None), None);
-        assert!(unplayed(&json!({ "steps": [] }), Some("0")).is_some_and(|w| w.contains("player 0")));
+        assert!(unplayed(&json!({ "steps": [] }), Some(&old)).is_some_and(|w| w.contains(&format!("player {old}"))));
     }
 
     /// A take's keys on each OS: `mod` is Ctrl / ⌘, and its redo (Ctrl+Y) ⇧⌘Z on a Mac, where ⌘Y redoes nothing
