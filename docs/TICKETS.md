@@ -39,6 +39,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   kept only the number an expression came to. They take an expression now (`#n`, `max(#n - 1, 1)`), keep it as typed and follow its variable. Copies a smaller value takes away come back with a larger one, with the dimensions, constraints and mates on them; in between nothing tells of them, as in live. What is no whole number in
   range is refused and the field stays open. Pattern features took expressions before. Tests: crates/ops/tests/e2e.rs (`sketch_pattern_counts_…` x2, `copies_hidden_by_a_smaller_count_…`, `a_polygons_sides_…`, `an_assembly_patterns_counts_…`, `feature_pattern_counts_…`), the app's `a_patterns_count_label_takes_an_expression`, `a_pattern_count_takes_an_expression`.
 - [ ] P2 **GROWN-COPIES-SWAP-PICKS (psui)** (side: ours; found while building the above, 01-02) Copies that a variable adds get their ids in order, so in a sketch with two patterns that both grow, or one growing in both directions, a later feature's pick on an added copy can move to another copy when the variable changes again. Name them by pattern and place instead.
+## psui 01-02: query variables in the docs (the user's bug reports of 01-01)
+
+- [x] (lands with this fix) P2 **QUERY-VARIABLE-SELECTION-UNDOCUMENTED (psui)** (side: ours; the user 01-01, B12, B13) `qvar:<name>` worked as a selection, but neither the docs nor the error said so, nor that {"query": ...} is resolved to ids once. Both are in the parameter docs, feature_schema and the error now. Test `a_query_variable_is_a_selection_that_follows_the_model`.
+
 ## psui 01-02: missing selections (the user's bug reports of 01-01)
 
 - [x] (lands with this fix) P1 **MISSING-SELECTIONS-SAY-OK (psui)** (side: ours; the user 01-01, B3; live missing-sel-1210, 01-02) A feature that lost some of its selections answered only "Ok" in feature_add, feature_edit, feature_list and the sketch ops. Its status is now Warning, as its triangle in the app, with what the feature list says ("1 missing

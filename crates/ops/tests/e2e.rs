@@ -13184,6 +13184,34 @@ fn a_feature_that_keeps_one_of_its_picks_stays_ok() {
     assert!((num(&parts["parts"][0]["volume"]) - 11980.0).abs() < 0.01, "{parts}");
 }
 
+/// `qvar:<name>` is found again at every regeneration, `{"query": …}` once: a circle drawn later is chamfered only
+/// through the query variable. The schema and the error for a wrong selection name `qvar:`.
+#[test]
+fn a_query_variable_is_a_selection_that_follows_the_model() {
+    for (selection, chamfers) in [(json!(["qvar:rims"]), 4), (json!({ "query": { "kind": "edges", "curve": "circle" } }), 2)] {
+        let mut ctx = Ctx::new();
+        let path = scratch("query-variable-selection.noshape");
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "circle", "points": [[0, 0], [10, 0]] }));
+        let whole_sketch = format!("sketch:{}", sketch.as_str().unwrap());
+        let extrude = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [whole_sketch], "depth": "10 mm", "operationType": "NEW" } }))["feature"].clone();
+        let created_by = format!("feature:{}", extrude.as_str().unwrap());
+        call(&mut ctx, "feature_add", json!({ "type": "queryVariable", "params": { "name": "rims", "selectionType": "CREATED_BY", "createdByFeatures": [created_by], "entityType": "EDGE" } }));
+        let added = call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": selection, "width": "1 mm" } }));
+        assert_eq!(added["feature_status"]["status"], "Ok", "{added}");
+        let cones = |ctx: &mut Ctx| call(ctx, "query_entities", json!({ "kind": "faces", "surface": "cone" }))["faces"].as_array().unwrap().len();
+        assert_eq!(cones(&mut ctx), 2, "{selection}");
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "circle", "points": [[40, 0], [50, 0]] }));
+        assert_eq!(cones(&mut ctx), chamfers, "{selection}");
+
+        let e = try_call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": ["rims"] } })).unwrap_err();
+        assert!(e.message.contains("`qvar:<name>`"), "{}", e.message);
+        let schema = call(&mut ctx, "feature_schema", json!({ "type": "chamfer" }));
+        assert!(schema.to_string().contains("qvar:<name>"), "{schema}");
+    }
+}
+
 /// Live ce438-delete-extrude-key (4 takes): Extrude 1 deleted under the Fillet on its edge and a sketch on its top face;
 /// both fail with their own message and "1 missing selection".
 #[test]
