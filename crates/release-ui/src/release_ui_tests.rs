@@ -41,6 +41,8 @@ fn dialog(cx: &mut TestAppContext, name: &str, mode: Mode, release_name: &str) -
 /// [`dialog`], with `more` run on the document (through the agent API) before it opens.
 fn dialog_with(cx: &mut TestAppContext, name: &str, mode: Mode, release_name: &str, more: impl FnOnce(&mut noshape_ops::Ctx, &dyn Fn(&mut noshape_ops::Ctx, &str, serde_json::Value) -> serde_json::Value)) -> (AnyWindowHandle, Entity<ReleaseDialog>, TabId) {
     cx.update(gpui_kit::init);
+    // A dialog stands in its place at once. (It slides in by the real clock: a fast host measured it on its way.)
+    cx.update(|cx| cx.set_reduce_motion(true));
     register_hooks();
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-release-ui-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
