@@ -190,10 +190,10 @@ impl DrawingEditor {
             if self.hole_needs_origin() && snap.as_ref().is_some_and(|p| p.view == first) {
                 return false;
             }
-            if let (Some(p), Some(d)) = (snap, &mut self.hole_dlg) {
-                if let Some(m) = d.more.iter_mut().find(|m| m.0 == p.view && m.1.is_none()) {
-                    m.1 = Some(p);
-                }
+            if let (Some(p), Some(d)) = (snap, &mut self.hole_dlg)
+                && let Some(m) = d.more.iter_mut().find(|m| m.0 == p.view && m.1.is_none())
+            {
+                m.1 = Some(p);
             }
             cx.notify();
             return true;
