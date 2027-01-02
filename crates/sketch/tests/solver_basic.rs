@@ -1070,6 +1070,43 @@ fn a_thin_rectangle_made_longer_and_moved_stays_on_its_side_of_the_origin() {
     assert!(wrong.is_empty(), "{} wrong: {:#?}", wrong.len(), &wrong[..wrong.len().min(12)]);
 }
 
+/// A rectangle's left and right sides sized past each other, or both to one place: live takes it and the sides change
+/// places, bottom and top with them (qa T4 to T6, `rt/r29/thinc.log`).
+#[test]
+fn sides_sized_past_each_other_change_places() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for (reversed, upright) in [false, true].into_iter().flat_map(|r| [(r, false), (r, true)]) {
+        for (left, right) in [(45.0, 40.0), (30.0, 25.0), (40.0, 40.0)] {
+            let turn = |x: f64, y: f64| if upright { v(y, x) } else { v(x, y) };
+            let (from, to) = if reversed { ([40.0, 30.0], [30.0, 20.0]) } else { ([30.0, 20.0], [40.0, 30.0]) };
+            let mut sk = Sketch::new();
+            let drawn = [(from[0], from[1]), (to[0], from[1]), (to[0], to[1]), (from[0], to[1])];
+            let corners = drawn.map(|(x, y)| sk.add_point(turn(x, y) * mm));
+            let lines = [(0, 1), (3, 2), (0, 3), (1, 2)].map(|(a, b)| sk.add_line_between(corners[a], corners[b]).unwrap());
+            let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+            let mut add = |kind| sk.add_constraint(kind).unwrap();
+            add(ConstraintKind::Fix { entity: origin });
+            add(ConstraintKind::Perpendicular { a: lines[1], b: lines[2] });
+            add(ConstraintKind::Parallel { a: lines[0], b: lines[1] });
+            add(ConstraintKind::Parallel { a: lines[2], b: lines[3] });
+            add(if upright { ConstraintKind::Vertical { a: lines[1], b: None } } else { ConstraintKind::Horizontal { a: lines[1], b: None } });
+            let sides = if reversed { [3, 2, 1, 0] } else { [2, 3, 0, 1] }.map(|i| lines[i]);
+            let sizes = [0, 1, 2, 3].map(|i| add(ConstraintKind::Distance { a: sides[i], b: origin, value: [30.0, 40.0, 20.0, 30.0][i] * mm, mode: DistanceMode::Center }));
+            assert!(sk.solve().is_solved());
+            sk.set_dimension_value(sizes[0], left * mm).unwrap();
+            sk.set_dimension_value(sizes[1], right * mm).unwrap();
+            let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+            let at = corners.map(|p| sk.point(p).unwrap() / mm);
+            let want = drawn.map(|(x, y)| turn(if x == 30.0 { left } else { right }, y));
+            if !report.is_solved() || at.iter().zip(want).any(|(a, b)| a.distance(b) > 1e-4) {
+                wrong.push(format!("{left} / {right}, reversed {reversed}, upright {upright}: {:?} {at:?}", report.status));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
+
 /// Four sizes of a closed outline changed at once, its upright on the left sized but at no given distance: the upright keeps
 /// its x, as in live (live2 hm1230-sk-wildq), whether the outline closes in its first line's end or both ends stand on the Origin.
 #[test]
