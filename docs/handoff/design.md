@@ -1,4 +1,4 @@
-# design: current state (2 Jan 2027, 09:04 UTC)
+# design: current state (2 Jan 2027, 09:11 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -17,8 +17,8 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | psui's release ticket waits in the land queue for the slide; the lead puts it behind | - | - | - |
 | The picture of the user's two forms with the click areas, before and after, both looks | - | "before" done (one/gapapp/before); "after" waits on spark 974144 | one/gapapp/draw.py, look at 200 %, to the lead |
 | **design-both3** (on the three above): 51 fixes, one/notes-20.txt and notes-unseen.txt | design-states | whole run one/both7.run.sh (ymini, one/both7-mac.log) | ON HOLD until spark 3549975 (~/tmp/design/third/rest.out) is green; next release |
-| **design-pops9** (on both3): menus, messages, hover states, long titles on two lines, STEP import editor, shortcuts sheet, Classic's dark texts, Compare, Measure's ground | design-rnext | whole run one/pops9.run.sh (ymini2, one/pops9-mac.log) | lands after both3; the lead's yes is given if it looks as approved |
-| Edge scenes of Note color and Properties; Classic dark's colour lists | - | spark 2060319, 2137014 (~/tmp/design/popapp4.out, popapp5.out) | look at them before any picture goes to the user |
+| **design-pops9** = 1f51cb2c48 (on both3; agent/design-pops9): menus, messages, hover states, long titles on two lines, STEP import editor, shortcuts sheet, Classic's dark texts, Compare, Measure's ground; last commit: Note color ends above the tabs and leaves the Note panel's ✓ ✕ free (the lead's word on picture 3) | design-states (branch design-ncpage) | whole run one/pops9.run.sh (ymini2, one/pops9-mac.log); the last commit was put into its waiting source, with two breaks | lands after both3; pictures 1, 2, 4 to 8 approved 2 Jan, 3 not yet |
+| Pictures 3 to 8 again from that commit, and Note color at the right edge, the corner, the bottom, beside Drawing properties and in the smallest window; Classic dark's colour lists | - | spark 2060319 (builds now: ~/tmp/design/popapp4.sh, source src-pops9, shots9), 2137014 (popapp5.out) | look, send 3 to the lead; the user sees the page (one/page8) only after that |
 | New as default: assembly and drawing | - | spark 2099175, 2099216 (~/tmp/design/full45) | one message to the lead: the two counts and the real faults |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | - | never before the lead's word |
 
