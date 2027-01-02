@@ -30,3 +30,97 @@ pub fn down(cx: &mut VisualTestContext, x: Pixels, from: Pixels, to: Pixels) -> 
     }
     (rows, faults)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::{AnyElement, Context, InteractiveElement, IntoElement, ParentElement, Render, StatefulInteractiveElement, Styled, TestAppContext, Window, div, size};
+
+    #[derive(Clone, Copy, PartialEq)]
+    enum Part {
+        /// It takes a click.
+        Control,
+        /// It only changes the pointer's shape.
+        Pointer,
+        Row,
+        Break,
+    }
+
+    /// Parts of a form of 200 by 200, each at its place; `inner`: in a form of its own in the form.
+    struct Form {
+        parts: Vec<([f32; 4], Part)>,
+        inner: bool,
+    }
+
+    impl Render for Form {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let parts = self.parts.iter().enumerate().map(|(i, ([x, y, w, h], part))| -> AnyElement {
+                let place = div().absolute().left(px(*x)).top(px(*y)).w(px(*w)).h(px(*h));
+                match part {
+                    Part::Control => place.id(i).on_click(|_, _, _| {}).into_any_element(),
+                    Part::Pointer => place.cursor_pointer().into_any_element(),
+                    Part::Row => place.form_row().into_any_element(),
+                    Part::Break => place.row_break().into_any_element(),
+                }
+            });
+            let form = div().relative().w(px(200.)).h(px(200.)).shares_rows().children(parts);
+            if self.inner { div().w(px(200.)).h(px(200.)).shares_rows().child(form) } else { form }
+        }
+    }
+
+    fn at([x, y, w, h]: [f32; 4]) -> Bounds<Pixels> {
+        Bounds { origin: point(px(x), px(y)), size: size(px(w), px(h)) }
+    }
+
+    /// Where each part is reached by the pointer.
+    fn shared(cx: &mut TestAppContext, parts: &[([f32; 4], Part)], inner: bool) -> Vec<Bounds<Pixels>> {
+        let parts = parts.to_vec();
+        let count = parts.len();
+        let window = cx.add_window(move |_, _| Form { parts, inner });
+        let mut cx = VisualTestContext::from_window(window.into(), cx);
+        cx.run_until_parked();
+        let areas = cx.pointer_areas();
+        areas[areas.len() - count..].to_vec()
+    }
+
+    fn assert_shared(cx: &mut TestAppContext, parts: &[([f32; 4], Part)], areas: &[[f32; 4]]) {
+        let areas: Vec<_> = areas.iter().copied().map(at).collect();
+        for inner in [false, true] {
+            assert_eq!(shared(cx, parts, inner), areas, "in a form of its own: {inner}");
+        }
+    }
+
+    #[gpui::test]
+    fn neighbours_meet_in_the_middle_and_the_ends_reach_the_edge(cx: &mut TestAppContext) {
+        let parts = [([8., 8., 184., 32.], Part::Control), ([100., 48., 92., 32.], Part::Control), ([8., 160., 184., 32.], Part::Control)];
+        assert_shared(cx, &parts, &[[8., 0., 184., 44.], [100., 44., 92., 40.], [8., 156., 184., 44.]]);
+    }
+
+    #[gpui::test]
+    fn a_row_answers_with_its_largest_control(cx: &mut TestAppContext) {
+        let (row, arrow, field, button) = ([8., 20., 184., 52.], [60., 20., 16., 16.], [8., 40., 150., 32.], [164., 44., 24., 24.]);
+        let parts = [(row, Part::Row), (arrow, Part::Control), (field, Part::Control), (button, Part::Control)];
+        assert_shared(cx, &parts, &[row, arrow, [8., 16., 184., 60.], button]);
+    }
+
+    #[gpui::test]
+    fn a_break_is_reached_and_stays_dead(cx: &mut TestAppContext) {
+        let line = [0., 60., 200., 1.];
+        let parts = [([8., 20., 184., 32.], Part::Control), (line, Part::Break), ([8., 69., 184., 32.], Part::Control)];
+        assert_shared(cx, &parts, &[[8., 16., 184., 44.], line, [8., 61., 184., 44.]]);
+    }
+
+    #[gpui::test]
+    fn a_headers_button_keeps_its_size_and_the_first_row_reaches_up_to_the_header(cx: &mut TestAppContext) {
+        let (header, close) = ([0., 0., 200., 40.], [164., 6., 28., 28.]);
+        let parts = [(header, Part::Break), (close, Part::Control), ([8., 48., 184., 32.], Part::Control)];
+        assert_shared(cx, &parts, &[header, close, [8., 40., 184., 44.]]);
+    }
+
+    #[gpui::test]
+    fn what_shares_a_controls_edge_grows_with_it(cx: &mut TestAppContext) {
+        let button = [20., 26., 20., 20.];
+        let parts = [([8., 20., 184., 32.], Part::Control), ([9., 21., 182., 30.], Part::Pointer), ([170., 20., 20., 16.], Part::Pointer), (button, Part::Pointer)];
+        assert_shared(cx, &parts, &[[8., 16., 184., 40.], [8., 16., 184., 40.], [170., 16., 20., 20.], button]);
+    }
+}
