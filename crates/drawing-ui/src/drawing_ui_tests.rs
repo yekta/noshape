@@ -5767,7 +5767,9 @@ fn assert_painted_texts_are_translated() {
     const PROPER_NAMES: [&str; 3] = ["ANSI", "ISO", "Noto Sans"];
     let words = |text: &str| text.split_whitespace().filter(|w| w.chars().filter(|c| c.is_alphabetic()).count() > 2).count();
     let painted = PAINTED.lock().unwrap();
-    assert!(painted.len() > 100, "{} texts painted", painted.len());
+    // (Classic draws fewer: only its gaps are measured, nothing is hovered.)
+    let least = if noshape_ui::floating() { 100 } else { 80 };
+    assert!(painted.len() > least, "{} texts painted", painted.len());
     let english: Vec<String> = painted.iter().filter(|text| words(text) > 0 && !PROPER_NAMES.contains(&text.as_str())).filter_map(|text| {
         let missing = crate::i18n::missing(text);
         missing.iter().any(|code| OWN_LETTERS.contains(code)).then(|| format!("{text:?}: {}", missing.join(" ")))

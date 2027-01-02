@@ -266,7 +266,17 @@ fn shapes_at(quads: &[Quad], lines: &[Underline], scale: f32, area: Bounds<Pixel
     let seen = |b: Bounds<ScaledPixels>, mask: Bounds<ScaledPixels>| b.intersect(&mask).map(|v| px(v.0 / scale));
     // A line with nothing in it is drawn in four strips, none of which reaches the middle.
     let line = |q: &Quad| q.background.is_transparent() && q.border_color.a > 0. && q.bounds.map(|v| px(v.0 / scale)).contains(&area.center()) && seen(q.bounds, q.content_mask.bounds).intersects(&area);
-    let shapes = quads.iter().filter(|q| line(q) || seen(q.bounds, q.content_mask.bounds).contains(&area.center()));
+    // A slider's knob stands anywhere along its thin track, which runs through the middle.
+    let level = |b: Bounds<Pixels>| (b.center().y - area.center().y).abs() < px(6.);
+    let track = quads.iter().any(|q| {
+        let b = seen(q.bounds, q.content_mask.bounds);
+        b.size.height <= px(6.) && b.size.width > area.size.width / 2. && b.intersects(&area) && level(b)
+    });
+    let knob = |q: &Quad| {
+        let b = seen(q.bounds, q.content_mask.bounds);
+        track && b.intersects(&area) && level(b) && (b.size.width - b.size.height).abs() < px(1.)
+    };
+    let shapes = quads.iter().filter(|q| line(q) || knob(q) || seen(q.bounds, q.content_mask.bounds).contains(&area.center()));
     let lines = lines.iter().filter(|l| seen(l.bounds, l.content_mask.bounds).intersects(&area));
     shapes.map(|q| format!("{:?} {:?} {:?}", q.bounds, q.background, q.border_color)).chain(lines.map(|l| format!("{:?} {:?}", l.bounds, l.color))).collect()
 }
@@ -1327,6 +1337,7 @@ impl Ruler {
     fn measure_dead(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
         let (scale, dead, items) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.dead_gaps(), w.painted_in_order())).unwrap();
         let holds = |o: Bounds<Pixels>, i: Bounds<Pixels>| [i.left() - o.left(), i.top() - o.top(), o.right() - i.right(), o.bottom() - i.bottom()].iter().all(|d| *d > px(-1.1));
+        let names = VisualTestContext::from_window(window, cx).named_areas();
         for gpui::DeadGap { first, second, place: gap, down, free } in dead {
             // Between the folds of two lines of code lies a line that has none.
             if first.id.as_ref().is_some_and(|id| id.to_string().starts_with("fold-icon-")) {
@@ -1360,12 +1371,25 @@ impl Ruler {
             }
             let said = |item: &gpui::PressedItem| {
                 let id = item.id.as_ref().map(|id| id.to_string()).unwrap_or_default();
-                let made = item.made.map_or_else(|| format!("{:?}", item.drawn), |at| format!("{}:{}", at.file(), at.line()));
+                let made = item.made.map_or_else(|| Self::place_named(&names, &items, item.drawn), |at| format!("{}:{}", at.file(), at.line()));
                 format!("{id} ({made})")
             };
             let across = if down { "" } else { " across" };
             self.dead.entry(format!("{} px{across} between {} and {}", f32::from(free), said(&first), said(&second))).or_insert_with(|| what.into());
         }
+    }
+
+    /// Where an item without a name of its own is: its place, the smallest named area around it, and the first text in it.
+    #[cfg(debug_assertions)]
+    fn place_named(names: &[(String, Bounds<Pixels>)], items: &[PaintedItem], at: Bounds<Pixels>) -> String {
+        let wide = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
+        let around = names.iter().filter(|(_, b)| b.contains(&at.center())).min_by(|(_, a), (_, b)| wide(a).total_cmp(&wide(b))).map_or("", |(n, _)| n);
+        let text = items.iter().find_map(|i| match i {
+            PaintedItem::Text { text, bounds, .. } if at.contains(&bounds.center()) => Some(text.to_string()),
+            _ => None,
+        });
+        let [x, y, w, h] = [at.origin.x, at.origin.y, at.size.width, at.size.height].map(f32::from);
+        format!("{w:.0} × {h:.0} at {x:.0},{y:.0} in {around:?}, {:?}", text.unwrap_or_default())
     }
 
     /// Notes what takes a click and is drawn smaller than the smallest item.
