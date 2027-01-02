@@ -1250,6 +1250,10 @@ pub(crate) trait Lookup {
     fn held_dir(&self, _id: EntityId) -> Option<([u32; 2], u32)> {
         None
     }
+    /// Does a Length of 0 hold line `id` (see [`crate::Sketch::zero_line`])?
+    fn zeroed(&self, _id: EntityId) -> bool {
+        false
+    }
     /// Are two point entities the same point (shared or aliased)?
     fn same(&self, a: EntityId, b: EntityId) -> bool;
     /// Is point `p` constrained to lie on `curve` by a coincident constraint?
@@ -2442,6 +2446,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
             }
             K::Midpoint { point, curve } => {
                 let (p, q) = if self.kind(*point)? == EntityKind::Point { (*point, *curve) } else { (*curve, *point) };
+                if self.lk.zeroed(q) {
+                    return self.coincident(p, q, c);
+                }
                 let pp = self.pt(p)?;
                 match self.geom(q)? {
                     Geometry::Line { start, end } => {
@@ -2638,6 +2645,11 @@ impl<'a, L: Lookup> Builder<'a, L> {
             K::Length { curve, value } => match self.geom(*curve)? {
                 Geometry::Line { start, end } => {
                     let (s, e) = (self.lk.point(*start), self.lk.point(*end));
+                    if self.lk.zeroed(*curve) {
+                        self.lin(Lin::new().p(1.0, s[0]).p(-1.0, e[0]));
+                        self.lin(Lin::new().p(1.0, s[1]).p(-1.0, e[1]));
+                        return Ok(());
+                    }
                     self.lin(Lin::new().dist(1.0, s, e).cst(-value));
                     Ok(())
                 }
@@ -2752,7 +2764,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
                 if let Some((d, _)) = self.lk.held_dir(id) {
                     let (s, en) = (self.lk.point(*start), self.lk.point(*end));
                     self.lin(Lin::new().norm(1.0, d).cst(-1.0));
-                    self.lin(Lin::new().pl(1.0, en, &LineArg::Held(s, d)));
+                    if !self.lk.zeroed(id) {
+                        self.lin(Lin::new().pl(1.0, en, &LineArg::Held(s, d)));
+                    }
                 }
             }
             Geometry::Arc { center, start, end } => {
