@@ -70,6 +70,7 @@ fn derived_copy_is_the_mirror_image() {
         seeds: vec![InstanceId(1)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     let created = asm.sync_pattern(MateId(70));
     assert!(matches!(&asm.instance(created[0]).unwrap().source, InstanceSource::Part { studio, .. } if *studio == m));

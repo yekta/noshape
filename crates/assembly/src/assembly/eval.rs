@@ -1724,6 +1724,42 @@ pub fn assembly_variables(doc: &Document, asm: &Assembly) -> std::collections::B
     vars
 }
 
+/// What a count's text comes to with the assembly's variables.
+fn typed_number(doc: &Document, asm: &Assembly) -> impl Fn(&str) -> Option<f64> + use<> {
+    let (vars, units) = (assembly_variables(doc, asm), doc.settings.units);
+    move |text| noshape_units::evaluate_as(text, noshape_units::Dim::UNITLESS, &units, &vars).ok().map(|q| q.value)
+}
+
+/// `asm` in the configuration `values`, its patterns with the copies their counts' expressions come to there.
+pub fn configured<'a>(doc: &Document, asm: &'a Assembly, values: &ConfigValues) -> std::borrow::Cow<'a, Assembly> {
+    let mut out = std::borrow::Cow::Borrowed(asm);
+    if asm.has_configured() {
+        out.to_mut().apply_configuration(values);
+    }
+    if out.has_typed_counts() {
+        let counts = out.counts_to_follow(typed_number(doc, &out));
+        if !counts.is_empty() {
+            out.to_mut().follow_counts(&counts);
+        }
+    }
+    out
+}
+
+/// Brings every assembly's patterns to the counts their expressions now come to. The tabs that changed.
+pub fn follow_counts(doc: &mut Document) -> Vec<TabId> {
+    let typed = |t: &crate::document::Tab| match &t.content {
+        TabContent::Assembly(a) if a.has_typed_counts() => Some((t.id, a.counts_to_follow(typed_number(doc, a)))),
+        _ => None,
+    };
+    let changed: Vec<_> = doc.tabs.iter().filter_map(typed).filter(|(_, counts)| !counts.is_empty()).collect();
+    for (tab, counts) in &changed {
+        if let Some(TabContent::Assembly(a)) = doc.tab_mut(*tab).map(|t| &mut t.content) {
+            a.follow_counts(counts);
+        }
+    }
+    changed.into_iter().map(|(tab, _)| tab).collect()
+}
+
 /// `asm` with Dynamic suppression applied: an instance or mate whose
 /// "Unsuppressed if" expression evaluates to false (zero) is suppressed. An expression
 /// that doesn't evaluate leaves the instance as it is.
@@ -2884,7 +2920,7 @@ impl AssemblyEvaluator {
         let r = source.and_then(|(doc, tab)| {
             let t = doc.tab(tab)?;
             let TabContent::Assembly(a) = &t.content else { return None };
-            let mut sub = if a.has_configured() { a.configured(config) } else { (**a).clone() };
+            let mut sub = configured(&doc, a, config).into_owned();
             for i in &mut sub.instances {
                 let sibling = |t: TabId| provider.sibling(key, t).unwrap_or_default();
                 i.source = match std::mem::replace(&mut i.source, InstanceSource::PartStudio { studio: tab, config: ConfigValues::default() }) {
@@ -3587,15 +3623,11 @@ impl AssemblyEvaluator {
                 InstanceSource::Assembly { assembly, config } => {
                     node.kind = NodeKind::Assembly;
                     // The subassembly in the instance's configuration.
-                    let configured;
                     let sub = match doc.tab(*assembly).map(|t| &t.content) {
-                        Some(TabContent::Assembly(a)) if a.has_configured() => {
-                            configured = a.configured(config);
-                            Some(&configured)
-                        }
-                        Some(TabContent::Assembly(a)) => Some(&**a),
+                        Some(TabContent::Assembly(a)) => Some(configured(doc, a, config)),
                         _ => None,
                     };
+                    let sub = sub.as_deref();
                     match sub {
                         None => node.error = Some("Assembly was deleted".into()),
                         Some(sub) => self.prepare_subassembly(doc, inst, sub, assembly.0, suppressed, visited, (&mut node, &mut leaves, &mut prepared, &mut flex_subs), None),
@@ -3999,6 +4031,10 @@ impl AssemblyEvaluator {
 
         // ---------------------------------------------------- patterns (followers)
         for p in asm.patterns.iter().filter(|p| !p.suppressed) {
+            if p.typed.any() && p.counts_by(typed_number(doc, asm)).is_none() {
+                prepared.failed_patterns.push((p.id, format!("{}: the instance count must come to a whole number from 1 to 2500", p.name)));
+                continue;
+            }
             let follow_of = |axis_ref: &MateConnectorRef| -> Result<(usize, Frame), String> { resolve(axis_ref).map_err(|e| format!("{}: {e}", p.name)) };
             let world_of = |b: usize, f: &Frame| -> Frame {
                 let rep = prepared.reps[b];

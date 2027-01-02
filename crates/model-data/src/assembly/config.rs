@@ -101,13 +101,13 @@ const REORIENTS: [&str; 4] = ["+X", "+Y", "-X", "-Y"];
 
 fn pattern_param(p: &InstancePattern, k: &str) -> Option<ParamValue> {
     use super::PatternKind;
-    let count = |n: u32| ParamValue::Expr(ExprValue::new(n.to_string()));
+    let count = |direction: usize| ParamValue::Expr(ExprValue::new(p.count_shown(direction).unwrap_or_default()));
     Some(match (&p.kind, k) {
         (_, param::UNSUPPRESSED) => ParamValue::Bool(!p.suppressed),
         (PatternKind::Linear { distance, .. }, param::DISTANCE) => ParamValue::Expr(distance.clone()),
-        (PatternKind::Linear { count: n, .. } | PatternKind::Circular { count: n, .. }, param::COUNT) => count(*n),
+        (PatternKind::Linear { .. } | PatternKind::Circular { .. }, param::COUNT) => count(0),
         (PatternKind::Linear { second: Some(s), .. }, param::DISTANCE_2) => ParamValue::Expr(s.distance.clone()),
-        (PatternKind::Linear { second: Some(s), .. }, param::COUNT_2) => count(s.count),
+        (PatternKind::Linear { second: Some(_), .. }, param::COUNT_2) => count(1),
         (PatternKind::Circular { angle, .. }, param::ANGLE) => ParamValue::Expr(angle.clone()),
         _ => return None,
     })
@@ -116,9 +116,12 @@ fn pattern_param(p: &InstancePattern, k: &str) -> Option<ParamValue> {
 /// Set a pattern parameter; true when its copies change (the count or spacing).
 fn set_pattern_param(p: &mut InstancePattern, k: &str, v: &ParamValue) -> bool {
     use super::PatternKind;
-    let count = |v: &ParamValue| match v {
-        ParamValue::Expr(e) => e.text.trim().parse::<f64>().ok().filter(|n| *n >= 1.0).map(|n| n.round() as u32),
-        _ => None,
+    // An expression's count follows with the variables (`follow_counts`).
+    let count = |v: &ParamValue, typed: &mut Option<ExprValue>| {
+        let ParamValue::Expr(e) = v else { return None };
+        let n = e.text.trim().parse::<f64>().ok().filter(|n| *n >= 1.0).map(|n| n.round() as u32);
+        *typed = if n.is_some() { None } else { crate::sketch_pattern::count_text(&e.text) };
+        n
     };
     match (&mut p.kind, k, v) {
         (_, param::UNSUPPRESSED, ParamValue::Bool(b)) => {
@@ -133,8 +136,8 @@ fn set_pattern_param(p: &mut InstancePattern, k: &str, v: &ParamValue) -> bool {
             s.distance = e.clone();
             false
         }
-        (PatternKind::Linear { count: n, .. } | PatternKind::Circular { count: n, .. }, param::COUNT, v) => count(v).is_some_and(|c| std::mem::replace(n, c) != c),
-        (PatternKind::Linear { second: Some(s), .. }, param::COUNT_2, v) => count(v).is_some_and(|c| std::mem::replace(&mut s.count, c) != c),
+        (PatternKind::Linear { count: n, .. } | PatternKind::Circular { count: n, .. }, param::COUNT, v) => count(v, &mut p.typed.first).is_some_and(|c| std::mem::replace(n, c) != c),
+        (PatternKind::Linear { second: Some(s), .. }, param::COUNT_2, v) => count(v, &mut p.typed.second).is_some_and(|c| std::mem::replace(&mut s.count, c) != c),
         _ => false,
     }
 }

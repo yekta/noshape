@@ -193,6 +193,17 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
         }
     };
     let mut unevaluated = false;
+    // The copies of a pattern whose count is an expression follow it here: the stored sketch keeps those it was made with
+    // (live2 0101 pattern-count).
+    let mut data = data;
+    let (counts, failed) = data.counts_to_follow(|text| ev.eval_text(&text.text, Dim::UNITLESS).ok().map(|q| q.value));
+    unevaluated |= failed;
+    if !counts.is_empty() {
+        let data = Arc::make_mut(&mut data);
+        std::mem::swap(&mut data.sketch, &mut sk);
+        data.follow_counts(&counts);
+        std::mem::swap(&mut data.sketch, &mut sk);
+    }
     for (cid, expr) in &data.dimension_exprs {
         let id = ConstraintId(*cid);
         let Some(c) = sk.constraint(id) else { continue };
@@ -238,7 +249,6 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
     }
     // Text expressions (Convert to expression): evaluate, and size the box
     // to the evaluated text before solving.
-    let mut data = data;
     if data.texts.iter().any(|t| t.expression) {
         for t in std::sync::Arc::make_mut(&mut data).texts.iter_mut().filter(|t| t.expression) {
             match eval_text_expression(ev, &t.text) {

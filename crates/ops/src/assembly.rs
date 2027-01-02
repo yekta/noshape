@@ -179,16 +179,6 @@ pub fn mate_preview_options(a: &Assembly, m: &Mate) -> noshape_model::assembly::
     opts
 }
 
-/// The assembly as evaluated in configuration `values` (the configuration
-/// chosen above the instance list).
-pub fn effective(a: &Assembly, values: &ConfigValues) -> Assembly {
-    let mut asm = a.clone();
-    if asm.has_configured() {
-        asm.apply_configuration(values);
-    }
-    asm
-}
-
 /// "Fix" / "Unfix".
 pub fn fix_description(fixed: bool) -> &'static str {
     if fixed { "Fix" } else { "Unfix" }

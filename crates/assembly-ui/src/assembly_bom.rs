@@ -36,8 +36,8 @@ impl AssemblyView {
         let Some(asm) = self.assembly(cx) else { return Vec::new() };
         let doc = &self.doc.read(cx).session.doc;
         // The instances of the configuration chosen above the list, as the graphics show them.
-        let configured = asm.has_configured().then(|| asm.configured(&self.ui.config_values));
-        let lines = bom::lines_of(doc, self.tab, configured.as_ref().unwrap_or(asm), &self.result, &s);
+        let configured = noshape_model::assembly::eval::configured(doc, asm, &self.ui.config_values);
+        let lines = bom::lines_of(doc, self.tab, &configured, &self.result, &s);
         match self.ui.bom_sort.filter(|(c, _)| s.columns.contains(c)) {
             Some((col, descending)) => bom::sort(doc, &self.result, lines, col, descending),
             None => lines,

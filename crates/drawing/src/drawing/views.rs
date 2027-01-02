@@ -527,8 +527,7 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
             Some(studio_model(&crate::configured_properties::studio_in(ps, &key.config), &tab.name, hash, r.context))
         }
         TabContent::Assembly(stored) => {
-            let configured = stored.has_configured().then(|| stored.configured(&key.config));
-            let asm = configured.as_ref().unwrap_or(stored);
+            let asm = &*crate::assembly::eval::configured(doc, stored, &key.config);
             // A named position: its placements and mate values; a display
             // state that no longer exists can't be resolved (the view fails).
             let opts = match key.position.and_then(|i| asm.named_positions.get(i)) {

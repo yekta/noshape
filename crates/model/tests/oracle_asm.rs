@@ -246,6 +246,7 @@ fn cases(parts: &Parts) -> Vec<(&'static str, Assembly)> {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     asm.sync_pattern(MateId(20));
     out.push(("LP1", asm));
@@ -257,6 +258,7 @@ fn cases(parts: &Parts) -> Vec<(&'static str, Assembly)> {
         seeds: vec![InstanceId(2)],
         generated: vec![],
         suppressed: false,
+        typed: Default::default(),
     });
     asm.sync_pattern(MateId(20));
     out.push(("CP1", asm));

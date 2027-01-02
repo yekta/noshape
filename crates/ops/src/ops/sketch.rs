@@ -101,9 +101,9 @@ pub fn ops() -> Vec<Op> {
                 req("sketch", s(), "Sketch feature id or name."),
                 opt("tool", json!({ "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }), "Drawing tool (required without `shapes`)."),
                 opt("points", json!({ "type": "array", "items": click_point.clone() }), "The clicks, in order: [[x, y], ...] in sketch coordinates, or [[x, y, z], ...] model positions (required without `shapes`)."),
-                opt("shapes", json!({ "type": "array", "items": { "type": "object", "properties": { "tool": { "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }, "points": { "type": "array", "items": click_point.clone() }, "sides": { "type": "integer", "minimum": 3, "maximum": 1000 }, "rho": { "type": "number" }, "minor_radius": { "type": ["string", "number"] }, "width": { "type": ["string", "number"] }, "construction": { "type": "boolean" }, "tangent_arc_switch": { "type": "array", "items": { "type": "integer" } }, "apart": { "type": "array", "items": { "type": "integer" } }, "start_derivative": click_point.clone(), "end_derivative": click_point.clone(), "degree": { "type": "integer", "minimum": 1 }, "knots": { "type": "array", "items": { "type": "number" } }, "weights": { "type": "array", "items": { "type": "number" } }, "direction": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "clockwise": { "type": "boolean" } }, "required": ["tool", "points"] } }), "Many shapes in one edit, each drawn exactly as its own call would (instead of tool / points / sides / construction). Much faster for many shapes. A line's `direction` [x, y] with its two clicks at one point: a line a sketch fillet consumed, which keeps that direction. `clockwise`: its circles and arcs stored clockwise, as Onshape stores a mirror copy (their edges run clockwise; the geometry is the same)."),
+                opt("shapes", json!({ "type": "array", "items": { "type": "object", "properties": { "tool": { "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }, "points": { "type": "array", "items": click_point.clone() }, "sides": { "type": ["string", "number"] }, "rho": { "type": "number" }, "minor_radius": { "type": ["string", "number"] }, "width": { "type": ["string", "number"] }, "construction": { "type": "boolean" }, "tangent_arc_switch": { "type": "array", "items": { "type": "integer" } }, "apart": { "type": "array", "items": { "type": "integer" } }, "start_derivative": click_point.clone(), "end_derivative": click_point.clone(), "degree": { "type": "integer", "minimum": 1 }, "knots": { "type": "array", "items": { "type": "number" } }, "weights": { "type": "array", "items": { "type": "number" } }, "direction": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "clockwise": { "type": "boolean" } }, "required": ["tool", "points"] } }), "Many shapes in one edit, each drawn exactly as its own call would (instead of tool / points / sides / construction). Much faster for many shapes. A line's `direction` [x, y] with its two clicks at one point: a line a sketch fillet consumed, which keeps that direction. `clockwise`: its circles and arcs stored clockwise, as Onshape stores a mirror copy (their edges run clockwise; the geometry is the same)."),
                 opt("construction", json!({ "type": "boolean" }), "Make the new geometry construction geometry."),
-                opt("sides", json!({ "type": "integer", "minimum": 3, "maximum": 1000 }), "Polygon sides."),
+                opt("sides", json!({ "type": ["string", "number"] }), "Polygon sides, 3 to 1000: a number or an expression, e.g. `#sides`, kept with the polygon and followed (default 6)."),
                 opt("rho", json!({ "type": "number" }), "A conic's ρ (0 < ρ < 1; default 0.5), as typed in its box while drawing: its Rho dimension."),
                 opt("minor_radius", json!({ "type": ["string", "number"] }), "elliptical_arc: its radius across the major axis; the start point then sets only the start's angle, taken on that ellipse. Default: the ellipse through the start point."),
                 opt("width", json!({ "type": ["string", "number"] }), "A slot's width (e.g. \"10 mm\", an expression kept as typed): the value of its Ø dimension, as typed into it after drawing (default Ø20 mm)."),
@@ -383,13 +383,14 @@ pub(super) fn target(od: &mut OpenDoc, tab: TabId, a: &Args) -> Result<SketchTar
     // As the opened sketch in the app (`take_solved_draft`): its Uses where the model has them now, its dimensions as
     // their variables give them (user strong-hook: #height 80 -> 85 mm), its curves where the regeneration solved them.
     let labels = LabelPlaces::of(&data);
+    let units = od.doc().settings.units;
+    follow_counts(od, tab, &mut data, &regen.context.variables)?;
     if let Some(s) = regen.context.sketch(id) {
         data.sketch.adopt_values(&s.sketch);
         data.sketch.adopt_geometry(&s.sketch);
         data.sketch.update_driven_dimensions();
     }
     let frame = regen.context.sketch(id).map(|s| s.frame).unwrap_or(PlaneFrame::TOP);
-    let units = od.doc().settings.units;
     Ok(SketchTarget { tab, id, index, name, data, frame, regen, units, labels })
 }
 
@@ -604,7 +605,9 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
     };
     let features: Vec<(FeatureId, String)> = ps.features.iter().map(|f| (f.id, f.name.clone())).collect();
     let r = od.regenerate(tab, None)?;
-    // As the app shows it: its Uses where the model has them now, its dimensions as their variables give them.
+    // As the app shows it: its Uses where the model has them now, its dimensions and its patterns' counts as their
+    // variables give them.
+    follow_counts(od, tab, &mut data, &r.context.variables)?;
     if let Some(s) = r.context.sketch(id) {
         carrying_labels(&mut data, |d| d.sketch.adopt_solved(&s.sketch));
     }
@@ -826,7 +829,7 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 let obj = sh.as_object().ok_or_else(|| OpError::param(&format!("shapes[{i}]"), "an object { tool, points, sides?, construction? }"))?;
                 let tool = obj.get("tool").and_then(Value::as_str).ok_or_else(|| OpError::param(&format!("{p}tool"), "required"))?;
                 let points = obj.get("points").and_then(Value::as_array).ok_or_else(|| OpError::param(&format!("{p}points"), "required: [[x, y], ...]"))?;
-                let sides = obj.get("sides").map(|v| v.as_u64().ok_or_else(|| OpError::param(&format!("{p}sides"), "an integer"))).transpose()?;
+                let sides = polygon_sides(obj.get("sides"), &p, &units, &vars)?;
                 let rho = obj.get("rho").filter(|v| !v.is_null()).map(|v| v.as_f64().ok_or_else(|| OpError::param(&format!("{p}rho"), "a number between 0 and 1"))).transpose()?;
                 let minor = minor_radius(obj.get("minor_radius"), tool, &units, &p)?;
                 let construction = obj.get("construction").map(|v| v.as_bool().ok_or_else(|| OpError::param(&format!("{p}construction"), "true or false"))).transpose()?.unwrap_or(false);
@@ -864,7 +867,7 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let apart = switch_list(a.get("apart"), "apart")?;
             let rho = a.get("rho").filter(|v| !v.is_null()).map(|v| v.as_f64().ok_or_else(|| OpError::param("rho", "a number between 0 and 1"))).transpose()?;
             let last = t.data.sketch.entities().map(|e| e.id).max();
-            draw_shape(&mut t, &units, "", tool, points, (a.opt_u64("sides")?, rho, minor_radius(a.get("minor_radius"), tool, &units, "")?), a.bool_or("construction", false)?, (&switches, &apart), ends, knots, None)?;
+            draw_shape(&mut t, &units, "", tool, points, (polygon_sides(a.get("sides"), "", &units, &vars)?, rho, minor_radius(a.get("minor_radius"), tool, &units, "")?), a.bool_or("construction", false)?, (&switches, &apart), ends, knots, None)?;
             if let Some(w) = a.get("width").filter(|v| !v.is_null()) {
                 slot_width(&mut t, &units, &vars, tool, w, "width", last)?;
             }
@@ -945,11 +948,15 @@ fn switch_list(v: Option<&Value>, param: &str) -> Result<Vec<usize>, OpError> {
     }
 }
 
+fn polygon_sides(v: Option<&Value>, p: &str, units: &UnitPrefs, vars: &std::collections::BTreeMap<String, noshape_units::Quantity>) -> Result<Option<(usize, String)>, OpError> {
+    v.filter(|v| !v.is_null()).map(|v| super::sketch_edit::count_text_value(v, &format!("{p}sides"), noshape_model::sketch_pattern::POLYGON_SIDES, units, vars)).transpose()
+}
+
 /// One drawing tool run on its clicks with a fresh editor, as one
 /// `sketch_draw` call does (`p`: the parameter prefix for errors).
 /// `switches`: the line tool's Shift+A before those clicks; `apart`: clicks that don't snap onto existing points.
 #[allow(clippy::too_many_arguments)]
-fn draw_shape(t: &mut SketchTarget, units: &UnitPrefs, p: &str, name: &str, points: &[Value], (sides, rho, minor): (Option<u64>, Option<f64>, Option<f64>), construction: bool, (switches, apart): (&[usize], &[usize]), ends: Option<(DVec2, DVec2)>, knots: Option<Knots>, direction: Option<DVec2>) -> Result<(), OpError> {
+fn draw_shape(t: &mut SketchTarget, units: &UnitPrefs, p: &str, name: &str, points: &[Value], (sides, rho, minor): (Option<(usize, String)>, Option<f64>, Option<f64>), construction: bool, (switches, apart): (&[usize], &[usize]), ends: Option<(DVec2, DVec2)>, knots: Option<Knots>, direction: Option<DVec2>) -> Result<(), OpError> {
     let tool = DRAW_TOOLS.iter().find(|x| x.0 == name).map(|x| x.1).ok_or_else(|| {
         let names: Vec<&str> = DRAW_TOOLS.iter().map(|t| t.0).collect();
         OpError::param(&format!("{p}tool"), &format!("`{name}` is not a drawing tool{}; tools: {}", crate::error::did_you_mean(name, names.iter().copied()), names.join(", ")))
@@ -996,10 +1003,11 @@ fn draw_shape(t: &mut SketchTarget, units: &UnitPrefs, p: &str, name: &str, poin
         return Ok(());
     }
     let before: Vec<EntityId> = t.data.sketch.entities().map(|e| e.id).collect();
+    let last_pattern = t.data.patterns.iter().map(|p| p.id).max().unwrap_or(0);
     let mut ed = editor(t);
     ed.set_tool(tool);
-    if let Some(n) = sides {
-        ed.polygon_sides = n.clamp(3, 1000) as usize;
+    if let Some((n, _)) = &sides {
+        ed.polygon_sides = *n;
     }
     ed.arc_minor = minor;
     // The conic's ρ, as typed in its box while drawing (live: 0 < ρ < 1; its Rho dimension).
@@ -1046,6 +1054,12 @@ fn draw_shape(t: &mut SketchTarget, units: &UnitPrefs, p: &str, name: &str, poin
     let _ = ed.escape_commit(&mut t.data);
     if ed.polygon_sides_pending() {
         ed.finish_polygon(&mut t.data);
+    }
+    // (An expression stays the polygon's: retyped on its "Nx" label.)
+    if let Some((n, text)) = sides.filter(|(_, text)| text.parse::<f64>().is_err())
+        && let Some(id) = t.data.patterns.iter().filter(|p| p.polygon && p.id > last_pattern).map(|p| p.id).max()
+    {
+        ed.edit_finished_pattern(&mut t.data, id, sm::PatternHandle::CircularCount, n as f64, Some(&text));
     }
     ed.cancel();
     // The Origin a click snapped to (an external point) isn't a drawn shape.
@@ -1243,13 +1257,26 @@ pub(super) fn value_text(v: &Value) -> Result<String, OpError> {
 /// Variables visible to a sketch's dimensions (Part Studio, Variable Studio
 /// and configuration variables at the sketch).
 pub(super) fn variables_at(od: &mut OpenDoc, tab: TabId) -> Result<std::collections::BTreeMap<String, noshape_units::Quantity>, OpError> {
-    // As regeneration layers them: Variable Studio and configuration
-    // variables, then the Part Studio's own.
+    let own = od.regenerate(tab, None)?.context.variables.clone();
+    variables_with(od, tab, &own)
+}
+
+/// A sketch's patterns as their typed counts come out now.
+fn follow_counts(od: &mut OpenDoc, tab: TabId, data: &mut SketchData, own: &std::collections::BTreeMap<String, noshape_units::Quantity>) -> Result<(), OpError> {
+    if data.patterns.iter().any(|p| !p.texts.is_empty()) {
+        let units = od.doc().settings.units;
+        data.follow_count_texts(&units, &variables_with(od, tab, own)?);
+    }
+    Ok(())
+}
+
+/// As regeneration layers them: Variable Studio and configuration variables, then the Part Studio's `own`.
+fn variables_with(od: &mut OpenDoc, tab: TabId, own: &std::collections::BTreeMap<String, noshape_units::Quantity>) -> Result<std::collections::BTreeMap<String, noshape_units::Quantity>, OpError> {
     let config = od.current_config(tab)?;
     let units = od.doc().settings.units;
     let mut vars = od.regen_options(tab).document_variables;
     vars.extend(doc::studio(od.doc(), tab)?.configuration.variable_values(&config, &units));
-    vars.extend(od.regenerate(tab, None)?.context.variables.clone());
+    vars.extend(own.clone());
     Ok(vars)
 }
 

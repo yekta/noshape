@@ -492,7 +492,7 @@ fn image_assembly(ctx: &mut Ctx, a: &Args, (width, height): (u32, u32), vo: View
     }
     let Some(TabContent::Assembly(asm)) = od.doc().tab(tab).map(|t| &t.content) else { unreachable!("checked") };
     let values = super::configuration::asm::values(od, tab, asm);
-    let eff = crate::assembly::effective(asm, &values);
+    let eff = noshape_model::assembly::eval::configured(od.doc(), asm, &values).into_owned();
     let mut opts = AsmSceneOptions { display_mode: mode, tangent_edges: vo.tangent, hidden_edges_visible: vo.hidden_edges, zebra: vo.zebra, hide_edges: vo.hide_edges(), ..Default::default() };
     // Make isolate / Make transparent (instances).
     // Instances, or ones inside subassemblies by path ("Sub <1>/Part 1 <1>").
