@@ -1,22 +1,27 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-02 07:55 UTC
+## State 01-02 11:05 UTC
 
-**The newer solver (b6ba1f6ef5) is on main and goes out with the 16:57 release** (the lead's decision 01-02). The way back, c8b5368a2b (skasm-oldsolver), is kept until 0.4.129 is published. Table of the documents that change: /root/skasm-scratch/solver-69d17ea937.md. Four stay open until live has answered: wave-washer-2 and lora-enclosure-ribs-3 (compare the sizes with live, then the feature that fails goes to core with a small example), extension-spring-2 and -3's Plane 1 (if live keeps the plane when its face is split in two: P1).
+On main: the newer solver (b6ba1f6ef5) and the grouped subassembly that walked away (651ae05e9b, for 0.4.129). The way back to the old solver, c8b5368a2b (skasm-oldsolver), goes once 0.4.129 is published. Table of the documents the solver changes: /root/skasm-scratch/solver-69d17ea937.md; open until live answers: wave-washer-2, lora-enclosure-ribs-3, extension-spring-2 and -3 Plane 1, bottle-split-2 and -3 Shell 1.
 
-**First, in the land queue before 12:30 UTC:** the user's box bugs 8 and B10, agent/skasm-boxsk (worktree skasm-pair: a line of 0 mm keeps its direction; a rectangle on a moved corner; an offset spline's copy; tests). 518 sketch tests passed. Waits for the comparison with main over the 943 changed and 261 saved sizes (spark, unit skasm-boxcmp, p0/boxcmp.txt; then p0/o943/cmp943.py nend.jsonl nboxa.jsonl, and the -saved pair). Only documents with a line of 0 mm or a perpendicular rectangle on a moved corner may change; every other one is explained first.
+**P0, for 0.4.130, in the land queue by 00:30 on 3 January: SHEET-METAL-PATTERNED-HOLES-VANISH**, branch skasm-smholes (std_route.rs: patterns and mirrors of faces or features on active sheet metal go through std). Run skasm-smh (spark), log gw/smh.txt: new tests, the sheet metal tests, 137 saved documents with the old rule and the new, then smkit/go.sh (live's V1, V2, V4, V5 and qa's checks) and the test without the cure. Before queuing: list every saved document whose holes come back, check a few by hand; a pattern at the end of the list must give exactly what it gives now. Live: a copy that crosses the bend isn't made and takes the others with it (V1), a copy off the plate is left out (V2).
 
 **Then, one land each:**
-1. B8, 8da6e70b4e (branch skasm-box, worktree skasm-remove): ids of what is drawn on a face. Its test passes without the cure: b8dbg.txt (ymini2) says which size loses names; change the test. Also settle kernel_robustness::a_round_past_a_low_wall… there. B9 (a sized line that flips) waits for live's O1 to O7, B11 is fine.
-2. The next release's solver, agent/skasm-all e36621f2a1 (slotpick, slotshift, skasm-next: hook, quad diagonal, bent sheet, offset arcs, plate, free line end, rail, sides that swap): the same comparison first; apart from genesis-5, -8 and hooks of that kind nothing may move. 30 of 801 live recordings settle elsewhere.
-3. qa's slot tickets agent/skasm-slotpick da91b1c318 (pick.txt, ymini), then skasm-slotshift-split 99ae592154.
-4. IMPORT-WHOLE-SKETCH-STORED-AS-REGIONS (branch skasm-wholesketch fa13f650a1, ret.txt on ymini2): a list of every affected document before and after at three sizes for the lead; tell qa before a file is swapped. After it SKETCH-PICKED-WHOLE-MISSES-LATER-REGIONS (branch skasm-pickwhole 812cf042f2, pw.txt).
-5. DOC-MOVED-EARLIER-RELINK (P2), agent/skasm-relink e77928d4b5 (rel2.txt, ymini).
-6. SPEED-ASM-OPEN A, agent/skasm-mface 24a69a8f9e: the exact offset before OCCT's, and the names beside fillets a Move face makes again (mf5.txt, ymini). Tell bool.
-7. The tile stack, skasm-stack-fixed 8aff477734.
-8. The take player, agent/skasm-rest 75c581653d: two takes left on vibe2 (hm1225-spllevel, hm1218-vperp2). Then tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX, tell qa the sha (agent/qa-cutlist stacks on it), psui and the lead.
+1. 8 and B10 (the user's bugs), branch skasm-boxsk. Sketch tests pass. Waits for the comparison with main (spark, skasm-boxcmp, p0/boxcmp.txt; then in p0/o943 `cmp943.py nend.jsonl nboxa.jsonl` and the -saved pair). Only documents with a line sized to 0 or a perpendicular rectangle on a moved corner may change.
+2. ASM-SECOND-GROUP-HOLDS-NOTHING, branch skasm-secondgroup (gw/sg.txt, ymini). Live F1 and F2 open.
+3. B8, branch skasm-box (b8t.txt). Its ScopeRule number clashes with 27 below.
+4. SHEET-METAL-EDGE-LOST-WHEN-THICKNESS-PASSES-THE-RADIUS, branch skasm-smnames on smholes (gw/smn2.txt): faces named by what they come from, for new studios only (ScopeRule 27, `legacy_sheet_metal_names`). Then qa's hemt2.py.
+5. SHEET-METAL-REMOVE-WITH-A-WHOLE-SKETCH, branch skasm-smsketch on smholes (gw/ss.txt). It also made 7 of 106 documents worse when translated again with the whole-sketch import.
+6. An unlocked subassembly's open lock, branch skasm-lockicon (lockicon.txt); qa's slot tickets, branch skasm-slotscene (pick8.txt).
+7. ONE-DELETED-LINE-FAILS-THE-WHOLE-FEATURE, after 0.4.130 and live's L5, L5b, L5c: core agreed to `drop_missing_regions` in regen/eval.rs. Its conditions: /root/tmp/skasm/handoff-notes.txt.
+8. The next release's solver, branch skasm-all c1ecd1b9d7 (slotshift-split, hook, quad diagonal, bent sheet, offset arcs, plate, free line end, sides that swap): the same comparison first; apart from genesis-5, -8 and hooks of that kind nothing may move.
+9. IMPORT-WHOLE-SKETCH-STORED-AS-REGIONS (branch skasm-wholesketch fa13f650a1, results of both translators in ret/), after 5: a list of every affected document before and after at three sizes for the lead; tell qa before a file is swapped. Then SKETCH-PICKED-WHOLE-MISSES-LATER-REGIONS (skasm-pickwhole 812cf042f2, pw.txt).
+10. DOC-MOVED-EARLIER-RELINK (P2), branch skasm-relink-next e77928d4b5 (rel2.txt). The tile stack, skasm-stack-fixed 8aff477734.
+11. The take player, agent/skasm-rest 75c581653d: two takes left on vibe2 (hm1225-spllevel, hm1218-vperp2). Then tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX, tell qa the sha (agent/qa-cutlist stacks on it), psui and the lead.
 
-**Waiting for live (REQUESTS.md):** U10 to U16, O1 to O7, K to N, L, Y, Z, T4b.
+**Not landable:** SPEED-ASM-OPEN A (skasm-mface 24a69a8f9e): the scissor lift gets worse (a Chamfer, three Fillets and a Move face fail), 22.0 to 20.0 s only.
+
+**Waiting for live (REQUESTS.md):** K to N and K1 to K3, O1 to O7, U1 to U5, U10 to U16, Y, F1, F2, L5, L5b, L5c, V1 to V3 by clicked picks.
 
 **Worktrees:** at most three here at a time; six exist until their landings (pair, relink, remove, slotpick, slotshift, tickets): no new ones.
 
