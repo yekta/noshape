@@ -3032,15 +3032,40 @@ impl Sketch {
         if !sk.solve_inner(&SolveOptions { analyze: false, ..opts.clone() }).is_solved() {
             return None;
         }
-        for (l, _) in std::mem::take(&mut sk.cache.directions) {
+        let mut turned: HashSet<EntityId> = HashSet::new();
+        for (l, was) in std::mem::take(&mut sk.cache.directions) {
+            let (s, t) = sk.end_places(l)?;
+            // (Two sides sized to one place: live solves it, the lines between them without a length.)
+            if t.distance(s) < crate::entities::HELD_LENGTH {
+                if !opts.constructive {
+                    return None;
+                }
+                continue;
+            }
+            if (t - s).dot(was) < 0.0 {
+                turned.insert(l);
+            }
             sk.entity_mut_silent(l)?.held_direction = None;
         }
+        sk.keep_sides_of_turned(&turned);
         let rep = sk.solve_inner(opts);
         if !rep.is_solved() || sk.moved_projected(before) || !sk.collapsed_curves(before).is_empty() {
             return None;
         }
         *self = sk;
         Some(rep)
+    }
+
+    /// The distances to lines that now run the other way, measured to the side they are on.
+    fn keep_sides_of_turned(&mut self, turned: &HashSet<EntityId>) {
+        let sided: Vec<ConstraintId> = self
+            .constraints()
+            .filter(|c| matches!(c.kind, ConstraintKind::Distance { a, b, .. } if turned.contains(&a) || turned.contains(&b)))
+            .map(|c| c.id)
+            .collect();
+        for c in sided {
+            let _ = self.recompute_hints(c);
+        }
     }
 
     /// The offset a pair's DISTANCE asks for: a line's to its left, an arc's added to its radius.
@@ -3370,7 +3395,7 @@ impl Sketch {
             _ => false,
         };
         self.entities()
-            .filter(|e| matches!(e.kind(), EntityKind::Line | EntityKind::Circle) && !tip_held(e) && !self.zero_length(e.id))
+            .filter(|e| matches!(e.kind(), EntityKind::Line | EntityKind::Circle) && !tip_held(e) && !self.zero_length(e.id) && self.held_line(e.id).is_none())
             .filter(|e| matches!((len(before, e.id), len(self, e.id)), (Some(b), Some(a)) if b > 1e-9 && a <= 1e-9))
             .map(|e| e.id)
             .collect()
