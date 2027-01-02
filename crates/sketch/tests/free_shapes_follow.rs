@@ -635,3 +635,56 @@ fn a_slot_without_a_width_moves_whole_with_its_frame() {
         }
     }
 }
+
+/// A spline running on from one level line, over a middle point with its own place, into another.
+fn outlet(tangents: [bool; 2], tips_on_lines: bool) -> (Case, [EntityId; 5]) {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.set_external(origin, true).unwrap();
+    let [up0, up1, down0, down1, mid, tip_up, tip_down, far] =
+        [(17.0, 26.0), (68.0, 26.0), (17.0, -26.0), (68.0, -26.0), (104.0, 0.0), (81.5, 26.0), (82.0, -26.0), (138.0, 0.0)].map(|(x, y)| sk.add_point(v(x, y)));
+    let [up, down, back] = [(up0, up1), (down0, down1), (up0, down0)].map(|(a, b)| sk.add_line_between(a, b).unwrap());
+    let axis = sk.add_line_between(origin, far).unwrap();
+    sk.set_construction(axis, true).unwrap();
+    let s = sk.add_entity(Geometry::FitSpline { points: vec![up1, mid, down1], handles: Some((tip_up, tip_down)) }, false, false).unwrap();
+    sk.add_handle_arms(s);
+    for l in [up, down, axis] {
+        level(&mut sk, l);
+    }
+    sk.add_constraint(ConstraintKind::Perpendicular { a: down, b: back }).unwrap();
+    sk.add_constraint(ConstraintKind::Symmetric { a: up0, b: down0, axis }).unwrap();
+    sk.add_constraint(ConstraintKind::Symmetric { a: up1, b: down1, axis }).unwrap();
+    sk.add_constraint(ConstraintKind::Coincident { a: mid, b: axis }).unwrap();
+    for (l, tip, wanted) in [(up, tip_up, tangents[0]), (down, tip_down, tangents[1])] {
+        if wanted {
+            tangent(&mut sk, s, l);
+        }
+        if tips_on_lines {
+            sk.add_constraint(ConstraintKind::Coincident { a: tip, b: l }).unwrap();
+        }
+    }
+    let long = sk.add_constraint(ConstraintKind::Length { curve: back, value: 52.0 * MM }).unwrap();
+    let values = vec![(long, 5.2), (distance(&mut sk, origin, back, 17.0), -1.19), (distance(&mut sk, mid, back, 87.0), 17.4)];
+    (Case { name: "outlet", sk, values, reach: 20.0 }, [up1, mid, down1, tip_up, tip_down])
+}
+
+/// live2 openold-0101 impeller-madeup: the whole spline goes along with its middle point, its handles as they were, and the
+/// lines it runs on from grow; also with one of the two Tangents.
+#[test]
+fn a_free_spline_goes_along_with_its_middle_point() {
+    for (tangents, tips) in [([true, true], true), ([true, true], false), ([true, false], false)] {
+        let (c, points) = outlet(tangents, tips);
+        for (t, live) in [
+            (0.0, [(68.0, 26.0), (104.0, 0.0), (68.0, -26.0), (81.5, 26.0), (82.0, -26.0)]),
+            (0.5, [(76.105, 27.3), (112.105, 0.0), (76.105, -27.3), (89.605, 27.3), (90.105, -27.3)]),
+            (1.0, [(84.21, 28.6), (120.21, 0.0), (84.21, -28.6), (97.71, 28.6), (98.21, -28.6)]),
+        ] {
+            let (sk, r) = c.at(&c.sk, t);
+            assert!(r.is_solved(), "{tangents:?} {tips} at {t}: {r:?}");
+            for (p, (x, y)) in points.into_iter().zip(live) {
+                let now = sk.point(p).unwrap();
+                assert!(now.distance(v(x, y)) < 1e-4 * MM, "{tangents:?} {tips} at {t}: {:.6} is not live's ({x}, {y})", now / MM);
+            }
+        }
+    }
+}
