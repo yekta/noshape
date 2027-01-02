@@ -1100,7 +1100,7 @@ impl DrawingEditor {
         let d = self.doc.read(cx);
         // Evaluated custom tables stay until they are re-evaluated.
         let custom_tables = std::mem::take(&mut self.info.custom_tables);
-        self.info = SheetInfo { doc_name: d.name().to_string(), user_name: noshape_store::local_user_name(), drawing_name: d.session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default(), revisions: crate::drawing_revision::revisions(d, self.tab), custom_tables, held_callout: None };
+        self.info = SheetInfo { doc_name: d.name().to_string(), user_name: noshape_store::local_user_name(), drawing_name: d.session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default(), revisions: crate::drawing_revision::revisions(d, self.tab), custom_tables, held_callout: None, waiting: false };
     }
 
     fn reload(&mut self, cx: &mut Context<Self>) {
@@ -1625,6 +1625,7 @@ impl DrawingEditor {
             Drag::LeaderEnd { orig, .. } => Some(orig.clone()),
             _ => None,
         };
+        self.info.waiting = !shown;
         let t_assemble = std::time::Instant::now();
         let built = assemble_sheet(&d, si, &self.geoms, &self.sources, &self.info);
         let ms = t_assemble.elapsed().as_secs_f64() * 1000.0;

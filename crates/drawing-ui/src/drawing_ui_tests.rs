@@ -615,6 +615,35 @@ fn a_replace_left_without_a_pick_replaces_nothing_later(cx: &mut TestAppContext)
     }
 }
 
+/// Until its views are there, a drawing shows nothing of their dimensions (they lay red in the sheet's corner, counted as
+/// dangling).
+#[gpui::test]
+fn dimensions_wait_for_their_views(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::drawing_hooks::register_for_tests();
+    let path = std::env::temp_dir().join(format!("noshape-drawing-ui-waiting-{}.noshape", std::process::id()));
+    std::fs::copy(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ops/tests/fixtures/assembly-drawings-v0.4.128.noshape"), &path).unwrap();
+    let (window, editor) = open_drawing_named(cx, &path, "Assembly 1 Drawing");
+    geometry_in(cx, window, &editor);
+    let shown = |e: &DrawingEditor| {
+        let b = e.built.clone().expect("built");
+        (b.geometry.texts.iter().filter(|t| matches!(b.picks.get(t.pick as usize), Some(noshape_model::drawing::build::PickTarget::Annotation(_)))).count(), b.dangling.len())
+    };
+    let whole = cx.update(|cx| shown(editor.read(cx)));
+    assert!(whole.0 > 3 && whole.1 == 0, "with its views: {whole:?}");
+    let without = cx.update(|cx| editor.update(cx, |e, cx| {
+        let sources = std::mem::take(&mut e.sources);
+        e.refresh(cx);
+        let without = shown(e);
+        e.sources = sources;
+        e.refresh(cx);
+        without
+    }));
+    assert_eq!(without, (0, 0), "without them");
+    geometry_in(cx, window, &editor);
+    assert_eq!(cx.update(|cx| shown(editor.read(cx))), whole, "and with them again");
+}
+
 /// An older drawing's dimensions stay on their parts when an instance before them goes, in a view that shows the
 /// assembly as it is and in one made before its last change.
 #[gpui::test]
