@@ -10,6 +10,7 @@ mod free_shapes_follow;
 mod fuzz;
 mod live_fuzz;
 mod misc;
+mod moved_projected_corner;
 mod offset_chains;
 mod offset_curves;
 mod offset_of_used;
