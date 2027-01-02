@@ -99,8 +99,12 @@ fn update_context_loses_a_suppressed_part_until_it_is_back() {
         assert!(status[0] != "Ok" && status[2] != "Ok", "{status:?}");
         let parts = |ctx: &mut Ctx| call(ctx, "context_list", json!({ "tab": STUDIO }))["contexts"][0]["instances"].as_array().unwrap().len();
         assert_eq!(parts(&mut ctx), 3);
-        // Another Update while it's gone, and one after.
+        // Another Update while it's gone, and one after, the file closed between them.
         update(&mut ctx);
+        let path = call(&mut ctx, "document_info", json!({}))["path"].clone();
+        call(&mut ctx, "document_close", json!({}));
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_open", json!({ "path": path }));
         of(&mut ctx, "assembly_set_state", "Rail <1>", json!({ "suppressed": false }));
         update(&mut ctx);
         assert_eq!(made(&mut ctx), untouched());
