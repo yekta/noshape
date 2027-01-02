@@ -1116,6 +1116,23 @@ A lost or swapped one in a document as saved is a HOLD. Checks: qa's turn.py (sm
 names comparison. 0.4.129 went out without five commits for this (39bd268d7b, ad196f56c0, 3f3c36d1dd, 88d2a70b68,
 a574662aba); they come back only when they pass.
 
+## CONNECTOR-DIRECTION (core and skasm, approved by the lead, 2027-01-02)
+The lasting cure for mates that an update turns round. Live (behaviours.md, 01-02 16:09 and 16:13): a mate connector's Z on
+a straight edge is the edge's own direction. A level edge of an extrude runs as its sketch line was drawn, an upright one
+against the extrude. How the body was built doesn't matter, and a line drawn the other way turns the connector with it.
+1. Rule (core: regen, kernel): a feature gives its edges live's direction, and an edge that stays where it was keeps its
+   direction through later features. Documents saved before keep today's reading. All readers go through
+   `Context::edge_way`. The rule for edges that only a Boolean or a round makes waits for live (REQUESTS.md MD8 to MD13).
+2. Note (core and skasm): the file saves, with each pick on a straight edge, the direction its edge ran and the version that
+   wrote it. It counts only between versions, for what an update changed: a line drawn the other way in the same version
+   turns the connector, as live's. An older program ignores the note, and when it has saved the file without it, its
+   absence turns nothing.
+3. Files saved before that (skasm: crates/assembly): the saved places decide, by rotation only, and only where exactly the
+   opposite direction makes every mate hold. If it isn't clear, the direction stays as the body gives it, without an error.
+   skasm's count over the saved documents decides whether this part is worth it.
+A circular edge's axis falls under 1 and 2 as well where no flat face beside it gives the direction. Lands on its own, for
+3 January 16:57 UTC if all is green, else one release later. Until then no change may turn a stored direction.
+
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
 - `python3 -I -W ignore /root/lead-scratch/bin/declined.py <your session file>` says for each such result whether a message came with it. If one did, you may run the command again.
