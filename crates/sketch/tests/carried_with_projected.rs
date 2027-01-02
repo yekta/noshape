@@ -1,4 +1,4 @@
-//! What hangs on projected points that move together goes along with them (live2 01-02, snaph-madeup).
+//! What hangs on projected points that move together goes along with them (live2 01-02, snaph-madeup, hookhold).
 use noshape_sketch::*;
 
 const MM: f64 = 1e-3;
@@ -94,4 +94,64 @@ fn a_hook_goes_along_with_the_points_it_hangs_on() {
         }
     }
     assert!(off.is_empty(), "{}", off.join("\n"));
+}
+
+/// The hook with its free ends points of their own, each on its projected point and level with the Origin, and whether its
+/// stem is square to a projected line in place of upright.
+fn hook_level_with_the_origin(square: bool) -> (Sketch, [EntityId; 14], [EntityId; 2]) {
+    let (mut sk, p, _) = hook();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.set_external(origin, true).unwrap();
+    let below = [p[0], p[1]].map(|end| {
+        let at = sk.add_point(sk.point(end).unwrap());
+        sk.set_external(end, false).unwrap();
+        sk.set_external(at, true).unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: end, b: at }).unwrap();
+        sk.add_constraint(ConstraintKind::Horizontal { a: end, b: Some(origin) }).unwrap();
+        at
+    });
+    if square {
+        let upright: Vec<_> = sk.constraints().filter_map(|c| if let ConstraintKind::Vertical { a, b: None } = c.kind { Some((c.id, a)) } else { None }).collect();
+        let [(c, stem)] = upright[..] else { panic!("{upright:?}") };
+        sk.remove_constraint(c).unwrap();
+        let [a, b] = [v(-20.0, 0.0), v(22.0, 0.0)].map(|q| sk.add_point(q));
+        for e in [a, b] {
+            sk.set_external(e, true).unwrap();
+        }
+        let line = sk.add_line_between(a, b).unwrap();
+        sk.set_external(line, true).unwrap();
+        sk.add_constraint(ConstraintKind::Perpendicular { a: stem, b: line }).unwrap();
+    }
+    (sk, p, below)
+}
+
+/// The hook's points that didn't go along with its two projected points, `went`.
+fn not_along(mut drawn: Sketch, p: [EntityId; 14], went: &[EntityId]) -> Vec<String> {
+    let o = SolveOptions { constructive: true, ..Default::default() };
+    assert!(drawn.solve_with(&o).is_solved());
+    let by = v(2.4, 0.0);
+    let mut sk = drawn.clone();
+    for e in went {
+        sk.set_point(*e, drawn.point(*e).unwrap() + by).unwrap();
+    }
+    sk.carry_with_projected(&drawn);
+    let r = sk.solve_with(&o);
+    assert!(r.is_solved(), "{:?}", r.status);
+    p.iter().zip(NAMES).filter(|(e, _)| sk.point(**e).unwrap().distance(drawn.point(**e).unwrap() + by) > 1e-4 * MM).map(|(e, name)| format!("{name} {:.4}", sk.point(*e).unwrap() / MM)).collect()
+}
+
+/// live 01-02, U6 to U8.
+#[test]
+fn it_goes_along_when_it_is_also_held_by_what_stays() {
+    for (case, square, sized) in [("U6", false, false), ("U7", true, false), ("U8", false, true)] {
+        let (mut sk, p, below) = hook_level_with_the_origin(square);
+        if sized {
+            let origin = sk.add_point(v(0.0, 0.0));
+            sk.set_external(origin, true).unwrap();
+            let across = sk.add_constraint(ConstraintKind::HorizontalDistance { a: origin, b: p[2], value: 9.0 * MM }).unwrap();
+            sk.set_driving(across, false).unwrap();
+        }
+        let off = not_along(sk, p, &below);
+        assert!(off.is_empty(), "{case}: {}", off.join(", "));
+    }
 }
