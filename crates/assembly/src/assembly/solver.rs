@@ -287,8 +287,9 @@ pub enum FollowXform {
     Rigid(Frame),
     /// Mirror across the axis frame's XY plane combined with a reflection in
     /// the seed's local symmetry plane (point, normal in seed instance coordinates),
-    /// which composes to a proper rigid motion.
-    Mirror { local_point: DVec3, local_normal: DVec3 },
+    /// which composes to a proper rigid motion. `on`: the frame that plane lies in instead (a body and its place in it),
+    /// for what moves as one with a mirrored subassembly.
+    Mirror { local_point: DVec3, local_normal: DVec3, on: Option<(usize, Frame)> },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -311,15 +312,31 @@ fn frame_mat(f: &Frame) -> glam::DMat4 {
 }
 
 impl Follow {
+    /// The bodies it reads besides the seed's.
+    pub fn bodies(&self) -> impl Iterator<Item = usize> + use<> {
+        let on = match self.xform {
+            FollowXform::Mirror { on, .. } => on.map(|(b, _)| b),
+            FollowXform::Rigid(_) => None,
+        };
+        std::iter::once(self.axis_body).chain(on)
+    }
+
     /// Expected world frame of the follower instance given the seed instance frame.
     pub fn expected(&self, bodies: &[Frame], seed: &Frame) -> Frame {
         let a = bodies[self.axis_body].mul(&self.axis_local);
         match self.xform {
             FollowXform::Rigid(x) => a.mul(&x).mul(&a.inverse()).mul(seed),
-            FollowXform::Mirror { local_point, local_normal } => {
+            FollowXform::Mirror { local_point, local_normal, on } => {
                 let am = frame_mat(&a);
                 let mw = am * reflection(DVec3::ZERO, DVec3::Z) * am.inverse();
-                let m = mw * frame_mat(seed) * reflection(local_point, local_normal);
+                let plane = reflection(local_point, local_normal);
+                let m = match on {
+                    Some((b, place)) => {
+                        let f = bodies[b].mul(&place);
+                        mw * frame_mat(&f) * plane * frame_mat(&f.inverse().mul(seed))
+                    }
+                    None => mw * frame_mat(seed) * plane,
+                };
                 let (_, r, t) = m.to_scale_rotation_translation();
                 // A reflection pair is a proper rotation; strip any numerical scale sign.
                 Frame::new(t, r.normalize())
@@ -807,7 +824,7 @@ fn terms<'p>(p: &'p Problem) -> impl Iterator<Item = Term> + 'p {
 
 /// The bodies whose poses a mate's rows read.
 fn mate_bodies(m: &SolverMate) -> impl Iterator<Item = usize> + '_ {
-    [m.a, m.b].into_iter().chain(m.extra.iter().map(|(b, _)| *b)).chain(m.follow.map(|f| f.axis_body))
+    [m.a, m.b].into_iter().chain(m.extra.iter().map(|(b, _)| *b)).chain(m.follow.into_iter().flat_map(|f| f.bodies()))
 }
 
 fn term_bodies(p: &Problem, t: Term) -> Vec<usize> {
@@ -892,12 +909,12 @@ impl Driven {
             let before = left.len();
             left.retain(|&(b, i)| {
                 let m = &mates[i];
-                let inputs = [m.a, m.follow.map(|f| f.axis_body).unwrap_or(m.a)];
-                if inputs.iter().any(|&x| d.is_driven[x] && !placed[x]) {
+                let inputs = || std::iter::once(m.a).chain(m.follow.into_iter().flat_map(|f| f.bodies()));
+                if inputs().any(|x| d.is_driven[x] && !placed[x]) {
                     return true;
                 }
                 let mut roots = Vec::new();
-                for x in inputs {
+                for x in inputs() {
                     if d.is_driven[x] {
                         roots.extend(d.roots[x].iter().copied());
                     } else if !bodies[x].fixed {
@@ -2537,6 +2554,9 @@ fn dof_key(p: &Problem, poses: &[Frame], free: &[usize]) -> (u64, HashMap<usize,
         }
         if let Some(f) = &mut m.follow {
             f.axis_body = ids[&f.axis_body];
+            if let FollowXform::Mirror { on: Some((b, _)), .. } = &mut f.xform {
+                *b = ids[b];
+            }
         }
         m
     };
@@ -3263,7 +3283,7 @@ mod tests {
         let kinds = [
             (x, FollowXform::Rigid(Frame::new(DVec3::new(0.0, 0.0, 0.03), glam::DQuat::IDENTITY))),
             (z, FollowXform::Rigid(turn)),
-            (x, FollowXform::Mirror { local_point: DVec3::new(0.005, 0.002, 0.0), local_normal: DVec3::X }),
+            (x, FollowXform::Mirror { local_point: DVec3::new(0.005, 0.002, 0.0), local_normal: DVec3::X, on: None }),
         ];
         let (la, lb) = (Frame::from_axes(DVec3::new(0.004, 0.0, 0.01), DVec3::Z, DVec3::X), Frame::from_axes(DVec3::new(0.0, 0.05, 0.0), DVec3::NEG_Z, DVec3::X));
         for kind in MateType::ALL.into_iter().filter(|k| *k != MateType::Width) {

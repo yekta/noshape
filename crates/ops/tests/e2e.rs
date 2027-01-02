@@ -2375,6 +2375,38 @@ fn variable_studio_rename_reaches_assemblies() {
     assert!(!c.to_string().contains("#w"), "no #w left: {c}");
 }
 
+/// A copy that a mate pulls off its pattern names the pattern and its error (the row's own text was empty).
+#[test]
+fn a_copy_pulled_off_its_pattern_says_why() {
+    let mut ctx = Ctx::new();
+    let path = scratch("copy-pulled-off.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    let d = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [d["regions"][0]["id"]], "depth": "10 mm" } }));
+    let asm = json!("Assembly 1");
+    for _ in 0..2 {
+        call(&mut ctx, "assembly_insert", json!({ "tab": asm, "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    call(&mut ctx, "assembly_set_state", json!({ "tab": asm, "instances": ["Part 1 <1>"], "fixed": true }));
+    let list = |ctx: &mut Ctx, instance: &str, more: Value| {
+        let mut q = json!({ "tab": "Assembly 1", "instance": instance });
+        q.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        call(ctx, "assembly_entities", q)
+    };
+    let top = list(&mut ctx, "Part 1 <1>", json!({ "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+    let edges = list(&mut ctx, "Part 1 <1>", json!({ "kind": "edges" }));
+    let x_edge = edges["edges"].as_array().unwrap().iter().find(|e| e["curve"] == "line" && num(&e["direction"][0]).abs() > 0.99).unwrap()["id"].clone();
+    call(&mut ctx, "assembly_pattern", json!({ "tab": asm, "kind": "linear", "seeds": ["Part 1 <2>"], "direction": { "instance": "Part 1 <1>", "entity": x_edge }, "distance": "60 mm" }));
+    for part in ["Part 1 <2>", "Part 1 <3>"] {
+        let bottom = list(&mut ctx, part, json!({ "kind": "faces", "normal": [0, 0, -1] }))["faces"][0]["id"].clone();
+        call(&mut ctx, "assembly_mate", json!({ "tab": asm, "type": "fastened", "a": { "instance": "Part 1 <1>", "entity": top }, "b": { "instance": part, "entity": bottom } }));
+    }
+    let l = call(&mut ctx, "assembly_list", json!({ "tab": asm }));
+    let copy = l["instances"].as_array().unwrap().iter().find(|i| i["name"] == "Part 1 <3>").unwrap();
+    assert_eq!(copy["error"], "Linear pattern 1: Mate overdefines the assembly.", "{l}");
+}
+
 /// Live infento Gear 2: a gear relation between a top-level Revolute and a flexible subassembly's ("Sub <1> > Revolute 2"):
 /// turning the top one 30° turns the subassembly's pin 60° in its block at ratio 2; listed with the mate's path; deleting
 /// the subassembly instance takes the relation with it.

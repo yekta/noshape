@@ -964,7 +964,7 @@ impl Prepared {
         // relations index into the full list, which is then the same).
         let active: std::borrow::Cow<[SolverMate]> = if enforced.iter().all(|on| *on) { std::borrow::Cow::Borrowed(&mates) } else { std::borrow::Cow::Owned(mates.iter().zip(&enforced).filter(|(_, on)| **on).map(|(m, _)| m.clone()).collect()) };
         let active_ix: Vec<Option<usize>> = enforced.iter().scan(0usize, |n, on| Some(on.then(|| { *n += 1; *n - 1 }))).collect();
-        let constrained = |b: usize| active.iter().any(|m| m.a == b || m.b == b || m.extra.iter().any(|(e, _)| *e == b) || m.follow.is_some_and(|f| f.axis_body == b && m.b != b));
+        let constrained = |b: usize| active.iter().any(|m| m.a == b || m.b == b || m.extra.iter().any(|(e, _)| *e == b) || m.follow.is_some_and(|f| f.bodies().any(|x| x == b) && m.b != b));
         let mut drags: Vec<DragTarget> = Vec::new();
         for (id, local, target) in &opts.drags {
             let Some((b, off)) = self.body_of.get(id) else { continue };
@@ -4160,7 +4160,7 @@ impl AssemblyEvaluator {
                         // Opposite-handed copy (or seed): the part's own mirror
                         // plane completes the reflection exactly.
                         match (reflection_of(seed), reflection_of(copy)) {
-                            (Some((p, n)), None) | (None, Some((p, n))) => return Some((ab, al, FollowXform::Mirror { local_point: p, local_normal: n })),
+                            (Some((p, n)), None) | (None, Some((p, n))) => return Some((ab, al, FollowXform::Mirror { local_point: p, local_normal: n, on: None })),
                             _ => {}
                         }
                         // Seed's local symmetry plane: the bounds mid-plane whose normal
@@ -4209,7 +4209,7 @@ impl AssemblyEvaluator {
                             MirrorPlacement::OriginYZ => (DVec3::ZERO, DVec3::X),
                             MirrorPlacement::OriginZX => (DVec3::ZERO, DVec3::Y),
                         };
-                        Some((ab, al, FollowXform::Mirror { local_point: point, local_normal: axis }))
+                        Some((ab, al, FollowXform::Mirror { local_point: point, local_normal: axis, on: None }))
                     })
                 }
                 // Matched patterns are driven by their generated mates.
@@ -4220,7 +4220,19 @@ impl AssemblyEvaluator {
                 if sb == gb {
                     continue;
                 }
-                let Some((axis_body, axis_local, xform)) = make(g.index, g.seed, g.instance) else { continue };
+                let Some((axis_body, axis_local, mut xform)) = make(g.index, g.seed, g.instance) else { continue };
+                // A subassembly's parts are all mirrored in its one plane, which moves with its own frame, or with the
+                // first of its parts when nothing rides on that frame.
+                if let FollowXform::Mirror { on, .. } = &mut xform
+                    && let Some((_, _, q)) = flex_subs.iter().find(|(prefix, ..)| prefix[..] == [g.seed])
+                {
+                    let first = || {
+                        let mut parts: Vec<(&InstanceId, &Frame)> = q.iter().collect();
+                        parts.sort_by_key(|(id, _)| **id);
+                        parts.into_iter().find_map(|(id, at)| prepared.nested_body_of.get(&[g.seed, *id][..]).map(|(b, off)| (*b, off.mul(&at.inverse()))))
+                    };
+                    *on = if frames_only.contains(&sb) { first() } else { Some((sb, soff)) };
+                }
                 let sm = SolverMate { a: sb, a_local: soff, b: gb, b_local: goff, follow: Some(Follow { axis_body, axis_local, xform }), ..Default::default() };
                 let fid = MateId(u64::MAX - prepared.mates.len() as u64);
                 prepared.follower_pattern.insert(fid, p.id);
