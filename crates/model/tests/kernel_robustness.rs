@@ -5228,6 +5228,60 @@ fn a_round_past_a_low_wall_ends_at_the_rounded_corner_beside_it() {
     }
 }
 
+/// The same at both ends of a pocket in one Fillet, over a round underside: each round stops flat on a ledge where its
+/// edge does. Up to 0.4.128 it was one of the round's three flat faces, the fin's two with it, the third on the left and
+/// the first on the right: it and the edges round it keep those names.
+#[test]
+fn the_ledges_of_rounds_past_low_walls_keep_their_names() {
+    use noshape_model::reference::{Role, TopoName};
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let p = [(-38.0, 8.0), (38.0, 8.0), (38.0, 22.0), (-38.0, 22.0)].map(|(x, z): (f64, f64)| sk.add_point(DVec2::new(x * 1e-3, z * 1e-3)));
+    for i in 1..4 {
+        sk.add_line_between(p[i], p[(i + 1) % 4]).unwrap();
+    }
+    // (Through (0, -4).)
+    let r = (38.0f64 * 38.0 + 12.0 * 12.0) / 24.0;
+    sk.add_arc(DVec2::new(0.0, (r - 4.0) * 1e-3), DVec2::new(-0.038, 0.008), DVec2::new(0.038, 0.008));
+    let outline = front_sketch(&mut t, sk);
+    t.add("extrude", &[("entities", q(outline)), ("depth", e("44 mm")), ("operationType", en("NEW"))]);
+    let corners = t.edges_where(|i| vertical(i) && i.start.y.abs() < 1e-9);
+    assert_eq!(corners.len(), 2);
+    t.fillet(corners, "9 mm");
+    let outline = front_region(&mut t, &[(-30.0, -15.0), (30.0, -15.0), (30.0, 14.0), (-30.0, 14.0)]);
+    t.add("extrude", &[("entities", q(outline)), ("depth", e("1.6 mm")), ("oppositeDirection", ParamValue::Bool(false)), ("operationType", en("REMOVE")), ("defaultScope", ParamValue::Bool(true))]);
+    let walls = [upright_at(&mut t, -30.0, -1.6), upright_at(&mut t, 30.0, -1.6)].concat();
+    let round = t.fillet(walls.clone(), "2.5 mm");
+    let r = t.ok(round);
+    assert!((volume(&r) - 72086.6247).abs() < 1e-2, "{}", volume(&r));
+    let body = &r.context.bodies[0];
+    let (faces, beside) = (body.shape.faces(), body.shape.edge_faces().unwrap());
+    for (wall, ordinal) in walls.into_iter().zip([2, 0]) {
+        let Reference::Edge(edge) = wall else { panic!("no edge") };
+        let end = std::sync::Arc::new(TopoName::face(round, Role::Generated(std::sync::Arc::new(edge))));
+        let ledge = TopoName::Split { parent: end.clone(), by: round, ordinal };
+        let at = body.faces.iter().position(|n| **n == ledge).expect("the ledge has its name of then");
+        assert!(matches!(faces[at].face_surface(), Ok(noshape_kernel::Surface::Plane(_))) && (faces[at].centroid().unwrap().z * 1e3 - 3.1919).abs() < 1e-3);
+        let lines = beside.iter().zip(&body.edges).filter(|(f, _)| f.contains(&(at as u32)));
+        let named = lines.filter(|(_, n)| matches!(&***n, TopoName::Edge { faces, ordinal: 0 } if faces.iter().any(|f| **f == ledge))).count();
+        assert!(named >= 2, "the edges round the ledge: {named}");
+        // The corner where the ledge, the block's side and its underside meet: the fin's own end face met there, too.
+        let fin = TopoName::Split { parent: end.clone(), by: round, ordinal: 2 - ordinal };
+        let corners = body.vertices.iter().filter_map(|n| match &**n {
+            TopoName::Vertex { faces, .. } if faces.len() == 3 && faces.iter().any(|f| **f == ledge) => Some(faces),
+            _ => None,
+        });
+        let mut kept = 0;
+        for faces in corners {
+            let mut then = faces.to_vec();
+            then.push(std::sync::Arc::new(fin.clone()));
+            let found = body.find_vertices(&TopoName::vertex(then, 0));
+            kept += found.iter().filter(|&&i| matches!(&*body.vertices[i], TopoName::Vertex { faces: f, .. } if f == faces)).count();
+        }
+        assert!(kept >= 3, "the ledge's corners: {kept}");
+    }
+}
+
 /// SKETCH-COLLINEAR-EDGES-MERGE (dx's parity suite, learning-center-frank, exercise-martinl, clamp-guillem): two
 /// collinear lines meeting end to end, where no other curve of the sketch ends but a construction one, are one side
 /// face of the extrude (live 18/48/32); so too with a stub ending there that bounds no region (c2-sm-louver's Sheet

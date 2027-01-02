@@ -1330,14 +1330,14 @@ fn past_an_edge(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> bool {
     matches!(super::blend_section::foot_overflow_blend(ev, bi, edges, r, true), Ok(true))
 }
 
-/// `round`, its faces named as the plain `sections` name them: up to 0.4.128 those made it, and what hangs on it stays.
-fn named_as_sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], sections: &super::blend_section::BlendSpec, round: impl FnOnce(&mut EvalCtx) -> bool) -> bool {
+/// `round`, its faces named as `then` names them: up to 0.4.128 that made it, and what hangs on it stays.
+fn named_as(ev: &mut EvalCtx, bi: usize, then: impl FnOnce(&mut EvalCtx) -> bool, round: impl FnOnce(&mut EvalCtx) -> bool) -> bool {
     let before = ev.ctx.clone();
     if !round(ev) {
         return false;
     }
     let made = std::mem::replace(&mut ev.ctx, before);
-    let then = super::blend_section::section_blend(ev, bi, edges, sections).is_ok().then(|| ev.ctx.bodies[bi].clone());
+    let then = then(ev).then(|| ev.ctx.bodies[bi].clone());
     ev.ctx = made;
     ev.aliases.lock().clear();
     if let Some(names) = then.and_then(|then| blends_named_as(ev.feature, &ev.ctx.bodies[bi], &then)) {
@@ -1347,20 +1347,37 @@ fn named_as_sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], sections: &su
     true
 }
 
-/// `now`'s face names, `feature`'s own faces named as `then`'s on the same surface, where only one of each lies on it.
+/// `now`'s face names, `feature`'s own faces named as `then`'s on the same surface, where one of each lies there.
 /// None where that changes nothing.
 fn blends_named_as(feature: crate::reference::FeatureId, now: &crate::regen::context::Body, then: &crate::regen::context::Body) -> Option<Vec<Name>> {
     let own = |b: &crate::regen::context::Body| -> Vec<(usize, k::Surface)> {
         b.faces.iter().zip(b.shape.faces()).enumerate().filter(|(_, (n, _))| n.creator() == Some(feature)).filter_map(|(i, (_, f))| Some((i, f.face_surface().ok()?))).collect()
     };
     let (ours, theirs) = (own(now), own(then));
-    let only = |all: &[(usize, k::Surface)], s: &k::Surface| {
-        let mut on = all.iter().filter(|(_, x)| crate::regen::context::same_surfaces(x, s)).map(|(i, _)| *i);
-        on.next().filter(|_| on.next().is_none())
+    let on = |all: &[(usize, k::Surface)], s: &k::Surface| -> Vec<usize> { all.iter().filter(|(_, x)| crate::regen::context::same_surfaces(x, s)).map(|(i, _)| *i).collect() };
+    let edges = |b: &crate::regen::context::Body| -> Vec<(Vec<u32>, [DVec3; 2])> {
+        let beside = b.shape.edge_faces().unwrap_or_default();
+        beside.into_iter().zip(b.shape.edges()).filter_map(|(f, e)| Some((f, e.endpoints().ok()?.into()))).collect()
+    };
+    let (our_edges, their_edges) = (std::cell::LazyCell::new(|| edges(now)), std::cell::LazyCell::new(|| edges(then)));
+    let of = |all: &[(Vec<u32>, [DVec3; 2])], i: usize| -> Vec<[DVec3; 2]> { all.iter().filter(|(f, _)| f.contains(&(i as u32))).map(|(_, e)| *e).collect() };
+    let same = |a: &[DVec3; 2], b: &[DVec3; 2]| [[0, 1], [1, 0]].iter().any(|o| a[0].distance(b[o[0]]) < 1e-7 && a[1].distance(b[o[1]]) < 1e-7);
+    let share_an_edge = |i: usize, j: usize| {
+        let theirs = of(&their_edges, j);
+        of(&our_edges, i).iter().any(|e| theirs.iter().any(|t| same(e, t)))
     };
     let mut names = now.faces.clone();
     for (i, s) in &ours {
-        if let (Some(_), Some(j)) = (only(&ours, s), only(&theirs, s)) {
+        let (here, there) = (on(&ours, s), on(&theirs, s));
+        let pair = match (&here[..], &there[..]) {
+            ([_], [j]) => Some(*j),
+            // (Several on one surface, two ledges level with each other: the one it still has an edge of.)
+            _ => match there.iter().filter(|&&j| share_an_edge(*i, j)).collect::<Vec<_>>()[..] {
+                [&j] if here.iter().filter(|&&i| share_an_edge(i, j)).count() == 1 => Some(j),
+                _ => None,
+            },
+        };
+        if let Some(j) = pair {
             names[*i] = then.faces[j].clone();
         }
     }
@@ -1739,7 +1756,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Err(_) if lines_overflow && !propagate && edges.len() == 1 && {
                 let plain = unpropagated(radius);
                 let trimmed = super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) };
-                named_as_sections(ev, bi, &edges, &plain, |ev| super::blend_section::section_blend(ev, bi, &edges, &trimmed).is_ok() || past_an_edge(ev, bi, &edges, radius))
+                named_as(ev, bi, |ev| super::blend_section::section_blend(ev, bi, &edges, &plain).is_ok(), |ev| super::blend_section::section_blend(ev, bi, &edges, &trimmed).is_ok() || past_an_edge(ev, bi, &edges, radius))
                     || super::blend_section::section_blend(ev, bi, &edges, &plain).is_ok()
             } => continue,
             Err(_) if lines_overflow && (propagate || edges.len() != 1) && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
@@ -1750,7 +1767,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Ok(r) => r,
             // Without propagation a single straight edge whose ball fits its faces
             // can still be filleted by booleans (F3: R4 after R2/R3 stopped at their edges).
-            Err(_) if !lines_overflow && !propagate && edges.len() == 1 && (!width && ev.bool("allowEdgeOverflow") && named_as_sections(ev, bi, &edges, &unpropagated(radius), |ev| past_an_edge(ev, bi, &edges, radius)) || super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok()) => continue,
+            Err(_) if !lines_overflow && !propagate && edges.len() == 1 && (!width && ev.bool("allowEdgeOverflow") && named_as(ev, bi, |ev| super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok(), |ev| past_an_edge(ev, bi, &edges, radius)) || super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok()) => continue,
             Err(_) if !cliff_first && !overflow && rims.as_ref().is_some_and(|r| ring_blend(ev, bi, r, &edges, &radii, RimBlend::Round).is_ok()) => continue,
             // Overflow off: a ball wider than a face along a curved edge rests on the face's far edge, as sections (live
             // c2-impeller-loft's Fillet 4: r 5 on a 4 mm flange's curved rim, OCCT's fillet fails).
@@ -1758,7 +1775,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // Concave lines whose round runs off their ends over other faces, overflow on: run on, trimmed by those
             // faces extended (c2-hunting-knife's Fillet 2, where OCCT's patch over the grind face leaves a bad solid).
             Err(_) if !width && ev.bool("allowEdgeOverflow") && all_lines(&shapes) && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
-            Err(_) if !width && ev.bool("allowEdgeOverflow") && past_an_edge(ev, bi, &edges, radius) => continue,
+            Err(_) if !width && ev.bool("allowEdgeOverflow") && named_as(ev, bi, |ev| super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius, None).is_ok(), |ev| past_an_edge(ev, bi, &edges, radius)) => continue,
             // A chain OCCT can't end where its free ends run into a wall: rolling balls, run on and trimmed by the faces
             // they meet there (asm-welding-config's Fillet 5: a plate's outline whose ends run under a tube's rim). (The
             // tools made beside OCCT's try, where all were done when it failed.) (Not again at a V corner, tried before OCCT:

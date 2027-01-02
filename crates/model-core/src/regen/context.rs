@@ -320,7 +320,16 @@ impl Body {
         if !pieces.is_empty() {
             return pieces;
         }
-        related(&|cand, refd| refd.descends_from(cand))
+        let whole = related(&|cand, refd| refd.descends_from(cand));
+        if !whole.is_empty() {
+            return whole;
+        }
+        // A face that met there is gone: the one corner where at least three of the others still meet.
+        let fewer = |v: &TopoName| matches!(v, TopoName::Vertex { faces: fs, .. } if fs.len() >= 3 && fs.len() < faces.len() && fs.iter().all(|b| faces.contains(b)));
+        match self.vertices.iter().enumerate().filter(|(_, v)| fewer(v)).map(|(i, _)| i).collect::<Vec<_>>()[..] {
+            [i] => vec![i],
+            _ => Vec::new(),
+        }
     }
 
     /// The vertices that replaced vertex `n` where a feature cut its corner (a chamfer or fillet on one of its edges:
