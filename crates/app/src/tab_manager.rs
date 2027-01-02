@@ -509,7 +509,7 @@ impl TabManager {
             .ordered_tabs()
             .into_iter()
             .filter_map(|t| match &t.content {
-                TabContent::PartStudio(_) => noshape_model::drawing::views::source_hash_in(&mut shapes, &doc, &noshape_model::drawing::views::SourceKey::studio(t.id)).map(|h| (t.id, h, false)),
+                TabContent::PartStudio(_) => noshape_model::drawing::views::shape_hash_in(&mut shapes, &doc, &noshape_model::drawing::views::SourceKey::studio(t.id)).map(|h| (t.id, h, false)),
                 TabContent::Assembly(_) | TabContent::Drawing(_) => Some((t.id, whole, true)),
                 _ => None,
             })

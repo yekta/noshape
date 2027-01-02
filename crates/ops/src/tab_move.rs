@@ -7,11 +7,13 @@ use crate::docedit::{copy_name, place_after};
 use crate::session::Session;
 use crate::tab_refs::Arrived;
 use anyhow::{Context as _, Result, ensure};
+use noshape_model::custom::shape_hash::ShapeHashes;
 use noshape_model::document::{Document, DocumentSettings, META_BLOB, Tab, TabContent, TabId};
 use noshape_model::drawing::views::{self, SourceKey};
 use noshape_model::drawing::{Drawing, TableKind, ViewKind, occurrences};
 use noshape_store::{Document as Store, MicroversionId};
 use serde_json::Value;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 /// A tab copied with Copy to clipboard, in its document as it was then.
@@ -251,14 +253,20 @@ fn leave_history(d: &mut Drawing, src: &Document, path: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The numbered part ids of a moved older drawing whose views are out of date count in the state they were made from, in
-/// the document at `path`.
+/// The part ids of a moved drawing whose views are out of date, or whose parts have other numbers by now, count in the
+/// state they were made from, in the document at `path`.
 fn keep_numbered(d: &mut Drawing, src: &Document, path: &Path) -> Result<()> {
-    for n in occurrences::numbered_views(d) {
+    use crate::carried_parts::{can_differ, is_configured};
+    let mut states: HashMap<String, Document> = HashMap::new();
+    for n in occurrences::part_views(d, true) {
         let Some(at) = &n.at else { continue };
         let microversion: MicroversionId = at.parse()?;
-        let was = Document::from_blobs(&Store::open_read_only(path)?.read_all(microversion)?)?;
-        if views::source_hash(&was, &n.source) != views::source_hash(src, &n.source) {
+        if !states.contains_key(at) {
+            states.insert(at.clone(), Document::from_blobs(&Store::open_read_only(path)?.read_all(microversion)?)?);
+        }
+        let was = &states[at];
+        let shape = |doc| views::shape_hash_in(&mut ShapeHashes::new(doc), doc, &n.source);
+        if n.moved_on || shape(was) != shape(src) || is_configured(was, &n.source) && can_differ(was, src, &n.source) {
             let key = ExternalRef { path: path.to_path_buf(), microversion, tab: n.source.tab.to_string() }.key();
             occurrences::count_in(d, &n, SourceKey { version: Some(key), ..n.source.clone() });
         }

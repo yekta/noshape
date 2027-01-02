@@ -657,17 +657,22 @@ impl Session {
         })
     }
 
-    /// Older drawings that don't say which document state their views are made from, and know parts by their place in the
-    /// assembly: theirs is the state before this edit. The tabs to store besides `tabs`.
+    /// Older drawings that don't say which document state their views are made from, and know parts by ids others can get:
+    /// theirs is the state before this edit. The tabs to store besides `tabs`.
     fn stamp_numbered(&mut self, tabs: &[TabId]) -> Result<Vec<TabId>> {
-        let mut out = Vec::new();
-        for t in &mut self.doc.tabs {
-            let TabContent::Drawing(d) = &mut t.content else { continue };
-            if d.sources_at.is_some() || tabs.contains(&t.id) || noshape_model::drawing::occurrences::numbered_views(d).is_empty() {
-                continue;
+        use noshape_model::drawing::occurrences;
+        let unsure = |t: &Tab| match &t.content {
+            TabContent::Drawing(d) if d.sources_at.is_none() && !tabs.contains(&t.id) => {
+                let mut d = d.clone();
+                !occurrences::numbered_views(&mut d).is_empty() || occurrences::part_views(&mut d, true).iter().any(|v| crate::carried_parts::is_configured(&self.doc, &v.source))
             }
-            d.sources_at = Some(self.store.head(self.branch)?.to_string());
-            out.push(t.id);
+            _ => false,
+        };
+        let out: Vec<TabId> = self.doc.tabs.iter().filter(|t| unsure(t)).map(|t| t.id).collect();
+        for t in &out {
+            if let Some(TabContent::Drawing(d)) = self.doc.tab_mut(*t).map(|t| &mut t.content) {
+                d.sources_at = Some(self.store.head(self.branch)?.to_string());
+            }
         }
         Ok(out)
     }

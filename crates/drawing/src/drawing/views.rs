@@ -50,7 +50,7 @@ impl SourceKey {
         Self { tab, config: ConfigValues::default(), explode: None, version: None, position: None, display: None }
     }
 
-    pub(super) fn of_added(a: &super::AddedSource) -> Self {
+    pub fn of_added(a: &super::AddedSource) -> Self {
         Self { tab: a.tab, config: a.config.clone(), explode: a.explode, version: None, position: a.position, display: a.display.clone() }
     }
 
@@ -109,6 +109,8 @@ pub struct BomEntry {
 pub struct SourceModel {
     /// Content hash of the source (+ configuration); keys the HLR cache.
     pub hash: u64,
+    /// The hash without its parts' numbers ([`shape_hash_in`]).
+    pub shape: u64,
     pub context: Arc<Context>,
     /// Tab name.
     pub name: String,
@@ -208,8 +210,18 @@ pub fn source_hash(doc: &Document, key: &SourceKey) -> Option<u64> {
     source_hash_in(&mut ShapeHashes::new(doc), doc, key)
 }
 
+fn hashes(doc: &Document, key: &SourceKey) -> Option<(u64, u64)> {
+    let mut shapes = ShapeHashes::new(doc);
+    Some((source_hash_in(&mut shapes, doc, key)?, shape_hash_in(&mut shapes, doc, key)?))
+}
+
 /// [`source_hash`] for several sources of `doc`, which `shapes` are of.
 pub fn source_hash_in(shapes: &mut ShapeHashes, doc: &Document, key: &SourceKey) -> Option<u64> {
+    Some(shape_hash_in(shapes, doc, key)? ^ shapes.numbers(key.tab))
+}
+
+/// [`source_hash_in`] without the numbers the parts have ([`crate::part_numbers`]): whether the views are out of date.
+pub fn shape_hash_in(shapes: &mut ShapeHashes, doc: &Document, key: &SourceKey) -> Option<u64> {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     let units = &doc.settings.units;
     match &doc.tab(key.tab)?.content {
@@ -401,11 +413,11 @@ pub fn forget_recent_sources() {
 /// Regenerate / evaluate one source. `regen` is reused for Part Studios
 /// (incremental), `assemblies` caches studio regenerations for assemblies.
 pub fn regenerate_source(doc: &Document, key: &SourceKey, regen: &mut Regenerator, assemblies: &mut AssemblyEvaluator) -> Option<SourceModel> {
-    let hash = source_hash(doc, key)?;
+    let (hash, shape) = hashes(doc, key)?;
     if let Some((_, _, m)) = RECENT_SOURCES.lock().iter().find(|(k, h, _)| k == key && *h == hash) {
         return Some(m.clone());
     }
-    let m = evaluate_source(doc, key, hash, regen, assemblies)?;
+    let m = SourceModel { shape, ..evaluate_source(doc, key, hash, regen, assemblies)? };
     let mut recent = RECENT_SOURCES.lock();
     if recent.len() >= 4 {
         recent.pop_front();
@@ -426,7 +438,7 @@ fn studio_model(ps: &PartStudio, name: &str, hash: u64, context: Arc<Context>) -
         })
         .collect();
     let part_order = parts_as_made(Some(ps), &context.bodies).into_iter().enumerate().map(|(i, id)| (id, (0, i))).collect();
-    SourceModel { hash, context, name: name.to_string(), assembly: false, parts, bom: vec![], bom_structured: vec![], bom_columns: vec![], bom_cells: vec![], model_annotations: ps.annotations.clone(), own: None, sketch_colors, explode_trails: Vec::new(), designators: HashMap::new(), part_order, numbered: HashMap::new() }
+    SourceModel { hash, shape: hash, context, name: name.to_string(), assembly: false, parts, bom: vec![], bom_structured: vec![], bom_columns: vec![], bom_cells: vec![], model_annotations: ps.annotations.clone(), own: None, sketch_colors, explode_trails: Vec::new(), designators: HashMap::new(), part_order, numbered: HashMap::new() }
 }
 
 /// A Part Studio source of `doc` from the regeneration its tab already shows
@@ -434,8 +446,8 @@ fn studio_model(ps: &PartStudio, name: &str, hash: u64, context: Arc<Context>) -
 pub fn studio_source(doc: &Document, key: &SourceKey, context: Arc<Context>) -> Option<SourceModel> {
     let tab = doc.tab(key.tab)?;
     let TabContent::PartStudio(ps) = &tab.content else { return None };
-    let hash = source_hash(doc, key)?;
-    let m = studio_model(&crate::configured_properties::studio_in(ps, &key.config), &tab.name, hash, context);
+    let (hash, shape) = hashes(doc, key)?;
+    let m = SourceModel { shape, ..studio_model(&crate::configured_properties::studio_in(ps, &key.config), &tab.name, hash, context) };
     let mut recent = RECENT_SOURCES.lock();
     if recent.len() >= 4 {
         recent.pop_front();
@@ -650,7 +662,7 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
     for (i, e) in bom.iter_mut().enumerate() {
         e.item = i + 1;
     }
-    SourceModel { hash, context: Arc::new(ctx), name, assembly: true, parts, bom, bom_structured: Vec::new(), bom_columns: Vec::new(), bom_cells: Vec::new(), model_annotations: Vec::new(), own: None, sketch_colors: Vec::new(), explode_trails: result.explode_trails.clone(), designators, part_order, numbered }
+    SourceModel { hash, shape: hash, context: Arc::new(ctx), name, assembly: true, parts, bom, bom_structured: Vec::new(), bom_columns: Vec::new(), bom_cells: Vec::new(), model_annotations: Vec::new(), own: None, sketch_colors: Vec::new(), explode_trails: result.explode_trails.clone(), designators, part_order, numbered }
 }
 
 /// Regenerate every source a drawing references (headless helper for

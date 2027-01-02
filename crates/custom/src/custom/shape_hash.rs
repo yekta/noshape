@@ -21,6 +21,8 @@ pub struct ShapeHashes<'a> {
 /// A tab's own content (with the values of the variables it uses) and the tabs it takes from.
 struct Made {
     hash: u64,
+    /// Of the numbers its features gave their parts; 0: none did.
+    numbers: u64,
     from: Vec<TabId>,
 }
 
@@ -37,6 +39,12 @@ impl<'a> ShapeHashes<'a> {
             (t, self.tabs[&t].hash).hash(&mut h);
         }
         Some(h.finish())
+    }
+
+    /// Changes when the parts of the same shape get other numbers ([`crate::part_numbers`]); 0: none are noted.
+    pub fn numbers(&mut self, tab: TabId) -> u64 {
+        let all: Vec<u64> = self.made_from(tab).iter().map(|t| self.tabs[t].numbers).filter(|n| *n != 0).collect();
+        if all.is_empty() { 0 } else { hash_of(&all) }
     }
 
     /// The tabs `tab`'s shape is made from, itself among them.
@@ -58,10 +66,16 @@ impl<'a> ShapeHashes<'a> {
         }
         let Some(t) = self.doc.tab(tab) else { return false };
         let mut h = DefaultHasher::new();
-        let mut from = Vec::new();
+        let (mut from, mut numbers) = (Vec::new(), 0);
         match &t.content {
             TabContent::PartStudio(ps) => {
-                let text = serde_json::to_vec(ps).unwrap_or_default();
+                let noted: Vec<_> = ps.features.iter().filter_map(|f| Some((f.id, serde_json::to_vec(f.part_numbers.as_ref()?).ok()?))).collect();
+                let mut bare = std::borrow::Cow::Borrowed(ps);
+                if !noted.is_empty() {
+                    numbers = hash_of(&noted);
+                    bare.to_mut().features.iter_mut().for_each(|f| f.part_numbers = None);
+                }
+                let text = serde_json::to_vec(&*bare).unwrap_or_default();
                 text.hash(&mut h);
                 let named = Named::in_text(&text, &self.ids);
                 // (A custom feature can ask for any variable.)
@@ -84,7 +98,7 @@ impl<'a> ShapeHashes<'a> {
             TabContent::File(f) => (&f.file_name, file_content_hash(f)).hash(&mut h),
             TabContent::Drawing(_) | TabContent::MaterialLibrary(_) => {}
         }
-        self.tabs.insert(tab, Made { hash: h.finish(), from });
+        self.tabs.insert(tab, Made { hash: h.finish(), numbers, from });
         true
     }
 
@@ -104,6 +118,12 @@ impl<'a> ShapeHashes<'a> {
             serde_json::to_vec(value).unwrap_or_default().hash(h);
         }
     }
+}
+
+fn hash_of(of: &impl Hash) -> u64 {
+    let mut h = DefaultHasher::new();
+    of.hash(&mut h);
+    h.finish()
 }
 
 /// What a text names: tabs by their id (a Derived's source, a custom feature, an import), variables as `#name`.
