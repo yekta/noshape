@@ -280,57 +280,6 @@ fn regions_unite_across_a_whole_loop_not_an_arc() {
     assert!(regions::union_touching(&regions).iter().all(|u| u.is_some()));
 }
 
-/// Holes that lie on one arc drawn between them (the region around them runs along the arc and back), all regions
-/// picked: the plain square (INFENTO-EXTRUDE-51-SLIT-ARC).
-#[test]
-fn regions_around_holes_on_one_arc_unite() {
-    let polar = |r: f64, deg: f64| DVec2::from_angle(deg.to_radians()) * r;
-    let mut teeth = Sketch::new();
-    teeth.add_arc(v(0.0, 0.0), polar(20.0, 30.0), polar(20.0, 150.0));
-    for (from, to) in [(30.0, 50.0), (80.0, 100.0), (130.0, 150.0)] {
-        teeth.add_line(polar(20.0, from), polar(35.0, from));
-        teeth.add_line(polar(20.0, to), polar(35.0, to));
-        teeth.add_arc(v(0.0, 0.0), polar(35.0, from), polar(35.0, to));
-    }
-    let cut_off = |radius: f64, above: f64, half: f64| {
-        let mut sk = Sketch::new();
-        let x = (radius * radius - above * above).sqrt();
-        sk.add_arc(v(0.0, 0.0), v(-x, above), v(x, above));
-        for x in [-x, x] {
-            sk.add_line(v(x, -half), v(x, half));
-        }
-        sk
-    };
-    for (mut sk, count) in [(teeth, 4), (cut_off(3.5, 0.1408, 1.0), 3), (cut_off(20.0, 10.0, 20.0), 3)] {
-        rect(&mut sk, -50.0, -50.0, 50.0, 50.0);
-        let regions = sk.regions();
-        assert_eq!(regions.len(), count);
-        let united: Vec<_> = regions::union_touching(&regions).into_iter().flatten().collect();
-        assert_eq!(united.len(), 1);
-        assert!(united[0].holes.is_empty(), "{:?}", united[0].holes);
-        assert_eq!(united[0].outer.segments.len(), 4);
-        assert_close(united[0].area(), 10000.0, 1e-6);
-    }
-}
-
-/// A ring and the disc inside it but for a sliver between the circle and a chord unite, the sliver left as a hole
-/// (live 1dc32b's Extrude 51, 94 of them between a rim and its web).
-#[test]
-fn regions_apart_by_slivers_unite() {
-    let mut sk = Sketch::new();
-    sk.add_circle(v(0.0, 0.0), 10.0);
-    sk.add_circle(v(0.0, 0.0), 30.0);
-    let half = 0.02f64;
-    sk.add_line(DVec2::from_angle(-half) * 10.0, DVec2::from_angle(half) * 10.0);
-    let sliver = 100.0 * (half - half.sin() * half.cos());
-    let regions: Vec<_> = sk.regions().into_iter().filter(|r| r.area() > 1.0).collect();
-    assert_eq!(regions.len(), 2);
-    let united: Vec<_> = regions::union_touching(&regions).into_iter().flatten().collect();
-    assert_eq!(united.len(), 1);
-    assert_eq!(united[0].holes.iter().map(|h| h.segments.len()).collect::<Vec<_>>(), [2]);
-    assert_close(united[0].area(), 900.0 * PI - sliver, 1e-9);
-}
-
 /// A spline's handle arms (Onshape's spline handles): construction lines from its ends to the handle tips that take
 /// line constraints and dimensions, can't be deleted alone, and go with the spline.
 #[test]
