@@ -120,7 +120,7 @@ impl<'t> Named<'t> {
         while i < text.len() {
             let variable = text[i] == b'#';
             let start = i + usize::from(variable);
-            let end = start + text[start..].iter().take_while(|c| word(*c)).count();
+            let end = start + text[start..].iter().take_while(|c| word(c)).count();
             let w = &text[start..end];
             if variable && !w.is_empty() {
                 out.variables.insert(w);
