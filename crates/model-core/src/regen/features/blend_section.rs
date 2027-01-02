@@ -3871,9 +3871,8 @@ fn holds_point(t: &Shape, q: DVec3, tol: f64) -> bool {
 
 /// The round of closed concave edges that runs past a sharp edge of a face it rests on, Allow edge overflow on: as
 /// Onshape's, the face past that edge, carried on in its own surface, trims the round (live overedge-1227: a boss's foot
-/// 1 mm from a plate's side). `Ok(false)`, nothing done, where the round stays on its faces. `open`: for open edges, where
-/// the walls beside an end trim it too (a pocket's corner whose round runs into the part's own rounded corner).
-pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, open: bool) -> FResult<bool> {
+/// 1 mm from a plate's side). `Ok(false)`, nothing done, where the round stays on its faces.
+pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<bool> {
     let body = ev.ctx.bodies[bi].clone();
     let shape = &body.shape;
     if shape.count(ShapeType::Solid) != 1 {
@@ -3882,8 +3881,7 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64,
     let scale = shape.bounding_box(false)?.diagonal().max(1e-9);
     let tol = scale * 1e-7;
     let chain = chain_from(shape, edges, false, None)?;
-    let closed = chain.iter().all(|c| chain.iter().filter(|o| (o.start - c.end).length() < tol).count() == 1);
-    if closed == open {
+    if !chain.iter().all(|c| chain.iter().filter(|o| (o.start - c.end).length() < tol).count() == 1) {
         return Ok(false);
     }
     let (ef, faces, all) = (shape.edge_faces()?, shape.faces(), shape.edges());
@@ -3898,13 +3896,11 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64,
     }
     let debug = std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some();
     if debug {
-        eprintln!("foot overflow: ball tools for {} edges", chain.len());
+        eprintln!("foot overflow: ball tools for a loop of {} edges", chain.len());
     }
     let made = with_concave_balls(|| with_sides_on_faces(|| ball_tools(shape, &chain, &ef, &faces, ([r; 2], Section::Circular, false, false), scale, None)));
     let Ok((tools, conics, of)) = made else {
-        if closed {
-            keep_loop_tools(shape, &chain, &ef, &faces, r, made);
-        }
+        keep_loop_tools(shape, &chain, &ef, &faces, r, made);
         return Ok(false);
     };
     let near = 1e-3 * r;
@@ -3933,9 +3929,7 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64,
         });
     }
     if walls.is_empty() {
-        if closed {
-            keep_loop_tools(shape, &chain, &ef, &faces, r, Ok((tools, conics, of)));
-        }
+        keep_loop_tools(shape, &chain, &ef, &faces, r, Ok((tools, conics, of)));
         return Ok(false);
     }
     // How far a piece's points reach out of a wall, at most (negative: into the part).
@@ -3975,7 +3969,7 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64,
             }
         }
     }
-    if adds.is_empty() || open && !trimmed.contains(&true) {
+    if adds.is_empty() {
         return Ok(false);
     }
     // (A round only some um past the edge: OCCT's split leaves it whole, a lip on the part (DIN 444's M36 eye bolt on a Mac).)
