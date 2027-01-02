@@ -12,6 +12,7 @@ use super::occurrences::{numbered_id, occurrence_id};
 use super::{BrokenOut, Crop, Drawing, DrawingView, PointRef, Projection, Sheet, Simplification, ViewId, ViewKind, ViewOrientation};
 use crate::assembly::eval::{AssemblyEvaluator, AssemblyResult, SolveOptions};
 use crate::configuration::ConfigValues;
+use crate::custom::shape_hash::ShapeHashes;
 use crate::display::BodyKind;
 use crate::document::{Document, TabContent, TabId};
 use crate::naming::Name;
@@ -191,14 +192,6 @@ impl SourceModel {
 
 pub type Sources = HashMap<SourceKey, SourceModel>;
 
-/// Content hash of a Part Studio definition and configuration.
-pub fn studio_hash(studio: &PartStudio, config: &ConfigValues) -> u64 {
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    serde_json::to_vec(studio).unwrap_or_default().hash(&mut h);
-    config.hash(&mut h);
-    h.finish()
-}
-
 /// A Part Studio's parts in the order their features were made (live dx hatch5-1122 B6: a section's hatch angles stay
 /// when a feature moves in the list).
 fn parts_as_made(studio: Option<&PartStudio>, bodies: &[Arc<Body>]) -> Vec<BodyId> {
@@ -209,93 +202,32 @@ fn parts_as_made(studio: Option<&PartStudio>, bodies: &[Arc<Body>]) -> Vec<BodyI
     ids
 }
 
-/// The Part Studio and Assembly tabs an assembly's instances come from,
-/// through its sub-assemblies.
-pub fn assembly_source_tabs(doc: &Document, assembly: TabId) -> std::collections::BTreeSet<TabId> {
-    use crate::assembly::InstanceSource as S;
-    let mut seen = std::collections::BTreeSet::new();
-    let mut todo = vec![assembly];
-    while let Some(tab) = todo.pop() {
-        let Some(TabContent::Assembly(a)) = doc.tab(tab).map(|t| &t.content) else { continue };
-        for i in &a.instances {
-            match &i.source {
-                S::Part { studio, .. } | S::PartStudio { studio, .. } | S::MirroredPart { studio, .. } | S::Sketch { studio, .. } => {
-                    seen.insert(*studio);
-                }
-                S::Assembly { assembly, .. } => {
-                    if seen.insert(*assembly) {
-                        todo.push(*assembly);
-                    }
-                }
-                S::DerivedMirror { assembly, mirrored_studios, .. } => {
-                    seen.extend(mirrored_studios.iter().map(|(_, m)| *m));
-                    if seen.insert(*assembly) {
-                        todo.push(*assembly);
-                    }
-                }
-                S::External { .. } | S::Standard { .. } => {}
-            }
-        }
-    }
-    seen
+/// Content hash of a source: everything its shape is made from ([`ShapeHashes`]). Other tabs don't count: live keeps a
+/// drawing up to date through a STEP import or a feature in an unused Part Studio (behaviours "qa5 (10-26 p5)", P2-D2).
+pub fn source_hash(doc: &Document, key: &SourceKey) -> Option<u64> {
+    source_hash_in(&mut ShapeHashes::new(doc), doc, key)
 }
 
-/// Content hash of a source: the studio, or the assembly with the Part
-/// Studios and sub-assemblies it instantiates (recursively). Other tabs
-/// don't count: live keeps a drawing up to date through a STEP import or a
-/// feature in an unused Part Studio (behaviours "qa5 (10-26 p5)", P2-D2).
-pub fn source_hash(doc: &Document, key: &SourceKey) -> Option<u64> {
+/// [`source_hash`] for several sources of `doc`, which `shapes` are of.
+pub fn source_hash_in(shapes: &mut ShapeHashes, doc: &Document, key: &SourceKey) -> Option<u64> {
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    let units = &doc.settings.units;
     match &doc.tab(key.tab)?.content {
-        TabContent::PartStudio(ps) => {
-            // Its Variable Studio values and the document's other Part
-            // Studios, Feature Studios and files (Derived, custom features,
-            // decal images) change it too.
-            let mut h = std::collections::hash_map::DefaultHasher::new();
-            studio_hash(ps, &key.config).hash(&mut h);
-            serde_json::to_vec(&crate::variables::element_variables(doc, key.tab)).unwrap_or_default().hash(&mut h);
-            let reads_others = ps.features.iter().any(|f| crate::features::importing::is_derived(&f.type_id) || crate::custom::is_custom(&f.type_id) || f.type_id == "decal");
-            if reads_others {
-                for t in doc.tabs.iter().filter(|t| t.id != key.tab) {
-                    match &t.content {
-                        TabContent::PartStudio(_) | TabContent::FeatureStudio(_) => {
-                            t.id.hash(&mut h);
-                            serde_json::to_vec(&t.content).unwrap_or_default().hash(&mut h);
-                        }
-                        TabContent::File(f) => (t.id, &f.file_name, f.size, f.uploaded).hash(&mut h),
-                        _ => {}
-                    }
-                }
-            }
-            Some(h.finish())
+        TabContent::PartStudio(_) => {
+            key.config.hash(&mut h);
+            // (What a number without a unit means.)
+            (units.length, units.angle).hash(&mut h);
         }
         TabContent::Assembly(asm) => {
-            let mut h = std::collections::hash_map::DefaultHasher::new();
-            serde_json::to_vec(asm).unwrap_or_default().hash(&mut h);
             if asm.has_configured() {
                 key.config.hash(&mut h);
             }
-            key.explode.hash(&mut h);
-            key.position.hash(&mut h);
-            key.display.hash(&mut h);
-            let used = assembly_source_tabs(doc, key.tab);
-            for t in doc.tabs.iter().filter(|t| t.id != key.tab && used.contains(&t.id)) {
-                match &t.content {
-                    TabContent::PartStudio(ps) => {
-                        t.id.hash(&mut h);
-                        serde_json::to_vec(ps).unwrap_or_default().hash(&mut h);
-                    }
-                    TabContent::Assembly(a) => {
-                        t.id.hash(&mut h);
-                        serde_json::to_vec(a).unwrap_or_default().hash(&mut h);
-                    }
-                    _ => {}
-                }
-            }
-            serde_json::to_vec(&doc.settings.units).unwrap_or_default().hash(&mut h);
-            Some(h.finish())
+            (key.explode, key.position, &key.display, units).hash(&mut h);
         }
-        _ => None,
+        _ => return None,
     }
+    shapes.of(key.tab)?.hash(&mut h);
+    Some(h.finish())
 }
 
 /// Every source (tab + configuration + explode) used by a drawing's base

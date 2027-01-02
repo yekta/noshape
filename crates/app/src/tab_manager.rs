@@ -504,11 +504,12 @@ impl TabManager {
             serde_json::to_vec(&doc.tabs.iter().map(|t| &t.content).collect::<Vec<_>>()).unwrap_or_default().hash(&mut h);
             h.finish()
         };
+        let mut shapes = noshape_model::custom::shape_hash::ShapeHashes::new(&doc);
         let todo: Vec<(TabId, u64, bool)> = doc
             .ordered_tabs()
             .into_iter()
             .filter_map(|t| match &t.content {
-                TabContent::PartStudio(_) => noshape_model::drawing::views::source_hash(&doc, &noshape_model::drawing::views::SourceKey::studio(t.id)).map(|h| (t.id, h, false)),
+                TabContent::PartStudio(_) => noshape_model::drawing::views::source_hash_in(&mut shapes, &doc, &noshape_model::drawing::views::SourceKey::studio(t.id)).map(|h| (t.id, h, false)),
                 TabContent::Assembly(_) | TabContent::Drawing(_) => Some((t.id, whole, true)),
                 _ => None,
             })

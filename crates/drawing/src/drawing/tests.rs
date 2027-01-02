@@ -5302,13 +5302,13 @@ fn unrelated_tabs_leave_an_assembly_source_current() {
     // to a Part Studio it instantiates makes it out of date.
     let (mut doc, _) = demo();
     let asm = doc.tabs.iter().find(|t| matches!(t.content, TabContent::Assembly(_))).unwrap().id;
-    let used = views::assembly_source_tabs(&doc, asm);
-    assert!(!used.is_empty());
+    let used = crate::custom::shape_hash::ShapeHashes::new(&doc).made_from(asm);
+    assert!(used.contains(&asm) && used.len() > 1);
     let key = views::SourceKey::studio(asm);
     let before = views::source_hash(&doc, &key);
     doc.add_tab("Unrelated", TabContent::PartStudio(crate::partstudio::PartStudio::new()));
     assert_eq!(views::source_hash(&doc, &key), before, "an unrelated Part Studio");
-    let studio = *used.iter().next().unwrap();
+    let studio = *used.iter().find(|t| **t != asm).unwrap();
     if let Some(TabContent::PartStudio(ps)) = doc.tabs.iter_mut().find(|t| t.id == studio).map(|t| &mut t.content) {
         ps.features.clear();
     }
