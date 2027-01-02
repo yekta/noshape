@@ -278,6 +278,26 @@ fn a_bottles_shoulder_follows_its_neck() {
     }
 }
 
+/// live2 bottle-neck: the neck alone, wider until it stands outside the ring. Its upright goes out, the ledge runs back to the ring, and
+/// nothing else moves.
+#[test]
+fn a_wider_neck_moves_nothing_but_itself() {
+    let mut c = bottle();
+    let neck = c.values[5].0;
+    let points: Vec<EntityId> = c.sk.entities().filter(|e| e.kind() == EntityKind::Point && !e.external).map(|e| e.id).collect();
+    for wide in [22.0, 24.0, 26.0, 29.0] {
+        c.values = vec![(neck, wide - 17.8)];
+        let (sk, r) = c.at(&c.sk, 1.0);
+        assert!(r.is_solved(), "at {wide}: {r:?}");
+        for (k, p) in points.iter().enumerate() {
+            let drawn = c.sk.point(*p).unwrap();
+            let live = if k == 5 || k == 6 { v(-wide, drawn.y / MM) } else { drawn };
+            let now = sk.point(*p).unwrap();
+            assert!(now.distance(live) < 1e-5 * MM, "point {k} at {wide}: {:.6} is not live's {:.6}", now / MM, live / MM);
+        }
+    }
+}
+
 /// live2 bottle-madeup-far: a body much narrower alone. Its shoulder arc goes in below the neck, which stays with its slanted line,
 /// and that line runs back past its own start to reach it.
 #[test]
