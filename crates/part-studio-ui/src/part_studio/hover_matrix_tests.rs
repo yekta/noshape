@@ -5629,22 +5629,31 @@ fn lit_after_walk(cx: &mut TestAppContext, m: &Matrix, p: DVec2) -> (Option<u64>
     // As the viewport's pause: 5 × the average pick within 50–250 ms (DECISIONS 058d5a867a), at once before any pick.
     let bound = if avg < 0.0 { 0.0 } else { (avg * 5.0).clamp(50.0, 250.0) }.ceil() as u64 + 20;
     for t in (0..=800).step_by(10) {
-        let started = std::time::Instant::now();
         cx.update(|cx| m.pointer.vp.update(cx, |v, cx| v.request_frame(cx)));
-        loop {
-            cx.update(|cx| m.view.read(cx).gpu.deliver_frames());
-            draw(cx, m.window);
-            if !cx.update(|cx| m.pointer.vp.read(cx).hover_pending() || m.pointer.vp.read(cx).pick_pending()) || started.elapsed().as_secs() >= 2 {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(2));
-        }
-        if cx.update(|cx| m.view.read(cx).hover.is_some() || m.view.read(cx).sketch.as_ref().is_some_and(|ed| ed.hover.is_some())) {
+        if lit_once_answered(cx, m) {
             return (Some(t), bound);
         }
         cx.executor().advance_clock(std::time::Duration::from_millis(10));
     }
     (None, bound)
+}
+
+/// Whether anything is lit once the renderer has answered all it was asked. The test clock stands still meanwhile, however
+/// long that takes: a wait given up after 2 s counted as 10 ms of the app's (Windows CI 01-02, a software GPU).
+fn lit_once_answered(cx: &mut TestAppContext, m: &Matrix) -> bool {
+    let started = std::time::Instant::now();
+    loop {
+        cx.update(|cx| m.view.read(cx).gpu.deliver_frames());
+        draw(cx, m.window);
+        if cx.update(|cx| m.view.read(cx).hover.is_some() || m.view.read(cx).sketch.as_ref().is_some_and(|ed| ed.hover.is_some())) {
+            return true;
+        }
+        let vp = m.pointer.vp.clone();
+        if !cx.update(|cx| vp.read(cx).hover_pending() || vp.read(cx).pick_pending() || vp.read(cx).frame_pending()) || !waiting(started) {
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
 }
 
 /// Live2 psui-q-1211: after a fast walk Measure with an edge picked lights a hover as soon as an empty Measure and the
