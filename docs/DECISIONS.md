@@ -1066,6 +1066,13 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   pieces carried over, so names, materials and assembly stay on the right piece. A file saved later stays as it is: its user may have put the parts right by
   hand, and a cure would swap them again. The carry-over itself is saved, or the next opening after an edit would swap the pieces after all. Onshape's order of the pieces (4c4e18c4bd) stays for new cuts.
 
+## HUNTING-KNIFE-8-SPLIT-4 may error at its changed size (lead, 2027-01-02)
+With 39bd268d7b (a patterned wall keeps its name), Sketch 18 of c2-hunting-knife-8 no longer takes another edge when the
+edge it uses is gone at the changed size: it keeps its saved line and warns, and Split 4 then says it can't split the
+part. 0.4.128 took one of two other edges and turned the line by 116 degrees. Accepted by name, at that size only; the
+saved size must stay as it is. A used edge that is gone stays gone (A-PART-IS-NEVER-SWAPPED-SILENTLY). qa's six patterns
+with a round on a piece of a cut-up edge (count 4 to 3) keep 0.4.128's result until live's answer (request EP).
+
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
 - `python3 -I -W ignore /root/lead-scratch/bin/declined.py <your session file>` says for each such result whether a message came with it. If one did, you may run the command again.
