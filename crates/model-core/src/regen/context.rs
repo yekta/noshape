@@ -779,6 +779,26 @@ impl Bodies {
         let made: Vec<BodyId> = self.v.iter().filter(|b| b.id.feature == feature).map(|b| b.id.clone()).collect();
         Arc::make_mut(&mut self.modified).extend(made.iter().flat_map(|b| from.iter().map(|f| (b.clone(), *f))));
     }
+    /// Brings the other names and the changes noted to what they are after `now` instead of `before`, which this was
+    /// made from: `now`'s and those added since `before`. False when one of `before`'s was changed since.
+    pub fn follow_notes(&mut self, before: &Bodies, now: &Bodies) -> bool {
+        fn follow<T: Clone + PartialEq>(list: &mut Arc<Vec<T>>, before: &Arc<Vec<T>>, now: &Arc<Vec<T>>) -> bool {
+            if Arc::ptr_eq(before, now) {
+                return true;
+            }
+            if Arc::ptr_eq(list, before) {
+                *list = now.clone();
+                return true;
+            }
+            let Some(added) = list.strip_prefix(before.as_slice()) else { return false };
+            *list = if added.is_empty() { now.clone() } else { Arc::new([now.as_slice(), added].concat()) };
+            true
+        }
+        follow(&mut self.aliases, &before.aliases, &now.aliases)
+            && follow(&mut self.merges, &before.merges, &now.merges)
+            && follow(&mut self.modified, &before.modified, &now.modified)
+            && follow(&mut self.reshaped, &before.reshaped, &now.reshaped)
+    }
     /// (a body, a feature that changed it after it was made) for each change [`Bodies::note_changes`] noted.
     pub fn modified(&self) -> &[(BodyId, FeatureId)] {
         &self.modified

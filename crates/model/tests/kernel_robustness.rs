@@ -5008,6 +5008,51 @@ fn incremental_regeneration_reuses_what_an_edit_leaves_alone() {
     noshape_model::regen::set_reuse(before);
 }
 
+/// The names merged faces also go by are those of the features as they are now, also after a feature an edit left
+/// alone: a pick made on a block's own top still finds it once the edit brings both tops level and they merge.
+#[test]
+fn a_reused_feature_keeps_the_names_merged_before_it_as_they_are_now() {
+    let before = noshape_model::regen::set_reuse(Some(true));
+    let mut t = T::new();
+    let block = |t: &mut T, x: f64, operation: &str| {
+        let (_, r) = t.sketch(&[&[(x, 0.0), (x + 20.0, 0.0), (x + 20.0, 20.0), (x, 20.0)]], &[]);
+        t.add("extrude", &[("entities", q(r)), ("depth", e("10 mm")), ("operationType", en(operation)), ("defaultScope", ParamValue::Bool(operation == "ADD"))])
+    };
+    let first = block(&mut t, 0.0, "NEW");
+    t.set(first, "depth", e("12 mm"));
+    let second = block(&mut t, 20.0, "ADD");
+    t.ok(second);
+    let top = t.faces_where(|c| (c.z - 10.0).abs() < 1e-6 && c.x > 20.0);
+    assert_eq!(top.len(), 1);
+    block(&mut t, 60.0, "NEW");
+    let r = t.regen();
+    let apart = &r.context.bodies[1];
+    let edge = apart.shape.edges().iter().position(|x| vertical(&x.edge_info().unwrap())).unwrap();
+    let fillet = t.fillet(vec![Reference::Edge((*apart.edges[edge]).clone())], "2 mm");
+    let shell = t.shell(top, "1 mm");
+    t.ok(shell);
+    let merged = |r: &RegenResult| {
+        let mut v: Vec<String> = r.context.bodies.merged_faces().iter().map(|m| format!("{m:?}")).collect();
+        v.sort();
+        v
+    };
+    let mut lengths = Vec::new();
+    for depth in ["10 mm", "12 mm", "10 mm", "12 mm", "10 mm"] {
+        t.set(first, "depth", e(depth));
+        let r = t.ok(shell);
+        assert!(!r.evaluated.contains(&fillet), "{depth}: the other block's fillet is reused ({:?})", r.evaluated);
+        let was = noshape_model::regen::set_reuse(Some(false));
+        let whole = Regenerator::new().regenerate(&t.ps, &ConfigValues::default(), &t.units, &RegenOptions::default());
+        noshape_model::regen::set_reuse(was);
+        assert_eq!(merged(&r), merged(&whole), "{depth}");
+        assert!((volume(&r) - volume(&whole)).abs() < 1e-3, "{depth}: {} and {}", volume(&r), volume(&whole));
+        lengths.push(merged(&r).len());
+    }
+    assert!(lengths[0] > lengths[1], "level tops merge too: {lengths:?}");
+    assert_eq!(lengths, [lengths[0], lengths[1], lengths[0], lengths[1], lengths[0]]);
+    noshape_model::regen::set_reuse(before);
+}
+
 fn volume_of(s: &noshape_kernel::Shape) -> f64 {
     noshape_kernel::volume_properties(s).map_or(0.0, |p| p.mass) * 1e9
 }
