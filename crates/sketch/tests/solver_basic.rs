@@ -1284,6 +1284,60 @@ fn a_roundings_new_radius_turns_only_the_line_from_the_fixed_corner() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// A line and a tangent arc offset as one, with the line's Length, the Radius, the offset and a maximum Distance from a fixed
+/// line to the copy all given: live refuses another offset or Radius (chainarca); neither may come out
+/// solved with the line shrunk to nothing.
+#[test]
+fn an_offset_chain_with_one_size_too_many_is_refused() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for projected in [false, true] {
+        for (offset, radius) in [(7.0, 12.0), (5.0, 16.0)] {
+            let mut sk = Sketch::new();
+            let [a, b, c, d] = [(0.0, 0.0), (0.0, 29.0), (12.0, 29.0), (12.0, 41.0)].map(|(x, y)| sk.add_point(v(x, y) * mm));
+            let base = sk.add_line(v(-30.0, 0.0) * mm, v(-50.0, 0.0) * mm);
+            let (from, to) = sk.endpoints(base).unwrap();
+            for e in [from, to, base] {
+                sk.set_external(e, projected).unwrap();
+            }
+            let line = sk.add_line_between(a, b).unwrap();
+            let arc = sk.add_arc_between(c, d, b).unwrap();
+            sk.add_constraint(ConstraintKind::Fix { entity: a }).unwrap();
+            if !projected {
+                sk.add_constraint(ConstraintKind::Fix { entity: base }).unwrap();
+            }
+            sk.add_constraint(ConstraintKind::Vertical { a: line, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Tangent { a: line, b: arc }).unwrap();
+            let far = |sk: &Sketch, e: EntityId| matches!(sk.curve(e), Some(Curve2::Arc { radius, .. }) if (radius - 17.0 * mm).abs() < 1e-9);
+            let (mut sk, made, copy) = [5.0, -5.0]
+                .into_iter()
+                .find_map(|by| {
+                    let mut sk = sk.clone();
+                    let made = sk.offset(&[line, arc], by * mm).unwrap();
+                    let copy = made.created.iter().copied().find(|e| far(&sk, *e))?;
+                    Some((sk, made, copy))
+                })
+                .unwrap();
+            let by = made.constraints_added.iter().copied().find(|c| sk.constraint(*c).is_some_and(|c| c.kind.is_dimension())).unwrap();
+            let size = sk.add_constraint(ConstraintKind::Radius { curve: arc, value: 12.0 * mm }).unwrap();
+            sk.add_constraint(ConstraintKind::Length { curve: line, value: 29.0 * mm }).unwrap();
+            sk.add_constraint(ConstraintKind::Distance { a: copy, b: base, value: 46.0 * mm, mode: DistanceMode::Maximum }).unwrap();
+            sk.solve();
+            let sign = sk.constraint(by).unwrap().kind.value().unwrap().signum();
+            let edited = if offset != 5.0 { by } else { size };
+            sk.set_dimension_value(edited, if offset != 5.0 { offset * sign * mm } else { radius * mm }).unwrap();
+            for constructive in [false, true] {
+                let mut sk = sk.clone();
+                let report = sk.solve_with(&SolveOptions { constructive, ..sk.dimension_edit_options(edited) });
+                if report.is_solved() {
+                    wrong.push(format!("projected {projected}, offset {offset}, radius {radius}, constructive {constructive}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// A rectangle with one corner on a projected vertex that moves past the rectangle's free side: it goes along whole and
 /// never turns over, whichever corner it was drawn from and whether its sides are Perpendicular and Parallel or upright.
 #[test]
