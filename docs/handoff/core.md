@@ -1,19 +1,23 @@
 # core: state
 
-(02:02 01-02 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(09:37 01-02 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
-## First now: the user's box bugs (relay/box-bugs-0101.md, box-bugs2-0101.md; for 0.4.128)
-- **6, draft past the ridge:** core-ridge 68b813ed9e. Live's five cases come out exactly. The document comparison is running on spark (off/ridge-chk.log); clean so far. Lands alone.
-- **1, a round past a low wall:** core-box1 0e2c021dca, equal to live. Building on spark (off/box1.log), then the document comparison and every pick at 1 and 3 mm (off/picks-run.sh). Lands alone.
-- **2, 5, B4, B5, B6:** branch core-box (worktree core-arcc). 2 and 5 equal live; B4 to B6 have cures written, not built. Live is asked for the sizes still unknown (REQUESTS 01-02, E to H). The Face blend of no. 2 is open.
-- **3, 4, B2** are cured on main; tests for them are in core-box, with a check that no picked edge stays sharp under an Ok.
+## First now
+- **core-tip 3fc93a6540** (drill tips in moved and patterned parts; Fillet's rare crash): bool's gate runs on exactly this commit, its own tests run on spark (off/tip-test.log). To be queued by 12:30 on 01-02, for today's release. Left: the saved documents, the cost, the 300 repeats with the cure.
+- **Part ids, for 0.4.130 (queued by 00:30, landed by 02:00 on 01-03), branch core-derive2, two commits, not compiled yet:**
+  - 98b5d5f5e3: every feature that makes parts keeps the number of each by what it is made from (`Feature::part_numbers`, model-data/src/part_numbers.rs). The list is read from the state before the first change that can move parts and stored with that change (ops/src/part_numbers.rs); opening writes nothing and no saved reference is rewritten.
+  - 7c6c15b23e: the same for Derived, and a studio derived from a changed one notes its parts in the same change.
+  - Left: compile (spark, core-der-check), tests, qa's `family.sh <program> core`, the time on large documents (`core-keep/der/time.sh`), the saved documents (`docs.sh`), the form of the ids to look and psui.
+- **Box fixes 2, 5, B4, d, B6:** branch core-box2 (worktree core-boxr), one commit each, B6 last; full tests wait on spark (off/boxset-step6.log). B5 is in the land queue.
+- **Box 1's picks:** the first quarter has no pick that goes from Ok to an error (3 mm whole, 1 mm three quarters); the second waits on spark, two more by 15:00.
 
 ## Then
-- **Infento (P0) landed: 3f3c36d1dd** and 88d2a70b68. Next there: translate the document again (Sketch 28, Extrude 52), tell qa.
-- **Piece names (core-piecemark 5d499325c1, not compiled):** one rule for parts, faces and edges, agreed with bool and the lead: relay/piece-names-0102.md. Parts first, then EDGE-PIECE-PICK-JUMPS. Only 8 of 261 public documents pick a piece by number (off/rt.log: are those picks right?).
-- **core-faulty (P1 IMPORT-ALLOW-FAULTY-PARTS-DOES-NOTHING):** live's fault is a tube wall that dips 0.133 mm through a flat face; my check doesn't see it yet.
-- **Extrude that keeps both pieces (P1 EXTRUDE-SPLIT-COPY-ONE-LOOP), core-regionsplit fe4f8eabd1:** tests and clippy green, 221 documents the same; the changed sizes are queued (off/ex943.log).
-- **core-step 073fbc40fb:** STEP import, small loft, loft surface, guided lofts; waits for ymini.
+- **Builds waiting on the Macs, a worktree each:** core-loft 0353564dd2 (Shell of a loft; its sha goes to bool), core-booloff 25489fead3 (Subtract with Offset), core-hollow 730cfcc18c (a Fillet that breaks into a hollow), core-roundwall 8d2b618e3c.
+- **Piece names (core-piecemark):** on top of bool's B7 once that is on main: relay/piece-names-0102.md.
+- **IMPORT-ALLOW-FAULTY-PARTS goes to look:** branch core-faulty ba69bbf4d2, state in /root/core-scratch/off/faulty/NOTE-look.md.
+- **core-regionsplit** 79f8ecfd1e (EXTRUDE-SPLIT-COPY-ONE-LOOP, sliver regions): not compiled; its build is to be queued again.
+- **core-step** 9786bd6468 (STEP import, small loft, loft surface, guided lofts): documents, then four landings.
+- The Infento document is to be translated again (Extrude 52); qa gets old and new files first.
 - Every opening check compares bodies and places as well: /root/keep/core/opencheck.py.
 
 ## Landed since 12-28
