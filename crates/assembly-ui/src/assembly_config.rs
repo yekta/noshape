@@ -54,12 +54,14 @@ impl AssemblyView {
     /// A configuration switch is an undo step of its own, though not a document change, as in a Part Studio (live
     /// hm1230-asm-cfgvarbox4).
     fn switch_config(&mut self, input: &str, value: String, cx: &mut Context<Self>) {
-        let before = self.ui.config_values.clone();
-        self.ui.config_values.0.insert(input.to_string(), value);
-        if self.ui.config_values == before {
+        let before = self.ui.chosen.all().clone();
+        let mut after = before.clone();
+        after.0.insert(input.to_string(), value);
+        if after == before {
             return;
         }
-        let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after: self.ui.config_values.clone() };
+        self.choose_config(after.clone(), cx);
+        let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after };
         self.doc.update(cx, |d, cx| d.push_client_change(Some(change), cx));
     }
 
@@ -653,7 +655,6 @@ impl AssemblyView {
                                     let d = d.clone();
                                     v2.update(cx, |this, cx| {
                                         this.edit(noshape_ops::config::DELETE_INPUT, cx, |a| a.delete_config_input(&d));
-                                        this.ui.config_values.0.remove(&d);
                                         cx.notify();
                                     })
                                 }))
@@ -1295,9 +1296,21 @@ impl AssemblyView {
 
     /// Undo or Redo of a configuration switch.
     pub(super) fn show_config(&mut self, values: noshape_model::configuration::ConfigValues, window: &mut Window, cx: &mut Context<Self>) {
-        self.ui.config_values = values;
+        self.choose_config(values, cx);
         self.schedule_eval(window, cx);
         cx.notify();
+    }
+
+    fn choose_config(&mut self, values: noshape_model::configuration::ConfigValues, cx: &mut Context<Self>) {
+        self.ui.chosen.set(values, self.doc.read(cx), self.tab);
+        self.refit_config(cx);
+    }
+
+    /// The configuration shown follows an edit of its inputs, as in a Part Studio.
+    pub(super) fn refit_config(&mut self, cx: &App) {
+        self.ui.chosen.follow(self.doc.read(cx), self.tab);
+        let (inputs, units) = (self.asm_configuration(cx).inputs.clone(), self.units(cx));
+        self.ui.config_values = self.ui.chosen.refit(&inputs, &units, self.doc.read(cx), self.tab);
     }
 
     /// The "Configurations [▦][▾]" box above the instance list (live 191,

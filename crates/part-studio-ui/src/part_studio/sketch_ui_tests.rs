@@ -15109,8 +15109,7 @@ fn a_bad_configured_value_is_pink_only_on_the_active_row(cx: &mut TestAppContext
     let bad = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(format!("cfg-bad cp-0-{}", rows[0]).into_boxed_str())).is_some();
     assert!(!bad(cx), "silent while the row isn't active");
     view.update(cx, |v, cx| {
-        v.config_values.0.insert(input.clone(), rows[0].clone());
-        cx.notify();
+        v.switch_config(&input, rows[0].clone(), cx);
     });
     draw(cx, window);
     assert!(bad(cx), "pink once its row is active");
@@ -21301,4 +21300,184 @@ fn the_words_of_the_empty_panels_wrap_inside_a_narrow_panel(cx: &mut TestAppCont
         crate::i18n::set_current("en");
     }
     assert!(wrapped > 0, "no link wrapped");
+}
+
+/// A 40 x 20 mm block with an input of every kind. Its height is #Height * #Count * #Ratio (20 mm by default), twice
+/// that in Size's "Large".
+fn configured_block(path: &std::path::Path) -> crate::session::Session {
+    use serde_json::json;
+    let mut ctx = noshape_ops::Ctx::new();
+    let mut call = |tool: &str, args: serde_json::Value| noshape_ops::registry::run(&mut ctx, noshape_ops::registry::by_tool_name(tool).unwrap(), &args).unwrap_or_else(|e| panic!("{tool}: {e}")).value;
+    call("document_create", json!({ "path": path.to_str().unwrap() }));
+    for (name, kind, value, range) in [
+        ("Height", "LENGTH", "10 mm", ["5 mm", "100 mm"]),
+        ("Turn", "ANGLE", "30 deg", ["0 deg", "90 deg"]),
+        ("Count", "INTEGER", "2", ["1", "9"]),
+        ("Ratio", "REAL", "1", ["0.1", "10"]),
+    ] {
+        call("config_add_input", json!({ "kind": "variable", "name": name, "variable_kind": kind, "value": value, "range": range }));
+    }
+    call("config_add_input", json!({ "kind": "checkbox", "name": "Pin", "default": false }));
+    call("config_add_input", json!({ "kind": "list", "name": "Size" }));
+    call("config_add_option", json!({ "input": "Size", "name": "Large" }));
+    let sketch = call("sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+    let drawn = call("sketch_draw", json!({ "sketch": sketch, "shapes": [{ "tool": "corner_rectangle", "points": [[0, 0], [40, 20]] }] }));
+    let height = "#Height * #Count * #Ratio";
+    let block = call("feature_add", json!({ "type": "extrude", "params": { "entities": [drawn["regions"][0]["id"]], "depth": height } }))["feature"].clone();
+    call("config_configure", json!({ "feature": block, "param": "depth", "input": "Size" }));
+    call("config_set_value", json!({ "feature": block, "param": "depth", "configuration": "Large", "value": format!("{height} * 2") }));
+    drop(ctx);
+    crate::session::Session::open(path).unwrap()
+}
+
+/// The ids of Size and of its option Large.
+fn size_and_large(view: &Entity<PartStudioView>, cx: &gpui_kit::App) -> (String, String) {
+    let inputs = &view.read(cx).studio(cx).unwrap().configuration.inputs;
+    let size = inputs.iter().find(|i| i.name == "Size").unwrap();
+    let noshape_model::configuration::ConfigInputKind::List { options, .. } = &size.kind else { panic!("a list") };
+    (size.id.clone(), options.iter().find(|o| o.name == "Large").unwrap().id.clone())
+}
+
+fn shown_height(view: &PartStudioView) -> Option<f64> {
+    let z = view.display.bodies.iter().flat_map(|b| b.mesh.positions.iter().map(|p| p[2] as f64));
+    let (low, high) = z.fold((f64::MAX, f64::MIN), |(a, b), z| (a.min(z), b.max(z)));
+    (high > low).then(|| ((high - low) * 1e5).round() / 100.)
+}
+
+/// Chooses a value of every input of [`configured_block`]: 60 mm high then.
+fn choose_every_input(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> noshape_model::configuration::ConfigValues {
+    let (size, large) = cx.update(|cx| size_and_large(view, cx));
+    let picks = [("Height", "20 mm"), ("Turn", "45 deg"), ("Count", "3"), ("Ratio", "0.5"), ("Pin", "true"), (size.as_str(), large.as_str())];
+    for (input, value) in picks {
+        cx.update(|cx| view.update(cx, |v, cx| v.switch_config(input, value.into(), cx)));
+    }
+    noshape_model::configuration::ConfigValues(picks.iter().map(|(i, v)| (i.to_string(), v.to_string())).collect())
+}
+
+/// User 2027-01-02: values chosen in the Configurations box were gone after coming back to the app. They stay, of every
+/// kind of input, saved at the choice itself (nothing here closes the first window, as when the app is killed): the
+/// document opens with them in the box and in its first picture, and nothing in it changed.
+#[gpui::test]
+fn a_chosen_configuration_stays_when_the_document_opens_again(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_with(cx, "cfg-kept", configured_block);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && shown_height(view.read(cx)) == Some(20.));
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let (path, tab, head, studio) = cx.update(|cx| (doc.read(cx).session.path.clone(), view.read(cx).tab, doc.read(cx).session.head().unwrap(), view.read(cx).studio(cx).cloned()));
+    let chosen = choose_every_input(cx, &view);
+    let file = noshape_scene::config_dir().join("last-viewed.json");
+    let own = noshape_ops::doc_library::canonical(&path).to_string_lossy().into_owned();
+    wait_until(cx, window, |_| {
+        let noted: serde_json::Value = std::fs::read_to_string(&file).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        noted[&own]["configurations"].to_string().contains("45 deg")
+    });
+    noshape_ops::last_viewed::flush();
+    assert_eq!(noshape_ops::last_viewed::config(&path, Some(&cx.update(|cx| doc.read(cx).session.place())), tab).as_ref(), Some(&chosen), "saved");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && shown_height(view.read(cx)) == Some(60.));
+    cx.update(|cx| {
+        assert_eq!(shown_height(view.read(cx)), Some(60.));
+        assert_eq!(doc.read(cx).session.head().unwrap(), head, "the document has no new microversion");
+        assert!(view.read(cx).studio(cx).cloned() == studio, "nor other defaults");
+    });
+
+    let (again, reopened) = part_studio_with(cx, "cfg-kept-again", |_| crate::session::Session::open(&path).unwrap());
+    assert_eq!(cx.update(|cx| reopened.read(cx).config_values.clone()), chosen, "in the box");
+    wait_until(cx, again, |cx| shown_height(reopened.read(cx)).is_some());
+    assert_eq!(cx.update(|cx| shown_height(reopened.read(cx))), Some(60.), "the first picture");
+    assert!(!cx.update(|cx| reopened.read(cx).doc.read(cx).can_undo()), "no step to undo");
+
+    cx.update(|cx| view.update(cx, |v, cx| v.switch_config("Height", "30 mm".into(), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && shown_height(view.read(cx)) == Some(90.));
+    draw(cx, again);
+    assert_eq!(cx.update(|cx| reopened.read(cx).config_values.clone()), chosen, "a choice in one window leaves the other's");
+    assert_eq!(cx.update(|cx| doc.read(cx).last_viewed_config(tab)).unwrap().0["Height"], "30 mm", "the last choice is what opens next");
+
+    let other = part_studio_with(cx, "cfg-kept-other", configured_block).1;
+    assert!(cx.update(|cx| other.read(cx).config_values.is_empty()), "another document with the same tab id opens with its defaults");
+}
+
+/// An edit of the inputs takes a chosen value only from the input it no longer fits, for good (live 01-02: an Undo of
+/// that edit leaves the default); the others stay.
+#[gpui::test]
+fn editing_the_inputs_resets_only_the_value_that_no_longer_fits(cx: &mut TestAppContext) {
+    let (_, view) = part_studio_with(cx, "cfg-refit", configured_block);
+    let chosen = choose_every_input(cx, &view);
+    let (size, large) = cx.update(|cx| size_and_large(&view, cx));
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).config_values.clone());
+    let without = |input: &str| {
+        let mut v = chosen.clone();
+        v.0.remove(input).unwrap();
+        v
+    };
+    let undo = |cx: &mut TestAppContext, what: &str| {
+        cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+        assert_eq!(shown(cx), chosen, "{what} undone");
+    };
+    type Edit = Box<dyn Fn(&mut noshape_model::partstudio::PartStudio)>;
+    let narrow: Edit = Box::new(|ps| {
+        let range = Some((noshape_units::ExprValue::new("5 mm"), noshape_units::ExprValue::new("15 mm")));
+        noshape_ops::config::edit_variable_input(&mut ps.configuration.inputs, "Height", noshape_units::ExprValue::new("10 mm"), range)
+    });
+    let (s, l) = (size.clone(), large.clone());
+    for (what, input, edit) in [
+        ("an option deleted", size.as_str(), Box::new(move |ps: &mut noshape_model::partstudio::PartStudio| noshape_ops::config::delete_option(ps, &s, &l)) as Edit),
+        ("an input deleted", "Pin", Box::new(|ps| noshape_ops::config::delete_input(ps, "Pin"))),
+        ("a range narrowed", "Height", narrow),
+    ] {
+        cx.update(|cx| view.update(cx, |v, cx| v.edit_config(what, cx, edit)));
+        assert_eq!(shown(cx), without(input), "{what}");
+        cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+        assert_eq!(shown(cx), without(input), "{what}, undone: the default stays");
+        cx.update(|cx| view.update(cx, |v, cx| v.switch_config(input, chosen.0[input].clone(), cx)));
+        assert_eq!(shown(cx), chosen);
+    }
+    cx.update(|cx| view.update(cx, |v, cx| v.edit_config("renamed", cx, |ps| noshape_ops::config::rename_input(ps, "Height", "Tall".into()))));
+    assert_eq!(shown(cx), chosen, "another name, the same input");
+    undo(cx, "renamed");
+
+    // Each workspace has its own (live 01-02: a branch opens with the defaults, Main again with what was chosen in it).
+    let main = cx.update(|cx| doc.read(cx).session.branch);
+    let go = |cx: &mut TestAppContext, to: Option<noshape_store::BranchId>| cx.update(|cx| doc.update(cx, |d, cx| {
+        match to {
+            Some(b) => d.session.switch_branch(b).unwrap(),
+            None => _ = d.session.branch_from(d.session.head().unwrap(), "Branch").unwrap(),
+        }
+        d.reloaded(cx);
+        d.session.branch
+    }));
+    let branch = go(cx, None);
+    assert!(shown(cx).is_empty(), "the branch opens with the defaults");
+    assert!(!cx.update(|cx| doc.read(cx).can_undo()), "Main's choices are no steps here");
+    cx.update(|cx| view.update(cx, |v, cx| v.switch_config("Height", "60 mm".into(), cx)));
+    let in_branch = shown(cx);
+    go(cx, Some(main));
+    assert_eq!(shown(cx), chosen, "back in Main");
+    go(cx, Some(branch));
+    assert_eq!(shown(cx), in_branch, "and in the branch again");
+    go(cx, Some(main));
+
+    // A version opens with its defaults each time, and a value chosen in it is gone with it.
+    let look_at = |cx: &mut TestAppContext, at| cx.update(|cx| doc.update(cx, |d, cx| {
+        d.session.view_microversion(at).unwrap();
+        d.reloaded(cx);
+    }));
+    let version = cx.update(|cx| doc.read(cx).session.head().unwrap());
+    for _ in 0..2 {
+        look_at(cx, Some(version));
+        assert!(shown(cx).is_empty(), "the version opens with the defaults");
+        cx.update(|cx| view.update(cx, |v, cx| v.switch_config("Height", "70 mm".into(), cx)));
+        assert_eq!(shown(cx).0.get("Height").map(String::as_str), Some("70 mm"));
+        look_at(cx, None);
+        assert_eq!(shown(cx), chosen, "back in Main");
+    }
+
+    // Nor does a value follow another FeatureScript id.
+    for (new_id, renames) in [(size.as_str(), vec![(large.clone(), "big".to_string())]), ("Dimension", Vec::new())] {
+        cx.update(|cx| view.update(cx, |v, cx| v.change_config_ids(&size, new_id, &renames, cx)));
+        assert_eq!(shown(cx), without(&size), "{new_id}");
+        cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+        assert_eq!(shown(cx), without(&size), "{new_id}, undone");
+        cx.update(|cx| view.update(cx, |v, cx| v.switch_config(&size, large.clone(), cx)));
+        assert_eq!(shown(cx), chosen);
+    }
 }

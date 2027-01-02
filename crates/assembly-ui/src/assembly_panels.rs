@@ -3764,7 +3764,7 @@ impl AssemblyView {
             let tab = crate::derived::external_tab(key)?;
             let info = crate::derived::external_doc_info(&r.path).ok()?;
             let version = info.versions.iter().find(|v| v.microversion == r.microversion && v.label != "Current state").map_or_else(|| "Main".into(), |v| v.label.clone());
-            let configured = OtherConfigured { slot: slot_of(key), tab: tab.id, name: tab.name, inputs: inputs.clone() };
+            let configured = OtherConfigured { slot: slot_of(key), path: r.path.clone(), tab: tab.id, name: tab.name, inputs: inputs.clone() };
             Some(ConfiguredElsewhere { configured, document: info.name, version, parts: Vec::new(), sketches: Vec::new() })
         });
         if inputs.is_empty() && !whole_studio {
@@ -5434,6 +5434,8 @@ pub struct OtherDoc {
 #[derive(Clone)]
 pub struct OtherConfigured {
     pub slot: TabId,
+    /// The other document's file.
+    pub path: std::path::PathBuf,
     pub tab: TabId,
     pub name: String,
     pub inputs: Vec<noshape_model::configuration::ConfigInput>,
@@ -5496,7 +5498,7 @@ impl OtherDoc {
                     _ => return None,
                 };
                 (!inputs.is_empty()).then_some(())?;
-                Some(OtherConfigured { slot: slot_of(&self.key(&t.id.to_string())?), tab: t.id, name: t.name.clone(), inputs: inputs.clone() })
+                Some(OtherConfigured { slot: slot_of(&self.key(&t.id.to_string())?), path: self.path.clone(), tab: t.id, name: t.name.clone(), inputs: inputs.clone() })
             })
             .collect();
         self.tabs = snapshot

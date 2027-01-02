@@ -888,6 +888,11 @@ impl Session {
         Ok(Document::from_blobs(&reader.read_all(mv)?)?)
     }
 
+    /// The workspace or the version shown, by its id: a tab's chosen configuration belongs to it.
+    pub fn place(&self) -> String {
+        self.viewing.map_or_else(|| self.branch.to_string(), |mv| mv.to_string())
+    }
+
     /// [`Session::view_microversion`] with the state read already ([`Session::read_state`] of `at`: `mv`, or the
     /// head for the workspace).
     pub fn view_read(&mut self, mv: Option<MicroversionId>, at: MicroversionId, doc: Document) {

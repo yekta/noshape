@@ -3,6 +3,7 @@
 
 use crate::session::{Session, Undo};
 use gpui_kit::*;
+use noshape_model::configuration::ConfigValues;
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::partstudio::PartStudio;
 
@@ -58,6 +59,8 @@ pub struct DocModel {
     /// popped, with the redo list's top at that moment (a later edit replaces it, dropping the step as live's redo
     /// list does).
     client_steps: Vec<ClientStep>,
+    /// The workspace or version they were made in.
+    steps_place: String,
     /// The open window's state (tab shown, cameras, selection), read by the
     /// live-mode server before each agent call (set by the workspace).
     pub window_snapshot: Option<WindowSnapshotFn>,
@@ -151,9 +154,31 @@ impl DocModel {
     /// undo/redo stacks (Onshape's page load; the history stays).
     pub fn new(mut session: Session) -> Self {
         session.forget_undo();
+        let steps_place = session.place();
         let studio_cache = crate::derived::StudioCache::default();
         let assemblies = std::sync::Arc::new(parking_lot::Mutex::new(crate::derived::assembly_evaluator_with_store(studio_cache.clone(), crate::result_store::store())));
-        Self { session, studio_cache, assemblies, pending: PendingEdit::default(), pending_preview: false, client_steps: Vec::new(), window_snapshot: None, undo_held: false, comparing: false, notice_links: Vec::new(), export_notice: None, notice_input: None, quit_commit: None, sketch_fillet_radius: None }
+        Self { session, studio_cache, assemblies, pending: PendingEdit::default(), pending_preview: false, client_steps: Vec::new(), steps_place, window_snapshot: None, undo_held: false, comparing: false, notice_links: Vec::new(), export_notice: None, notice_input: None, quit_commit: None, sketch_fillet_radius: None }
+    }
+
+    /// The configuration values chosen in `tab`'s Configurations box when it was last viewed, as they were chosen: an
+    /// input may have changed since ([`noshape_ops::config::fitting`]).
+    pub fn chosen_config(&self, tab: TabId) -> Option<ConfigValues> {
+        noshape_ops::last_viewed::config(&self.session.path, Some(&self.session.place()), tab)
+    }
+
+    /// Keeps the values chosen in `tab` for the next time the document is opened, at once (not on closing). A version
+    /// opens with its defaults each time (live 01-02).
+    pub fn note_chosen_config(&self, tab: TabId, values: &ConfigValues) {
+        if self.session.viewing.is_some() {
+            return;
+        }
+        noshape_ops::last_viewed::note_config_soon(&self.session.path, &self.session.place(), tab, values);
+    }
+
+    /// The configuration last viewed in `tab` (Set to last viewed configuration); None: none was ever chosen.
+    pub fn last_viewed_config(&self, tab: TabId) -> Option<ConfigValues> {
+        let inputs = noshape_model::assembly::config::inputs_of(&self.session.doc.tab(tab)?.content).inputs;
+        Some(noshape_ops::config::fitting(&inputs, &self.chosen_config(tab)?, &self.session.doc.settings.units))
     }
 
     /// An info notice with a link after it ([`notice_bubble`] draws it in whichever view shows the notice), gone after
@@ -392,6 +417,7 @@ impl DocModel {
         self.quit_commit = Some(cx.on_app_quit(|this, cx| {
             this.flush_pending(cx);
             this.session.store.suspend();
+            noshape_ops::last_viewed::flush();
             async {}
         }));
     }
@@ -591,6 +617,11 @@ impl DocModel {
 
     pub fn reloaded(&mut self, cx: &mut Context<Self>) {
         self.pending = PendingEdit::default();
+        let place = self.session.place();
+        if place != self.steps_place {
+            self.client_steps.clear();
+            self.steps_place = place;
+        }
         cx.emit(DocEvent::Reloaded);
         cx.emit(DocEvent::HistoryChanged);
         cx.notify();

@@ -619,6 +619,8 @@ pub struct AsmUi {
     /// Configuration" toast, the typed table cell, folded inputs, and the
     /// "Configured assembly properties" tab.
     pub config_values: ConfigValues,
+    /// All the values chosen; `config_values` are the ones the inputs take.
+    pub chosen: crate::chosen_config::ChosenConfig,
     pub cfg_mode: Option<super::config_panel::CfgMode>,
     pub cfg_toast: Option<String>,
     pub cfg_edit: Option<super::config_panel::CfgEdit>,
@@ -5008,6 +5010,13 @@ impl AssemblyView {
         }
     }
 
+    /// The configuration last viewed in `studio`, of this document or of the opened other one.
+    fn last_viewed_config(&self, studio: TabId, cx: &App) -> Option<ConfigValues> {
+        let Some(c) = self.insert_other_configured(studio) else { return self.doc.read(cx).last_viewed_config(studio) };
+        let chosen = noshape_ops::last_viewed::config(&c.path, None, c.tab)?;
+        Some(noshape_ops::config::fitting(&c.inputs, &chosen, &self.units(cx)))
+    }
+
     /// A configured row's split button (live assembly/592–594, 57x30):
     /// "Set to last viewed configuration" and ▾ Set to last viewed | Reset
     /// to default.
@@ -5032,7 +5041,7 @@ impl AssemblyView {
         // Studio's vs-insert-reset-default).
         let already = |this: &mut Self, what: &str, cx: &mut Context<Self>| this.show_cfg_toast(format!("Configuration parameters already match {what} value."), false, cx);
         let set_last = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
-            match crate::assembly_hooks::last_viewed_config(this.insert_other_configured(studio).map_or(studio, |c| c.tab)) {
+            match this.last_viewed_config(studio, cx) {
                 Some(v) if v.0.iter().all(|(k, x)| shown(this, cx).0.get(k) == Some(x)) => already(this, "last viewed", cx),
                 Some(v) => {
                     if changing {

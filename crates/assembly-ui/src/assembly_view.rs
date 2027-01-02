@@ -869,12 +869,17 @@ impl AssemblyView {
                 if *t != this.tab {
                     this.pattern_resync = true;
                 }
+                this.refit_config(cx);
                 this.schedule_eval(window, cx)
             }
-            DocEvent::TabsChanged | DocEvent::UnitsChanged { .. } => this.schedule_eval(window, cx),
+            DocEvent::TabsChanged | DocEvent::UnitsChanged { .. } => {
+                this.refit_config(cx);
+                this.schedule_eval(window, cx)
+            }
             DocEvent::ConfigShown { tab, values } if *tab == this.tab => this.show_config(values.clone(), window, cx),
             DocEvent::Reloaded => {
                 this.close_mate(window, cx);
+                this.refit_config(cx);
                 // The toolbar shows a viewed version's bar at once, before the evaluation ends: a new slice (the
                 // cached one, reused since its last paint, doesn't take a notification).
                 if this.slices.is_some() {
@@ -980,6 +985,8 @@ impl AssemblyView {
             fitted_once: false,
             _subs: subs,
         };
+        this.ui.chosen = crate::chosen_config::ChosenConfig::last_viewed(this.doc.read(cx), tab);
+        this.refit_config(cx);
         this.schedule_eval(window, cx);
         this
     }

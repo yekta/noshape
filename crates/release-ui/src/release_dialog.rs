@@ -21,18 +21,6 @@ use noshape_model::release::{Issue, ItemKind, Package, PackageKind, ReleaseItem,
 pub(crate) const MISSING: &str = "Required field must not be empty.";
 pub(crate) const META_KEY: &str = noshape_ops::release::META_KEY;
 
-/// The configuration each Part Studio was last shown in (Add Items ›
-/// "Set to last viewed configuration").
-static LAST_VIEWED: parking_lot::Mutex<Option<std::collections::HashMap<TabId, noshape_model::configuration::ConfigValues>>> = parking_lot::Mutex::new(None);
-
-pub fn note_viewed_config(tab: TabId, values: &noshape_model::configuration::ConfigValues) {
-    LAST_VIEWED.lock().get_or_insert_with(Default::default).insert(tab, values.clone());
-}
-
-pub fn last_viewed_config(tab: TabId) -> Option<noshape_model::configuration::ConfigValues> {
-    LAST_VIEWED.lock().as_ref().and_then(|m| m.get(&tab).cloned())
-}
-
 /// Company settings › Release management (release_settings.rs).
 pub use crate::release_settings::release_settings;
 
@@ -249,7 +237,7 @@ impl AddItemsDialog {
                     .bg(noshape_ui::role::surface_panel())
                     .map(noshape_ui::page_menu)
                     .child(item("cfg-last", "Set to last viewed configuration").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(v) = last_viewed_config(tab) {
+                        if let Some(v) = this.doc.read(cx).last_viewed_config(tab) {
                             this.pending.insert(tab, v);
                             this.text_inputs.retain(|(t, _), _| *t != tab);
                         }

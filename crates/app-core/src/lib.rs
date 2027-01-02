@@ -8,6 +8,7 @@ pub mod bg_job;
 pub mod cached_slice;
 pub mod camera_menu;
 pub mod color_mixer;
+pub mod chosen_config;
 pub mod config_box;
 pub mod config_field;
 pub mod config_visibility;

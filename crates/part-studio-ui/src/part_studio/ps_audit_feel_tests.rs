@@ -57,6 +57,9 @@ fn the_feature_filter_counts_in_the_title_and_hides_the_error_icon(cx: &mut Test
     ];
     let wrong: Vec<String> = got.iter().zip(want).filter(|((_, g), w)| (g.0, g.1, g.2.as_str()) != *w).map(|((q, g), w)| format!("{q:?}: {g:?}, want {w:?}")).collect();
     assert!(wrong.is_empty(), "{wrong:#?}");
+    assert!(click_on(cx, window, "feature-errors"));
+    let rows: Vec<&str> = ["Sketch 1", "Extrude 1", "Extrude 2", "Loft 1"].into_iter().filter(|r| has(cx, window, &format!("feature:{r}"))).collect();
+    assert_eq!(rows, ["Loft 1"], "a click on the icon leaves the failing feature");
 }
 
 fn dialog_state(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) -> (Option<String>, Option<String>) {

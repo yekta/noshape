@@ -162,6 +162,7 @@ pub fn ops() -> Vec<Op> {
                 cfg_tab_field(),
                 opt("values", json!({ "type": "object", "additionalProperties": { "type": ["string", "boolean", "number"] } }), "Input -> value."),
                 opt("reset", json!({ "type": "boolean" }), "Start from the default configuration."),
+                opt("remember", json!({ "type": "boolean" }), "Part Studio, assembly: the app shows these values too, now if it has the document open and each time it opens it (as a choice in its Configurations box; not written into the document)."),
             ],
             mutates: false,
             destructive: false,
@@ -378,6 +379,9 @@ fn activate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         chosen.0.extend(studio_values(ps, &units, values, "values")?.0);
     }
     od.active_config.insert(tab, chosen);
+    if a.bool_or("remember", false)? {
+        od.remember_config(tab);
+    }
     let mut v = json!({ "active": active(od, tab)?, "regeneration": regen_report(od, tab)? });
     one_shot_note(ctx, &mut v);
     Ok(v.into())

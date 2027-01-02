@@ -47,6 +47,8 @@ pub struct OpenDoc {
     /// Each Part Studio's chosen configuration (the Configurations box's
     /// values; view state, not stored in the document).
     pub active_config: HashMap<TabId, ConfigValues>,
+    /// What config_activate's `remember` chose, for the document's window (live mode) to show.
+    pub remembered: Option<(TabId, ConfigValues)>,
     /// The sketch fillet radius last used in any of the document's Part Studios: live's default for the next fillet
     /// (5 mm on a fresh page, then sticky for the browser tab until it reloads; here, while the document is open).
     pub sketch_fillet_radius: Option<f64>,
@@ -62,7 +64,7 @@ impl OpenDoc {
         // std's dialog logic (Extrude, Hole, …) loads in the background, so
         // the first feature_add doesn't parse std (fs, lead 10-26).
         noshape_model::custom::std_feature::prewarm();
-        OpenDoc { session, studio_cache: Default::default(), assemblies: None, active_config: HashMap::new(), sketch_fillet_radius: None, window: Default::default(), store: result_store() }
+        OpenDoc { session, studio_cache: Default::default(), assemblies: None, active_config: HashMap::new(), remembered: None, sketch_fillet_radius: None, window: Default::default(), store: result_store() }
     }
 
     pub fn doc(&self) -> &Document {
@@ -84,11 +86,28 @@ impl OpenDoc {
         }
     }
 
+    /// Keeps `tab`'s chosen values as the app does: the document opens with them next time.
+    pub fn remember_config(&mut self, tab: TabId) {
+        let values = self.active_config.get(&tab).cloned().unwrap_or_default();
+        if self.session.viewing.is_none() {
+            crate::last_viewed::note_config(&self.session.path, &self.session.place(), tab, &values);
+        }
+        self.remembered = Some((tab, values));
+    }
+
+    /// The configuration last viewed in `tab`: this session's choice, else the app's.
+    pub fn last_viewed_config(&self, tab: TabId) -> Option<ConfigValues> {
+        let inputs = noshape_model::assembly::config::inputs_of(&self.session.doc.tab(tab)?.content).inputs;
+        let noted = || crate::last_viewed::config(&self.session.path, Some(&self.session.place()), tab);
+        let chosen = self.active_config.get(&tab).cloned().or_else(noted)?;
+        Some(crate::config::fitting(&inputs, &chosen, &self.session.doc.settings.units))
+    }
+
     /// The configuration a Part Studio shows: its defaults overridden by
     /// the chosen values ([`OpenDoc::active_config`]).
     pub fn current_config(&self, tab: TabId) -> Result<ConfigValues, OpError> {
         let studio = studio(&self.session.doc, tab)?;
-        Ok(crate::config::current(studio, self.active_config.get(&tab).unwrap_or(&ConfigValues::default())))
+        Ok(crate::config::active(studio, self.active_config.get(&tab).unwrap_or(&ConfigValues::default()), &self.session.doc.settings.units))
     }
 
     /// Regenerate a Part Studio in a configuration (defaults overridden by
@@ -191,7 +210,7 @@ impl OpenDoc {
     pub fn preview(&mut self, tab: TabId, edited: &noshape_model::partstudio::PartStudio, probe: Option<noshape_model::reference::FeatureId>) -> Result<RegenResult, OpError> {
         let opts = RegenOptions { touch_probe: probe, ..self.regen_options(tab) };
         let units = self.session.doc.settings.units;
-        let values = crate::config::current(edited, self.active_config.get(&tab).unwrap_or(&ConfigValues::default()));
+        let values = crate::config::active(edited, self.active_config.get(&tab).unwrap_or(&ConfigValues::default()), &units);
         Ok(self.with_regen(tab, |reg| reg.regenerate(edited, &values, &units, &opts)))
     }
 

@@ -94,6 +94,7 @@ impl PartStudioView {
                 repaired = ps.configuration.repair_visibility();
             });
         });
+        self.refit_config(cx);
         self.place_edit(cx);
         if !repaired.is_empty() {
             self.flash_info(format!("Visibility conditions for {} were updated", repaired.join(", ")), cx);
@@ -2001,7 +2002,11 @@ impl PartStudioView {
                                     m.item(crate::os_menu::OsMenuItem::new("Set as default").on_click(move |_, _, cx| {
                                         let (a, b, cur) = (a.clone(), b.clone(), cur.clone());
                                         v.update(cx, |this, cx| {
-                                            this.config_values.0.entry(a.clone()).or_insert(cur);
+                                            if !this.config_values.0.contains_key(&a) {
+                                                let mut pinned = this.chosen.all().clone();
+                                                pinned.0.insert(a.clone(), cur);
+                                                this.show_config(pinned, cx);
+                                            }
                                             this.edit_config(noshape_ops::config::SET_DEFAULT_OPTION, cx, |ps| noshape_ops::config::set_default_option(ps, &a, &b));
                                         })
                                     }))
@@ -3499,15 +3504,15 @@ impl PartStudioView {
     /// microversion, no history row; Undo shows the previous configuration, Redo this one again).
     pub(super) fn switch_config(&mut self, input: &str, value: String, cx: &mut Context<Self>) {
         let same = self.studio(cx).is_some_and(|s| s.configuration.value_of(&self.config_values, input).as_ref() == Some(&value));
-        let before = self.config_values.clone();
-        self.config_values.0.insert(input.to_string(), value);
-        crate::part_studio_hooks::note_viewed_config(self.tab, &self.config_values);
+        let before = self.chosen.all().clone();
+        let mut after = before.clone();
+        after.0.insert(input.to_string(), value);
+        self.show_config(after.clone(), cx);
         if !same {
-            let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after: self.config_values.clone() };
+            let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after };
             self.doc.update(cx, |d, cx| d.push_client_change(Some(change), cx));
         }
         self.show_configured_in_dialog(cx);
-        self.config_dirty(cx);
     }
 
     /// An open dialog's configured parameters show the configuration just picked (live cf137-switch-dialog-open:
@@ -3532,11 +3537,24 @@ impl PartStudioView {
         });
     }
 
-    /// Undo or Redo of a configuration switch.
+    /// Chooses `values` (Undo or Redo of a switch too).
     pub(super) fn show_config(&mut self, values: noshape_model::configuration::ConfigValues, cx: &mut Context<Self>) {
-        self.config_values = values;
-        crate::part_studio_hooks::note_viewed_config(self.tab, &self.config_values);
+        self.chosen.set(values, self.doc.read(cx), self.tab);
+        self.refit_config(cx);
         self.config_dirty(cx);
+    }
+
+    /// The configuration shown follows an edit of its inputs: a chosen value they no longer take gives way to that
+    /// input's default.
+    pub(super) fn refit_config(&mut self, cx: &mut Context<Self>) {
+        self.chosen.follow(self.doc.read(cx), self.tab);
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let Some(inputs) = self.studio(cx).map(|s| s.configuration.inputs.clone()) else { return };
+        let shown = self.chosen.refit(&inputs, &units, self.doc.read(cx), self.tab);
+        if shown != self.config_values {
+            self.config_values = shown;
+            self.config_dirty(cx);
+        }
     }
 
     /// The Configurations box's typed fields, made here since the box renders without the window.

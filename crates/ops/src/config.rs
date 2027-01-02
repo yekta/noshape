@@ -3,7 +3,7 @@
 //! the description given here, then repairs visibility conditions
 //! ([`commit_repair`]).
 
-use noshape_model::configuration::{ConfigInput, ConfigInputKind, ConfiguredParam, ListOption, SUPPRESSED_PARAM, VariableKind, fs_identifier};
+use noshape_model::configuration::{ConfigInput, ConfigValues, ConfigInputKind, ConfiguredParam, ListOption, SUPPRESSED_PARAM, VariableKind, fs_identifier};
 use noshape_model::params::ParamValue;
 use noshape_model::partstudio::PartStudio;
 use noshape_model::reference::FeatureId;
@@ -315,10 +315,27 @@ pub fn value_tip(input: &ConfigInput, text: &str, units: &noshape_units::UnitPre
     value_error(input, text, units).unwrap_or_else(|| format!("{}: (Default: {})", input.name, typed_value(input, &input.default_text(), units)))
 }
 
-/// The values a Part Studio evaluates: defaults overridden by the chosen
-/// ones (inputs that no longer exist are dropped), as the Part Studio view
-/// does.
-pub fn current(ps: &PartStudio, chosen: &noshape_model::configuration::ConfigValues) -> noshape_model::configuration::ConfigValues {
+/// The chosen values that the inputs as they are now still take. Each other one (its input or option gone, of another
+/// kind, out of its range) is left out, so that input alone shows its default.
+pub fn fitting(inputs: &[ConfigInput], chosen: &ConfigValues, units: &noshape_units::UnitPrefs) -> ConfigValues {
+    let fits = |id: &String, v: &String| inputs.iter().find(|i| i.id == *id).is_some_and(|i| takes(i, v, units));
+    ConfigValues(chosen.0.iter().filter(|(id, v)| fits(id, v)).map(|(id, v)| (id.clone(), v.clone())).collect())
+}
+
+fn takes(input: &ConfigInput, value: &str, units: &noshape_units::UnitPrefs) -> bool {
+    match &input.kind {
+        ConfigInputKind::List { options, .. } => options.iter().any(|o| o.id == value),
+        ConfigInputKind::Checkbox { .. } => value == "true" || value == "false",
+        ConfigInputKind::Variable { .. } => input_dim(input).is_none_or(|dim| {
+            noshape_units::evaluate_as(value, dim, units, &noshape_units::EmptyScope).is_ok() && value_error(input, value, units).is_none()
+        }),
+        ConfigInputKind::Text { .. } => true,
+    }
+}
+
+/// The values a Part Studio is evaluated in: its defaults overridden by the given ones (an input it doesn't have is
+/// left out).
+pub fn current(ps: &PartStudio, chosen: &ConfigValues) -> ConfigValues {
     let mut v = ps.configuration.defaults();
     for (k, val) in &chosen.0 {
         if v.0.contains_key(k) {
@@ -326,6 +343,11 @@ pub fn current(ps: &PartStudio, chosen: &noshape_model::configuration::ConfigVal
         }
     }
     v
+}
+
+/// [`current`] with the values chosen in the tab's Configurations box: the ones that fit ([`fitting`]).
+pub fn active(ps: &PartStudio, chosen: &ConfigValues, units: &noshape_units::UnitPrefs) -> ConfigValues {
+    current(ps, &fitting(&ps.configuration.inputs, chosen, units))
 }
 
 // ------------------------------------------------------------ inputs between studios
@@ -408,6 +430,33 @@ pub fn set_visibility(ps: &mut PartStudio, input: &str, v: Option<noshape_model:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// User 2027-01-02: an edit of the inputs resets the values it no longer fits one by one, never all together.
+    #[test]
+    fn each_chosen_value_that_no_longer_fits_is_left_out_alone() {
+        let units = noshape_units::UnitPrefs::default();
+        let mut ps = PartStudio::new();
+        let size = add_input(&mut ps, "List");
+        let large = add_option(&mut ps, &size, "Large".into()).unwrap();
+        let pin = add_checkbox_input(&mut ps, "Pin", false);
+        let range = |a: &str, b: &str| Some((a.to_string(), b.to_string()));
+        let length = add_variable_input(&mut ps, "w", "LENGTH", "10 mm", range("5 mm", "100 mm"));
+        let count = add_variable_input(&mut ps, "n", "INTEGER", "2", range("1", "9"));
+        let values = |pairs: &[(&str, &str)]| ConfigValues(pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect());
+        let all = values(&[(&size, &large), (&pin, "true"), (&length, "20 mm"), (&count, "3")]);
+        assert_eq!(fitting(&ps.configuration.inputs, &all, &units), all);
+        for (input, wrong) in [(&size, "gone"), (&pin, "maybe"), (&length, "200 mm"), (&length, "20 deg"), (&count, "0")] {
+            let mut given = all.clone();
+            given.0.insert(input.clone(), wrong.into());
+            let mut rest = all.clone();
+            rest.0.remove(input);
+            assert_eq!(fitting(&ps.configuration.inputs, &given, &units), rest, "{input} = {wrong}");
+            assert_eq!(active(&ps, &given, &units).0[input], ps.configuration.defaults().0[input], "its default instead");
+        }
+        let mut given = all.clone();
+        given.0.insert("another".into(), "1".into());
+        assert_eq!(fitting(&ps.configuration.inputs, &given, &units), all, "an input that isn't there");
+    }
 
     /// CONFIG-INPUT-ID: a new List's internal id is live's random "List_" + 14 letters and digits (the Variable
     /// Studio's form), unique, not its name; a Checkbox keeps a FeatureScript id from its name.

@@ -87,6 +87,9 @@ fn run(ctx: &mut Option<Ctx>, path: &Path, dm: &mut DocModel, tool: &str, args: 
     let r = registry::run(ctx, op, &args);
     let od = ctx.get_mut(path).expect("adopted");
     std::mem::swap(&mut od.session, &mut dm.session);
+    if let Some((tab, values)) = od.remembered.take() {
+        cx.emit(DocEvent::ConfigShown { tab, values });
+    }
     if op.mutates {
         cx.emit(DocEvent::Reloaded);
         cx.emit(DocEvent::HistoryChanged);

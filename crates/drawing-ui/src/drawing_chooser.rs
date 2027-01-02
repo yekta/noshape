@@ -403,11 +403,17 @@ impl DrawingEditor {
         }
     }
 
+    fn last_viewed_config(&self, id: TabId, cx: &App) -> Option<ConfigValues> {
+        let Some(d) = self.chooser.other_doc.as_ref().filter(|_| self.chooser.other) else { return self.doc.read(cx).last_viewed_config(id) };
+        let chosen = noshape_ops::last_viewed::config(&d.path, None, id)?;
+        Some(noshape_ops::config::fitting(d.inputs.get(&id)?, &chosen, &self.doc.read(cx).session.doc.settings.units))
+    }
+
     /// A configured studio's configuration buttons (live cfg-choosers-1120): "Set to last viewed configuration" and
     /// its ▾ (Set to last viewed | Reset to default).
     fn config_buttons(&self, id: TabId, cx: &mut Context<Self>) -> AnyElement {
         let set = move |this: &mut Self, last: bool, _: &mut Window, cx: &mut Context<Self>| {
-            let config = if last { crate::drawing_hooks::last_viewed_config(id) } else { Some(ConfigValues::default()) };
+            let config = if last { this.last_viewed_config(id, cx) } else { Some(ConfigValues::default()) };
             if let Some(c) = config {
                 this.set_studio_config(id, c, cx);
             }
