@@ -1283,3 +1283,46 @@ fn a_roundings_new_radius_turns_only_the_line_from_the_fixed_corner() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// A rectangle with one corner on a projected vertex that moves past the rectangle's free side: it goes along whole and
+/// never turns over, whichever corner it was drawn from and whether its sides are Perpendicular and Parallel or upright.
+#[test]
+fn a_rectangle_on_a_projected_corner_does_not_turn_over() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for (sx, sy) in [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)] {
+        for level in [false, true] {
+            for (to, size) in [(v(20.0, 45.0), None), (v(180.0, 45.0), None), (v(60.0, -40.0), None), (v(150.0, 160.0), None), (v(20.0, 45.0), Some(7.0)), (v(180.0, 90.0), Some(60.0))] {
+                let mut sk = Sketch::new();
+                let (x, y, w, h) = (60.0, 45.0, 20.0 * sx, 17.0 * sy);
+                let corner = sk.add_entity(Geometry::Point { pos: v(x, y) * mm }, false, true).unwrap();
+                let corners = [(x, y), (x + w, y), (x, y + h), (x + w, y + h)].map(|(x, y)| sk.add_point(v(x, y) * mm));
+                let lines = [(0, 1), (2, 3), (0, 2), (1, 3)].map(|(a, b)| sk.add_line_between(corners[a], corners[b]).unwrap());
+                let mut add = |kind| sk.add_constraint(kind).unwrap();
+                if level {
+                    for (i, l) in lines.into_iter().enumerate() {
+                        add(if i < 2 { ConstraintKind::Horizontal { a: l, b: None } } else { ConstraintKind::Vertical { a: l, b: None } });
+                    }
+                } else {
+                    add(ConstraintKind::Perpendicular { a: lines[1], b: lines[2] });
+                    add(ConstraintKind::Parallel { a: lines[0], b: lines[1] });
+                    add(ConstraintKind::Parallel { a: lines[2], b: lines[3] });
+                    add(ConstraintKind::Horizontal { a: lines[1], b: None });
+                }
+                add(ConstraintKind::Coincident { a: corners[0], b: corner });
+                let width = add(ConstraintKind::Length { curve: lines[0], value: 20.0 * mm });
+                add(ConstraintKind::Length { curve: lines[2], value: 17.0 * mm });
+                let size = size.unwrap_or(20.0);
+                sk.set_dimension_value(width, size * mm).unwrap();
+                sk.set_point(corner, to * mm).unwrap();
+                let rep = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+                let want = [v(0.0, 0.0), v(size * sx, 0.0), v(0.0, h), v(size * sx, h)].map(|d| to + d);
+                let now = corners.map(|p| sk.point(p).unwrap() / mm);
+                if !rep.is_solved() || now.iter().zip(want).any(|(a, b)| a.distance(b) > 1e-4) {
+                    wrong.push(format!("({sx}, {sy}), level {level}, to {to}, {size} wide: {now:?}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong, {wrong:#?}", wrong.len());
+}
