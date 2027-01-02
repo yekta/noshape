@@ -7,10 +7,12 @@
 
 use glam::DVec3;
 use noshape_model::configuration::ConfigValues;
+use noshape_model::display::FeatureStatus;
 use noshape_model::document::TabContent;
 use noshape_model::params::{ParamValue, ParamValues};
 use noshape_model::partstudio::PartStudio;
-use noshape_model::reference::{DatumPlane, FeatureId, Reference};
+use noshape_model::reference::{DatumPlane, FeatureId, Reference, TopoName};
+use noshape_model::regen::context::{Bodies, LookupKind};
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use noshape_model::sketch_feature::SketchData;
 use noshape_units::{ExprValue, UnitPrefs};
@@ -971,9 +973,61 @@ fn dump_document() {
     let _ = std::fs::remove_file(&tmp);
 }
 
+/// The faces, edges and vertices `params` names, in order, those of its arrays' items too.
+fn named_picks(params: &ParamValues, out: &mut Vec<(LookupKind, TopoName)>) {
+    fn named(r: &Reference) -> Option<(LookupKind, TopoName)> {
+        match r {
+            Reference::Face(n) => Some((LookupKind::Face, n.clone())),
+            Reference::Edge(n) => Some((LookupKind::Edge, n.clone())),
+            Reference::Vertex(n) => Some((LookupKind::Vertex, n.clone())),
+            Reference::Implicit { on, .. } => named(on),
+            _ => None,
+        }
+    }
+    for v in params.0.values() {
+        match v {
+            ParamValue::Query(q) => out.extend(q.iter().filter_map(named)),
+            ParamValue::Array(items) => items.iter().for_each(|i| named_picks(i, out)),
+            _ => {}
+        }
+    }
+}
+
+/// What a pick finds in `bodies`: its kind, then each one's place and its area or length in mm, by x, y and z
+/// ("Edge 0.0000 5.0000 2.0000 8.0000, …").
+fn found_pick(bodies: &Bodies, kind: LookupKind, n: &TopoName) -> String {
+    let place = |b: usize, i: usize| -> Option<(DVec3, f64)> {
+        let shape = &bodies.get(b)?.shape;
+        match kind {
+            LookupKind::Face => {
+                let f = shape.faces().get(i)?.clone();
+                Some((f.centroid().ok()?, f.area().ok()? * 1e6))
+            }
+            LookupKind::Edge => {
+                let e = shape.edges().get(i)?.clone();
+                let info = e.edge_info().ok()?;
+                let (a, b) = (info.first_param, info.last_param);
+                // (Of a closed edge its middle, wherever it starts.)
+                let sum = (0..4).map(|k| e.point_at(a + (b - a) * (2 * k + 1) as f64 / 8.0).ok()).sum::<Option<DVec3>>()?;
+                Some((sum / 4.0, info.length * 1e3))
+            }
+            LookupKind::Vertex => Some((shape.vertices().get(i)?.vertex_point().ok()?, 0.0)),
+        }
+    };
+    let mut found: Vec<[f64; 4]> = bodies
+        .find(kind, n)
+        .into_iter()
+        .map(|(b, i)| place(b, i).map_or([f64::NAN; 4], |(p, size)| [p.x * 1e3, p.y * 1e3, p.z * 1e3, size]))
+        .collect();
+    found.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let found: Vec<String> = found.iter().map(|v| v.map(|x| format!("{x:.4}")).join(" ")).collect();
+    format!("{kind:?} {}", found.join(", "))
+}
+
 /// bool's gate, documents saved by main's build (NOSHAPE_SAVED_DIR; NOSHAPE_SAVED_ONLY: a comma list of names) regenerated
 /// as saved, not translated again: a stored pick a build stops resolving shows here, not in the parity count. Prints
-/// "SAVED <doc> <tab> <k> <feature>: <status> missing <n>" for each feature and each tab's parts at the end.
+/// "SAVED <doc> <tab> <k> <feature>: <status> missing <n>" for each feature, "SAVED <doc> <tab> <k> picks: <found>" for
+/// what its face, edge and vertex selections find ([`found_pick`]), and each tab's parts at the end.
 #[test]
 #[ignore = "T2 tool: NOSHAPE_SAVED_DIR"]
 fn saved_documents() {
@@ -994,9 +1048,21 @@ fn saved_documents() {
             let opts = RegenOptions { custom_features: Some(noshape_model::custom::DocumentScripts::from_document(&s.doc)), ..Default::default() };
             for (t, tab) in s.doc.tabs.iter().enumerate() {
                 let TabContent::PartStudio(ps) = &tab.content else { continue };
-                let r = Regenerator::new().regenerate(ps, &ConfigValues::default(), &s.doc.settings.units, &opts);
+                let mut regenerator = Regenerator::new();
+                let r = regenerator.regenerate(ps, &ConfigValues::default(), &s.doc.settings.units, &opts);
                 for (k, (f, st)) in ps.features.iter().zip(&r.display.features).enumerate() {
                     println!("SAVED {name} {t} {k} {}: {:?} missing {}", f.name, st.status, st.missing);
+                }
+                for (k, (f, st)) in ps.features.iter().zip(&r.display.features).enumerate() {
+                    let mut picks = Vec::new();
+                    named_picks(&f.params, &mut picks);
+                    if picks.is_empty() || matches!(st.status, FeatureStatus::RolledBack | FeatureStatus::Suppressed) {
+                        continue;
+                    }
+                    let before = RegenOptions { upto: Some(k), context_only: true, ..opts.clone() };
+                    let before = regenerator.regenerate(ps, &ConfigValues::default(), &s.doc.settings.units, &before);
+                    let found: Vec<String> = picks.iter().map(|(kind, n)| found_pick(&before.context.bodies, *kind, n)).collect();
+                    println!("SAVED {name} {t} {k} picks: {}", found.join(" | "));
                 }
                 let parts: Vec<String> = r.context.bodies.iter().map(|b| format!("{} {} faces {:.6} mm³", b.name, b.shape.faces().len(), b.shape.volume().unwrap_or(0.0) * 1e9)).collect();
                 println!("SAVED {name} {t} parts: {}", parts.join("; "));
