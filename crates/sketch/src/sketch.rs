@@ -161,9 +161,15 @@ impl Sketch {
         }
     }
 
-    /// Puts every entity's geometry back as it is in `from` (a drag's
-    /// start; the same entities), copying only what differs.
+    /// Puts every entity's geometry back as it is in `from` (a drag's start), copying only what differs; all of `from`
+    /// where the drag made or took away entities since (an offset's copy cut in two, or in one piece again).
     pub fn restore_geometry(&mut self, from: &Sketch) {
+        if self.entities.len() != from.entities.len() || from.entities.keys().any(|id| !self.entities.contains_key(id)) {
+            let (entity, constraint) = (self.next_entity, self.next_constraint);
+            *self = from.clone();
+            (self.next_entity, self.next_constraint) = (entity, constraint);
+            return;
+        }
         for (id, e) in self.entities.iter_mut() {
             if let Some(was) = from.entities.get(id)
                 && was.geometry != e.geometry
