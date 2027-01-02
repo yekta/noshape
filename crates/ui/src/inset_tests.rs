@@ -173,3 +173,44 @@ fn a_pages_switch_ends_its_line_after_the_name(cx: &mut TestAppContext) {
         assert_eq!(mark.left() - text.right(), crate::name_gap(), "{theme}: a long name keeps as far from its switch as in a dialog");
     });
 }
+
+/// The Configurations box at its narrowest and as wide as a panel can be dragged: names that fit and names that don't.
+#[derive(Default)]
+struct Settings;
+
+const PANELS: [(&str, f32); 2] = [("narrow", 200.), ("wide", 600.)];
+const NAMES: [(&str, &str); 3] = [("short", "Size"), ("mid", "Hole size"), ("long", "Distance from the front edge of the plate to the middle of the first of its many holes, along the edge")];
+
+impl Render for Settings {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let row = |panel: &'static str, id: &'static str, name: &'static str| {
+            let field = div().h(px(t().size.control)).debug_selector(move || format!("{panel}-{id}-field"));
+            let name = div().debug_selector(move || format!("{panel}-{id}-name")).child(cut_name(name));
+            config_box_row(name, None, field).debug_selector(move || format!("{panel}-{id}-row"))
+        };
+        let panel = |(panel, width): (&'static str, f32)| div().w(px(width)).flex().flex_col().children(NAMES.map(|(id, name)| row(panel, id, name)));
+        div().size_full().flex().flex_col().gap(px(40.)).children(PANELS.map(panel))
+    }
+}
+
+#[gpui::test]
+fn fields_beside_names_share_one_width_and_a_cut_name_has_a_tooltip(cx: &mut TestAppContext) {
+    in_new::<Settings>(cx, |cx, _, theme| {
+        for (panel, width) in PANELS {
+            let first = place(cx, "narrow-short-row").left();
+            for (id, _) in NAMES {
+                let at = |cx: &mut VisualTestContext, part: &str| place(cx, Box::leak(format!("{panel}-{id}-{part}").into_boxed_str()));
+                let (row, name, field) = (at(cx, "row"), at(cx, "name"), at(cx, "field"));
+                let share = px(width * t().form.field_share);
+                assert!((field.size.width - share).abs() < px(0.01), "{theme}, {panel}: {id}'s field is {share:?} wide, not {:?}", field.size.width);
+                assert_eq!(field.right(), row.right(), "{theme}, {panel}: {id}'s field ends its row");
+                assert!(name.right() <= field.left() - name_gap() + px(0.01), "{theme}, {panel}: {id} keeps its room to the field");
+                cx.simulate_mouse_move(point(first + text_inset() + px(4.), row.center().y), None, Modifiers::default());
+                cx.executor().advance_clock(std::time::Duration::from_secs(1));
+                cx.run_until_parked();
+                let tip = cx.debug_bounds("kit-tip").filter(|tip| tip.size.width > px(0.));
+                assert_eq!(tip.is_some(), id == "long", "{theme}, {panel}: only a cut name shows itself whole ({id})");
+            }
+        }
+    });
+}
