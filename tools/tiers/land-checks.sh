@@ -51,7 +51,9 @@ fi
 echo "== tests (build)"; s=$(date +%s); out=$(cargo test $args --no-run 2>&1); rc=$?; phase tests_build "$s"
 [ $rc -eq 0 ] || { show "$out" '^error|Caused by' 6; at "$out"; fail "tests (build)"; }
 # A UI test process grows to 1.5 GB after it starts: with 4 GB of room two checks at once ran vibe2 out of memory (01-02).
-echo "== tests"; s=$(date +%s); out=$(NOSHAPE_TEST_ROOM_GB=${NOSHAPE_TEST_ROOM_GB:-9} python3 tools/tiers/par-test.py $args 2>&1); rc=$?; phase tests_run "$s"
+# One check's tests at a time on a host: two checks' UI tests together took all of vibe2's 31 GB and four times its cores (01-02).
+if command -v flock > /dev/null; then s=$(date +%s); exec 7> "$HOME/.land-tests.lock"; flock 7; phase tests_wait "$s"; fi
+echo "== tests"; s=$(date +%s); out=$(NOSHAPE_TEST_ROOM_GB=${NOSHAPE_TEST_ROOM_GB:-9} python3 tools/tiers/par-test.py $args 2>&1 7>&-); rc=$?; phase tests_run "$s"; { exec 7>&-; } 2> /dev/null
 [ $rc -eq 0 ] || { show "$out" 'FAILED|panicked|^error|SIGSEGV|signal:|Caused by' 2; targets "$out"; fail "tests"; }
 # (Whole names: grep -w took noshape-brep for noshape, and every land ran T0 (11-01).)
 if grep -qE ' (noshape|noshape-ops|noshape-cli) ' <<< " $pkgs "; then
