@@ -32,8 +32,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (01-02 12:52 UTC; older history: git log of this file)
 - **0.4.130 (in the land queue by 00:30 UTC 01-03), in this order:**
-  1. **psui-partids** 3042ea5498 QUEUED 12:47 (worktree psui-updclean): DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART, CTX-UPDATE-MOVES-TO-ANOTHER-PART, a replaced file of the same size, DRAWING-OF-AN-ASSEMBLY-MISSES-A-VARIABLE-STUDIO-CHANGE. If the sha changes: tell core.
-  2. **psui-wholebodies**, as psui-wbland 7ef834e5c7 (worktree psui-older): bool's gate passed 12:38; unit psui-land-chain2, log psui-scratch/land-chain2.log.
+  1. **psui-partids** LANDED 13:31 as 4697ade32e: DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART, CTX-UPDATE-MOVES-TO-ANOTHER-PART, a replaced file of the same size, DRAWING-OF-AN-ASSEMBLY-MISSES-A-VARIABLE-STUDIO-CHANGE. If the sha changes: tell core.
+  2. **psui-wholebodies**, as psui-wbland 22a6e2b2 (worktree psui-older) QUEUED 12:54; bool's gate passed 12:38.
   3. **psui-newids** (worktree psui-oldpic): an assembly's new items get ids that are never used twice (`reference::id_after`; a pattern's copies `next_copy_id`). Full tests on spark: /tmp/psui-ck-cc.out (with psui-cfgcopy2). Before queueing (lead): copy and paste (test written), and a new file opened and edited by 0.4.128 (program from unit psui-x86ids).
   4. **psui-cfgcopy2** (P3 CHOSEN-CONFIGURATION-GOES-TO-A-COPY), alone.
   5. core's part ids (4a7a3b8c7b on 1; core queues it about 14:30), then **psui-carry3** (drawings and contexts get the new numbers, ops `carried_parts.rs`): /tmp/psui-ck-carmf2.out; then qa's six one-part cases.
