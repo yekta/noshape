@@ -237,7 +237,8 @@ fn reuse_on() -> bool {
 
 /// `e`'s result for `input` when nothing `e`'s evaluation read differs: the same body ids in the same order, every
 /// other part of the context the same, each body it read the very same, each name lookup it made finding the same
-/// on both inputs. The result is `e`'s with the input's bodies in place of those it passed through unread.
+/// on both inputs. The result is `e`'s with the input's bodies in place of those it passed through unread, and the
+/// names and changes noted before it as they are on the input.
 fn reused(e: &CacheEntry, input: &Context) -> Result<Context, String> {
     let (Some(reads), Some(old)) = (e.reads.as_ref(), e.input.as_ref()) else { return Err("it read all the bodies".into()) };
     let (a, b) = (old.bodies.untracked(), input.bodies.untracked());
@@ -277,6 +278,9 @@ fn reused(e: &CacheEntry, input: &Context) -> Result<Context, String> {
         _ => x.clone(),
     }).collect();
     out.bodies.set_all(bodies);
+    if !out.bodies.follow_notes(&old.bodies, &input.bodies) {
+        return Err("it renamed what was noted before it".into());
+    }
     features::refgeom::refresh_open_composites(&mut out);
     out.renumber_default_names();
     Ok(out)
