@@ -7,8 +7,8 @@ use noshape_model::configuration::ConfigValues;
 use noshape_model::display::{BodyKind, FeatureStatus};
 use noshape_model::params::{ParamValue, ParamValues};
 use noshape_model::partstudio::PartStudio;
-use noshape_model::reference::{BodyId, DatumPlane, FeatureId, Reference};
-use noshape_model::regen::context::{Body, Context};
+use noshape_model::reference::{BodyId, DatumPlane, FeatureId, Reference, TopoName};
+use noshape_model::regen::context::{Body, Context, LookupKind};
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
 use noshape_model::sketch_feature::SketchData;
 use noshape_units::{ExprValue, UnitPrefs};
@@ -326,6 +326,155 @@ fn reapplied_instance_references_survive_edits() {
     t.set(fp, "fullFeaturePattern", b(false));
     let res = t.ok();
     assert_eq!(res.context.bodies[0].faces.len(), f0);
+}
+
+/// Bosses standing flush with a block's front wall, each overlapping the one before: the wall stays one face, and its
+/// edges go by the same names however many there are. A pick an older version made by a piece's name is still found.
+#[test]
+fn a_wall_that_patterned_bosses_join_keeps_its_name_at_every_count() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.1, 0.02, "10 mm");
+    let top = t.top_plane("10 mm");
+    let s = t.sketch(Reference::FeaturePlane(top), rect(0.01, 0.0, 0.015, 0.008));
+    let r = t.regions(s)[0].clone();
+    let boss = t.extrude(r, "3 mm", "ADD");
+    let foot = edge_near(&t.ok().context.bodies[0], DVec3::new(0.015, 0.004, 0.01));
+    let fillet = t.add("fillet", &[("entities", q(vec![foot])), ("radius", e("0.5 mm"))]);
+    let pattern = feature_pattern(&mut t, vec![boss, fillet], "4", true);
+    t.set(pattern, "distance", e("4 mm"));
+    let edges = |t: &mut T, count: usize| {
+        t.set(pattern, "instanceCount", e(&count.to_string()));
+        let res = t.ok();
+        let edge = |p| edge_near(&res.context.bodies[0], p);
+        [edge(DVec3::new(0.005, 0.0, 0.01)), edge(DVec3::new(0.07, 0.0, 0.01)), edge(DVec3::new(0.05, 0.0, 0.0))]
+    };
+    let at_4 = edges(&mut t, 4);
+    for count in [2, 3, 5, 6] {
+        assert_eq!(edges(&mut t, count), at_4, "{count} bosses");
+    }
+    let (Reference::Edge(right), Reference::Edge(bottom)) = (&at_4[1], &at_4[2]) else { panic!("{at_4:?}") };
+    let (TopoName::Edge { faces: of_right, .. }, TopoName::Edge { faces: of_bottom, .. }) = (right, bottom) else { panic!("{at_4:?}") };
+    let wall = of_right.iter().find(|f| of_bottom.contains(f)).unwrap();
+    let mut removed = |count: usize, pick: TopoName| {
+        t.set(pattern, "instanceCount", e(&count.to_string()));
+        let plain = total_volume(&t.ok().context);
+        t.add("fillet", &[("entities", q(vec![Reference::Edge(pick)])), ("radius", e("0.8 mm"))]);
+        let filleted = total_volume(&t.ok().context);
+        t.ps.features.pop();
+        (plain - filleted) * 1e9
+    };
+    for (count, pieces) in [(4, 3), (4, 1), (3, 3), (6, 3)] {
+        let piece = (0..pieces).fold(wall.clone(), |parent, _| Arc::new(TopoName::Split { parent, by: pattern, ordinal: 1 }));
+        let old = right.renamed(&|n| (*n == **wall).then(|| piece.clone())).unwrap();
+        let (by_old, by_new) = (removed(count, old), removed(count, right.clone()));
+        assert!(by_new > 8.0 && (by_old - by_new).abs() < 1e-6, "{count} bosses, {pieces} pieces deep: {by_old}, {by_new}");
+    }
+}
+
+/// The same wall with one boss and its mirrored copy overlapping it: one name wherever the mirror plane stands, and a
+/// pick by the piece's old name finds that one edge or none.
+#[test]
+fn a_wall_that_a_mirrored_boss_joins_keeps_its_name_wherever_the_plane_stands() {
+    let mut t = T::new();
+    t.block(-0.05, 0.0, 0.05, 0.02, "10 mm");
+    let top = t.top_plane("10 mm");
+    let s = t.sketch(Reference::FeaturePlane(top), rect(-0.001, 0.0, 0.005, 0.008));
+    let r = t.regions(s)[0].clone();
+    let boss = t.extrude(r, "3 mm", "ADD");
+    let plane = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Right)])), ("cplaneType", en("OFFSET")), ("offset", e("0.5 mm"))]);
+    let mirror = t.add("mirror", &[("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(boss)])), ("mirrorPlane", q(vec![Reference::FeaturePlane(plane)])), ("fullFeaturePattern", b(true))]);
+    let edges = |t: &mut T, offset: &str| {
+        t.set(plane, "offset", e(offset));
+        let res = t.ok();
+        [0.01, 0.0].map(|z| edge_near(&res.context.bodies[0], DVec3::new(0.03, 0.0, z)))
+    };
+    let named = edges(&mut t, "0.5 mm");
+    for offset in ["0 mm", "1 mm", "1.5 mm"] {
+        assert_eq!(edges(&mut t, offset), named, "the plane at {offset}");
+    }
+    let [Reference::Edge(right), Reference::Edge(bottom)] = &named else { panic!("{named:?}") };
+    let (TopoName::Edge { faces: of_right, .. }, TopoName::Edge { faces: of_bottom, .. }) = (right, bottom) else { panic!("{named:?}") };
+    let wall = of_right.iter().find(|f| of_bottom.contains(f)).unwrap();
+    let piece = Arc::new(TopoName::Split { parent: wall.clone(), by: mirror, ordinal: 1 });
+    let old = right.renamed(&|n| (*n == **wall).then(|| piece.clone())).unwrap();
+    for offset in ["0.5 mm", "1.5 mm"] {
+        t.set(plane, "offset", e(offset));
+        let plain = total_volume(&t.ok().context);
+        let mut removed = |pick: TopoName| {
+            t.add("chamfer", &[("entities", q(vec![Reference::Edge(pick)])), ("width", e("0.8 mm"))]);
+            let chamfered = total_volume(&t.ok().context);
+            t.ps.features.pop();
+            (plain - chamfered) * 1e9
+        };
+        let (by_old, by_new) = (removed(old.clone()), removed(right.clone()));
+        assert!(by_new > 10.0 && (by_old - by_new).abs() < 1e-6, "the plane at {offset}: {by_old}, {by_new}");
+    }
+    // Apart, the bosses leave three edges where the old pick's one was: none of them is surely the one picked.
+    t.set(plane, "offset", e("9 mm"));
+    let chamfer = t.add("chamfer", &[("entities", q(vec![Reference::Edge(old)])), ("width", e("0.8 mm"))]);
+    let res = t.regen();
+    assert_eq!(res.display.features.iter().find(|st| st.id == chamfer).unwrap().missing, 1);
+}
+
+/// What was made from the wall before it kept its name goes by the piece's in saved picks: a fillet's face (holes at the
+/// centres of two rounded corners), its edges, a copy of the part. Each is found as the very same face or edge.
+#[test]
+fn a_pick_made_from_a_walls_old_name_is_still_found() {
+    let mut t = T::new();
+    t.block(-0.05, 0.0, 0.05, 0.02, "10 mm");
+    let top = t.top_plane("10 mm");
+    let s = t.sketch(Reference::FeaturePlane(top), rect(-0.001, 0.0, 0.005, 0.008));
+    let r = t.regions(s)[0].clone();
+    let boss = t.extrude(r, "3 mm", "ADD");
+    let plane = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Right)])), ("cplaneType", en("OFFSET")), ("offset", e("0.5 mm"))]);
+    let mirror = t.add("mirror", &[("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(boss)])), ("mirrorPlane", q(vec![Reference::FeaturePlane(plane)])), ("fullFeaturePattern", b(true))]);
+    let body = t.ok().context.bodies[0].clone();
+    let corners = [0.05, -0.05].map(|x| edge_near(&body, DVec3::new(x, 0.0, 0.005)));
+    let below = edge_near(&body, DVec3::new(0.03, 0.0, 0.0));
+    let Reference::Edge(TopoName::Edge { faces, .. }) = &below else { panic!("{below:?}") };
+    let fillet = t.add("fillet", &[("entities", q(corners.to_vec())), ("radius", e("5 mm"))]);
+    let body = t.ok().context.bodies[0].clone();
+    let front = body.shape.faces().iter().position(|f| f.centroid().is_ok_and(|c| c.y.abs() < 1e-9)).unwrap();
+    let wall = body.faces[front].clone();
+    assert!(faces.contains(&wall), "{faces:?}");
+    let piece = Arc::new(TopoName::Split { parent: wall.clone(), by: mirror, ordinal: 1 });
+    let old = |n: &TopoName| n.renamed_throughout(&|n| (*n == *wall).then(|| piece.clone()));
+
+    let face_at = |x: f64, y: f64, z: f64| {
+        let p = noshape_kernel::make_vertex(DVec3::new(x, y, z)).unwrap();
+        let i = body.shape.faces().iter().position(|f| noshape_kernel::distance(&p, f).unwrap().distance < 1e-9).unwrap();
+        (*body.faces[i]).clone()
+    };
+    let d = 0.005 * (1.0 - 0.5f64.sqrt());
+    let at = [0.05 - d, -0.05 + d].map(|x| {
+        let round = face_at(x, d, 0.005);
+        assert_eq!(round.creator(), Some(fillet));
+        let connector = t.add("mateConnector", &[("allowOwnerEntity", b(false)), ("originQuery", q(vec![Reference::Face(face_at(-0.03, 0.012, 0.01))])), ("entityInferenceType", en("CENTER")), ("secondaryOriginQuery", q(vec![Reference::Face(old(&round).unwrap())]))]);
+        Reference::MateConnector { feature: connector, index: 0 }
+    });
+    t.add("hole", &[("locations", q(at.to_vec())), ("unitsSystem", en("METRIC")), ("endStyleV2", en("THROUGH")), ("holeDiameterV3", e("4 mm"))]);
+    let res = t.ok();
+    let centres: Vec<DVec3> = res.context.connectors.iter().map(|c| c.origin).collect();
+    for (c, x) in centres.iter().zip([0.045, -0.045]) {
+        assert!(c.distance(DVec3::new(x, 0.005, 0.01)) < 1e-9, "{centres:?}");
+    }
+    // By hand: the block, the two bosses' 9 mm together, less two rounded corners and two holes.
+    let volume = 20000.0 + 9.0 * 8.0 * 3.0 - 2.0 * (25.0 - 6.25 * PI) * 10.0 - 2.0 * 4.0 * PI * 10.0;
+    assert_eq!((res.context.bodies.len(), res.context.bodies[0].faces.len()), (1, 14));
+    assert!(near(total_volume(&res.context) * 1e9, volume, 1e-7), "{} for {volume}", total_volume(&res.context) * 1e9);
+
+    t.add("linearPattern", &[("patternType", en("PART")), ("entities", q(vec![Reference::Body(body.id.clone())])), ("directionOne", q(vec![Reference::Plane(DatumPlane::Right)])), ("distance", e("200 mm")), ("instanceCount", e("2")), ("operationType", en("NEW"))]);
+    let bodies = t.ok().context.bodies.clone();
+    let mut compared = [0, 0];
+    for b in bodies.iter() {
+        for (k, (kind, names)) in [(LookupKind::Face, &b.faces), (LookupKind::Edge, &b.edges)].into_iter().enumerate() {
+            for (n, old) in names.iter().filter_map(|n| old(n).map(|o| (n, o))) {
+                assert_eq!(bodies.find_untracked(kind, &old), bodies.find_untracked(kind, n), "{n:?}");
+                compared[k] += 1;
+            }
+        }
+    }
+    assert!(bodies.len() == 2 && compared[0] >= 6 && compared[1] >= 20, "{compared:?}");
 }
 
 /// A pattern of a boss and the chamfer of its top: each copy's boss chamfered as if alone, then added (live 2513:
