@@ -703,12 +703,18 @@ impl Sketch {
             all.then_some(base)
         };
         let Some(mut base) = holding(&BTreeSet::new(), &free) else { return false };
-        // (Walked there where one step doesn't reach it: live's bottle at 160 %.)
+        // (Walked there where one step doesn't reach it: live's bottle at 160 %. Not with many rounds, a pattern's: that many
+        // walks take seconds.)
         let solve = |from: &Sketch| {
             let mut sub = from.clone();
             if sub.solve_trial(&opts) {
                 return Some(sub);
             }
+            if free.len() > 6 {
+                return None;
+            }
+            #[cfg(test)]
+            tests::WALKS.with(|w| w.set(w.get() + 1));
             let mut sub = from.clone();
             let rep = sub.solve_inner(&opts);
             (rep.is_solved() && sub.collapsed_beyond(from, &opts).is_empty()).then_some(sub)
@@ -4040,6 +4046,37 @@ impl Sketch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    thread_local! {
+        /// How often [`Sketch::hold_the_lines`] walked a sketch there in steps.
+        pub(super) static WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
+
+    /// A row of half rounds sized half as long again, no radius given: a few are tried in steps with their sizes held, a
+    /// pattern's many aren't (each walk takes as long as the sketch is large), and both take the new length.
+    #[test]
+    fn many_free_rounds_arent_walked_one_by_one() {
+        for (count, walked) in [(4, true), (6, true), (8, false), (24, false)] {
+            let mut sk = Sketch::new();
+            let ends: Vec<EntityId> = (0..=count).map(|i| sk.add_point(DVec2::new(0.01 * i as f64, 0.0))).collect();
+            let base = sk.add_line_between(ends[0], ends[count]).unwrap();
+            sk.add_constraint(ConstraintKind::Horizontal { a: base, b: None }).unwrap();
+            for (i, e) in ends.windows(2).enumerate() {
+                let center = sk.add_point(DVec2::new(0.01 * i as f64 + 0.005, 0.0));
+                sk.add_arc_between(center, e[1], e[0]).unwrap();
+                sk.add_constraint(ConstraintKind::Coincident { a: center, b: base }).unwrap();
+            }
+            for e in &ends[1..count] {
+                sk.add_constraint(ConstraintKind::Coincident { a: *e, b: base }).unwrap();
+            }
+            let long = sk.add_constraint(ConstraintKind::Length { curve: base, value: 0.01 * count as f64 }).unwrap();
+            sk.set_dimension_value(long, 0.015 * count as f64).unwrap();
+            WALKS.with(|w| w.set(0));
+            let rep = sk.solve_with(&SolveOptions { constructive: true, ..Default::default() });
+            assert!(rep.is_solved(), "{count}: {rep:?}");
+            assert_eq!(WALKS.with(|w| w.get()) > 0, walked, "{count} rounds: {} walks", WALKS.with(|w| w.get()));
+        }
+    }
 
     /// A 3 mm line with its length given, placed `by` from where it stood: sent away without turning it goes back; near, or
     /// where its constraints ask for the way, it stays.
