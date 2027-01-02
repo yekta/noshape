@@ -8455,3 +8455,30 @@ fn part_studio_regenerations_are_kept_across_sessions() {
     assert_eq!(ids(&again), ids(&first), "the same parts");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A pattern gives its copies the same ids each time it is evaluated, and none that another pattern's copy had.
+#[test]
+fn a_patterns_copies_have_ids_of_their_own() {
+    let body = BodyId { feature: crate::reference::FeatureId(1), index: 0 };
+    let mut asm = Assembly { instances: vec![part_instance(1, "Block <1>", TabId(1), body, DVec3::ZERO, true)], connectors: vec![x_axis_connector(60)], ..Default::default() };
+    let direction = MateConnectorRef::assembly_connector(MateId(60), InstanceId::ORIGIN);
+    for id in [70, 71] {
+        let kind = PatternKind::Linear { direction: direction.clone(), distance: ExprValue::new("25 mm"), count: 3, opposite: false, equal_spacing: false, second: None, centered: false, third: None };
+        asm.patterns.push(InstancePattern { id: MateId(id), name: format!("Linear pattern {id}"), kind, seeds: vec![InstanceId(1)], generated: vec![], suppressed: false, typed: Default::default() });
+    }
+    let sync = |asm: &mut Assembly, id: u64, n: u32| {
+        let p = asm.patterns.iter_mut().find(|p| p.id == MateId(id)).unwrap();
+        if let PatternKind::Linear { count, .. } = &mut p.kind {
+            *count = n;
+        }
+        asm.sync_pattern(MateId(id));
+        asm.pattern(MateId(id)).unwrap().generated.iter().map(|g| g.instance).collect::<Vec<_>>()
+    };
+    let other = sync(&mut asm, 70, 2);
+    let mut again = asm.clone();
+    let copies = sync(&mut asm, 71, 3);
+    assert_eq!(copies, sync(&mut again, 71, 3), "evaluated again");
+    sync(&mut asm, 71, 2);
+    let more = sync(&mut asm, 70, 3);
+    assert_eq!((more[0], copies.contains(&more[1])), (other[0], false));
+}

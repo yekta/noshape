@@ -116,6 +116,63 @@ fn a_suppressed_parts_annotations_are_lost_until_it_is_back() {
     assert_eq!(texts(&mut ctx, FLAT), on_their_parts(["2", "3", "4"]));
 }
 
+/// The last part deleted and the same one inserted in its place: another instance, as live has it (hm0102-drw-fourB).
+#[test]
+fn a_part_inserted_for_a_deleted_one_takes_none_of_its_annotations() {
+    let (mut ctx, _) = older("inserted_again");
+    with(&mut ctx, "assembly_delete", "Bar <1>", json!({}));
+    let lost = texts(&mut ctx, FLAT);
+    assert_eq!([&lost[5], &lost[10], &lost[11], &lost[12], &lost[15]], ["50", "70!", "Ø8!", "----!", "20!"]);
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Bar" }));
+    call(&mut ctx, "drawing_update", json!({ "drawing": FLAT }));
+    assert_eq!(texts(&mut ctx, FLAT), lost);
+}
+
+/// Undone and something else inserted, a part's id is not the other's; a deleted part is the same again after Undo.
+#[test]
+fn undo_brings_the_same_part_back_and_never_its_id_for_another() {
+    let (mut ctx, _) = older("undone");
+    let bar = json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Bar" });
+    let last = |ctx: &mut Ctx| call(ctx, "assembly_list", json!({ "tab": "Assembly 1" }))["instances"].as_array().unwrap().last().unwrap()["id"].clone();
+    call(&mut ctx, "assembly_insert", bar.clone());
+    let first = last(&mut ctx);
+    call(&mut ctx, "history_undo", json!({}));
+    call(&mut ctx, "history_redo", json!({}));
+    assert_eq!(last(&mut ctx), first, "redone");
+    call(&mut ctx, "history_undo", json!({}));
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Pin" }));
+    assert_ne!(last(&mut ctx), first, "another part");
+    call(&mut ctx, "history_undo", json!({}));
+    with(&mut ctx, "assembly_delete", "Bar <1>", json!({}));
+    call(&mut ctx, "history_undo", json!({ "tab": "Assembly 1" }));
+    call(&mut ctx, "drawing_update", json!({ "drawing": FLAT }));
+    assert_eq!(texts(&mut ctx, FLAT), on_their_parts(["2", "3", "4"]), "Bar is back");
+}
+
+/// A part copied and pasted is another one than any before it, also than a copy that was undone or deleted, and a copy
+/// pasted for a deleted part takes none of its annotations.
+#[test]
+fn a_pasted_part_is_nobody_else() {
+    let (mut ctx, _) = older("pasted");
+    let mut ids = std::collections::HashSet::new();
+    let mut paste = |ctx: &mut Ctx, to: &str| {
+        call(ctx, "assembly_copy", json!({ "tab": "Assembly 1", "instances": ["Bar <1>", "Rail <1>"], "to": to }));
+        let list = call(ctx, "assembly_list", json!({ "tab": to }))["instances"].clone();
+        for i in list.as_array().unwrap().iter().rev().take(2) {
+            assert!(ids.insert(i["id"].to_string()), "{to}: {} has an id that was another's", i["name"]);
+        }
+    };
+    paste(&mut ctx, "Assembly 1");
+    call(&mut ctx, "history_undo", json!({}));
+    paste(&mut ctx, "Assembly 1");
+    call(&mut ctx, "assembly_delete", json!({ "tab": "Assembly 1", "instances": ["Bar <2>", "Rail <2>"] }));
+    paste(&mut ctx, "Assembly 1");
+    paste(&mut ctx, "Nested");
+    with(&mut ctx, "assembly_delete", "Bar <1>", json!({}));
+    let lost = texts(&mut ctx, FLAT);
+    assert_eq!([&lost[5], &lost[10], &lost[11], &lost[15]], ["50", "70!", "Ø8!", "20!"]);
+}
+
 /// Exported as the first thing done with it, before anything is stored with the parts' own ids.
 #[test]
 fn an_older_drawing_exports_nothing_as_lost() {
