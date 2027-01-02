@@ -952,8 +952,6 @@ impl Ruler {
         if !cx.update(|cx| cx.has_global::<TextBoxLook>()) {
             cx.update(|cx| {
                 cx.set_global(TextBoxLook { side, bare });
-                // A dialog is measured where it ends up, not on its way in.
-                cx.set_reduce_motion(true);
             });
             cx.update_window(window, |_, w, _| w.refresh()).unwrap();
             cx.run_until_parked();

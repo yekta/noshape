@@ -61,8 +61,6 @@ fn part_studio_with(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&std:
         }
         cx.set_global(KeysBound);
         gpui_kit::init(cx);
-        // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-        cx.set_reduce_motion(true);
         // The app's default key bindings (Esc → Cancel, tool keys), without the user's customizations.
         cx.bind_keys(crate::actions::default_key_bindings());
         // The value box's own keys (the app binds them once per process).

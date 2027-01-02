@@ -38,8 +38,6 @@ fn panel_versions(cx: &mut TestAppContext, name: &str, edits: usize, versions: [
 /// [`panel_versions`] as the panel, or as the documents page's Versions and history page (`page`).
 fn history_view(cx: &mut TestAppContext, name: &str, edits: usize, versions: [&str; 2], page: bool) -> (AnyWindowHandle, Entity<HistoryPanel>, Entity<DocModel>) {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-history-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("versions.noshape");

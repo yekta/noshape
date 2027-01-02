@@ -29,8 +29,6 @@ fn dialog_window(cx: &mut TestAppContext) -> AnyWindowHandle {
 /// The app's hooks, keys and a headless GPU, as main sets them up.
 fn app(cx: &mut TestAppContext) -> crate::gpu::Gpu {
     cx.update(gpui_kit::init);
-    // A dialog stands in its place at once. (It slides in by the real clock: a slow host clicked it on its way.)
-    cx.update(|cx| cx.set_reduce_motion(true));
     cx.update(|cx| cx.bind_keys(crate::actions::default_key_bindings()));
     static HOOKS: std::sync::Once = std::sync::Once::new();
     HOOKS.call_once(|| {
