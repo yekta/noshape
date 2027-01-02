@@ -2508,7 +2508,7 @@ pub fn compute_view(drawing: &Drawing, sheet: &Sheet, id: ViewId, sources: &Sour
         assert!(!CRASHING.lock().contains(&(sheet.name.clone(), id)), "a crash made on purpose");
         made_view(drawing, sheet, id, sources, cache, exact)
     }));
-    made.unwrap_or_else(|_| Arc::new(ViewGeometry { id, error: Some(VIEW_CRASHED.into()), ..Default::default() }))
+    made.unwrap_or_else(|_| Arc::new(ViewGeometry { id, error: Some(noshape_model_data::OUR_FAULT.into()), ..Default::default() }))
 }
 
 static CRASHING: Mutex<Vec<(String, ViewId)>> = Mutex::new(Vec::new());
@@ -2518,8 +2518,6 @@ static CRASHING: Mutex<Vec<(String, ViewId)>> = Mutex::new(Vec::new());
 pub fn crash_on_purpose(sheet: &str, id: ViewId) {
     CRASHING.lock().push((sheet.into(), id));
 }
-
-pub const VIEW_CRASHED: &str = "Internal error while drawing this view";
 
 fn made_view(drawing: &Drawing, sheet: &Sheet, id: ViewId, sources: &Sources, cache: &ViewCache, exact: bool) -> Arc<ViewGeometry> {
     let exact = exact || always_exact(sheet, id, sources);

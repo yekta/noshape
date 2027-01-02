@@ -444,11 +444,8 @@ pub fn lines_of(doc: &Document, tab: TabId, asm: &Assembly, result: &AssemblyRes
     try_lines_of(doc, tab, asm, result, settings).unwrap_or_default()
 }
 
-/// What a BOM shows for rows that crashed.
-pub const CRASHED: &str = "Internal error while making this table";
-
 pub fn try_lines_of(doc: &Document, tab: TabId, asm: &Assembly, result: &AssemblyResult, settings: &BomSettings) -> Result<Vec<BomLine>, &'static str> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| made_lines(doc, tab, asm, result, settings))).map_err(|_| CRASHED)
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| made_lines(doc, tab, asm, result, settings))).map_err(|_| noshape_model_data::OUR_FAULT)
 }
 
 fn made_lines(doc: &Document, tab: TabId, asm: &Assembly, result: &AssemblyResult, settings: &BomSettings) -> Vec<BomLine> {

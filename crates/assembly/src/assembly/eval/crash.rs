@@ -8,7 +8,7 @@ use super::super::{Assembly, InstanceId, MateId, SubassemblyLock};
 use super::{AssemblyEvaluator, AssemblyResult, Frame, InstanceNode, LeafInstance, Prepared, SolveOptions, Solved, frame_to_placement, placement_to_frame};
 use crate::document::Document;
 
-pub const CRASHED: &str = "Internal error while solving this assembly";
+pub use noshape_model_data::OUR_FAULT as CRASHED;
 
 /// How many items may be left out before the evaluation gives up.
 const MOST: usize = 16;
@@ -188,7 +188,6 @@ impl AssemblyEvaluator {
 
     fn left_out(&mut self, doc: &Document, asm: &Assembly, off: Option<Vec<Item>>, visited: &mut Vec<u64>) -> Flattened {
         let off = off.unwrap_or_else(|| items(asm).into_iter().filter(|i| !matches!(i, Item::Instance(_))).collect());
-        log::error!("an assembly's evaluation crashed; left out: {off:?}");
         let (leaves, mut nodes, mut prepared) = self.prepare_inner(doc, &without(asm, &off), visited);
         prepared.mark(&mut nodes, asm, &off);
         prepared.left_out = true;
