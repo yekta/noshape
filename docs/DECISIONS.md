@@ -1105,6 +1105,17 @@ and of the names made at the original size 0.4.129 keeps more at this size (lose
 where a lost pick shows as missing: never another face, never a dimension of 0. A document as saved that loses a pick
 which 0.4.128 found stays a HOLD.
 
+## AN-UPDATE-KEEPS-WHAT-HANGS-ON-A-BODY (lead, 2027-01-02)
+For every saved document, against the last release, before a change to modelling, the sketch solver, names or the Boolean
+lands, and in every release verdict:
+- each face, edge and corner at an unchanged place keeps its name, or its old name still finds it;
+- each straight edge keeps its direction (start and end), each circle its axis: a mate connector takes its Z from it, so
+  a swapped edge turns the mated part by 180 degrees and the mate says Ok. Names don't show this.
+- mates (place and rotation), drawing dimensions and later features made in the last release stay as they were.
+A lost or swapped one in a document as saved is a HOLD. Checks: qa's turn.py (small parts) and dirs.py (directions), bool's
+names comparison. 0.4.129 went out without five commits for this (39bd268d7b, ad196f56c0, 3f3c36d1dd, 88d2a70b68,
+a574662aba); they come back only when they pass.
+
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
 - `python3 -I -W ignore /root/lead-scratch/bin/declined.py <your session file>` says for each such result whether a message came with it. If one did, you may run the command again.
