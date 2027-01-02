@@ -249,6 +249,13 @@ fn solve(od: &mut OpenDoc, tab: TabId, opts: &SolveOptions) -> Result<AssemblyRe
     Ok(od.evaluate_assembly(&asm, opts))
 }
 
+/// Assembly `tab` in its chosen configuration, and its solution.
+pub(super) fn solved(od: &mut OpenDoc, tab: TabId) -> Result<(Assembly, AssemblyResult), OpError> {
+    let asm = configured_assembly(od, tab)?;
+    let r = od.evaluate_assembly(&asm, &SolveOptions::default());
+    Ok((asm, r))
+}
+
 /// Commit an assembly edit the way the view does: fold in the latest
 /// solved placements (`result`), then apply `f`.
 pub(crate) fn commit<R>(od: &mut OpenDoc, tab: TabId, desc: &str, result: &AssemblyResult, f: impl FnOnce(&mut Assembly) -> R) -> Result<R, OpError> {

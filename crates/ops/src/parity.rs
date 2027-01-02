@@ -10497,7 +10497,8 @@ pub fn rebuild_assembly(ctx: &mut Ctx, path: &Path, asm: &Value, studios: &[(Str
             // (Not where live's own line has that status: asm-config-assembly's Fillet 2 / 3 "For active sheet metal parts
             // use Corner break." are live's INFO too, skasm 12:40.)
             let live_status = studio["live"].as_array().into_iter().flatten().find(|l| l["index"].as_u64() == Some(k as u64)).and_then(|l| l["status"].as_str());
-            let as_live = step.status.as_deref().zip(live_status).is_some_and(|(o, l)| o.eq_ignore_ascii_case(l));
+            let lost_only = step.status.as_deref() == Some("Warning") && step.message.as_deref().is_some_and(|m| m.ends_with(" missing selection") || m.ends_with(" missing selections"));
+            let as_live = step.status.as_deref().zip(live_status).is_some_and(|(o, l)| o.eq_ignore_ascii_case(l)) || lost_only;
             if step.status.as_deref().is_some_and(|s| s != "Ok") && !step.suppressed && studio["features"][k]["suppressed"] != true && !as_live {
                 res.differences.push(format!("{name} › {}: {} ({})", step.name, step.status.as_deref().unwrap_or(""), step.message.as_deref().unwrap_or("")));
             }

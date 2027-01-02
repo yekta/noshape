@@ -13138,6 +13138,9 @@ fn a_fillet_moved_above_its_extrude_reports_its_missing_selection() {
     assert_eq!(fillet["message"], "Select edges or faces to fillet.");
     assert_eq!(fillet["missing_selections"], 1);
     assert_eq!(list["failed"][0]["missing_selections"], 1, "{list}");
+    assert_eq!(list["failed"][0]["missing_ids"], json!({ "entities": [edge] }), "{list}");
+    let whole = call(&mut ctx, "document_check", json!({}));
+    assert_eq!((&whole["ok"], &whole["tabs"][0]["failed"]), (&json!(false), &list["failed"]), "{whole}");
 }
 
 /// Live missing-sel-1210: a Chamfer on an edge Chamfer 1 made and a plain edge stays OK when Chamfer 1 is deleted, its
@@ -13155,11 +13158,28 @@ fn a_feature_that_keeps_one_of_its_picks_stays_ok() {
     let front = edge(&mut ctx, [20.0, 0.0, 10.0]);
     let c1 = call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": [front], "width": "2 mm" } }))["feature"].clone();
     let (made, back) = (edge(&mut ctx, [20.0, 2.0, 10.0]), edge(&mut ctx, [20.0, 30.0, 10.0]));
-    call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": [made, back], "width": "1 mm" } }));
-    call(&mut ctx, "feature_delete", json!({ "features": [c1] }));
+    let added = call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": [made, back], "width": "1 mm" } }));
+    assert_eq!(added["regeneration"]["warnings"], json!([]), "{added}");
+    let whole = call(&mut ctx, "document_check", json!({}));
+    assert_eq!((&whole["ok"], &whole["checked"], &whole["tabs"]), (&json!(true), &json!(2), &json!([])), "{whole}");
+    let deleted = call(&mut ctx, "feature_delete", json!({ "features": [c1] }));
     let list = call(&mut ctx, "feature_list", json!({}));
     let c2 = list["features"].as_array().unwrap().iter().find(|f| f["name"] == "Chamfer 2").unwrap().clone();
-    assert_eq!((c2["status"].as_str(), c2["missing_selections"].as_u64()), (Some("Ok"), Some(1)), "{list}");
+    assert_eq!((c2["status"].as_str(), c2["missing_selections"].as_u64()), (Some("Warning"), Some(1)), "{list}");
+    assert_eq!((&c2["message"], &c2["missing_ids"]), (&json!("1 missing selection"), &json!({ "entities": [made] })), "{list}");
+    let warning = json!([{ "feature": c2["id"], "name": "Chamfer 2", "message": "1 missing selection", "faulty_params": c2["faulty_params"].as_array().cloned().unwrap_or_default(), "missing_selections": 1, "missing_ids": { "entities": [made] } }]);
+    let edited = call(&mut ctx, "feature_edit", json!({ "feature": "Chamfer 2", "params": { "width": "1 mm" } }));
+    assert_eq!((&edited["feature_status"]["status"], &edited["feature_status"]["message"]), (&json!("Warning"), &json!("1 missing selection")), "{edited}");
+    let other = edge(&mut ctx, [0.0, 15.0, 10.0]);
+    let copied = call(&mut ctx, "feature_add", json!({ "type": "chamfer", "params": { "entities": [made, other], "width": "1 mm" } }));
+    assert_eq!((&copied["feature_status"]["status"], &copied["feature_status"]["message"]), (&json!("Warning"), &json!("1 missing selection")), "{copied}");
+    call(&mut ctx, "feature_delete", json!({ "features": [copied["feature"]] }));
+    let drawn = call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "point", "points": [[100, 100]] }));
+    for (reply, warnings) in [("feature_list", &list["warnings"]), ("feature_delete", &deleted["regeneration"]["warnings"]), ("feature_edit", &edited["regeneration"]["warnings"]), ("sketch_draw", &drawn["warnings"])] {
+        assert_eq!(warnings, &warning, "{reply}");
+    }
+    let whole = call(&mut ctx, "document_check", json!({}));
+    assert_eq!((&whole["ok"], &whole["tabs"][0]["failed"], &whole["tabs"][0]["warnings"]), (&json!(false), &json!([]), &warning), "{whole}");
     let parts = call(&mut ctx, "query_parts", json!({}));
     assert!((num(&parts["parts"][0]["volume"]) - 11980.0).abs() < 0.01, "{parts}");
 }
@@ -13960,6 +13980,10 @@ fn two_parts_of_a_flexible_subassembly_mate_in_its_parent() {
     // A part with itself is made in error, as live's REST and dialog (DECISIONS: same-instance mates accepted).
     let m = call(&mut ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "planar", "a": { "instance": block, "entity": top }, "b": { "instance": block, "entity": top } }));
     assert!(m["mate_ok"] == false && m["mate_message"].is_string(), "{m}");
+    let whole = call(&mut ctx, "document_check", json!({}));
+    let failed = json!([{ "feature": m["mate"], "name": m["name"], "message": m["mate_message"] }]);
+    assert_eq!((&whole["ok"], &whole["checked"], whole["tabs"].as_array().unwrap().len()), (&json!(false), &json!(3), 1), "{whole}");
+    assert_eq!((&whole["tabs"][0]["name"], &whole["tabs"][0]["failed"]), (&json!("Assembly 1"), &failed), "{whole}");
 }
 
 /// A drawing view showing an exploded view keeps showing it when an earlier one is deleted, and a named position

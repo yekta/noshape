@@ -323,7 +323,7 @@ the app.
 The operations by group. Field types are JSON types; lengths and angles take expressions with units.
 
 - **ops**: [`ops_list`](#ops_list), [`ops_describe`](#ops_describe), [`ops_call`](#ops_call)
-- **document**: [`document_create`](#document_create), [`document_update_workspace`](#document_update_workspace), [`document_update_references`](#document_update_references), [`document_open`](#document_open), [`document_info`](#document_info), [`document_close`](#document_close), [`document_protect`](#document_protect), [`document_unprotect`](#document_unprotect), [`document_set_units`](#document_set_units)
+- **document**: [`document_create`](#document_create), [`document_update_workspace`](#document_update_workspace), [`document_update_references`](#document_update_references), [`document_open`](#document_open), [`document_info`](#document_info), [`document_close`](#document_close), [`document_protect`](#document_protect), [`document_unprotect`](#document_unprotect), [`document_set_units`](#document_set_units), [`document_check`](#document_check)
 - **tab**: [`tab_create`](#tab_create), [`tab_rename`](#tab_rename), [`tab_properties`](#tab_properties), [`tab_duplicate`](#tab_duplicate), [`tab_paste`](#tab_paste), [`tab_show_code`](#tab_show_code), [`tab_delete`](#tab_delete), [`tab_folder_create`](#tab_folder_create), [`tab_move`](#tab_move), [`tab_move_to_document`](#tab_move_to_document), [`tab_folder_unpack`](#tab_folder_unpack), [`tab_activate`](#tab_activate), [`tab_manager`](#tab_manager)
 - **documents**: [`documents_list`](#documents_list), [`documents_create_folder`](#documents_create_folder), [`documents_rename`](#documents_rename), [`documents_move`](#documents_move), [`documents_copy`](#documents_copy), [`documents_details`](#documents_details), [`documents_trash`](#documents_trash), [`documents_restore`](#documents_restore), [`documents_delete`](#documents_delete), [`documents_empty_trash`](#documents_empty_trash), [`documents_label`](#documents_label), [`documents_forget_recent`](#documents_forget_recent), [`documents_set_library`](#documents_set_library), [`documents_forms_library`](#documents_forms_library), [`documents_frames_library`](#documents_frames_library), [`documents_images_library`](#documents_images_library), [`documents_import`](#documents_import)
 - **feature**: [`feature_frame_profiles`](#feature_frame_profiles), [`feature_types`](#feature_types), [`feature_schema`](#feature_schema), [`feature_add`](#feature_add), [`feature_edit`](#feature_edit), [`feature_get`](#feature_get), [`feature_list`](#feature_list), [`feature_delete`](#feature_delete), [`feature_suppress`](#feature_suppress), [`feature_dynamic_suppression`](#feature_dynamic_suppression), [`feature_clear_missing`](#feature_clear_missing), [`feature_dependencies`](#feature_dependencies), [`feature_add_folder`](#feature_add_folder), [`feature_rename_folder`](#feature_rename_folder), [`feature_unpack_folder`](#feature_unpack_folder), [`feature_rollback`](#feature_rollback), [`feature_rename`](#feature_rename), [`feature_reorder`](#feature_reorder), [`feature_set_visibility`](#feature_set_visibility), [`feature_size_plane`](#feature_size_plane), [`feature_show_all`](#feature_show_all)
@@ -563,6 +563,22 @@ Examples:
 | `length_precision` | integer |  | Decimals shown for lengths. |
 | `angle_precision` | integer |  | Decimals shown for angles. |
 | `other_units` | object |  | The dialog's other rows by name and unit: {"Pressure": "Pascal", "Density": "Kilogram per cubic meter"}. |
+
+#### document_check
+
+Check a whole document: every failed feature, mate and instance, and every feature with a missing selection.
+
+Regenerates every Part Studio and solves every Assembly (drawings aren't checked). `ok` is true when nothing failed and no selection is missing. `tabs` lists the others, each with `failed` (feature or mate, name, message) and `warnings`: the features with the ⚠ of the app's feature list. A feature that lost one of several selections does its work on the rest, as in Onshape: its status is Warning, its message "1 missing selection", and `missing_ids` names the lost ids by parameter.
+
+Examples:
+
+```json
+{}
+```
+
+| field | type | | description |
+|---|---|---|---|
+| `doc` | string |  | Path of the .noshape document. Default: the current document (the last one created or opened). |
 
 ### tab
 
@@ -1184,7 +1200,7 @@ Examples:
 
 Add a feature to a Part Studio (what accepting its dialog does) (edits the document (one undoable history entry)).
 
-Creates the feature with the dialog's defaults, applies `params`, makes the dialog's own choices for the fields not given (Extrude / Revolve / Sweep / Loft: Add into the one part the new body touches, with that part as merge scope, else New; a Remove / Intersect Extrude gets the open dialog's direction (std extrudeEditLogic, as live's dialog: a profile on a part's face points into the part; one on a plane may point away from the part behind it, the result then "Selected tools and targets do not intersect."), so give `oppositeDirection` to choose the side yourself, its merge scope the parts it cuts; Thicken from the faces' parts; Hole: merge scope = the parts it reaches, flipped when more lie behind; a Standard (e.g. `isoHoleTableEx` ["Tapped", "Straight tap", "M6"]) picks its Units tab and fills the sizes not given, the path completed with each level's default; a tapped hole's linked depths), inserts it at the rollback bar (or `index`) and regenerates. A selection may be given as a query instead of ids: `{"query": {query_entities arguments}}` (e.g. `"entities": {"query": {"kind": "edges", "direction": [0, 0, 1]}}`), alone or among ids in a list. A pattern's `entities` that are all features (`feature:…`) or faces make it a Feature or Face pattern. As in Onshape, a feature that fails is still added and shown with its error: check `feature_status` and `failed` in the reply. Given parameters the dialog hides with the resulting values (e.g. extrude `hasOffset` with a Blind end) are ignored, as in the dialog, and listed in `ignored` with what would show them. Sketches are made with `sketch_create`.
+Creates the feature with the dialog's defaults, applies `params`, makes the dialog's own choices for the fields not given (Extrude / Revolve / Sweep / Loft: Add into the one part the new body touches, with that part as merge scope, else New; a Remove / Intersect Extrude gets the open dialog's direction (std extrudeEditLogic, as live's dialog: a profile on a part's face points into the part; one on a plane may point away from the part behind it, the result then "Selected tools and targets do not intersect."), so give `oppositeDirection` to choose the side yourself, its merge scope the parts it cuts; Thicken from the faces' parts; Hole: merge scope = the parts it reaches, flipped when more lie behind; a Standard (e.g. `isoHoleTableEx` ["Tapped", "Straight tap", "M6"]) picks its Units tab and fills the sizes not given, the path completed with each level's default; a tapped hole's linked depths), inserts it at the rollback bar (or `index`) and regenerates. A selection may be given as a query instead of ids: `{"query": {query_entities arguments}}` (e.g. `"entities": {"query": {"kind": "edges", "direction": [0, 0, 1]}}`), alone or among ids in a list. A pattern's `entities` that are all features (`feature:…`) or faces make it a Feature or Face pattern. As in Onshape, a feature that fails is still added and shown with its error: check `feature_status`, `failed` and `warnings` (e.g. features built without all of their selections: "1 missing selection") in the reply. Given parameters the dialog hides with the resulting values (e.g. extrude `hasOffset` with a Blind end) are ignored, as in the dialog, and listed in `ignored` with what would show them. Sketches are made with `sketch_create`.
 
 Examples:
 
@@ -1209,7 +1225,7 @@ Examples:
 
 Change a feature's parameters or name (what Edit and accepting its dialog does) (edits the document (one undoable history entry)).
 
-Only the given parameters change. Configured parameters go to the active configuration's value (config_activate), as in the dialog. Given parameters the dialog then hides are ignored and listed in `ignored`, as in feature_add.
+Only the given parameters change. Configured parameters go to the active configuration's value (config_activate), as in the dialog. Given parameters the dialog then hides are ignored and listed in `ignored`, as in feature_add. The reply's `feature_status`, `failed` and `warnings` are feature_add's.
 
 Examples:
 
@@ -1251,7 +1267,7 @@ Examples:
 
 The feature list: every feature with its status, the parts, failures.
 
-Regenerates the Part Studio and reports each feature (id, name, type, status Ok/Info/Warning/Error/Suppressed/RolledBack, error message; custom features their FeatureScript `notices` and `output`; `regen_ms`, its time in the last regeneration that computed it, as the Regeneration times panel), the parts, the rollback bar and `regen_ms`, the features' total.
+Regenerates the Part Studio and reports each feature (id, name, type, status Ok/Info/Warning/Error/Suppressed/RolledBack, error message; custom features their FeatureScript `notices` and `output`; `regen_ms`, its time in the last regeneration that computed it, as the Regeneration times panel), the parts, the rollback bar and `regen_ms`, the features' total. `failed` lists the failed features; `warnings` those with the ⚠ of the app's feature list: a feature that lost one of several selections is still built, as in Onshape, and its status is Warning with the message "1 missing selection", `missing_selections` and `missing_ids` (the lost ids by parameter). document_check does this for the whole document.
 
 Examples:
 
