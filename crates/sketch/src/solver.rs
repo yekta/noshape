@@ -3363,7 +3363,10 @@ impl Sketch {
     pub(crate) fn folded_over(&self, before: &Sketch) -> bool {
         use std::f64::consts::PI;
         before.entities().filter(|e| !e.external).any(|e| match (before.curve(e.id), self.curve(e.id)) {
-            (Some(Curve2::Line { a, b }), Some(Curve2::Line { a: from, b: to })) => (b - a).dot(to - from) < 1e-6 * (b - a).length_squared(),
+            (Some(Curve2::Line { a, b }), Some(Curve2::Line { a: from, b: to })) => {
+                let (was, now) = (b - a, to - from);
+                was.dot(now) < 1e-6 * was.length_squared() || now.length() < (1e-3 * was.length()).min(1e-5)
+            }
             (Some(Curve2::Arc { start_angle: a, end_angle: b, .. }), Some(Curve2::Arc { start_angle: from, end_angle: to, .. })) => (b - a < PI) != (to - from < PI) && (b - a - to + from).abs() > 0.3,
             _ => false,
         })
