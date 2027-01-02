@@ -6,16 +6,16 @@ docs/DECISIONS.md (read first). History: docs/handoff/archive/qa.md (everything 
 results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-docs (detached at origin/main):
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-02 09:53 UTC)
+## START HERE (2027-01-02 10:25 UTC)
 
 - **Next release 0.4.129, 16:57 UTC. GO or HOLD by about 16:30** on the commit the lead names after the last landing at 14:00. Notes' known problems: /root/lead-scratch/notes/v0.4.129.draft.md.
   To check: the 72 box cases, Infento fix and STL export (Part 17 back to about 0.2 s), draft fix, gap walk, enclosures A to D, Group fix, saved documents (statuses AND bodies AND positions; solids not closed by name),
   chosen configuration values (done on 761d54a28f), a mate on a pattern's copy. Then the 3-OS install and update check.
-- **Lead's order of the morning:** (1) when the batch with the new "Warning" status is on green (waiter bin/waitwords.sh): the 72 comparisons (`encl/newgreen.sh <tag> <sha>` or `boxchk/run2.sh`, `run.sh`, `infento.py new=`; 24 right before; which
-  turned right, any worse) and **`document_check`** on three or four documents with known faults and healthy ones: lists exactly the faults, no Warning on a feature that has all its picks. (2) the Group fix (a4b88f80 in the queue):
+- **Lead's order of the morning:** (1) DONE on 9d23e77f5e: the 72 box comparisons 41 right (24 before; 17 chamfers turned right, none worse; `bash boxchk/run2.sh <program> <tag>`, then compare with g3-box2.txt); `document_check` right (`asm/dcheck.py <program> <older program>`:
+  458 saved documents and six made-up ones); family.sh the same as before the batch (baseline asm/family/today-g3.txt); enclosures A, B, C and their size changes the same (rest in encl/ng/g3e). (2) the Group fix (a4b88f80 in the queue; waiter on waitwords.sh):
   `for f in walk2 walk3 moved: PROG=<program> $PY $f.py`, `$PY moved2.py check <program>`, by hand in the app with group-walks.noshape, then take its line out of the notes. (3) the gaps. (4) silent faults.
-- **Dead gaps between form rows (P1, design):** in the queue as 985709de with d1c03bcc behind it. On green before my Spark turn: walk on green and stop unit qa-gapbuild (worktree noshape-wt/qa-gaps, log formgap/build.log, waits for Spark).
-  Else on Spark ~/keep/qa/formgap: `bash run.sh <441-444> <light|dark|classic> <take> <walk|plain|open|typed|drag>` for qaw-config, -extrude, -fillet, -insert, -prefs (Classic: qaw-config). Before: formgap/gaps-main.md, main/.
+- **Dead gaps between form rows (P1, design):** in the queue as 985709de (gaps, slide) and d1c03bcc (handles, Hole table Origin). Lead: walk on green once it has both; the Spark build is called off (unit qa-gapbuild stopped; remove worktree noshape-wt/qa-gaps and Spark ~/agents/qa-gaps after the walk).
+  On Spark ~/keep/qa/formgap: `gapwalk.sh <program>` (all cases, 4 apps, in one slot ticket) or `bash run.sh <441-444> <light|dark|classic> <take> <walk|plain|open|typed|drag>` for qaw-config, -extrude, -fillet, -insert, -prefs (Classic: qaw-config). Before: formgap/gaps-main.md, main/.
   Names and sentences of one control belong to its row; headings, dividers, group sentences dead; greyed controls keep their area; an open list only closes. A wrong switch flipped: lead and design at once.
 - **0.4.130 (03 Jan 04:57), verdict by 04:00: `bash /root/qa-scratch/asm/family.sh <program> [core look psui skasm]`**, one run at a time, every agent runs its part before it queues, I run all once everything is on main. Rule: DECISIONS
   A-PART-IS-NEVER-SWAPPED-SILENTLY. Owners: core ids of parts one feature makes (also Sweep, Frame) and derived parts; look STEP Update… (assembly first, then parts, then derived of an import); psui drawings and contexts; skasm Group, patterned holes
@@ -23,6 +23,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa-d
   hemt2.py): still red = a ticket of its own. Decals and face colours on a part that a Remove cut off (`looks.py`, `faces.py`, "plate cut in three"): judge on core's build. psui: moving an out-of-date drawing tab to another document, or a view to a newer version.
 - **Older releases' files (done 01-02):** `oldmix.py <old program> <program>` (30 kinds of feature), `oldbox.py <old> <program> box|gear`, `olddrw.sh <version...>` with `cmpg.py`, `ctx.py make|look`; programs in asm/old (`old/get.sh <version...>`; the disk guard deletes
   programs dated over a week ago, so unpack with today's date). 0.4.92 to 0.4.120 right; 0.4.91 and before swap a cut part's pieces: OLD-FILE-CUT-PIECES-SWAP-ON-OPENING (core, after 0.4.130).
+- **Ordinary features by hand: `bash /root/qa-scratch/asm/hands.sh <program>`** (30 s, for every release): Move face, Thicken, Shell, Draft, Chamfer, Fillet, Scale, Hole, patterns, Mirror, Booleans, Extrude, Sweep, Loft, Split, masses, Measure, 16 exports read back: 198 right, 0 BAD on 9d23e77f5e.
+  Found beside it: `suboff.py`, `suboff2.py` (SUBTRACT-OFFSET-DROPPED, core: a plain pin inwards), `open2.py` (ribs, twisted thin sweeps, core); these three are in family.sh as KNOWN OPEN and stay BAD for 0.4.130.
 - **Silent faults, where it was right:** regs.py (regions), holes.py, skref.py (sketches on model faces), spairs.py, sm1.py, exp.py, famundo.py. **Wrong, with tickets of 01-02 at the top of TICKETS:** topf.py/tope.py, many.py, lost1.py, hid.py, stale.py, vars2.py. Live is asked:
   REQUESTS C9 to C11, E, F, G1, I, J, K, L1 to L5. C9/C10: if live moves the parts without a tilt, ASM-MATED-COPY-DRAG-TURNS becomes P1 (psui); C11: if live moves the other part, P1 too. To judge against live: regs.py's three "(to judge)" lines.
 - **Still running:** qa-drags (waitdrag.log, DRAGS-DONE, then rsync to rel127/dragold and `bin/drag3.py`; any worse than in 0.4.126 go to the lead at once), qa-p117 (same/p117.log, then the same on a5/7697412b/noshape, `bin/abcmp.py`; the 100 others
