@@ -2086,6 +2086,13 @@ impl<'a, L: Lookup> Builder<'a, L> {
         }
     }
 
+    fn concentric(&mut self, a: EntityId, b: EntityId) -> R {
+        let (ca, cb) = (self.center(a)?, self.center(b)?);
+        self.lin(Lin::new().p(1.0, ca[0]).p(-1.0, cb[0]));
+        self.lin(Lin::new().p(1.0, ca[1]).p(-1.0, cb[1]));
+        Ok(())
+    }
+
     fn offset_pair(&mut self, source: EntityId, copy: EntityId, master_source: EntityId, master_copy: EntityId, side: f64, c: &Constraint) -> R {
         // The first OFFSET on a master pair also keeps that pair a true
         // offset (live: an OFFSET alone makes a copy concentric / parallel);
@@ -2097,6 +2104,9 @@ impl<'a, L: Lookup> Builder<'a, L> {
         }
         if first == Some(c.id) {
             self.offset_joints(master_source, master_copy)?;
+        }
+        if !c.hints.offset_folded && self.kind(source)?.is_circular() && self.kind(copy)?.is_circular() {
+            self.concentric(source, copy)?;
         }
         if (source, copy) == (master_source, master_copy) {
             return Ok(());
@@ -2369,12 +2379,7 @@ impl<'a, L: Lookup> Builder<'a, L> {
         }
         match &c.kind {
             K::Coincident { a, b } | K::Pierce { point: a, target: b } => self.coincident(*a, *b, c),
-            K::Concentric { a, b } => {
-                let (ca, cb) = (self.center(*a)?, self.center(*b)?);
-                self.lin(Lin::new().p(1.0, ca[0]).p(-1.0, cb[0]));
-                self.lin(Lin::new().p(1.0, ca[1]).p(-1.0, cb[1]));
-                Ok(())
-            }
+            K::Concentric { a, b } => self.concentric(*a, *b),
             K::Parallel { a, b } | K::Perpendicular { a, b } => {
                 let (la, lb) = (self.dir_line(*a)?, self.dir_line(*b)?);
                 let k = if matches!(c.kind, K::Parallel { .. }) { EqKind::Parallel } else { EqKind::Perpendicular };
