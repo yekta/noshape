@@ -90,8 +90,13 @@ fn drawing(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Draw
 
 /// The first drawing of the document at `path` in a test window.
 fn open_drawing(cx: &mut TestAppContext, path: &std::path::Path) -> (AnyWindowHandle, Entity<DrawingEditor>) {
+    open_drawing_named(cx, path, "")
+}
+
+/// The first drawing whose name starts with `name`.
+fn open_drawing_named(cx: &mut TestAppContext, path: &std::path::Path, name: &str) -> (AnyWindowHandle, Entity<DrawingEditor>) {
     let session = crate::session::Session::open(path).unwrap();
-    let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::Drawing(_))).unwrap().id;
+    let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::Drawing(_)) && t.name.starts_with(name)).unwrap().id;
     let gpu = if RENDERING.take() { Gpu::headless_rendering() } else { Gpu::headless() }.unwrap();
     let (window, editor) = cx.update(|cx| {
         let doc = cx.new(|_| DocModel::new(session));
@@ -607,6 +612,46 @@ fn a_replace_left_without_a_pick_replaces_nothing_later(cx: &mut TestAppContext)
         let (tool, after) = cx.update(|cx| (editor.read(cx).tool.clone(), editor.read(cx).drawing_sheet().views.clone()));
         assert!(matches!(tool, Tool::InsertView { .. }), "{how}: Insert view goes on: {tool:?}");
         assert!(before == after, "{how}: the views stay");
+    }
+}
+
+/// An older drawing's dimensions stay on their parts when an instance before them goes, in a view that shows the
+/// assembly as it is and in one made before its last change.
+#[gpui::test]
+fn an_older_drawings_dimensions_keep_to_their_parts(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::drawing_hooks::register_for_tests();
+    for (assembly, want) in [("Assembly 1", vec!["30", "50", "70", "20"]), ("Nested", vec!["30", "50", "70", "40", "80"])] {
+        let path = std::env::temp_dir().join(format!("noshape-drawing-ui-older-{assembly}-{}.noshape", std::process::id()));
+        std::fs::copy(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ops/tests/fixtures/assembly-drawings-v0.4.128.noshape"), &path).unwrap();
+        let (window, editor) = open_drawing_named(cx, &path, &format!("{assembly} Drawing"));
+        let lengths = |cx: &mut TestAppContext| {
+            geometry_in(cx, window, &editor);
+            cx.update(|cx| {
+                let e = editor.read(cx);
+                let b = e.built.clone().expect("built");
+                let text = |id| {
+                    let picks = e.picks_of(noshape_scene::drawing_tools::Sel::Annotation(id));
+                    b.geometry.texts.iter().filter(|t| picks.contains(&t.pick)).map(|t| t.text.as_str()).collect::<String>()
+                };
+                let of = |a: &noshape_model::drawing::Annotation| format!("{}{}", text(a.id), if b.dangling.contains(&a.id) { "!" } else { "" });
+                e.current_sheet().annotations.iter().filter(|a| a.kind.is_dimension()).map(of).filter(|t| !t.contains('Ø')).collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(lengths(cx), want, "{assembly} as opened");
+        assert!(cx.update(|cx| editor.update(cx, |e, _| noshape_model::drawing::occurrences::numbered_views(&mut e.drawing).is_empty())), "{assembly}: its parts have their own ids");
+        cx.update(|cx| {
+            let doc = editor.read(cx).doc.clone();
+            doc.update(cx, |d, cx| {
+                let tab = d.session.doc.tabs.iter().find(|t| t.name == assembly).unwrap().id;
+                d.edit_tab(tab, "Delete", cx, |c| {
+                    let noshape_model::TabContent::Assembly(a) = c else { panic!("an assembly") };
+                    a.instances.remove(0);
+                })
+            });
+            editor.update(cx, |e, cx| e.update_drawing(cx));
+        });
+        assert_eq!(lengths(cx), want, "{assembly} with its Pin deleted");
     }
 }
 

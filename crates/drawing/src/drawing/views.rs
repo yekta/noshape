@@ -8,6 +8,7 @@
 //! [`super::build::ViewPlacement`]); annotations store view coordinates.
 
 pub use noshape_model_data::drawing::rotate2;
+use super::occurrences::{numbered_id, occurrence_id};
 use super::{BrokenOut, Crop, Drawing, DrawingView, PointRef, Projection, Sheet, Simplification, ViewId, ViewKind, ViewOrientation};
 use crate::assembly::eval::{AssemblyEvaluator, AssemblyResult, SolveOptions};
 use crate::configuration::ConfigValues;
@@ -48,11 +49,11 @@ impl SourceKey {
         Self { tab, config: ConfigValues::default(), explode: None, version: None, position: None, display: None }
     }
 
-    fn of_added(a: &super::AddedSource) -> Self {
+    pub(super) fn of_added(a: &super::AddedSource) -> Self {
         Self { tab: a.tab, config: a.config.clone(), explode: a.explode, version: None, position: a.position, display: a.display.clone() }
     }
 
-    fn added_at(&self, at: &str) -> super::AddedSource {
+    pub(super) fn added_at(&self, at: &str) -> super::AddedSource {
         let k = self.clone();
         super::AddedSource { tab: k.tab, config: k.config, explode: k.explode, position: k.position, display: k.display, at: at.to_string() }
     }
@@ -138,6 +139,8 @@ pub struct SourceModel {
     /// Per solid body: its part as (Part Studio tab, place among the studio's parts), shared by every instance of the
     /// part. A section's hatch angles follow it.
     pub part_order: HashMap<BodyId, (u64, usize)>,
+    /// Assemblies: each part's id by the numbered one it has in older drawings ([`super::occurrences`]).
+    pub numbered: HashMap<BodyId, BodyId>,
 }
 
 /// One row of a Structured BOM.
@@ -491,7 +494,7 @@ fn studio_model(ps: &PartStudio, name: &str, hash: u64, context: Arc<Context>) -
         })
         .collect();
     let part_order = parts_as_made(Some(ps), &context.bodies).into_iter().enumerate().map(|(i, id)| (id, (0, i))).collect();
-    SourceModel { hash, context, name: name.to_string(), assembly: false, parts, bom: vec![], bom_structured: vec![], bom_columns: vec![], bom_cells: vec![], model_annotations: ps.annotations.clone(), own: None, sketch_colors, explode_trails: Vec::new(), designators: HashMap::new(), part_order }
+    SourceModel { hash, context, name: name.to_string(), assembly: false, parts, bom: vec![], bom_structured: vec![], bom_columns: vec![], bom_cells: vec![], model_annotations: ps.annotations.clone(), own: None, sketch_colors, explode_trails: Vec::new(), designators: HashMap::new(), part_order, numbered: HashMap::new() }
 }
 
 /// A Part Studio source of `doc` from the regeneration its tab already shows
@@ -595,9 +598,9 @@ fn designator_of(doc: &Document, id: crate::assembly::InstanceId) -> Option<Stri
 }
 
 /// Flatten an evaluated assembly into a context of transformed bodies.
-/// Occurrence `i` gets the body id `{feature: original feature, index:
-/// (i + 1) << 16 | original index}` and keeps the original face, edge and
-/// vertex names, so annotation references resolve like in Part Studios.
+/// An occurrence gets the body id of its instance's path ([`occurrence_id`])
+/// and keeps the original face, edge and vertex names, so annotation
+/// references resolve like in Part Studios.
 /// `hidden`: the display state's hidden instances (None: Show all, every
 /// occurrence whatever the assembly currently hides).
 /// A subassembly the flattened BOM lists as one row ("Show Assembly
@@ -614,17 +617,22 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
     let mut occ_body: Vec<(usize, BodyId)> = Vec::new();
     let mut designators = HashMap::new();
     let mut part_order = HashMap::new();
+    let mut numbered = HashMap::new();
     let mut as_made: HashMap<*const Context, Vec<BodyId>> = HashMap::new();
     for (i, o) in result.occurrences.iter().enumerate() {
         // Inserted sketches come as wire bodies (drawn only with Show
         // sketches; views otherwise show the solids).
         let wire = o.kind == BodyKind::Wire;
-        if (o.kind != BodyKind::Solid && !wire) || hidden.is_some_and(|h| o.path.iter().any(|p| h.contains(p))) {
+        if o.kind != BodyKind::Solid && !wire {
+            continue;
+        }
+        let id = occurrence_id(&o.path, &o.body);
+        numbered.insert(numbered_id(i, &o.body), id.clone());
+        if hidden.is_some_and(|h| o.path.iter().any(|p| h.contains(p))) {
             continue;
         }
         let Some(b) = o.context.body(&o.body) else { continue };
         let Ok(shape) = noshape_kernel::transform(&b.shape, &noshape_kernel::Transform::Matrix(o.transform), false).map(|r| r.shape) else { continue };
-        let id = BodyId { feature: b.id.feature, index: ((i as u32 + 1) << 16) | (b.id.index & 0xFFFF) };
         if wire {
             ctx.bodies.push(Arc::new(Body::new(id, o.instance_name.clone(), BodyKind::Wire, shape, Vec::new(), b.color, b.id.feature)));
             continue;
@@ -710,7 +718,7 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
     for (i, e) in bom.iter_mut().enumerate() {
         e.item = i + 1;
     }
-    SourceModel { hash, context: Arc::new(ctx), name, assembly: true, parts, bom, bom_structured: Vec::new(), bom_columns: Vec::new(), bom_cells: Vec::new(), model_annotations: Vec::new(), own: None, sketch_colors: Vec::new(), explode_trails: result.explode_trails.clone(), designators, part_order }
+    SourceModel { hash, context: Arc::new(ctx), name, assembly: true, parts, bom, bom_structured: Vec::new(), bom_columns: Vec::new(), bom_cells: Vec::new(), model_annotations: Vec::new(), own: None, sketch_colors: Vec::new(), explode_trails: result.explode_trails.clone(), designators, part_order, numbered }
 }
 
 /// Regenerate every source a drawing references (headless helper for

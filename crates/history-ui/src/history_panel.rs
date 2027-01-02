@@ -1090,7 +1090,9 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
                 d.edit_document("Update drawings", cx, |doc| {
                     for t in &tabs {
                         if let Some(TabContent::Drawing(dr)) = doc.tab_mut(*t).map(|t| &mut t.content) {
+                            let before = dr.clone();
                             dr.made_from(Some(head.to_string()));
+                            noshape_model::drawing::occurrences::keep_numbered(&before, dr, None);
                         }
                     }
                 });
