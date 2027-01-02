@@ -2484,6 +2484,7 @@ impl Render for ReleaseDialog {
                                     .child(
                                         div()
                                             .id(SharedString::from(format!("rel-view-pending-{i}")))
+                                            .debug_selector(move || format!("rel-view-pending-{i}"))
                                             .map(|d| crate::ui_script::mark(d, || "link:View release".into()))
                                             .ml(noshape_ui::room(4.))
                                             .text_color(noshape_ui::role::release_link())
@@ -2731,7 +2732,7 @@ impl Render for ReleaseDialog {
             // A Rejected candidate: its creator can discard it.
             Mode::Review if self.candidate == Some(noshape_model::release::CandidateState::Rejected) => {
                 let view = cx.entity();
-                footer = footer.child(os::secondary_button("rel-discard", "Discard", cx).on_click(move |_, window, cx| confirm_discard(view.clone(), window, cx)));
+                footer = footer.child(os::secondary_button("rel-discard", "Discard", cx).debug_selector(|| "rel-discard".into()).on_click(move |_, window, cx| confirm_discard(view.clone(), window, cx)));
             }
             // A Pending candidate's approver (the local user): Approve or Reject (Onshape's standard workflow); its
             // creator can discard it.
@@ -2829,7 +2830,7 @@ impl Render for ReleaseDialog {
             // Release__cloning_a_release_package: Clone starts a new candidate
             // from the current workspace (not while viewing a version).
             Mode::Review if self.doc.read(cx).session.viewing.is_none() => {
-                footer = footer.child(button("rel-apply", "Apply", Main::Apply, false)).child(os::primary_button("rel-clone", "Clone").tooltip("Recreate Release from the current workspace").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                footer = footer.child(button("rel-apply", "Apply", Main::Apply, false)).child(os::primary_button("rel-clone", "Clone").debug_selector(|| "rel-clone".into()).tooltip("Recreate Release from the current workspace").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     let doc = this.doc.clone();
                     let items = refreshed_items(doc.read(cx), &this.items(cx));
                     let (name, notes) = (this.name.read(cx).value().to_string(), this.notes.read(cx).value().to_string());
@@ -2962,6 +2963,7 @@ impl Render for ReleaseDialog {
 fn button(id: &'static str, text: &'static str, look: Main, enabled: bool) -> Stateful<Div> {
     div()
         .id(id)
+        .debug_selector(move || id.into())
         .h(noshape_ui::pane_row(34.))
         .flex()
         .items_center()
@@ -3211,7 +3213,8 @@ pub fn open_release_candidate(doc: Entity<DocModel>, items: Vec<ReleaseItem>, wi
     open(doc, Mode::Release, items, name, String::new(), window, cx);
 }
 
-/// Review a recorded package.
+/// "Review Release" of a recorded package, read-only. While it is Pending its approver (the local user) can release or
+/// reject it; a Rejected one can be discarded.
 pub fn open_review(doc: Entity<DocModel>, package: &Package, window: &mut Window, cx: &mut App) {
     let package = package.clone();
     let view = cx.new(|cx| {
@@ -3220,6 +3223,7 @@ pub fn open_review(doc: Entity<DocModel>, package: &Package, window: &mut Window
         d.comments = package.comments.clone();
         d.approvers = package.approvers.clone();
         d.observers = package.observers.clone();
+        d.candidate = package.state;
         d.package = Some(package);
         d
     });
@@ -3242,21 +3246,6 @@ pub fn open_draft(doc: Entity<DocModel>, draft: &Package, window: &mut Window, c
         d.approvers = draft.approvers.clone();
         d.observers = draft.observers.clone();
         d.comments = draft.comments.clone();
-        d
-    });
-    window.open_dialog(cx, move |dialog, _, _| release_dialog_modal(dialog, &view));
-}
-
-/// A submitted candidate from the Release drafts panel: Review Release, read-only; its approver (the local user) can
-/// Approve or Reject it while it is Pending.
-pub fn open_candidate(doc: Entity<DocModel>, candidate: &Package, window: &mut Window, cx: &mut App) {
-    let view = cx.new(|cx| {
-        let mut d = ReleaseDialog::new(doc, Mode::Review, candidate.items.clone(), candidate.name.clone(), candidate.notes.clone(), window, cx);
-        d.package = Some(candidate.clone());
-        d.approvers = candidate.approvers.clone();
-        d.observers = candidate.observers.clone();
-        d.candidate = candidate.state;
-        d.comments = candidate.comments.clone();
         d
     });
     window.open_dialog(cx, move |dialog, _, _| release_dialog_modal(dialog, &view));
@@ -3314,7 +3303,7 @@ impl Render for ReleaseDraftsPanel {
                     this.selected = Some(name.clone());
                     if ev.click_count() >= 2 {
                         if state.is_some() {
-                            open_candidate(doc.clone(), &pkg, window, cx);
+                            open_review(doc.clone(), &pkg, window, cx);
                         } else {
                             open_draft(doc.clone(), &pkg, window, cx);
                         }

@@ -606,6 +606,54 @@ fn in_the_new_look_the_comment_history_ends_with_its_field(cx: &mut TestAppConte
     assert!(link.right() <= field.right(), "{link:?} over {field:?}");
 }
 
+/// Live (behaviours.md, "Finding a pending review"): a release waiting for approval opens with Release and Reject
+/// wherever it is opened from, here the red row's "View release"; a rejected one with Discard.
+#[gpui::test]
+fn a_pending_release_opens_with_release_and_reject(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_pending_release_opens_with_release_and_reject", crate::theme::set_dark) {
+        return;
+    }
+    let me = noshape_store::local_user_name();
+    let (_, view, tab) = dialog_with(cx, "view-pending", Mode::Release, "", |ctx, call| {
+        call(ctx, "company_release_settings", json!({ "set": { "managed_workflows": true } }));
+        let r = call(ctx, "release_create", json!({ "notes": "first", "tab": "Part Studio 1", "name": "R1", "part_numbers": { "Part 1": "PRT-1" }, "approvers": [me] }));
+        assert_eq!(r["state"], "Pending", "{r}");
+    });
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let window = |cx: &mut TestAppContext, open: &dyn Fn(&mut Window, &mut gpui_kit::App)| {
+        let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(Bounds { origin: Point::default(), size: size(px(1200.), px(900.)) })), ..Default::default() };
+        let window: AnyWindowHandle = cx.update(|cx| crate::os_menu::open_window(options, cx, |_, cx| cx.new(|_| Bare)).unwrap().0);
+        cx.update_window(window, |_, w, cx| open(w, cx)).unwrap();
+        draw(cx, window);
+        draw(cx, window);
+        window
+    };
+    let drawn = |cx: &mut TestAppContext, window| {
+        let mut shown = Vec::new();
+        for id in ["rel-approve", "rel-reject", "rel-reject-menu", "rel-discard", "rel-clone"] {
+            if gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).is_some() {
+                shown.push(id);
+            }
+        }
+        shown
+    };
+
+    let candidate = window(cx, &|w, cx| {
+        let items = tab_items(doc.read(cx), tab).into_iter().map(|item| ReleaseItem { part_number: "PRT-1".into(), ..item }).collect();
+        super::open_release_candidate(doc.clone(), items, w, cx);
+    });
+    assert!(drawn(cx, candidate).is_empty(), "a new candidate has none of them");
+    let link = gpui_kit::VisualTestContext::from_window(candidate, cx).debug_bounds("rel-view-pending-0").expect("the red row's View release");
+    gpui_kit::VisualTestContext::from_window(candidate, cx).simulate_click(link.center(), gpui_kit::Modifiers::default());
+    draw(cx, candidate);
+    assert_eq!(drawn(cx, candidate), ["rel-approve", "rel-reject", "rel-reject-menu"]);
+
+    cx.update(|cx| doc.update(cx, |doc, _| noshape_ops::release::reject(&mut doc.session, "R1").unwrap()));
+    let rejected = cx.update(|cx| super::release_log(doc.read(cx)).candidate("R1").cloned()).expect("kept, Rejected");
+    let review = window(cx, &|w, cx| super::open_review(doc.clone(), &rejected, w, cx));
+    assert_eq!(drawn(cx, review), ["rel-discard"]);
+}
+
 struct PropertiesPage(Entity<crate::custom_props::CustomPropsView>);
 
 impl Render for PropertiesPage {
