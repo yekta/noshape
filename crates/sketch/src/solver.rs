@@ -2997,11 +2997,21 @@ impl Sketch {
         Some(rep)
     }
 
+    /// How large this sketch can be at its values: as large as it is drawn, and what its sizes grow by. (Not how far a used
+    /// line runs: a plane's trace is as long as the model is large.)
+    fn room_for_its_values(&self) -> f64 {
+        let held: HashSet<EntityId> = self.constraints().flat_map(|c| c.kind.entities()).collect();
+        let points = self.entities().filter(|e| !e.external || held.contains(&e.id)).filter_map(|e| self.point(e.id));
+        let (lo, hi) = points.fold((DVec2::MAX, DVec2::MIN), |(lo, hi), p| (lo.min(p), hi.max(p)));
+        let length = |id: ConstraintId| !matches!(self.constraint(id).map(|c| &c.kind), None | Some(ConstraintKind::Angle { .. } | ConstraintKind::ArcAngle { .. } | ConstraintKind::Rho { .. }));
+        let grown: f64 = self.walk_dims().into_iter().filter(|(id, ..)| length(*id)).map(|(_, now, to)| (to - now).max(0.0)).sum();
+        (hi - lo).length() + grown
+    }
+
     /// A line end nothing holds along its line keeps its distance from the line's other end, where the solve left it behind
     /// (the line folded or shrunk to nothing, its held end sized onto the free one) or sent it further off than the sketch is large.
     fn free_ends_kept(&mut self, before: &Sketch, opts: &SolveOptions) {
-        let (lo, hi) = before.entities().filter_map(|e| before.point(e.id)).fold((DVec2::MAX, DVec2::MIN), |(lo, hi), p| (lo.min(p), hi.max(p)));
-        let across = (hi - lo).length();
+        let across = before.room_for_its_values();
         let lost = |sk: &Sketch, kept: EntityId, free: EntityId| {
             let (was, now) = (before.point(free)? - before.point(kept)?, sk.point(free)? - sk.point(kept)?);
             let dir = was.try_normalize()?;

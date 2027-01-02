@@ -392,8 +392,11 @@ impl Sketch {
                 tangents += usize::from(tangent(line));
                 let (Some(was), Some(tip_was), Some(at)) = (drawn(end), drawn(tip), self.point(end)) else { continue };
                 let Some(Geometry::Line { start: a, end: b }) = self.entity(line).map(|e| e.geometry.clone()) else { continue };
-                let Some(turn) = drawn(a).zip(drawn(b)).and_then(|(a, b)| (b - a).try_normalize()).map(|d| DVec2::new(d.dot(along), d.perp_dot(along))) else { continue };
                 let at = at + along * (by - (at - was)).dot(along);
+                // (Turned as the line is with its end there: placed, it may point the other way.)
+                let far = if class.contains(&a) { b } else { a };
+                let runs = |from: Option<DVec2>, to: DVec2| from.and_then(|f| (to - f).try_normalize());
+                let Some(turn) = runs(drawn(far), was).zip(runs(self.point(far), at)).map(|(d, now)| DVec2::new(d.dot(now), d.perp_dot(now))) else { continue };
                 for (p, x) in [(end, at), (tip, at + turn.rotate(tip_was - was))] {
                     to.extend(self.coincident_class(p).into_iter().chain([p]).map(|q| (q, x)));
                 }
