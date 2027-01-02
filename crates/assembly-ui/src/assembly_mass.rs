@@ -328,7 +328,7 @@ impl AssemblyView {
             json!({ "label": "Mate connector for reference frame", "kind": "query", "items": reference_names, "active": connector_active, "state": "ok" }),
             json!({ "label": "Show calculation variance", "kind": "boolean", "checked": variance_on, "state": "ok" }),
         ];
-        let mut body = v_flex().w_full().child(noshape_ui::measure_tabs([tab("amass-tab-part", "Part", false, cx), tab("amass-tab-face", "Face", true, cx)]));
+        let mut body = v_flex().shares_rows().w_full().child(noshape_ui::measure_tabs([tab("amass-tab-part", "Part", false, cx), tab("amass-tab-face", "Face", true, cx)]));
         body = body
             .child(field(if faces { "Faces to measure" } else { "Instances to measure" }, names, !connector_active, missing).id("amass-measure").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(m) = &mut this.ui.mass {

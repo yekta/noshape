@@ -333,6 +333,34 @@ impl gpui::Render for SmallTargets {
     }
 }
 
+struct Fields {
+    shared: bool,
+    line: bool,
+}
+
+impl gpui::Render for Fields {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+        let field = |id: &'static str| div().id(id).flex_none().w(px(200.)).h(px(32.)).on_click(|_, _, _| {});
+        let form = div().flex().flex_col().gap(px(8.)).child(field("first"));
+        let form = if self.line { form.child(div().row_break().flex_none().w(px(200.)).h(px(1.))) } else { form };
+        let form = form.child(field("second"));
+        if self.shared { form.shares_rows() } else { form }
+    }
+}
+
+#[cfg(debug_assertions)]
+#[gpui::test]
+fn a_space_between_two_fields_that_neither_takes_is_a_fault(cx: &mut TestAppContext) {
+    for (shared, line, faults) in [(false, false, 1), (true, false, 0), (false, true, 0)] {
+        let window = cx.add_window(|_, _| Fields { shared, line }).into();
+        cx.run_until_parked();
+        let mut ruler = ruler();
+        ruler.measure_dead(cx, window, "test");
+        assert_eq!(ruler.dead.len(), faults, "shared {shared}, line {line}: {:?}", ruler.dead);
+        assert!(ruler.dead.keys().all(|at| at.starts_with("8 px between first")), "{:?}", ruler.dead);
+    }
+}
+
 #[cfg(debug_assertions)]
 #[gpui::test]
 fn what_takes_a_click_is_as_large_as_the_smallest_item(cx: &mut TestAppContext) {

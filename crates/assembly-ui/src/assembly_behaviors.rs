@@ -3771,7 +3771,7 @@ impl AssemblyView {
             }));
         // The whole box takes clicks and shows the I-beam.
         let field = gpui_kit::base::input::input_frame(field);
-        noshape_ui::search_line(div()).child(noshape_ui::search_box(div()).child(funnel).child(field)).child(flat).into_any_element()
+        noshape_ui::search_line(div().shares_rows()).child(noshape_ui::search_box(div()).child(funnel).child(field)).child(flat).into_any_element()
     }
 
     /// Does an instance row pass the list filter?
@@ -5178,7 +5178,7 @@ impl AssemblyView {
             return None;
         }
         let values = self.ui.insert_config.get(&studio).cloned().unwrap_or_default();
-        let mut col = v_flex().py(px(noshape_ui::row_gap(2.))).gap(px(noshape_ui::row_gap(2.)));
+        let mut col = v_flex().shares_rows().debug_selector(|| "insert-config".into()).py(px(noshape_ui::row_gap(2.))).gap(px(noshape_ui::row_gap(2.)));
         let label = |name: String| div().w(noshape_ui::text_width(44.)).flex_none().truncate().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(name);
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = noshape_model::configuration::Configuration { inputs: inputs.clone(), configured: Vec::new() }.visibility(&values);
@@ -5220,7 +5220,7 @@ impl AssemblyView {
                         col = col.child(crate::os_ui::config_row(inp.name.clone(), div().id(SharedString::from(format!("inscfg-tt-{studio}-{id}"))).w_full().tooltip(crate::ui::tooltip(tip)).child(sel)));
                         continue;
                     }
-                    col = col.child(h_flex().min_h(noshape_ui::md(28.)).gap(px(noshape_ui::row_gap(0.))).items_start().child(div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(crate::ui::user_text(inp.name.clone()))).child(div().id(SharedString::from(format!("inscfg-tt-{studio}-{}", id))).flex_1().min_w_0().tooltip(crate::ui::tooltip(tip)).child(sel)));
+                    col = col.child(h_flex().form_row().min_h(noshape_ui::md(28.)).gap(px(noshape_ui::row_gap(0.))).items_start().child(div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(crate::ui::user_text(inp.name.clone()))).child(div().id(SharedString::from(format!("inscfg-tt-{studio}-{}", id))).flex_1().min_w_0().tooltip(crate::ui::tooltip(tip)).child(sel)));
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let cur = effective.0.get(&inp.id).is_some_and(|v| v == "true");
@@ -5243,7 +5243,7 @@ impl AssemblyView {
                         col = col.child(crate::os_ui::config_row(inp.name.clone(), field));
                         continue;
                     }
-                    col = col.child(h_flex().min_h(noshape_ui::md(26.)).pl(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(6.)).child(label(inp.name.clone())).child(field));
+                    col = col.child(h_flex().form_row().min_h(noshape_ui::md(26.)).pl(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(6.)).child(label(inp.name.clone())).child(field));
                 }
             }
         }

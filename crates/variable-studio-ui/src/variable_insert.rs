@@ -945,7 +945,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .rounded_none()
             .border_0()
             .bg(noshape_ui::form_fill())
-            .map(noshape_ui::form_edge)
+            .map(noshape_ui::form_edge_look)
             .on_cancel(move |_, _, cx| {
                 end_preview(&doc_e, cx);
                 if let Some(b) = before_e.clone() {
@@ -955,6 +955,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             })
             .child(
                 v_flex()
+                    .shares_rows()
                     .h(noshape_ui::text_line(581.))
                     .child(header)
                     .child(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::source_tabs(d, noshape_ui::side_room(0.))).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
