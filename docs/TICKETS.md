@@ -114,13 +114,20 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   dimensioned from the Origin by a variable (30, 40, 20, 22). Right 40 -> 41, bottom 20 -> 16, top 22 -> 18. Expected x 30 to 41, y 16 to 18. Ours: x -41 to -30, y -18 to -16, turned half round, "fully defined", and every
   feature on it follows with Ok. The right side alone, or bottom and top alone: right. It takes a thin rectangle that moves further than its own thickness while it gets longer: 1 or 2 mm thick, moved 4 or 6 mm: 13 of
   61; 4 mm and thicker, or moved 2 mm: 0 of 195. That is the sketch of a rib beside a boss: a box's depth 58 -> 50 with its wall 2.2 -> 1.8 puts the rib in the opposite corner. Going back heals it. Drawn
-  from either corner. Replay: `/root/qa-scratch/encl/flip2.py <tag> <program>` (ten cases) and `flip3.py <tag> <seed>` (the sweep). Done when: both say 0 wrong, and the 42 files and the older sweeps
+  from either corner. Against a wall instead of the Origin too: outline 60 x 40, a 2 x 2 rectangle 8 from its right and top sides; outline 50 x 32, 14 and 14, 1 x 2.5: it jumps to the far side of the outline's corner
+  (1 of 224 such changes, `near.py n1 1 line`). Replay: `/root/qa-scratch/encl/flip2.py <tag> <program>` (ten cases) and `flip3.py <tag> <seed>` (the sweep). Done when: both say 0 wrong, and the 42 files and the older sweeps
   (SKETCH-WIDTH-CHANGE-TURNS-OVER, SKETCH-ANSWER-CHANGES-BETWEEN-RUNS) stay right.
 - [ ] P1 **NESTED-PATTERN-REAPPLY-LOSES-COPIES (bool)** (side: ours; not new, 0.4.126 does the same; a wrong body with Ok) A Feature pattern or mirror with Reapply features on, whose picks include another pattern or
   mirror, copies only the first feature, not what the inner pattern made. Plate 80 x 60 x 5, a peg at (25, 15); M1 mirrors it across Right, M2 mirrors [Peg, M1] across Front: 3 pegs instead of 4, both Ok. Linear of 3, then
   Linear of 2: 4 instead of 6; Mirror then Linear: 3 instead of 4; M2 of M1 alone: adds nothing. Without Reapply all are right. Live does it right (behaviours.md 11065: plate 300 x 150 x 5, fins 1 x 150 x 2, LP1 x50, LP2
   x2, Reapply on): LP2 of LP1 254,700 mm³, 402 faces; of Extrude 2 and LP1 255,000, 406. Ours 240,000, 206 and 240,300, 210. Cause by reading: `reapply_features` / `reapply_as_tools` (pattern.rs) run the inner
   pattern again and it adds nothing. It also bites with Reapply off, when the copy by geometry fails and ours re-applies instead. Replay: `/root/qa-scratch/encl/mm4.py "mirror mirror"`, `fins.py <tag> a` and `b`.
+- [ ] P2 **PATTERN-OF-A-PATTERN-OF-ONE-FAILS (bool)** (side: ours, by Onshape's library; qa 01-02, 0.4.128) A Feature mirror of [Peg, P1], Reapply off, where P1 is a circular or linear pattern of the peg: with P1's count at 1
+  (a variable going 4 -> 1) the mirror is an Error, "Selected features do not create any geometry that may be patterned.", one peg; back at 4 it heals. Onshape asks that of all picked features together (patternUtils.fs 378):
+  Ok, two pegs. [P1] alone is rightly an Error, and with Reapply on both are right. Replay: `/root/qa-scratch/encl/one1.py`.
+- [ ] P2 **SKETCH-SIDES-THAT-SWAP-REFUSED (skasm)** (side: open, live asked, REQUESTS 01-02 qa; qa 01-02, 0.4.126 and 0.4.128 alike) Rectangle x 30 to 40, y 20 to 30, each side dimensioned from the Origin by a variable: left 30 -> 45,
+  past the right side at 40 (or right 40 -> 25, or the two values exchanged): "over defined (conflicting constraints)", the sketch stays as it was. There is an answer: x 40 to 45, left and right exchanged. Left 39.9 is
+  right; both on 40 (no width left) is refused too, which may be right. 51 of 51 swaps in the sweep. Replay: `/root/qa-scratch/encl/sw.py <tag> <program>`, `flip4.py <tag> <seed>`.
 - [ ] P2 **INFENTO-32-PARTS-OTHERWISE (core)** (side: ours; qa 01-02, main 1621f702 with the slit cure 3f3c36d1dd) Infento 1dc32b: 46 of 78 parts match live, 32 don't, all Ok unless said. By the first feature after which the
   part differs (feature number, name: part, live's mm³ and faces/edges):
   82 Fillet 2: R/BD Peddle crank 47224.354 65/153 (known: INFENTO-1DC32B-PARTS). 100 Chamfer 3: RfCD Pedal 87057.042 24/66. 108 Circular pattern 4, Error "No merge scope selected.": RvCD pulley 26T 54332.376 114/326.
