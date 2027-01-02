@@ -665,6 +665,8 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
   them share the gap as hit area; the gap between their hover shapes is visual only. A test per component walks the pointer across the group.
 - **No dead space between the rows of a form either** (user, 01-02, with pictures of the Configurations panel): switches, dropdowns and fields one
   below the other share the space between them as click area, docs/DESIGN.md "Components". In the shared form row, both looks, every dialog and panel.
+- **Dialogs don't slide in** (lead, 01-02): a dialog, popover or menu stands in its final place from its first frame, both looks. While dialogs slid, a normal
+  90 ms click started right after opening was lost in 11 of 20 tries (the button had moved on before the release). Motion stays for a toast, the camera, a spinner.
 - **Hover and selected switch instantly** (user, 12-23): no opacity or colour transitions between an item's states, docs/DESIGN.md "Components".
 - 12-23 22:38: cli-suppress-stall's Chamfer 6 (0.39 -> 1.2 s, an error in both versions) doesn't hold v0.4.112: the check that rejects
   OCCT's invalid cut is right, the extra time is its 1 µm retry, and no real document is slower. bool makes the retry cheaper
