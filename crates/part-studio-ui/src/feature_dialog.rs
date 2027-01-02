@@ -3823,6 +3823,7 @@ impl FeatureDialog {
                 let view = cx.entity();
                 let p2 = path.to_string();
                 h_flex()
+                    .form_row()
                     .id(SharedString::from(format!("bexpr-{path}")))
                     .gap(noshape_ui::after_name(7.))
                     .w_full()
@@ -4134,7 +4135,7 @@ impl FeatureDialog {
                     // first 194 px column flush with its left edge (the body has 2 px
                     // padding); flips sit in the 26 px right column.
                     // Live: a 28 px row, the 26 px select on its top line.
-                    let mut row = h_flex().mx(noshape_ui::spaced(-2.)).min_h(noshape_ui::text_line(if icon_row { 31. } else { 28. })).items_start().when(flips.is_empty(), |d| d.pr(noshape_ui::spaced(26.)));
+                    let mut row = h_flex().form_row().mx(noshape_ui::spaced(-2.)).min_h(noshape_ui::text_line(if icon_row { 31. } else { 28. })).items_start().when(flips.is_empty(), |d| d.pr(noshape_ui::spaced(26.)));
                     // Live (dom/dialog-chamfer.txt): label and select wrap like
                     // inline boxes. When the label (12 px, 5 px padding) and
                     // the current value (14 px, 6 + 20 px padding) don't fit
@@ -4150,6 +4151,7 @@ impl FeatureDialog {
                     if s.hints.has(Hints::SHOW_LABEL) && param_icon(self.ty.id, s.id).is_none() && !fits {
                         return Some(
                             v_flex()
+                                .form_row()
                                 .w_full()
                                 .child(div().mx(noshape_ui::spaced(-2.)).px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).text_color(noshape_ui::role::text_secondary()).child(crate::ui::spec_text(s.label)))
                                 // Live: label 23 px + the select's 25 px box (48; the
@@ -4258,6 +4260,7 @@ impl FeatureDialog {
                     noshape_ui::form_field(Some(name), expander.map(IntoElement::into_any_element), e, tol_btn.map(IntoElement::into_any_element).into_iter().chain(flips).collect())
                 } else {
                     h_flex()
+                        .form_row()
                         .mr(noshape_ui::spaced(-1.))
                         .ml(noshape_ui::spaced(-2.))
                         .min_h(noshape_ui::text_line(26.) + px(icon_dy * 3.))

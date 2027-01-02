@@ -284,11 +284,11 @@ fn every_pixel_of_a_feature_dialog_is_one_rows(cx: &mut TestAppContext) {
         let body = vcx.debug_bounds("dialog-body").expect("the dialog");
         let (rows, mut faults) = down(&mut vcx, body.center().x, body.top(), body.bottom());
         assert!(rows.len() > 3, "the rows of {feature}: {rows:?}");
-        // Classic's boxes stand at the left and are as wide as their names.
+        // Classic's boxes stand at the left and are as wide as their names, which the fields' names stand under.
         if !noshape_ui::floating() {
-            let (_, left) = down(&mut vcx, body.left() + px(30.), body.top(), body.bottom());
-            faults.retain(|fault| !fault.starts_with("0 ") || left.contains(fault));
-            faults.extend(left.into_iter().filter(|fault| !fault.starts_with("0 ")));
+            let (_, left) = down(&mut vcx, body.left() + px(40.), body.top(), body.bottom());
+            faults.retain(|fault| !fault.starts_with("0 "));
+            faults.extend(left);
         }
         if !faults.is_empty() {
             found.push(format!("{feature} {body:?}: {faults:?} in {rows:?}"));
@@ -298,4 +298,62 @@ fn every_pixel_of_a_feature_dialog_is_one_rows(cx: &mut TestAppContext) {
         draw(cx, window);
     }
     assert!(found.is_empty(), "dead or shared places: {found:#?}");
+}
+
+/// Every name beside or over a field of a feature dialog is part of its row: a click on it goes to that field.
+#[gpui::test]
+fn a_click_on_a_fields_name_in_a_feature_dialog_goes_to_the_field(cx: &mut TestAppContext) {
+    use noshape_model::params::ParamKind;
+    if !both_looks("a_click_on_a_fields_name_in_a_feature_dialog_goes_to_the_field") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "row-space-field-names");
+    let (mut clicked, mut wrong) = (0, Vec::new());
+    for feature in ["extrude", "revolve", "fillet", "chamfer", "hole", "linearPattern", "helix", "thicken", "shell", "externalThread"] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(feature, w, cx))).unwrap();
+        draw(cx, window);
+        draw(cx, window);
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        let names: Vec<&str> = cx.update(|cx| {
+            let d = dialog.read(cx);
+            let named = d.ty.params.iter().filter(|s| matches!(s.kind, ParamKind::Num(_) | ParamKind::Text { .. } | ParamKind::Enum { .. } | ParamKind::Query { .. }) && s.is_visible(&d.feature.params));
+            named.map(|s| s.label).collect()
+        });
+        let body = VisualTestContext::from_window(window, cx).debug_bounds("dialog-body").expect("the dialog");
+        let painted = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        let drawn = painted.iter().filter_map(|item| match item {
+            gpui_kit::PaintedItem::Text { text, bounds, .. } if body.contains(&bounds.center()) => names.iter().find(|name| *name == text).map(|name| (*name, bounds.center())),
+            _ => None,
+        });
+        for (name, at) in drawn {
+            VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+            draw(cx, window);
+            let taken = cx
+                .update_window(window, |_, w, cx| {
+                    dialog.update(cx, |d, cx| {
+                        let labelled = |path: &str| d.ty.params.iter().any(|s| s.id == path && s.label == name);
+                        let open = d.ty.params.iter().filter_map(|s| d.select(s.id)).find(|list| list.read(cx).is_open());
+                        let on = d.focused_control(w, cx);
+                        let right = on.as_deref().is_some_and(|on| on.split_once(':').is_some_and(|(_, path)| labelled(path))) || d.active_query.as_deref().is_some_and(labelled);
+                        if let Some(list) = open {
+                            list.update(cx, |list, cx| list.close(w, cx));
+                        }
+                        d.active_query = None;
+                        w.blur(cx);
+                        right.then_some(()).ok_or(on)
+                    })
+                })
+                .unwrap();
+            draw(cx, window);
+            clicked += 1;
+            if let Err(on) = taken {
+                wrong.push(format!("{feature}: {name} at {at:?} went to {on:?}"));
+            }
+        }
+        let cancel = VisualTestContext::from_window(window, cx).debug_bounds("dialog-cancel").expect("✕").center();
+        VisualTestContext::from_window(window, cx).simulate_click(cancel, Modifiers::default());
+        draw(cx, window);
+    }
+    assert!(clicked > 20, "{clicked} names");
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
