@@ -1494,16 +1494,14 @@ pub fn solve_placed(bodies: &mut [SolverBody], mates: &[SolverMate], relations: 
 
 /// A drag whose part's mated group holds nothing fixed (live asm/feel-1117 d2): the group moves without turning, the
 /// dragged part following the pointer and every other part moving the least its mates allow: a Fastened partner the
-/// whole way, a part on a Slider all but the slide's own direction. A fixed part anywhere in the group, a pattern's
-/// copies or several drags: None (the drag moves only along the part's own freedom, live's drag probes with A fixed).
+/// whole way, a part on a Slider all but the slide's own direction. A mated copy moves by its seed. A fixed part
+/// anywhere in the group or several drags: None (the drag moves only along the part's own freedom, live's drag probes
+/// with A fixed).
 fn drag_free_group(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[SolverRelation], drags: &[DragTarget], dof: bool, memo: Option<&std::cell::RefCell<MateMemo>>) -> Option<SolveResult> {
     if drags.len() != 1 {
         return None;
     }
     let driven = Driven::new(bodies, mates);
-    if driven.is_driven.iter().any(|d| *d) {
-        return None;
-    }
     let (groups, _) = group_terms(bodies, mates, relations, drags, false, &driven);
     let (free, terms) = groups.into_iter().find(|(_, ts)| ts.iter().any(|t| matches!(t, Term::Drag(_))))?;
     let held = |t: &Term| matches!(t, Term::Mate(_) | Term::Relation(_));
@@ -3305,6 +3303,34 @@ mod tests {
                 assert!(turned < 1e-7, "{dragged} dragged: {b} turned {turned} rad");
                 let off = (bodies[b].pose.origin - from - by).cross(view).length() / mm;
                 assert!(off < 0.01, "{dragged} dragged: {b} is {off} mm off live's place");
+            }
+        }
+    }
+
+    /// A loose part Fastened to a pattern's copy, either of them or the seed dragged by a corner: all of them move, none
+    /// turns (as a pair without a pattern).
+    #[test]
+    fn a_part_on_a_mated_copy_dragged_turns_nothing() {
+        let step = DVec3::new(0.03, 0.0, 0.0);
+        let up = Frame::from_axes(DVec3::new(0.01, 0.01, 0.02), DVec3::Z, DVec3::X);
+        let under = Frame::from_axes(DVec3::new(0.01, 0.01, 0.0), DVec3::NEG_Z, DVec3::X);
+        for xform in [Frame::new(step, glam::DQuat::IDENTITY), Frame::new(DVec3::ZERO, glam::DQuat::from_rotation_z(0.7))] {
+            let follow = Follow { axis_body: 0, axis_local: Frame::default(), xform: FollowXform::Rigid(xform) };
+            for dragged in [1, 2, 3] {
+                let seed = Frame { origin: DVec3::Y * 0.1, ..Frame::default() };
+                let copy = follow.expected(&[Frame::default()], &seed);
+                let on_top = copy.mul(&up).mul(&Frame::new(DVec3::ZERO, base_rotation(false, 0))).mul(&under.inverse());
+                let mut bodies = vec![body(DVec3::ZERO, true), body(seed.origin, false), SolverBody { pose: copy, fixed: false }, SolverBody { pose: on_top, fixed: false }];
+                let mates = [SolverMate { follow: Some(follow), ..mate(MateType::Fastened, 1, Frame::default(), 2, Frame::default()) }, mate(MateType::Fastened, 2, up, 3, under)];
+                solve(&mut bodies, &mates, &[], &[]);
+                let before = bodies.clone();
+                let corner = DVec3::new(0.02, 0.02, 0.02);
+                let target = bodies[dragged].pose.transform_point(corner) + DVec3::new(0.01, 0.02, 0.005);
+                let r = solve(&mut bodies, &mates, &[], &[DragTarget { body: dragged, local_point: corner, target, along: None }]);
+                assert!(r.converged && (bodies[dragged].pose.transform_point(corner) - target).length() < 1e-7, "{dragged}");
+                for (b, (now, was)) in bodies.iter().zip(&before).enumerate() {
+                    assert!(now.pose.rotation.angle_between(was.pose.rotation) < 1e-9, "{b} turned as {dragged} was dragged, {xform:?}");
+                }
             }
         }
     }
