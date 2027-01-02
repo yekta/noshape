@@ -207,6 +207,7 @@ pub fn own_header(header: Div) -> Div {
 
 /// [`own_header`] for a [`list_form`].
 pub fn list_header(header: Div) -> Div {
+    let header = header.row_break();
     if !floating() {
         return header;
     }
@@ -1673,7 +1674,7 @@ pub fn side_button(button: Stateful<Div>, on: bool, underlined: bool) -> Statefu
 /// `own` is the room Classic keeps above it; the new look keeps the dialog's side margin below it.
 pub fn form_foot(own: f32) -> Div {
     let look = &t().form.foot;
-    let foot = line(look.gap).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right));
+    let foot = line(look.gap).row_break().flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right));
     if crate::floating() { foot.pt(px(t().space.xs)).pb(px(look.left)) } else { foot.pt(px(own)) }
 }
 
