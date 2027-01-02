@@ -1,47 +1,32 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-01 19:10
+## State 01-02 03:40 UTC
 
-**On main today:** the tabs moved together (9a2883c56c), a1a4e72221, f4f3bdc5ae, the saved plate and the unsolvable line (7b53e52d), a free arc pulled by its rim (ec3da0b1), 13 tickets (9d08d98076).
+**First: the newer solver, for the 16:57 release (the lead decides on the table of worse features, before 08:00).** Candidate agent/skasm-corners 69d17ea937 (worktree skasm-pair). Way back: agent/skasm-oldsolver d341190fff (qa's whole patch, worktree skasm-tickets), parked until that release is out.
+- It goes into the land queue without asking when both hold: the whole sketch suite is green on exactly this commit (here p0/exact.txt, ymini2 p0/ysk.txt), and the run over the documents shows no new wrong shape. Another wrong shape: tell the lead first, cure nothing in a hurry.
+- The run: 943 documents at changed sizes and 261 at saved sizes, spark ~/keep/skasm/o943, tag nend. Compare with nlast (4b5bae2f48: only the two cured cases, clamp-guillem-3 and -4, may differ) and with n127 (0.4.127): /root/tmp/skasm/p0/o943/cmp943.py and worse.py. Reasons for the worse ones: p0/last-reasons.json.
+- "Explained" means live's rule on record or a take of a similar made-up case; "looks plausible" is open. Projected geometry never moves. Where we refuse, live's error, and the sketch stays as drawn.
 
-**In the land queue:** the sketch cure 3080010f10 (worktree skasm-relink, branch skasm-cureland) and the tick 5 mm case d5f9735d5c (skasm-pair, branch skasm-tick). Landed: the sha to qa, tick SKETCH-TICK-UNCHANGED-STORES-SHOWN-SHAPE and SKETCH-RECTANGLE-SIDE-LEFT-MOVES.
+**Next after it:** the user's box list two (Length, Equal and least Distance flipping a line; a rectangle on a projected vertex; imprints on sketches, with core), then a point on a line of 0 mm (P1, draft in /root/tmp/skasm/neckwip/sketch).
 
-**Ready, not queued:**
-1. agent/skasm-gear edc8e9319e (cf-spur-gear-1: a free line through a moving point keeps its far end). live2 measures at 20:45 or 00:20: keeps the end → queue at once; moves it → drop, tell the lead. Not in by about 23:00 → the release goes without.
-2. agent/skasm-items on top of it: DECISIONS SKETCH-DIAGONAL-LEADS and SKETCH-BENT-SHEET-FOLLOWS, one commit each. Only after the 04:57 release is cut.
+**Ready or nearly, one land each:**
+1. The app test for Move to document, 6b63b2e653 (worktree skasm-remove): in the land queue since 03:21.
+2. The take player, agent/skasm-rest 75c581653d: lands when vibe2's last three takes are no worse. Then tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX, tell qa the sha (agent/qa-cutlist stacks on it) and psui.
+3. IMPORT-WHOLE-SKETCH-STORED-AS-REGIONS, a0e587be3c (worktree skasm-relink, branch skasm-wholesketch): after the 04:57 cut, with a list of every affected document before and after. Then SKETCH-PICKED-WHOLE-MISSES-LATER-REGIONS with its op.
+4. The tile stack, 8aff477734 (worktree skasm-slotshift, agent/skasm-pair).
+5. DECISIONS SKETCH-DIAGONAL-LEADS, SKETCH-BENT-SHEET-FOLLOWS and the narrow neck: agent/skasm-items 6c537374ad, b5288804e6, 2a5db7dd83, after the cut, without the gear commit.
+6. qa's slot tickets, agent/skasm-slotpick a071da50ff: one red test (`a_splines_point_put_back_beside_its_copy_takes_nothing`), then takes and replays.
+7. DOC-MOVED-EARLIER-RELINK (P2), agent/skasm-relink.
+8. agent/skasm-slotshift, two commits, after slotpick.
+9. SPEED-ASM-OPEN A, agent/skasm-mface 224948dd45: one volume differs after Transform 1 and 276 names; the ticket's note says what is left.
 
-**In checks (logs /root/tmp/skasm/NAME.txt):**
-1. P1 tab moved alone, part 2: agent/skasm-tabref 9a0225c3e5, guide.txt (ymini). Landed: tick DOC-MOVE-TAB-ALONE-LOSES-REFERENCES and ASM-EXTERNAL-PART-WITHOUT-ITS-SOURCES, run the user's case in all three ways (/root/tmp/skasm/usercase/run.py), tell the lead.
-2. The tile stack: f4bc46de95 (worktree skasm-slotshift), stack.txt (ymini). Its first land (010bd98f) failed on two real tests, both cured. Closes SKETCH-OFFSET-SPLINE-PAIR-SHOWN, SKETCH-SLOT-END-TILE-ORDER; SKETCH-VALUE-DOUBLE-CLICK-DOESNT-OPEN once qa has counted.
-3. qa's slot tickets and five more: agent/skasm-slotpick a071da50ff + a fixup of one test, sp6.txt (ymini); then takes and the player's replays old against new.
-4. The take player: agent/skasm-rest 75c581653d, more4.txt (vibe2). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), tell lead, qa (the new sha) and psui.
-5. SPEED-ASM-OPEN B: skasm-remove, remove3.txt (ymini2).
-6. P2 DOC-MOVED-EARLIER-RELINK: agent/skasm-relink, tested; rebase and land after part 2.
-7. The slot's width rule and the free line end: agent/skasm-slotshift, WIP on slotpick; two commits, after slotpick.
+**Worktrees:** at most three here at a time; six exist until their landings (pair, relink, remove, slotpick, slotshift, tickets): no new ones.
 
-**Next:** the narrow body (SKETCH cure's follow-up: live2's points 2, 2.3, 3 and narrow as tests), IMPORT-WHOLE-SKETCH-STORED-AS-REGIONS, the impeller's spline end (branch skasm-splineend), the tickets of section "skasm 01-01" in docs/TICKETS.md.
+**The sketch crate alone is built here** (/root/tmp/skasm/neck/b.sh: 4 GB, -j2, nice 19, two test threads; stop under 8 GB free). Everything else on the Macs, spark and vibe2.
 
-**Worktrees (the lead, 01-01): at most three here at a time**; six exist until their landings (pair, relink, remove, slotpick, slotshift, tickets): no new ones. Recordings: `git show origin/main:tests/ui-parity/live/NAME.json`. `git sparse-checkout disable` before landing.
+**Logs:** /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
 
-**The sketch crate alone is built here** under the lead's limits (/root/tmp/skasm/neck/b.sh: 4 GB, -j2, nice 19); everything else on the Macs and vibe2.
-
-**SPEED-ASM-OPEN, split with core (12-31):** core has the fillets and the inside-out check after each feature (agent core-ofil8 928560347e: regen/mod.rs near 721, rust_boolean.cpp, noshape_occt.hpp, ffi.rs, shape.rs; don't touch these). core's branches also change offset.cpp and features.cpp: whoever lands second runs the other's Move face and Offset tests after the rebase.
-- A, agent/skasm-mface (224948dd45, no worktree now; what stands in its way: the ticket's 01-01 13:35 note; probe of the names and Transform 1: /root/tmp/skasm/mf3.sh, at the end of relink's ticket, result ymini ~/noshape-host/skasm-keep/mfab2/mf3.txt): the moved faces' own offset before OCCT's (`NOSHAPE_OFFSET_OCCT` = OCCT's way). Before landing: `a_moved_faces_records_are_all_generated` must fail without the conversion, names equal, P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1; kernel_robustness, sheetmetal_std, qa_regressions, oracle_p1; tell bool.
-- B, agent/skasm-remove: fillets removed once for both tries, and several bodies' ahead. `a_fillet_is_removed_once_for_both_tries` must fail without the memory. Expected: 404ddb Move face 2 35.9 to about 14 s, 57725f Move face 1 10.5 to about 5 s.
-
-**After these:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97).
-
-**The Macs' shared target folders keep stale builds** of `vendor/` too (px6's ui: "leave" missing, from gpui-base of 12-29): a script there compares the checksums of `crates` and `vendor` each run and touches what changed (libcheck.tmp.sh). A "without" check must take the rule out everywhere it stands, and be seen to fail.
-
-Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2 and skasm-runner.
-
-Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
-
-**Asked of live2:** a second take of hm1231-sk-ofsstile2, second takes of arcscusp, closedstay, beadslot2 and tilerows. SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases came on 01-01 (live stretches nothing): the same four are a green scene test in agent/skasm-plate.
-
-**spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
-
-**Parked:** a variable's width on an unsized closed path, SKETCH-HORIZONTAL-FOLDS-OUTLINE, the sheet metal tickets. SHELL tickets are bool's. SKETCH-OFFSET-CURVES is core's.
+**Parked:** a variable's width on an unsized closed path, SKETCH-HORIZONTAL-FOLDS-OUTLINE, the sheet metal tickets. SHELL tickets are bool's.
 
 ## Orders in force (the lead)
 - One ticket per Mac; my builds run on the Macs; what is private only on vibe2 (one heavy run at a time there). Never wait in a loop for ymini2.
