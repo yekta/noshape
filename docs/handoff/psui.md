@@ -30,14 +30,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-02 12:52 UTC; older history: git log of this file)
+## NOW (01-02 13:58 UTC; older history: git log of this file)
 - **0.4.130 (in the land queue by 00:30 UTC 01-03), in this order:**
-  1. **psui-partids** LANDED 13:31 as 4697ade32e: DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART, CTX-UPDATE-MOVES-TO-ANOTHER-PART, a replaced file of the same size, DRAWING-OF-AN-ASSEMBLY-MISSES-A-VARIABLE-STUDIO-CHANGE. If the sha changes: tell core.
-  2. **psui-wholebodies**, as psui-wbland 22a6e2b2 (worktree psui-older) QUEUED 12:54; bool's gate passed 12:38.
-  3. **psui-newids** (worktree psui-oldpic): an assembly's new items get ids that are never used twice (`reference::id_after`; a pattern's copies `next_copy_id`). Full tests on spark: /tmp/psui-ck-cc.out (with psui-cfgcopy2). Before queueing (lead): copy and paste (test written), and a new file opened and edited by 0.4.128 (program from unit psui-x86ids).
-  4. **psui-cfgcopy2** (P3 CHOSEN-CONFIGURATION-GOES-TO-A-COPY), alone.
-  5. core's part ids (4a7a3b8c7b on 1; core queues it about 14:30), then **psui-carry3** (drawings and contexts get the new numbers, ops `carried_parts.rs`): /tmp/psui-ck-carmf2.out; then qa's six one-part cases.
-- **0.4.131 (16:57 UTC 01-03): the merge**, branch psui-merge on top of all that (worktree psui-missing; psui-scratch/restack.sh <new psui-newids sha> moves the whole stack): MERGE-DROPS-WHAT-BOTH-ADDED-TO-AN-ASSEMBLY, MERGE-DROPS-PART-DATA-OF-THE-BRANCH, TWO-PROGRAMS-AT-ONCE-LOSE-AN-EDIT (own commit). `assembly/ids.rs`, ops `merge_ids.rs`, model-core `merge.rs`, tests ops/tests/merges.rs; first runs on vibe2 (/tmp/psui-mrgv.out). Live's answers MP1 to MP6 about 14:30.
+  1. **psui-partids** LANDED 13:31 as 4697ade32e (the three P0s and the Variable Studio one).
+  2. **psui-newids** f6cae6d5 (worktree psui-oldpic) QUEUED 13:51: an assembly's new items get ids that are never used twice. Its must-fails: end of /tmp/psui-ck-cc.out.
+  3. **psui-twoprog** (TWO-PROGRAMS-AT-ONCE-LOSE-AN-EDIT, own test file two_programs.rs): test, must-fail, lint, full ops on ymini (twop.sh, out/twop.log).
+  4. **psui-cfgcopy2** (P3 CHOSEN-CONFIGURATION-GOES-TO-A-COPY), alone, after its must-fails in cc.out.
+  5. core's part ids (31a5993aa0; core says at 19:30 whether it goes tonight, final sha by 22:30), then **psui-carry3** (drawings and contexts get the new numbers, ops `carried_parts.rs`; needs its proper subject): /tmp/psui-ck-carmf2.out; then qa's six one-part cases. Together or neither.
+  6. **Whole bodies** (psui-wbland 22a6e2b2, worktree psui-older): taken OUT of the queue 13:53 by the lead. Don't run land.sh on it until bool says its repeated comparison is clean (by 22:00), then queue at once. Kept results the same, may slip.
+- **0.4.131 (16:57 UTC 01-03): the merge**, psui-merge 20e4ed0362, one commit on psui-carry3 (worktree psui-missing): MERGE-DROPS-WHAT-BOTH-ADDED-TO-AN-ASSEMBLY, MERGE-DROPS-PART-DATA-OF-THE-BRANCH, as live's MP1 to MP6 (source wins, Main's new things first). Tests, lint, full on ymini2 (mrg2n.sh); qa's merge1.py, merge2.py, merge3.py on a program of it. Live's take on deletions (hm0102-doc-mergedel) tonight.
+- **psui-callpart** (CALLOUT-WITHOUT-ITS-PART-TAKES-THE-NEAREST, on psui-carry3): written, /tmp/psui-ck-callpart.out. **psui-crash2** (crash protection rebased on f6cae6d5): /tmp/psui-ck-crash.out. Unit psui-next13 runs carry3, merge, flipcopy, callpart, crash2 on spark one after the other.
+- vibe2's build slot is bool's until about 20:00 (lead): nothing of mine there but landings.
 - **Then** CALLOUT-WITHOUT-ITS-PART-TAKES-THE-NEAREST (lead 12:48), **psui-flipcopy** (parked; spark after 5), crash protection, ASM-PATTERN-DEAD-AFTER-MOVE-TO-SUBASSEMBLY.
 - **spark 01-02 09:30:** the waiting replays of the stack (drw5/dr6.sh takes7, takes8; ood/again.sh; drw7/dr7.sh a to d) are ended, their scripts and apps are gone there. Landings 1b and 2 need them again, with a new app, after the two P0s.
 - **Landing order (lead 01-02 ~04:00; each alone, all parked as parked/<name>):** the small ones first, kept results after bool's gate. Target for the 16:57 release: 2 to 5 in the queue by 11:00 UTC. vibe2: no agent builds of mine until 12:00.
