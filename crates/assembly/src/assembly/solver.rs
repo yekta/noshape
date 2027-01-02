@@ -2414,6 +2414,8 @@ fn solve_driven(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[So
     let analysed: Vec<(usize, Vec<(usize, usize)>)> = {
         use rayon::prelude::*;
         let poses = &poses;
+        let unlimited = if dof { without_passable_limits(mates) } else { mates.into() };
+        let mates = &*unlimited;
         groups
             .par_iter()
             .filter(|_| dof)
@@ -2484,6 +2486,19 @@ fn solve_driven(bodies: &mut [SolverBody], mates: &[SolverMate], relations: &[So
         }
     }
     result
+}
+
+/// The mates without the limits that leave room to move: a part standing at one can still move away from it.
+fn without_passable_limits(mates: &[SolverMate]) -> std::borrow::Cow<'_, [SolverMate]> {
+    let leaves_room = |&(_, lo, hi): &(usize, Option<f64>, Option<f64>)| lo.zip(hi).is_none_or(|(lo, hi)| lo < hi);
+    if !mates.iter().any(|m| m.limits.iter().any(leaves_room)) {
+        return mates.into();
+    }
+    let mut mates = mates.to_vec();
+    for m in &mut mates {
+        m.limits.retain(|l| !leaves_room(l));
+    }
+    mates.into()
 }
 
 /// DOF analyses of mate groups (degrees of freedom; each body's, by its
@@ -3132,6 +3147,24 @@ mod tests {
         assert!(r.converged);
         assert_eq!(r.dof, 1);
         assert_eq!(r.body_dof[1], 1);
+    }
+
+    /// A part is as free at either end of its mate's limits as between them; a limit that leaves no room holds it.
+    #[test]
+    fn a_part_at_its_limit_keeps_its_freedom() {
+        let along = Frame::from_axes(DVec3::ZERO, DVec3::Z, DVec3::X);
+        let against = Frame::from_axes(DVec3::ZERO, DVec3::NEG_Z, DVec3::X);
+        for (kind, value, room) in [(MateType::Slider, 3, 0.008), (MateType::Revolute, 0, 1.0)] {
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, false)];
+            let limited = mate(kind, 0, along, 1, against);
+            let at = mate_values(&[bodies[0].pose, bodies[1].pose], &limited)[value];
+            for (lo, hi, free) in [(at, at + room, 1), (at - room, at + room, 1), (at - room, at, 1), (at, at, 0)] {
+                let limited = SolverMate { limits: vec![(value, Some(lo), Some(hi))], ..limited.clone() };
+                let r = solve(&mut bodies, &[limited], &[], &[]);
+                assert!(r.converged, "{kind:?} at {at} of {lo} to {hi}");
+                assert_eq!((r.dof, r.body_dof[1]), (free, free), "{kind:?} at {at} of {lo} to {hi}");
+            }
+        }
     }
 
     #[test]
