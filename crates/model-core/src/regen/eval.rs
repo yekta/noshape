@@ -1138,15 +1138,7 @@ impl<'a> EvalCtx<'a> {
     /// Names after the unify that follows a boolean: a merged face keeps its oldest parent, the target's face over a
     /// tool's and then the one made first (as Parasolid keeps a part's faces), not whichever the boolean's result
     /// happened to put first (that moved with a tool's curve kinds: hat8's SSD pad sketches lost their plane).
-    fn name_unified(&mut self, args: &[&ShapeNames], mut face_names: Vec<Name>, unified: &k::OpResult) -> Vec<Name> {
-        let renamed = rejoined(&mut face_names, &hist_records(&unified.history), self.feature);
-        self.ctx.bodies.add_aliases(renamed);
-        self.name_merged(args, face_names, unified)
-    }
-
-    /// [`Self::name_unified`] for a part of the result alone: a face whose other piece may lie in another part keeps its
-    /// piece's name.
-    fn name_merged(&mut self, args: &[&ShapeNames], face_names: Vec<Name>, unified: &k::OpResult) -> Vec<Name> {
+    fn name_unified(&mut self, args: &[&ShapeNames], face_names: Vec<Name>, unified: &k::OpResult) -> Vec<Name> {
         // By argument, then the oldest: three faces of the target merged keep the one whose feature comes first (hat8's
         // SSD pads sketch on SSD corner stops' face, merged with Converter corner stops' by a later bridge); the
         // boolean result's order (which moved with a tool's curve kinds) only between faces of one feature.
@@ -1171,8 +1163,8 @@ impl<'a> EvalCtx<'a> {
                 }
             }
         };
-        let records = hist_records(&unified.history);
         let before = unify_input_names(face_names);
+        let records = hist_records(&unified.history);
         let out = &unified.shape;
         // The names its other parents would have given a merged face: references made before this ranking (v0.4.43,
         // by the result's order) still find it (hat15's SSD pad sketches).
@@ -1188,7 +1180,7 @@ impl<'a> EvalCtx<'a> {
         for p in pieces.iter_mut() {
             let unified = k::unify_same_domain_whole(&p.shape)?;
             if unify_merged(&p.shape, &unified.shape) {
-                let names = self.name_merged(args, p.names.faces.clone(), &unified);
+                let names = self.name_unified(args, p.names.faces.clone(), &unified);
                 *p = NamedShape::new(unified.shape, names);
             }
         }
@@ -1910,39 +1902,6 @@ fn hist_records(hist: &k::History) -> Vec<HistRecord> {
             Some(HistRecord { arg: r.arg, in_kind: kind(r.input_kind)?, in_index: r.input_index, relation, out_kind: kind(r.output_kind)?, out_index: r.output_index })
         })
         .collect()
-}
-
-/// A face `feature`'s boolean split and its unify made whole again goes by its own name, not a piece's (a pattern's
-/// overlapping instances split and joined it once each: its name changed with their number). Returns (a piece's name,
-/// the face's) for the references older versions made to the piece.
-fn rejoined(faces: &mut [Name], records: &[HistRecord], feature: FeatureId) -> Vec<(Name, Name)> {
-    let mut pieces: BTreeMap<Name, Vec<usize>> = BTreeMap::new();
-    for (i, n) in faces.iter().enumerate() {
-        if let TopoName::Split { parent, by, .. } = &**n
-            && *by == feature
-        {
-            pieces.entry(parent.clone()).or_default().push(i);
-        }
-    }
-    pieces.retain(|_, at| at.len() > 1);
-    if pieces.is_empty() {
-        return Vec::new();
-    }
-    let mut into: HashMap<u32, Vec<u32>> = HashMap::new();
-    for r in records.iter().filter(|r| r.in_kind == Kind::Face && r.out_kind == Kind::Face && r.relation != Relation::Generated) {
-        into.entry(r.in_index).or_default().push(r.out_index);
-    }
-    let mut renamed = Vec::new();
-    for (parent, at) in pieces {
-        let whole = into.get(&(at[0] as u32)).filter(|o| o.len() == 1);
-        if whole.is_none() || at.iter().any(|&i| into.get(&(i as u32)) != whole) {
-            continue;
-        }
-        for i in at {
-            renamed.push((std::mem::replace(&mut faces[i], Arc::new((*parent).clone())), parent.clone()));
-        }
-    }
-    renamed
 }
 
 fn unify_input_names(faces: Vec<Name>) -> ShapeNames {
