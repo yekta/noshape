@@ -1425,7 +1425,7 @@ pub struct Window {
     focus_lost_path: SmallVec<[FocusId; 8]>,
     default_prevented: bool,
     mouse_position: Point<Pixels>,
-    mouse_hit_test: HitTest,
+    pub(crate) mouse_hit_test: HitTest,
     /// NOSHAPE PATCH (agent psui): see `pointer_rests`.
     pointer_rests: bool,
     /// NOSHAPE PATCH (agent psui): the pointer left the window (MouseExited) and hasn't moved in again: nothing is

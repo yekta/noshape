@@ -89,7 +89,7 @@ impl Window {
 
     /// For a press that closes an open list: it goes to what is drawn under it, not to a row that only reaches there.
     pub fn press_only_drawn(&mut self) {
-        self.mouse_hit_test = self.rendered_frame.hit_test_drawn(self.mouse_position);
+        self.mouse_hit_test = self.rendered_frame.hit_test_drawn(self.mouse_position());
     }
 
     /// The places of the rows' controls that take a press at `position`, in the most recently rendered frame.
