@@ -345,14 +345,38 @@ fn adds_to_active_sheet_metal(ev: &EvalCtx) -> bool {
 
 /// A part pattern (or mirror) of an active sheet metal part, or whose Add's merge scope holds one (c2-sm-louver's
 /// Linear pattern 1 of the Side): std's sheet metal pattern; its merge scope leaves active sheet metal out (an Add into
-/// one is live's error), where the native pattern's "Merge with all" took every solid.
+/// one is live's error), where the native pattern's "Merge with all" took every solid. One of faces or features on
+/// active sheet metal too: std copies them in the model's definition sheet, where a native copy's cut was rebuilt away
+/// by the model's next feature.
 fn patterns_active_sheet_metal(ev: &EvalCtx) -> bool {
     let active = |i: usize| ev.ctx.sheet_metal.get(&ev.ctx.bodies[i].id).is_some_and(|d| d.active);
-    if !ev.ctx.sheet_metal.values().any(|d| d.active) || ev.enum_("patternType") != "PART" {
+    if !ev.ctx.sheet_metal.values().any(|d| d.active) {
         return false;
     }
-    ev.resolve_bodies(ev.query("entities")).into_iter().any(active)
-        || (!matches!(ev.enum_("operationType"), "NEW" | "") && crate::regen::features::extrude::scope(ev).is_some_and(|s| s.into_iter().any(active)))
+    match ev.enum_("patternType") {
+        "PART" => {
+            ev.resolve_bodies(ev.query("entities")).into_iter().any(active)
+                || (!matches!(ev.enum_("operationType"), "NEW" | "") && crate::regen::features::extrude::scope(ev).is_some_and(|s| s.into_iter().any(active)))
+        }
+        "FACE" => ev.resolve_faces(ev.query("faces")).into_iter().any(|(b, _)| active(b)),
+        "FEATURE" => {
+            let seeds: Vec<crate::reference::FeatureId> = ev.query("instanceFunction").iter().filter_map(|r| if let crate::reference::Reference::Feature(f) = r { Some(*f) } else { None }).collect();
+            let made = |n: &crate::naming::Name| n.creator().is_some_and(|c| seeds.contains(&c));
+            (0..ev.ctx.bodies.len()).any(|i| active(i) && ev.ctx.bodies[i].faces.iter().any(made))
+        }
+        _ => false,
+    }
+}
+
+/// Whether a pattern or mirror with Reapply features repeats cuts of active sheet metal: run again one by one they cut
+/// the built part only (the next feature lost them; live adds none), so their faces are copied as without Reapply.
+pub fn reapplies_cuts_of_active_sheet_metal(ev: &EvalCtx) -> bool {
+    use crate::reference::Reference::Feature;
+    let of_sheet_metal = |id: &crate::reference::FeatureId| ev.features.iter().any(|f| f.id == *id && f.type_id.starts_with("sheetMetal"));
+    ev.enum_("patternType") == "FEATURE"
+        && ev.bool("fullFeaturePattern")
+        && !ev.query("instanceFunction").iter().any(|r| matches!(r, Feature(f) if of_sheet_metal(f)))
+        && patterns_active_sheet_metal(ev)
 }
 
 /// A fillet or chamfer of an active sheet metal part's edges or faces: std's sheet metal aware blend (a corner break

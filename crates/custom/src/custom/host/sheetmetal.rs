@@ -366,6 +366,48 @@ pub(super) fn joints(st: &CtxState, q: &QueryCx, b: usize) -> Joints {
     (bends, rips, rolled, styles, ids, hems)
 }
 
+/// Whether a copy of hole edges (`picked`, edges of definition sheets) would reach into a bend, or over one, where the
+/// hole it copies doesn't: live then adds none of a pattern's holes, those clear of the bend either (behaviours.md
+/// 2027-01-02, "one copy on the bend").
+pub(super) fn copies_reach_a_bend(st: &CtxState, picked: &[Reference], transforms: &[glam::DMat4]) -> bool {
+    let q = QueryCx::new(st);
+    let mut by_body: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+    for ent in picked.iter().flat_map(|r| q.from_ref(r)) {
+        if let Ent::Edge(b, e) = ent {
+            by_body.entry(b).or_default().push(e);
+        }
+    }
+    by_body.into_iter().any(|(b, edges)| {
+        let Some(model) = sm_attribute(st, &q.to_ref(&Ent::Body(b)), "MODEL") else { return false };
+        let (front, back) = (length_field(&model, "frontThickness"), length_field(&model, "backThickness"));
+        let Ok(topo) = Topo::of(&st.ctx.bodies[b].shape) else { return false };
+        let points: Vec<DVec3> = edges.iter().filter_map(|e| topo.edges.get(*e)).flat_map(|e| points_along(e, 24)).collect();
+        joints(st, &q, b).0.iter().filter(|(e, _)| topo.edge_faces[**e].len() == 2).any(|(&e, &radius)| {
+            let (fa, fb) = (topo.edge_faces[e][0] as usize, topo.edge_faces[e][1] as usize);
+            [(fa, fb), (fb, fa)].into_iter().any(|(wall, other)| {
+                let (Ok(bend), Ok((_, n))) = (bend_geometry(&topo, e, wall, other, radius, front, back), face_normal(&topo.faces[wall])) else { return false };
+                let into = (bend.axis_point - bend.start).reject_from(n.normalize()).try_normalize();
+                let Some(into) = into.filter(|_| topo.faces[wall].face_plane().is_ok_and(|p| p.is_some())) else { return false };
+                let reaches = |m: &glam::DMat4| {
+                    let at: Vec<DVec3> = points.iter().map(|p| m.transform_point3(*p)).collect();
+                    let over = |p: &DVec3| {
+                        let d = *p - bend.start;
+                        d.dot(n).abs() < TOL && (0.0..bend.len).contains(&d.dot(bend.dir)) && d.dot(into) < bend.setback - TOL
+                    };
+                    at.iter().any(over) && at.iter().any(|p| topo.faces[wall].contains_point(*p, TOL).unwrap_or(false))
+                };
+                !reaches(&glam::DMat4::IDENTITY) && transforms.iter().any(reaches)
+            })
+        })
+    })
+}
+
+/// `n` + 1 points along an edge, its ends too.
+fn points_along(e: &Shape, n: usize) -> Vec<DVec3> {
+    let Ok(i) = e.edge_info() else { return Vec::new() };
+    (0..=n).filter_map(|k| e.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / n as f64).ok()).collect()
+}
+
 /// An enum field of an SM attribute (stored bare: `defaultBendReliefStyle : OBROUND`).
 fn enum_field(attr: &Value, key: &str) -> Option<String> {
     let v = attr.get(key);

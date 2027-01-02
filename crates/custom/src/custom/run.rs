@@ -295,6 +295,9 @@ fn edge_points(ev: &EvalCtx, values: &ParamValues, out: &mut Vec<PointEntity>) {
 pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[ParamDecl], specs: &[crate::params::ParamSpec], type_id: String, provider: Option<&dyn super::CustomFeatureProvider>, module: Option<Arc<CompiledModule>>) -> FResult<()> {
     // A Hole's hidden V2 sizes are its V3 ones, as std's editing logic leaves them (std reads the V2 ones).
     let mut values: ParamValues = super::std_feature::hole_v2_synced(&type_id, ev.params);
+    if matches!(type_id.as_str(), "linearPattern" | "circularPattern" | "curvePattern" | "mirror") && crate::regen::std_route::reapplies_cuts_of_active_sheet_metal(ev) {
+        values.set("fullFeaturePattern", ParamValue::Bool(false));
+    }
     fill_defaults(specs, &mut values, ev.units);
     // Live (FS probe at Size 0.5 mm): "A parameter value is not valid.",
     // the field marked.
