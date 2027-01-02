@@ -169,6 +169,7 @@ impl ConfigBox {
             .child(
                 div()
                     .id("cfg-box-splitter")
+                    .row_break()
                     .absolute()
                     .left_0()
                     .right_0()
