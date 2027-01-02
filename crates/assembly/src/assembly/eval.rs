@@ -4104,6 +4104,9 @@ impl AssemblyEvaluator {
                 prepared.failed_patterns.push((p.id, format!("{}: the instance count must come to a whole number from 1 to 2500", p.name)));
                 continue;
             }
+            if p.seeds.iter().any(|s| asm.instance(*s).is_none()) {
+                prepared.failed_patterns.push((p.id, format!("{}: Instance no longer exists", p.name)));
+            }
             let follow_of = |axis_ref: &MateConnectorRef| -> Result<(usize, Frame), String> { resolve(axis_ref).map_err(|e| format!("{}: {e}", p.name)) };
             let world_of = |b: usize, f: &Frame| -> Frame {
                 let rep = prepared.reps[b];

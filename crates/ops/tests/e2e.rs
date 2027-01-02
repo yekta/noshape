@@ -2420,6 +2420,38 @@ fn a_relation_reaches_a_flexible_subassemblys_mate() {
     assert!(call(&mut ctx, "assembly_list", json!({}))["relations"].as_array().unwrap().is_empty(), "the relation goes with the subassembly");
 }
 
+/// The part whose edge gives a pattern its direction goes into a subassembly, a new one or one that is there, and out of it
+/// again: the pattern goes on holding its copies. Without its seed it says so.
+#[test]
+fn a_pattern_holds_its_copies_when_its_directions_part_goes_into_a_subassembly() {
+    let mut ctx = Ctx::new();
+    let (block, pin) = two_part_assembly(&mut ctx, "asm-pattern-restructured.noshape");
+    call(&mut ctx, "assembly_set_state", json!({ "instances": [block], "fixed": true }));
+    let edge = call(&mut ctx, "assembly_entities", json!({ "instance": block, "kind": "edges", "direction": [1, 0, 0] }))["edges"][0]["id"].clone();
+    call(&mut ctx, "assembly_pattern", json!({ "kind": "linear", "seeds": [pin], "direction": { "instance": block, "entity": edge }, "distance": "30 mm", "count": 3 }));
+    let pattern = |ctx: &mut Ctx| call(ctx, "assembly_list", json!({}))["patterns"][0].clone();
+    let holds = |ctx: &mut Ctx, distance: f64, what: &str| {
+        call(ctx, "assembly_pattern", json!({ "edit": "Linear pattern 1", "distance": format!("{distance} mm") }));
+        assert_eq!(pattern(ctx)["ok"], true, "{what}: {}", pattern(ctx));
+        let list = call(ctx, "assembly_list", json!({}));
+        let mut xs: Vec<f64> = list["occurrences"].as_array().unwrap().iter().filter(|o| o["path"].as_str().unwrap().starts_with("Part 2")).map(|o| num(&o["translation"][0])).collect();
+        xs.sort_by(f64::total_cmp);
+        assert!(xs.len() == 3 && xs.windows(2).all(|w| (w[1] - w[0] - distance).abs() < 1e-6), "{what}: {xs:?}");
+    };
+    holds(&mut ctx, 31.0, "as made");
+    let sub = call(&mut ctx, "assembly_move_to_subassembly", json!({ "instances": [block] }))["new_instance"]["name"].clone();
+    holds(&mut ctx, 32.0, "its edge in a new subassembly");
+    call(&mut ctx, "assembly_dissolve_subassembly", json!({ "instances": [sub] }));
+    holds(&mut ctx, 33.0, "dissolved");
+    let there = call(&mut ctx, "assembly_create_subassembly", json!({}))["new_instance"]["name"].clone();
+    call(&mut ctx, "assembly_move_instance", json!({ "instances": ["Part 1 <1>"], "subassembly": there }));
+    holds(&mut ctx, 34.0, "its edge in a subassembly that was there");
+
+    call(&mut ctx, "assembly_move_to_subassembly", json!({ "instances": [pin] }));
+    let alone = pattern(&mut ctx);
+    assert_eq!((&alone["ok"], &alone["message"]), (&json!(false), &json!("Linear pattern 1: Instance no longer exists")), "without its seed: {alone}");
+}
+
 /// Grouped with a part, a pattern's copy or another subassembly in either order, one or two levels deep, its inner part fixed, mated or loose,
 /// a subassembly stands still through every edit, to the last digit, and when the document is opened again.
 #[test]

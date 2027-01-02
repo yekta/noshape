@@ -464,6 +464,12 @@ impl Assembly {
         for c in &mut self.connectors {
             repath_into(&mut c.on, &moved, sub_id);
         }
+        for p in &mut self.patterns {
+            p.each_ref_mut(&mut |c| repath_into(c, &moved, sub_id));
+            for e in p.scope_refs_mut().iter_mut().filter(|e| moved.contains(&e.instance)) {
+                e.path.insert(0, std::mem::replace(&mut e.instance, sub_id));
+            }
+        }
         let pos = self.instances.iter().position(|i| moved.contains(&i.id)).unwrap_or(self.instances.len());
         self.instances.retain(|i| !moved.contains(&i.id));
         let name = self.next_instance_name(sub_name);
@@ -574,11 +580,8 @@ impl Assembly {
             m.extra.iter_mut().for_each(map_outer);
         }
         for p in &mut self.patterns {
-            p.connector_refs_mut().into_iter().for_each(map_outer);
-            p.generated.iter_mut().filter_map(|g| g.target.as_mut()).for_each(map_outer);
-            if let PatternKind::Replicate { scope_refs, .. } = &mut p.kind {
-                scope_refs.iter_mut().for_each(|e| map_path(&mut e.instance, &mut e.path));
-            }
+            p.each_ref_mut(&mut |c| map_outer(c));
+            p.scope_refs_mut().iter_mut().for_each(|e| map_path(&mut e.instance, &mut e.path));
         }
         // What the subassembly's origin holds.
         let is_turned = glam::DVec3::from_slice(&si.placement.rotation[..3]).length() > 1e-9;
@@ -950,6 +953,15 @@ impl Assembly {
         }
         for c in &mut self.connectors {
             repath(&mut c.on);
+        }
+        for p in &mut self.patterns {
+            p.each_ref_mut(&mut |c| repath(c));
+            for e in p.scope_refs_mut() {
+                if let Some(n) = inst_map.get(&e.instance) {
+                    e.path.insert(0, *n);
+                    e.instance = sub_inst;
+                }
+            }
         }
         self.instances.retain(|i| !moved.contains(&i.id));
         for f in &mut self.folders {

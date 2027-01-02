@@ -975,6 +975,15 @@ impl InstancePattern {
             PatternKind::PartPattern { .. } | PatternKind::Replicate { .. } => Vec::new(),
         }
     }
+    /// Calls `f` with everything the pattern points at: [`Self::connector_refs_mut`] and the geometry its copies are matched to.
+    pub fn each_ref_mut(&mut self, f: &mut dyn FnMut(&mut MateConnectorRef)) {
+        self.connector_refs_mut().into_iter().for_each(&mut *f);
+        self.generated.iter_mut().filter_map(|g| g.target.as_mut()).for_each(f);
+    }
+    /// The faces, edges and parts a Replicate looks for its targets in.
+    pub fn scope_refs_mut(&mut self) -> &mut [ScopeEntity] {
+        if let PatternKind::Replicate { scope_refs, .. } = &mut self.kind { scope_refs } else { &mut [] }
+    }
     /// The seed mate a part pattern / replicate re-creates.
     pub fn seed_mate(&self) -> Option<MateId> {
         match &self.kind {

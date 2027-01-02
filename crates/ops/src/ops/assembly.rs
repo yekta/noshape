@@ -55,7 +55,7 @@ pub fn ops() -> Vec<Op> {
             group: "assembly",
             verb: "list",
             summary: "An assembly's instances, mates and degrees of freedom",
-            description: "Solves the assembly and lists the instances (id, name, source, placement: translation in workspace units and rotation quaternion xyzw, fixed/hidden/suppressed, remaining DOF, `error` when its row is red, e.g. \"Failed to resolve instance.\"), every part occurrence with nested ones (path \"Sub <1> > Part 1 <1>\", where its Part Studio coordinates are in the assembly), the Mate features list's mates (id, name, type, ok, error message; a Replicate's or part pattern's mates are its `patterns` entry's `mates`) and the mate relations (id, name, type, mates, ratio, reverse, suppressed, ok / inactive / message).",
+            description: "Solves the assembly and lists the instances (id, name, source, placement: translation in workspace units and rotation quaternion xyzw, fixed/hidden/suppressed, remaining DOF, `error` when its row is red, e.g. \"Failed to resolve instance.\"), every part occurrence with nested ones (path \"Sub <1> > Part 1 <1>\", where its Part Studio coordinates are in the assembly), the Mate features list's mates (id, name, type, ok, error message; a Replicate's or part pattern's mates are its `patterns` entry's `mates`), the patterns (seeds, instances, counts, ok, error message) and the mate relations (id, name, type, mates, ratio, reverse, suppressed, ok / inactive / message).",
             fields: vec![doc_field(), asm_field()],
             mutates: false,
             destructive: false,
@@ -388,6 +388,11 @@ fn describe(od: &mut OpenDoc, tab: TabId) -> Result<Value, OpError> {
         let made: Vec<Value> = a.pattern_mates(p).map(mate_json).collect();
         if !made.is_empty() {
             v["mates"] = json!(made);
+        }
+        let error = r.pattern_errors.iter().find(|(id, _)| *id == p.id).map(|(_, m)| m);
+        v["ok"] = json!(error.is_none());
+        if let Some(m) = error {
+            v["message"] = json!(m);
         }
     }
     let (named_positions, exploded_views) = positions::json(a);
