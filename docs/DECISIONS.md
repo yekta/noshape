@@ -1104,6 +1104,9 @@ its faces; the new solver is exact and names them. The old numbers can't be told
 and of the names made at the original size 0.4.129 keeps more at this size (loses 15 of 143, 0.4.128 lost 42). Holds only
 where a lost pick shows as missing: never another face, never a dimension of 0. A document as saved that loses a pick
 which 0.4.128 found stays a HOLD.
+Corrected 16:30: one of the 45 dimensions made there at that size reads 0 after Update (75.47 before), unmarked. It doesn't
+hold 0.4.129: a changed size only, 0.4.128 itself shows 0 when a dimension's edge is gone, and nobody takes 0 for a size. It
+is in the Known problems, and psui's dimension fix (DRW-DIMENSION-ON-A-SHAFTS-SIDES-STAYS-OLD) must mark it as lost.
 
 ## AN-UPDATE-KEEPS-WHAT-HANGS-ON-A-BODY (lead, 2027-01-02)
 For every saved document, against the last release, before a change to modelling, the sketch solver, names or the Boolean
