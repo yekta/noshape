@@ -11156,6 +11156,80 @@ fn a_dimension_on_a_chamfered_edge_follows_the_new_outer_edge() {
     assert!(dim["text"].as_str().unwrap().contains("40"), "its value kept: {dim}");
 }
 
+/// A dimension on the edge between two copies of a pattern is lost when the last copy goes, and back with it: the plate's
+/// own end corners lie between the same two walls, but nothing of the copy is left there.
+#[test]
+fn a_dimension_on_a_patterns_copy_takes_no_other_edge_when_the_copy_goes() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("dim-pattern-shrinks.noshape").to_str().unwrap() }));
+    let mut block = |operation: &str, corners: Value, depth: &str| {
+        let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": corners }));
+        let regions = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect::<Vec<_>>();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": regions, "depth": depth, "operationType": operation } }))["feature"].clone()
+    };
+    block("NEW", json!([[0, 0], [100, 30]]), "10 mm");
+    let boss = block("ADD", json!([[5, 0], [15, 10]]), "20 mm");
+    let boss = format!("feature:{}", boss.as_str().unwrap());
+    let pattern = call(&mut ctx, "feature_add", json!({ "type": "linearPattern", "params": { "patternType": "FEATURE", "instanceFunction": [boss], "directionOne": ["plane:right"], "distance": "25 mm", "instanceCount": 4, "fullFeaturePattern": true } }))["feature"].clone();
+    let d = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true }));
+    let tab = d["drawing"].as_str().unwrap().to_string();
+    let front = call(&mut ctx, "drawing_get", json!({ "drawing": tab }))["views"].as_array().unwrap().iter().find(|v| v["orientation"] == "front").cloned().expect("Front");
+    let scale = num(&front["scale"]);
+    // The plate's top edge between the bosses' feet, from x = 65 to 80, and the last boss's top edge, 80 to 90.
+    let (left, bottom) = (num(&front["bounds"]["min"][0]), num(&front["bounds"]["min"][1]));
+    for (x, z) in [(72.5, 10.0), (85.0, 20.0)] {
+        let at = [left + x * scale, bottom + z * scale];
+        call(&mut ctx, "drawing_dimension", json!({ "drawing": tab, "picks": [at], "place": [at[0], at[1] + 15.0] }));
+    }
+    let mut with_copies = |n: u32| -> Vec<(String, bool)> {
+        call(&mut ctx, "feature_edit", json!({ "tab": "Part Studio 1", "feature": pattern, "params": { "instanceCount": n } }));
+        call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
+        let g = call(&mut ctx, "drawing_get", json!({ "drawing": tab }));
+        g["annotations"].as_array().unwrap().iter().filter(|a| a["kind"] == "LinearDimension").map(|a| (a["text"].as_str().unwrap().to_string(), a.get("lost").is_none())).collect()
+    };
+    let all = [("15".to_string(), true), ("10".to_string(), true)];
+    assert_eq!(with_copies(4), all);
+    assert_eq!(with_copies(3), [("15".to_string(), false), ("10".to_string(), false)], "lost with their copy, their last values kept");
+    assert_eq!(with_copies(4), all, "back with their copy");
+}
+
+/// A dimension on a line that ends at a fillet or a chamfer measures up to the corner that is back when the blend is
+/// suppressed, never to the corner at the line's other end or another line's; one on the blend itself is lost. All read
+/// as before once the blend is back.
+#[test]
+fn a_dimension_up_to_a_blend_finds_the_corner_that_is_back_when_it_goes() {
+    for (kind, size) in [("fillet", "radius"), ("chamfer", "width")] {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_create", json!({ "path": scratch(&format!("dim-{kind}-goes.noshape")).to_str().unwrap() }));
+        call(&mut ctx, "sketch_create", json!({ "plane": "plane:top", "name": "Outline" }));
+        call(&mut ctx, "sketch_draw", json!({ "sketch": "Outline", "tool": "corner_rectangle", "points": [[0, 0], [100, 30]] }));
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": ["Outline"], "depth": "10 mm", "operationType": "NEW" } }));
+        let edges = call(&mut ctx, "query_entities", json!({ "kind": "edges" }))["edges"].clone();
+        let upright = edges.as_array().unwrap().iter().find(|e| e["midpoint"] == json!([100.0, 0.0, 5.0])).expect("the front right edge")["id"].clone();
+        let blend = call(&mut ctx, "feature_add", json!({ "type": kind, "params": { "entities": [upright], size: "5 mm" } }))["feature"].clone();
+        let d = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true }));
+        let tab = d["drawing"].as_str().unwrap().to_string();
+        let front = call(&mut ctx, "drawing_get", json!({ "drawing": tab }))["views"].as_array().unwrap().iter().find(|v| v["orientation"] == "front").cloned().expect("Front");
+        let (scale, left, bottom) = (num(&front["scale"]), num(&front["bounds"]["min"][0]), num(&front["bounds"]["min"][1]));
+        // The front wall's top edge, and the blend's.
+        for x in [40.0, 97.5] {
+            let at = [left + x * scale, bottom + 10.0 * scale];
+            call(&mut ctx, "drawing_dimension", json!({ "drawing": tab, "picks": [at], "place": [at[0], at[1] + 15.0] }));
+        }
+        let mut read = |suppressed: bool| -> Vec<(String, bool)> {
+            call(&mut ctx, "feature_suppress", json!({ "tab": "Part Studio 1", "feature": blend, "suppressed": suppressed }));
+            call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
+            let g = call(&mut ctx, "drawing_get", json!({ "drawing": tab }));
+            g["annotations"].as_array().unwrap().iter().filter(|a| a["kind"] == "LinearDimension").map(|a| (a["text"].as_str().unwrap().to_string(), a.get("lost").is_none())).collect()
+        };
+        let all = [("95".to_string(), true), ("5".to_string(), true)];
+        assert_eq!(read(false), all, "{kind}");
+        assert_eq!(read(true), [("100".to_string(), true), ("5".to_string(), false)], "without the {kind}");
+        assert_eq!(read(false), all, "the {kind} back");
+    }
+}
+
 /// Create Drawing of an assembly with parts from another document: the suggested views are scaled to fit them and
 /// its BOM lists them (qa session-asm-1119: a pin inserted from another document and patterned was left out, the views
 /// 1:2 where live's are 1:4, the BOM without its row and its callout "----").

@@ -162,6 +162,34 @@ impl TopoName {
         self.before_splits(since) == ancestor
     }
 
+    /// Whether this is a fillet's or chamfer's face on an edge or corner between some of `faces`, or a copy of one on a
+    /// copy of them.
+    pub fn blends(&self, faces: &[&TopoName]) -> bool {
+        let among = |f: &TopoName| faces.iter().any(|a| f.descends_from(a) || a.descends_from(f));
+        match self {
+            TopoName::Split { parent, .. } => parent.blends(faces),
+            TopoName::Face { role: Role::Blend(of), .. } => match of.before_splits(usize::MAX) {
+                TopoName::Edge { faces: between, .. } => between.iter().all(|f| among(f)),
+                TopoName::Vertex { faces: between, .. } => between.iter().all(|f| among(f)),
+                _ => false,
+            },
+            TopoName::Face { feature, role: Role::Copy { instance, of } } => {
+                let seeds: Vec<&TopoName> = faces.iter().filter_map(|f| f.seed_in(*feature, *instance)).collect();
+                of.blends(&seeds)
+            }
+            _ => false,
+        }
+    }
+
+    /// What this face is a copy of, if `feature` made it as its `instance`.
+    fn seed_in(&self, feature: FeatureId, instance: u32) -> Option<&TopoName> {
+        match self {
+            TopoName::Split { parent, .. } => parent.seed_in(feature, instance),
+            TopoName::Face { feature: f, role: Role::Copy { instance: i, of } } if (*f, *i) == (feature, instance) => Some(of),
+            _ => None,
+        }
+    }
+
     /// `self` with every face name `f` maps somewhere in it put in its place (through splits, an edge's or vertex's
     /// faces, a boundary's face); `None` when nothing in it maps.
     pub fn renamed(&self, f: &dyn Fn(&TopoName) -> Option<Arc<TopoName>>) -> Option<TopoName> {
@@ -364,6 +392,23 @@ mod tests {
         let last = ids[49] + (1 << 40);
         assert!((0..50).all(|_| id_after(last) > last));
         assert!((0..4).any(|_| id_after(last) != id_after(last)));
+    }
+
+    /// A chamfer's face blends the corners of its own edge alone, whole or split, and on a copy those of the copy.
+    #[test]
+    fn a_blend_face_belongs_to_the_corners_of_its_edge() {
+        let (block, chamfer, pattern) = (FeatureId(1), FeatureId(2), FeatureId(3));
+        let wall = |k| Arc::new(TopoName::face(block, Role::New(k)));
+        let blend = Arc::new(TopoName::face(chamfer, Role::Blend(Arc::new(TopoName::edge(wall(0), wall(1), 0)))));
+        let split = TopoName::Split { parent: blend.clone(), by: pattern, ordinal: 1 };
+        let copy = |instance, of| TopoName::face(pattern, Role::Copy { instance, of });
+        let (near, far) = ([wall(0), wall(1), wall(2)], [wall(0), wall(3), wall(2)]);
+        let blends = |face: &TopoName, corner: &[Arc<TopoName>]| face.blends(&corner.iter().map(|f| &**f).collect::<Vec<_>>());
+        assert!(blends(&blend, &near) && blends(&split, &near));
+        assert!(!blends(&blend, &far) && !blends(&wall(1), &near));
+        let corner_of = |instance| [0, 1, 2].map(|k| Arc::new(copy(instance, wall(k))));
+        assert!(blends(&copy(1, blend.clone()), &corner_of(1)));
+        assert!(!blends(&copy(1, blend.clone()), &corner_of(2)) && !blends(&copy(1, blend), &near));
     }
 
     /// c2-curve-pattern-composite's Auto Boolean unions `qCreatedBy(features)`, a FeatureList map iterated by
