@@ -8,16 +8,17 @@ use std::rc::Rc;
 pub fn cut_name(name: impl Into<SharedString>) -> AnyElement {
     let name = name.into();
     let shown = gpui_kit::translate_ui_text(&name).map_or(name.clone(), SharedString::from);
-    cut(name.into_any_element(), shown)
+    let id = name.clone();
+    cut(id, name.into_any_element(), shown)
 }
 
-/// [`cut_name`] of a name the user wrote, the same in every language.
-pub fn cut_user_name(name: impl Into<SharedString>) -> AnyElement {
+/// [`cut_name`] of a name the user wrote, the same in every language. Two may be called the same: `id` tells them apart.
+pub fn cut_user_name(id: impl std::fmt::Display, name: impl Into<SharedString>) -> AnyElement {
     let name = name.into();
-    cut(StyledText::new(name.clone()).into_any_element(), name)
+    cut(SharedString::from(id.to_string()), StyledText::new(name.clone()).into_any_element(), name)
 }
 
-fn cut(name: AnyElement, whole: SharedString) -> AnyElement {
+fn cut(id: SharedString, name: AnyElement, whole: SharedString) -> AnyElement {
     if !floating() {
         return name;
     }
@@ -25,7 +26,7 @@ fn cut(name: AnyElement, whole: SharedString) -> AnyElement {
     let (measured, text) = (is_cut.clone(), whole.clone());
     let room = canvas(move |room, window, _| measured.set(width(&text, window) > room.size.width + px(0.5)), |_, _, _, _| {});
     div()
-        .id(ElementId::from(SharedString::from(format!("name:{whole}"))))
+        .id(ElementId::from(SharedString::from(format!("name:{id}"))))
         .relative()
         .min_w_0()
         .truncate()

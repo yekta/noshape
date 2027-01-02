@@ -188,7 +188,7 @@ impl Render for Settings {
             let name = div().debug_selector(move || format!("{panel}-{id}-name")).child(cut_name(name));
             config_box_row(name, None, field).debug_selector(move || format!("{panel}-{id}-row"))
         };
-        let panel = |(panel, width): (&'static str, f32)| div().w(px(width)).flex().flex_col().children(NAMES.map(|(id, name)| row(panel, id, name)));
+        let panel = |(panel, width): (&'static str, f32)| div().id(panel).w(px(width)).flex().flex_col().children(NAMES.map(|(id, name)| row(panel, id, name)));
         div().size_full().flex().flex_col().gap(px(40.)).children(PANELS.map(panel))
     }
 }
