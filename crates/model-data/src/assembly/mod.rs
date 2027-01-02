@@ -98,6 +98,14 @@ impl InstanceSource {
             InstanceSource::Assembly { .. } | InstanceSource::External { .. } | InstanceSource::Standard { .. } | InstanceSource::DerivedMirror { .. } => None,
         }
     }
+    /// The tabs of this document the source comes from.
+    pub fn tabs(&self) -> Vec<TabId> {
+        match self {
+            InstanceSource::Assembly { assembly, .. } => vec![*assembly],
+            InstanceSource::DerivedMirror { assembly, mirrored_studios, .. } => std::iter::once(*assembly).chain(mirrored_studios.iter().map(|(_, m)| *m)).collect(),
+            _ => self.studio().into_iter().collect(),
+        }
+    }
     /// Standard content spec (instances of the fastener library).
     pub fn standard(&self) -> Option<&standard::StandardSpec> {
         match self {

@@ -4,6 +4,7 @@
 //! (`noshape_scene::drawing_tools`) can pick, preview and place on it, and
 //! the edit commits as the editor's does.
 
+use noshape_model::custom::shape_hash::ShapeHashes;
 use noshape_model::document::{Document, TabContent, TabId};
 use noshape_model::drawing::build::{BuiltSheet, SheetInfo, assemble_sheet};
 use noshape_model::drawing::create::DrawingSource;
@@ -100,10 +101,11 @@ fn changed_since(session: &crate::session::Session, at: &str, referenced: Vec<So
     // (a new or imported one) compares like with like.
     let old = Document::from_blobs(&session.store.read_all(mv).ok()?).ok()?;
     let current = Document::from_blobs(&session.store.read_all(head).ok()?).ok()?;
-    let keys: Vec<SourceKey> = referenced
-        .into_iter()
-        .filter(|k| old.tab(k.tab).is_some() && views::source_hash(&old, k).is_some_and(|h| views::source_hash(&current, k) != Some(h)))
-        .collect();
+    let keys: Vec<SourceKey> = {
+        let (mut then, mut now) = (ShapeHashes::new(&old), ShapeHashes::new(&current));
+        let changed = |k: &SourceKey| views::source_hash_in(&mut then, &old, k).is_some_and(|h| views::source_hash_in(&mut now, &current, k) != Some(h));
+        referenced.into_iter().filter(changed).collect()
+    };
     let found = (!keys.is_empty()).then_some((old, keys));
     let mut known = OLD_STATES.lock();
     if known.len() > 16 {
@@ -291,6 +293,7 @@ fn cached_sources(doc: &Document, drawing: &Drawing, versions: &dyn Fn(&str) -> 
     if cache.len() > 64 {
         cache.clear();
     }
+    let mut shapes = ShapeHashes::new(doc);
     for key in views::referenced_sources(drawing) {
         let at = key.version.as_deref().map(versions);
         let d = match &at {
@@ -298,7 +301,7 @@ fn cached_sources(doc: &Document, drawing: &Drawing, versions: &dyn Fn(&str) -> 
             Some(None) => continue,
             None => doc,
         };
-        let hash = views::source_hash(d, &key);
+        let hash = if at.is_none() { views::source_hash_in(&mut shapes, d, &key) } else { views::source_hash(d, &key) };
         if let Some(src) = hash.and_then(|h| cache.get(&(key.clone(), h))) {
             out.insert(key, src.clone());
             continue;

@@ -4,7 +4,8 @@
 //! configuration (live wf07 s21: the pictures follow the configuration).
 
 use super::*;
-use noshape_model::drawing::views::{SourceKey, source_hash};
+use noshape_model::custom::shape_hash::ShapeHashes;
+use noshape_model::drawing::views::{SourceKey, source_hash_in};
 
 /// (Part Studio, configuration, part or None for the whole studio).
 type ThumbKey = (TabId, ConfigValues, Option<BodyId>);
@@ -38,10 +39,11 @@ impl AssemblyView {
     /// Studios whose pictures in their chosen configuration are missing or
     /// older than their content.
     pub(super) fn stale_insert_thumbs(&self, doc: &Document) -> Vec<(TabId, ConfigValues, u64)> {
+        let mut shapes = ShapeHashes::new(doc);
         self.catalog
             .studios
             .iter()
-            .filter_map(|s| source_hash(doc, &SourceKey::studio(s.tab)).map(|h| (s.tab, self.insert_config_of(s.tab), h)))
+            .filter_map(|s| source_hash_in(&mut shapes, doc, &SourceKey::studio(s.tab)).map(|h| (s.tab, self.insert_config_of(s.tab), h)))
             .filter(|(t, c, h)| self.ui.thumbs.made_for.get(&(*t, c.clone())) != Some(h))
             .collect()
     }
