@@ -97,3 +97,58 @@ fn projected_geometry_stays_whatever_is_drawn_on_it() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// A hook's outline between two projected points, held there by an upright line and a slanted one, neither with a length. Its
+/// sizes: two radii, a distance along and an angle.
+fn hook(points: &[(f64, f64)], radii: [f64; 2]) -> (Sketch, [EntityId; 2], Vec<EntityId>, [ConstraintId; 4]) {
+    let mut sk = Sketch::new();
+    let on: Vec<EntityId> = [(20.0, 0.0), (12.0, 0.0)].iter().map(|(x, y)| sk.add_point(at(*x, *y))).collect();
+    for e in &on {
+        sk.set_external(*e, true).unwrap();
+    }
+    let p: Vec<EntityId> = points.iter().map(|(x, y)| sk.add_point(at(*x, *y))).collect();
+    // (0, 1 on the projected points; 2, 3 the upper edge; 4, 5 the nose's arc; 6, 7 the lower end; 8, 9 the notch's arc; 10, 11 centres.)
+    let [upright, _, upper, under, slant, _, rise, back] = [(2, 0), (1, 3), (2, 3), (2, 4), (5, 6), (6, 7), (7, 8), (9, 3)].map(|(a, b)| sk.add_line_between(p[a], p[b]).unwrap());
+    let nose = sk.add_arc_between(p[10], p[5], p[4]).unwrap();
+    let notch = sk.add_arc_between(p[11], p[8], p[9]).unwrap();
+    for (a, b) in [(p[0], on[0]), (p[1], on[1])] {
+        sk.add_constraint(ConstraintKind::Pierce { point: a, target: b }).unwrap();
+    }
+    sk.add_constraint(ConstraintKind::Vertical { a: upright, b: None }).unwrap();
+    for (a, b) in [(nose, slant), (under, nose), (notch, rise), (back, notch)] {
+        sk.add_constraint(ConstraintKind::Tangent { a, b }).unwrap();
+    }
+    let sizes = [
+        sk.add_constraint(ConstraintKind::Radius { curve: nose, value: radii[0] * MM }).unwrap(),
+        sk.add_constraint(ConstraintKind::Radius { curve: notch, value: radii[1] * MM }).unwrap(),
+        sk.add_constraint(ConstraintKind::HorizontalDistance { a: p[5], b: p[2], value: 3.818019 * MM }).unwrap(),
+        sk.add_constraint(ConstraintKind::Angle { a: upper, b: slant, value: 0.632749 }).unwrap(),
+    ];
+    (sk, [on[0], on[1]], p, sizes)
+}
+
+#[test]
+fn an_outline_goes_along_with_the_projected_points_it_hangs_from() {
+    let drawn = [(20.0, 0.0), (12.0, 0.0), (20.0, -6.0), (13.5, -7.0), (22.545227, -5.636396), (23.818019, -8.181981), (14.0, -18.0), (13.0, -16.5), (16.620565, -9.258869), (16.220159, -8.165782), (22.757359, -7.12132), (15.905024, -8.901098)];
+    let (mut sk, on, p, sizes) = hook(&drawn, [1.5, 0.8]);
+    let r = sk.solve_with(&SolveOptions { constructive: true, ..Default::default() });
+    assert!(r.is_solved(), "{r:?}");
+    let mut wrong = vec![];
+    for dx in [30.0, 60.0, 120.0, -40.0] {
+        for (gap, k, angle) in [(4.0, 0.5, 0.55), (8.0, 1.4, 0.75), (2.0, 0.7, 0.9)] {
+            let mut new = sk.clone();
+            new.set_point(on[0], at(20.0 + dx, 0.0)).unwrap();
+            new.set_point(on[1], at(20.0 + dx - gap, 0.0)).unwrap();
+            for (c, v) in sizes.iter().zip([1.5 * k * MM, 0.8 * k * MM, 3.818019 * k * MM, angle]) {
+                new.set_dimension_value(*c, v).unwrap();
+            }
+            let r = new.solve_with(&SolveOptions { constructive: true, ..Default::default() });
+            // (Its own shape changes by a few mm.)
+            let off = p[2..].iter().map(|e| (new.point(*e).unwrap() - sk.point(*e).unwrap() - at(dx, 0.0)).length() / MM).fold(0.0, f64::max);
+            if !r.is_solved() || off > 9.0 {
+                wrong.push(format!("{dx} {gap} {k}: solved {}, off {off:.1} mm", r.is_solved()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

@@ -2721,6 +2721,7 @@ impl Sketch {
         // fails (live: c2-loft-guide-curves-wave-washer's Sketch 4 rectangles, a far corner 63.5 mm off a model
         // vertex, move over; ours diverged: the Minimum distance between two sides broke once the solve sheared them).
         let rep = if rep.is_solved() { rep } else { self.carried_onto_anchors(&snapshot, opts).unwrap_or(rep) };
+        let rep = if opts.constructive { self.taken_along(&snapshot, rep.is_solved(), opts).unwrap_or(rep) } else { rep };
         let rep = if rep.is_solved() { rep } else { self.copies_on_used_curves(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { self.keep_free_arcs(&snapshot, opts).unwrap_or(rep) } else { rep };
         let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
@@ -2848,6 +2849,49 @@ impl Sketch {
         }
         *self = failed;
         None
+    }
+
+    /// A part tied to fixed (external) points that are elsewhere now, and not solved or solved into a shape far beyond them (a
+    /// profile on lines without a length whose two projected points went 35 mm: 560 mm away): taken along with its first
+    /// such point, each other one put onto its own, and solved from there. Kept when that leaves it near them.
+    fn taken_along(&mut self, before: &Sketch, solved: bool, opts: &SolveOptions) -> Option<SolveReport> {
+        let fixed = |e: EntityId| before.entity(e).is_some_and(|x| x.external);
+        let pulls: Vec<(EntityId, DVec2)> = before
+            .constraints()
+            .filter(|c| c.driving)
+            .filter_map(|c| match c.kind {
+                ConstraintKind::Coincident { a, b } | ConstraintKind::Pierce { point: a, target: b } if fixed(a) != fixed(b) => Some(if fixed(b) { (a, b) } else { (b, a) }),
+                _ => None,
+            })
+            .filter_map(|(mine, anchor)| Some((mine, before.point(anchor)? - before.point(mine)?)))
+            .collect();
+        let pull = pulls.iter().map(|(_, d)| d.length()).fold(0.0, f64::max);
+        let went = |s: &Sketch| before.entities().filter(|e| !e.external).filter_map(|e| Some(s.point(e.id)?.distance(before.point(e.id)?))).fold(0.0, f64::max);
+        let far = went(self);
+        if pull <= 1e-9 || solved && far <= 4.0 * pull {
+            return None;
+        }
+        let mut along = before.clone();
+        let mut taken: HashSet<EntityId> = HashSet::new();
+        for (p, d) in pulls.iter().filter(|(_, d)| d.length() > 1e-9) {
+            if taken.contains(p) {
+                continue;
+            }
+            for e in before.free_piece(*p) {
+                if taken.insert(e) && let Some(q) = before.point(e) {
+                    along.set_point(e, q + *d).ok()?;
+                }
+            }
+        }
+        for (p, d) in &pulls {
+            along.set_point(*p, before.point(*p)? + *d).ok()?;
+        }
+        let rep = along.solve_sketch(opts);
+        if !rep.is_solved() || along.moved_projected(before) || went(&along) > if solved { 0.5 * far } else { 4.0 * pull } {
+            return None;
+        }
+        *self = along;
+        Some(rep)
     }
 
     /// The copies of used (external) lines and arcs put at their distance from where those now are, and solved from there:
