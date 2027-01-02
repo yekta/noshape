@@ -2721,6 +2721,7 @@ impl Sketch {
         // fails (live: c2-loft-guide-curves-wave-washer's Sketch 4 rectangles, a far corner 63.5 mm off a model
         // vertex, move over; ours diverged: the Minimum distance between two sides broke once the solve sheared them).
         let rep = if rep.is_solved() { rep } else { self.carried_onto_anchors(&snapshot, opts).unwrap_or(rep) };
+        let rep = if rep.is_solved() { rep } else { self.copies_on_used_curves(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { self.keep_free_arcs(&snapshot, opts).unwrap_or(rep) } else { rep };
         let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { rep } else { self.caps_made_whole(&snapshot, opts).unwrap_or(rep) };
@@ -2847,6 +2848,82 @@ impl Sketch {
         }
         *self = failed;
         None
+    }
+
+    /// The copies of used (external) lines and arcs put at their distance from where those now are, and solved from there:
+    /// a part that grew by more than its offset can correct for. None (and self as it was) when that doesn't solve.
+    fn copies_on_used_curves(&mut self, before: &Sketch, opts: &SolveOptions) -> Option<SolveReport> {
+        let mut at: HashMap<EntityId, Vec<(DVec2, Option<DVec2>)>> = HashMap::new();
+        for c in before.constraints() {
+            let ConstraintKind::OffsetPair { source, copy, master_source, master_copy, side } = c.kind else { continue };
+            if c.hints.offset_folded || !before.entity(source).is_some_and(|e| e.external) {
+                continue;
+            }
+            let Some(by) = before.offset_asked(master_source, master_copy).map(|d| side * d) else { continue };
+            let ends = before.endpoints(copy);
+            match (before.curve(source), before.curve(copy)) {
+                (Some(Curve2::Line { a, b }), Some(Curve2::Line { a: p, b: q })) => {
+                    let along = (b - a).try_normalize()?;
+                    let (a, b) = if along.dot(q - p) < 0.0 { (b, a) } else { (a, b) };
+                    for (end, to) in [(ends?.0, a), (ends?.1, b)] {
+                        at.entry(end).or_default().push((to + along.perp() * by, Some(along)));
+                    }
+                }
+                (Some(Curve2::Arc { center, radius, .. }), Some(Curve2::Arc { .. })) if radius + by > 1e-9 => {
+                    let (a, b) = before.endpoints(source)?;
+                    for (end, to) in [(ends?.0, before.point(a)?), (ends?.1, before.point(b)?)] {
+                        at.entry(end).or_default().push((center + (to - center) * ((radius + by) / radius), None));
+                    }
+                    at.entry(before.entity(copy)?.center()?).or_default().push((center, None));
+                }
+                (None, Some(Curve2::Arc { .. })) => at.entry(before.entity(copy)?.center()?).or_default().push((before.point(source)?, None)),
+                _ => continue,
+            }
+        }
+        // (Copies whose ends are tied rather than shared meet there too.)
+        for c in before.constraints().filter(|c| c.driving) {
+            let ConstraintKind::Coincident { a, b } = c.kind else { continue };
+            if let (Some(p), Some(q)) = (at.get(&a).cloned(), at.get(&b).cloned()) {
+                at.entry(a).or_default().extend(q);
+                at.entry(b).or_default().extend(p);
+            }
+        }
+        if at.is_empty() {
+            return None;
+        }
+        let mut placed = before.clone();
+        for (p, places) in at {
+            if before.entity(p).is_none_or(|e| e.external) {
+                continue;
+            }
+            let (first, dir) = places[0];
+            // (A sharp corner lies where the two lines' copies cross.)
+            let crossing = places.iter().filter(|(q, _)| q.distance(first) > 1e-9).find_map(|(q, d)| {
+                let (d, e) = (dir?, (*d)?);
+                let across = d.perp_dot(e);
+                (across.abs() > 1e-9).then(|| first + d * ((*q - first).perp_dot(e) / across))
+            });
+            placed.set_point(p, crossing.unwrap_or(first)).ok()?;
+        }
+        let failed = std::mem::replace(self, placed);
+        let rep = self.solve_inner(opts);
+        if rep.is_solved() && self.collapsed_curves(before).is_empty() {
+            return Some(rep);
+        }
+        *self = failed;
+        None
+    }
+
+    /// The offset a pair's DISTANCE asks for: a line's to its left, an arc's added to its radius.
+    fn offset_asked(&self, source: EntityId, copy: EntityId) -> Option<f64> {
+        self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
+            ConstraintKind::Distance { a, b, value, .. } if (a, b) == (source, copy) => match self.curve(source)? {
+                Curve2::Line { .. } => Some(c.hints.sign * value),
+                Curve2::Arc { .. } => Some(-c.hints.sign2 * value),
+                _ => None,
+            },
+            _ => None,
+        })
     }
 
     /// A line with a Length of its own never turns right round for a new value (a rectangle whose side's distance from the
