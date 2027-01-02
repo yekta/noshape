@@ -9,6 +9,7 @@ mod corners;
 mod drag_over_split_copy;
 mod dwg;
 mod free_arc;
+mod free_plate_keeps_its_base;
 mod free_shapes_follow;
 mod fuzz;
 mod led_by_a_line;
