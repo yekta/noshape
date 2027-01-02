@@ -41,8 +41,11 @@ fn mm(v: &Value) -> Vec<i64> {
     v.as_array().unwrap().iter().map(|x| (x.as_f64().unwrap() * 100.0).round() as i64).collect()
 }
 
+/// The corners of boxes, the ends of lines and the features' status.
+type Made = (Vec<[Vec<i64>; 2]>, Vec<[Vec<i64>; 2]>, Vec<String>);
+
 /// The cover's box and the lines of "Two edges" (1/100 mm), and each feature's status.
-fn made(ctx: &mut Ctx) -> (Vec<[Vec<i64>; 2]>, Vec<[Vec<i64>; 2]>, Vec<String>) {
+fn made(ctx: &mut Ctx) -> Made {
     let parts = call(ctx, "query_parts", json!({ "tab": STUDIO }));
     let boxes = parts["parts"].as_array().unwrap().iter().map(|p| ["min", "max"].map(|m| mm(&p["bounding_box"][m]))).collect();
     let sketch = call(ctx, "sketch_get", json!({ "tab": STUDIO, "sketch": "Two edges" }));
@@ -55,7 +58,7 @@ fn on_the_rail(top: i64) -> [Vec<i64>; 2] {
     [vec![0, 4000, top], vec![5000, 5200, top + 300]]
 }
 
-fn untouched() -> (Vec<[Vec<i64>; 2]>, Vec<[Vec<i64>; 2]>, Vec<String>) {
+fn untouched() -> Made {
     (vec![on_the_rail(1000)], vec![[vec![0, 4000], vec![5000, 4000]], [vec![0, 7200], vec![7000, 7200]]], vec!["Ok".to_string(); 3])
 }
 

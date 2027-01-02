@@ -18,7 +18,7 @@ fn path_u64(p: &InstancePath) -> Vec<u64> {
 /// of the primary part's Part Studio. `hidden`: the hidden ones too.
 pub fn snapshot(result: &AssemblyResult, assembly: TabId, id: u32, name: &str, primary: &InstancePath, instance_name: &dyn Fn(&InstancePath) -> String, hidden: bool) -> Option<AssemblyContext> {
     let own = result.occurrences.iter().find(|o| o.path.starts_with(primary))?;
-    let mut c = snapshot_with(result, assembly, id, name, own.transform.inverse(), Some(primary), instance_name, hidden);
+    let mut c = snapshot_with(result, assembly, (id, name), own.transform.inverse(), Some(primary), instance_name, hidden);
     c.primary_body = Some(own.body.clone());
     c.state = state_hash(result, primary).unwrap_or(0);
     Some(c)
@@ -47,7 +47,7 @@ pub fn state_hash(result: &AssemblyResult, primary: &InstancePath) -> Option<u64
 /// Snapshot of every visible part (`hidden`: and the hidden ones) except the
 /// primary instance's, mapped by `to_studio` (assembly → Part Studio
 /// coordinates). Create Part Studio in context has no primary instance.
-pub fn snapshot_with(result: &AssemblyResult, assembly: TabId, id: u32, name: &str, to_studio: DMat4, primary: Option<&InstancePath>, instance_name: &dyn Fn(&InstancePath) -> String, hidden: bool) -> AssemblyContext {
+pub fn snapshot_with(result: &AssemblyResult, assembly: TabId, (id, name): (u32, &str), to_studio: DMat4, primary: Option<&InstancePath>, instance_name: &dyn Fn(&InstancePath) -> String, hidden: bool) -> AssemblyContext {
     let mut bodies = Vec::new();
     for o in result.occurrences.iter().filter(|o| !primary.is_some_and(|p| o.path.starts_with(p)) && (hidden || !o.hidden) && matches!(o.kind, BodyKind::Solid | BodyKind::Surface)) {
         let Some(src) = o.context.bodies.iter().find(|b| b.id == o.body) else { continue };

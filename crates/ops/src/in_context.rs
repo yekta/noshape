@@ -37,7 +37,7 @@ pub fn context_for(ps: &PartStudio, result: &AssemblyResult, assembly: TabId, pr
     let c = match primary {
         Some(p) => ic::snapshot(result, assembly, id, &name, p, name_of, false)?,
         None => {
-            let mut c = ic::snapshot_with(result, assembly, id, &name, to_studio, None, name_of, false);
+            let mut c = ic::snapshot_with(result, assembly, (id, &name), to_studio, None, name_of, false);
             c.state = origin_state(result, to_studio);
             c
         }
@@ -93,7 +93,7 @@ pub fn refreshed_in(old: &AssemblyContext, result: &AssemblyResult, assembly: &A
         None => {
             let to_studio = old.origin?.to_dmat4().inverse();
             let others = without_studio(result, studio);
-            let mut c = ic::snapshot_with(&others, old.assembly, old.id, &old.name, to_studio, None, &name_of, true);
+            let mut c = ic::snapshot_with(&others, old.assembly, (old.id, &old.name), to_studio, None, &name_of, true);
             c.state = origin_state(&others, to_studio);
             c
         }
