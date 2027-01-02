@@ -6,11 +6,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## psui: found while checking the counts (2027-01-02)
 
-- [x] (lands with this fix) P0 **ASM-MATE-ON-A-COPY-ENDS-THE-APP (psui)** (side: ours; found by a count test, 01-02) In an assembly, a mate on a pattern's copy ended the program when the pattern's seed had no mate of its own ("no entry found for key",
+- [x] (on main 27d4cffd8f; VERIFIED qa 01-02 by hand in the app: the file opens, a copy mated with the mouse, undo, redo, drag, quit, opened again) P0 **ASM-MATE-ON-A-COPY-ENDS-THE-APP (psui)** (side: ours; found by a count test, 01-02) In an assembly, a mate on a pattern's copy ended the program when the pattern's seed had no mate of its own ("no entry found for key",
   solver.rs `dof_key`): the copy moves with its seed, which the count of the degrees of freedom didn't know. Since 11-01, with plain counts too. Tests: `solver::a_mate_on_a_copy_of_an_unmated_seed_solves`,
   `solver::a_mate_on_a_copy_leaves_the_freedom_it_leaves_a_part` (every mate type, linear, turned and mirrored copies), `solver::a_mated_copys_freedom_is_its_own_directions`, e2e `a_mate_on_a_copy_of_an_unmated_seed_moves_the_pattern`.
 - [ ] P1 **ASM-MATE-THAT-TURNS-A-COPY-OVER-GOES-RED (psui)** (side: ours; same check, 01-02) A Revolute, Planar, Cylindrical or Pin slot that has to turn a linear or circular copy over (Flip primary axis) to a fixed part goes red: the half-turn at
   the start (solver.rs `orient_axial_mates`) is given to the copy, which takes its place from its seed, in place of the seed. Right with Fastened, Slider, Ball, a mirrored copy, or a free part (which then turns itself: see live2's hm0102-asm-copymate).
+- [ ] P2 **ASM-MATED-COPY-DRAG-TURNS (psui)** (side: ours by live's rule that a drag a move can follow turns nothing; not measured in live with a mated copy; qa 01-02, green 27d4cffd8f) An unmated part with a linear pattern, its copy Fastened to a loose part: dragging
+  that loose part tilts all of them, by 3.35° in a drag of 130 × 150 px. The same two parts Fastened without a pattern only move. Same amount as ASM-PATTERN-COPY-DRAG-TURNS before its fix, which covers a copy without a mate. Example: /root/qa-scratch/copymate/mated-copy-drag.noshape, tab Linear (drag Part 1 <2>).
 - [ ] P3 **ASSEMBLY-LIST-LOOSE-SUBASSEMBLY-COPIES-AT-THE-SEED (psui)** (side: ours; same check, 01-02) `assembly_list` gives the seed's place for the copies of a subassembly whose parts are all loose inside; the parts stand right.
 
 ## skasm 01-02: sketch solving, found while the newer solver was compared
