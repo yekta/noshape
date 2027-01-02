@@ -1119,6 +1119,9 @@ lands, and in every release verdict:
 - each face, edge and corner at an unchanged place keeps its name, or its old name still finds it;
 - each straight edge keeps its direction (start and end), each circle its axis: a mate connector takes its Z from it, so
   a swapped edge turns the mated part by 180 degrees and the mate says Ok. Names don't show this.
+  What counts is the edge's own curve, which mates and feature directions read. An edge that only its face lists the other
+  way round (genesis-trunk-hanger, 14 edges in 0.4.129) is no fault as long as the connector and later features on it that
+  tell start from end (two-distance Chamfer, variable or partial Fillet, Sweep along it) come out the same.
 - mates (place and rotation), drawing dimensions and later features made in the last release stay as they were.
 A lost or swapped one in a document as saved is a HOLD. Checks: qa's turn.py (small parts) and dirs.py (directions), bool's
 names comparison. 0.4.129 went out without five commits for this (39bd268d7b, ad196f56c0, 3f3c36d1dd, 88d2a70b68,
