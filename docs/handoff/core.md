@@ -1,14 +1,19 @@
 # core: state
 
-(21:48 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(02:02 01-02 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
-## First now: the Infento files (P0, on main by 01-02 12:00 UTC)
-- **Landed 88d2a70b68:** the names a region around holes on one arc had (943 changed-size files the same as main before it).
-- **core-infento (d0413f90ee plus a correction, worktree core-infento):** a feature's saved piece numbers move together with the parts list, and joined regions keep every region's names. Tests on ymini2 (off/sec30u.log, markers "## INF2 DONE", "## PM DONE"), then the nine Infento files, the 943 and 261 public documents on ymini (off/infchk.log). Expected against 0.4.127: only Extrude 51 from Error to Ok with its 36,543.5 mm³ part. Then the program's path to qa (/root/qa-scratch/cure/nine.py), rebase, land. No cure by the time above: a574662aba comes off main.
-- **core-piecemark (second landing, not compiled yet):** a piece is named by its part and faces; old picks get that name with a file's first change. Two tests written. Still to check: does 0.4.127 open such a file (for the release note)?
-- **Then core-faulty (P1 IMPORT-ALLOW-FAULTY-PARTS-DOES-NOTHING):** live's fault is a body whose tube wall dips 0.133 mm through a flat face; a check for that is being measured on spark (off/cross.log).
-- **Extrude that keeps both pieces (P1 EXTRUDE-SPLIT-COPY-ONE-LOOP), branch core-regionsplit in core-slitland:** cure and tests ready, 221 documents the same; goes after the Infento cure.
-- **core-step has four commits (1fe284c830, 58db061b9a, 48d9ee2cda, 62eb64fd12):** five kernel and five model tests still fail (STATE.md).
+## First now: the user's box bugs (relay/box-bugs-0101.md, box-bugs2-0101.md; for 0.4.128)
+- **6, draft past the ridge:** core-ridge 68b813ed9e. Live's five cases come out exactly. The document comparison is running on spark (off/ridge-chk.log); clean so far. Lands alone.
+- **1, a round past a low wall:** core-box1 0e2c021dca, equal to live. Building on spark (off/box1.log), then the document comparison and every pick at 1 and 3 mm (off/picks-run.sh). Lands alone.
+- **2, 5, B4, B5, B6:** branch core-box (worktree core-arcc). 2 and 5 equal live; B4 to B6 have cures written, not built. Live is asked for the sizes still unknown (REQUESTS 01-02, E to H). The Face blend of no. 2 is open.
+- **3, 4, B2** are cured on main; tests for them are in core-box, with a check that no picked edge stays sharp under an Ok.
+
+## Then
+- **Infento (P0) landed: 3f3c36d1dd** and 88d2a70b68. Next there: translate the document again (Sketch 28, Extrude 52), tell qa.
+- **Piece names (core-piecemark 5d499325c1, not compiled):** one rule for parts, faces and edges, agreed with bool and the lead: relay/piece-names-0102.md. Parts first, then EDGE-PIECE-PICK-JUMPS. Only 8 of 261 public documents pick a piece by number (off/rt.log: are those picks right?).
+- **core-faulty (P1 IMPORT-ALLOW-FAULTY-PARTS-DOES-NOTHING):** live's fault is a tube wall that dips 0.133 mm through a flat face; my check doesn't see it yet.
+- **Extrude that keeps both pieces (P1 EXTRUDE-SPLIT-COPY-ONE-LOOP), core-regionsplit fe4f8eabd1:** tests and clippy green, 221 documents the same; the changed sizes are queued (off/ex943.log).
+- **core-step 073fbc40fb:** STEP import, small loft, loft surface, guided lofts; waits for ymini.
 - Every opening check compares bodies and places as well: /root/keep/core/opencheck.py.
 
 ## Landed since 12-28
