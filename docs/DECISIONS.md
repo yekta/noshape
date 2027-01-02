@@ -1071,7 +1071,9 @@ With 39bd268d7b (a patterned wall keeps its name), Sketch 18 of c2-hunting-knife
 edge it uses is gone at the changed size: it keeps its saved line and warns, and Split 4 then says it can't split the
 part. 0.4.128 took one of two other edges and turned the line by 116 degrees. Accepted by name, at that size only; the
 saved size must stay as it is. A used edge that is gone stays gone (A-PART-IS-NEVER-SWAPPED-SILENTLY). qa's six patterns
-with a round on a piece of a cut-up edge (count 4 to 3) keep 0.4.128's result until live's answer (request EP).
+with a round on a piece of a cut-up edge (count 4 to 3): live answered (EP1, EP3, 01-02 15:09). The Fillet stays OK with
+nothing missing; a pick whose piece is swallowed by a neighbour moves to the piece that swallowed it and rounds only that
+one; with 4 copies again all is as before. Ours does the same: no missing pick, and no round on pieces nobody picked.
 
 ## 0.4.129: Ok to Error at changed sizes accepted by name (lead, 2027-01-02)
 No saved document goes Ok to Error against 0.4.128. At a changed size these do, because the new solver gives their sketch
