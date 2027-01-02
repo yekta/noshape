@@ -11,9 +11,12 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub enum DialogEntrance {
     /// Slide down from the window top while fading in, preserving the legacy entrance.
-    #[default]
     SlideDown,
     /// Fade in at the final position without movement.
+    ///
+    /// NOSHAPE PATCH (agent design): the default. A click counts only when the button is under the pointer both as it
+    /// goes down and as it comes up, so one on a dialog still on its way was lost.
+    #[default]
     Fade,
     /// Fade in while settling from just above the final position.
     ///
