@@ -343,6 +343,8 @@ pub fn spec_schema(s: &ParamSpec, units: &UnitPrefs, all: &[ParamSpec], defaults
             desc = format!("{desc}. Selection of reference ids; accepts: {}", filter_names(*filter).join(", "));
             if *filter == QueryFilter::FEATURE {
                 desc.push_str(" (`feature:<id>`, or the feature's name or id)");
+            } else {
+                desc.push_str("; or `qvar:<name>`, a Query variable");
             }
             let mut v = json!({ "type": "array", "items": { "type": "string" } });
             if let Some(m) = max_picks {
