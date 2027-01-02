@@ -357,6 +357,24 @@ fn evaluate_as_applies_default_units() {
     assert!((e.eval_as(Dim::LENGTH, &mm, &s).unwrap().value - 0.02).abs() < 1e-15);
 }
 
+/// An expression nested or chained without end is an error, not the end of the program's stack.
+#[test]
+fn an_endless_expression_is_an_error() {
+    let n = 20_000;
+    for (text, kind) in [
+        (format!("{}1{}", "(".repeat(n), ")".repeat(n)), "brackets"),
+        (format!("{}1", "-".repeat(n)), "signs"),
+        (format!("{}1", "2^".repeat(n)), "powers"),
+        (format!("{}1{}", "sqrt(".repeat(n), ")".repeat(n)), "functions"),
+        (format!("{}1{}", "1>0?".repeat(n), ":1".repeat(n)), "choices"),
+        (format!("{}1", "1+".repeat(n)), "terms"),
+    ] {
+        assert_eq!(parse(&text).unwrap_err().kind, ParseErrorKind::TooLong, "{kind}");
+    }
+    let (sum, nested) = (format!("{}1", "1+".repeat(900)), format!("{}1{}", "(1+".repeat(90), ")".repeat(90)));
+    assert_eq!((evaluate(&sum, &EmptyScope).unwrap().value, evaluate(&nested, &EmptyScope).unwrap().value), (901.0, 91.0));
+}
+
 #[test]
 fn parse_errors_have_spans() {
     let e = parse("").unwrap_err();

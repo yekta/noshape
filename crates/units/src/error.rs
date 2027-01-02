@@ -29,6 +29,8 @@ pub enum ParseErrorKind {
         expected: String,
         found: usize,
     },
+    /// Too many levels or terms to work out.
+    TooLong,
 }
 
 /// Parse failure with the byte span of the offending input.
@@ -72,6 +74,7 @@ impl fmt::Display for ParseErrorKind {
             } => {
                 write!(f, "`{func}` takes {expected} argument(s), got {found}")
             }
+            ParseErrorKind::TooLong => write!(f, "the expression is too long"),
         }
     }
 }
