@@ -4,6 +4,15 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## qa 01-02: small made-up assemblies against hand values
+
+- [ ] P1 **DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART (psui)** (side: ours, a wrong number without a warning; qa 01-02, a7add503db, the same in 0.4.126 and 0.4.128) A drawing of an assembly knows a part only by its place in the instance list (drawing/views.rs: occurrence `i` gets index `(i + 1) << 16`).
+  Suppress, delete or move an instance and Update: every dimension and callout on a part listed after it goes to the next one. Where that is another copy of the same part it stays black and is wrong: 73,5 to Screw <2> reads 9,5 once the pin is suppressed. On other parts it is lost and keeps its
+  old number (12 at a latch now 15 long), a callout reads "----" though its part has a row in the table. Wanted: the instance's own id (path), and saved drawings read over to it. To check with it: hidden parts, line formats, hatches, section and detail views of such a view.
+  Example: /root/qa-scratch/asm/drawing-jump.noshape (suppress Pin <1>, Update). Scripts beside it: jump.py, calld.py, call.py.
+- [ ] P2 **ASM-NO-FREEDOM-AT-LOWER-LIMIT (psui)** (side: ours; live asked, REQUESTS 01-02 08:34 E1; qa 01-02) A mate standing at its lower limit counts as having no freedom: a Slider limited to 0..8 mm gives dof 0 at 0 and 1 at 4 and 8, a Revolute 0..110° the same, so the row loses "Has degrees of freedom".
+  The limit's residual is one-sided (solver.rs, `if v < lo`) and the count steps one way only.
+
 ## psui: found while checking the counts (2027-01-02)
 
 - [x] (on main 27d4cffd8f; VERIFIED qa 01-02 by hand in the app: the file opens, a copy mated with the mouse, undo, redo, drag, quit, opened again) P0 **ASM-MATE-ON-A-COPY-ENDS-THE-APP (psui)** (side: ours; found by a count test, 01-02) In an assembly, a mate on a pattern's copy ended the program when the pattern's seed had no mate of its own ("no entry found for key",
