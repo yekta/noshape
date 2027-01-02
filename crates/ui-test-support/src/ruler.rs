@@ -89,6 +89,9 @@ const TALLEST: Pixels = px(6000.);
 /// The smallest the app's window can be dragged to (`window.least-width`, `window.least-height`).
 pub const SMALLEST: Size<Pixels> = Size { width: px(900.), height: px(560.) };
 
+/// The windows of small laptops, in which every look's dialogs open whole.
+const LAPTOPS: [Size<Pixels>; 2] = [Size { width: px(1440.), height: px(900.) }, Size { width: px(1280.), height: px(720.) }];
+
 /// A field one types in as it is drawn: where its text stands, its box and the colour of the box's line.
 #[derive(Debug)]
 pub struct TypedField {
@@ -147,6 +150,15 @@ const SWITCH: [f32; 2] = [36., 20.];
 const SHAPE_ROOM: f32 = 4.;
 /// And its rows' text (`text-inset` further in).
 const TEXT_ROOM: f32 = 12.;
+
+/// Gives the window another size, drawn twice: a list that takes the room left over learns it from the first.
+fn resize(cx: &mut TestAppContext, window: AnyWindowHandle, to: Size<Pixels>) {
+    VisualTestContext::from_window(window, cx).simulate_resize(to);
+    for _ in 0..2 {
+        cx.update_window(window, |_, w, cx| w.draw(cx).clear(cx)).unwrap();
+        cx.run_until_parked();
+    }
+}
 
 /// Draws the window twice: a list that takes the room left over learns it from the first.
 fn redraw(cx: &mut TestAppContext, window: AnyWindowHandle) {
@@ -927,6 +939,7 @@ impl Ruler {
         if self.only_gaps {
             #[cfg(debug_assertions)]
             self.measure_dead(cx, window, what);
+            self.measure_laptops(cx, window, what);
             return;
         }
         let [side, bare] = self.typed;
@@ -938,6 +951,7 @@ impl Ruler {
         self.measure_drawn(cx, window, what);
         let hidden = most_hidden(&scrolled(cx, window));
         self.measure_small(cx, window, what);
+        self.measure_laptops(cx, window, what);
         if hidden > px(0.) && self.whole.insert(format!("{what}: {hidden:?}")) {
             for (seen, most) in scrolled(cx, window) {
                 wheel(cx, window, seen, -most);
@@ -1170,8 +1184,8 @@ impl Ruler {
     }
 
     /// Whether the tabs lie over the foot of the card at `place`, a menu or a dialog over the whole window aside.
-    fn under_tabs(&self, [left, top, right, bottom]: [f32; 4], order: u32, quads: &[Quad], scale: f32, names: &[(String, Bounds<Pixels>)]) -> bool {
-        let [width, height] = [f32::from(self.smallest.width), f32::from(self.smallest.height)];
+    fn under_tabs(&self, [left, top, right, bottom]: [f32; 4], order: u32, quads: &[Quad], scale: f32, names: &[(String, Bounds<Pixels>)], room: Size<Pixels>) -> bool {
+        let [width, height] = [f32::from(room.width), f32::from(room.height)];
         let line = height - self.tabs;
         if self.tabs == 0. || top >= line || bottom <= line + 0.5 {
             return false;
@@ -1188,27 +1202,41 @@ impl Ruler {
             return;
         }
         let own = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
-        // Twice: a list that takes the room left over learns it from the first.
-        let resize = |cx: &mut TestAppContext, to: Size<Pixels>| {
-            VisualTestContext::from_window(window, cx).simulate_resize(to);
-            for _ in 0..2 {
-                cx.update_window(window, |_, w, cx| w.draw(cx).clear(cx)).unwrap();
-                cx.run_until_parked();
-            }
-        };
-        resize(cx, self.smallest);
-        let (scale, shadows) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_shadows())).unwrap();
-        let names = VisualTestContext::from_window(window, cx).named_areas();
+        resize(cx, window, self.smallest);
         let boxes: Vec<_> = cx.update_window(window, |_, w, _| w.scrolled_boxes()).unwrap().into_iter().map(|(seen, most)| (seen, most.y)).collect();
         self.measure_low(&boxes, what);
+        self.measure_cards(cx, window, what, self.smallest);
+        self.measure_main_buttons_scrolled(cx, window, &format!("{what}, 560 high"));
+        resize(cx, window, own);
+    }
+
+    /// Notes the cards that the [`LAPTOPS`]' windows cut off.
+    fn measure_laptops(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
+        if !self.small.insert(format!("{what}, laptops")) {
+            return;
+        }
+        let own = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
+        for laptop in LAPTOPS {
+            // A view alone in its window has the room above the tabs only.
+            let room = size(laptop.width, laptop.height - (SMALLEST.height - self.smallest.height));
+            resize(cx, window, room);
+            self.measure_cards(cx, window, &format!("{what} at {:.0} × {:.0}", f32::from(laptop.width), f32::from(laptop.height)), room);
+        }
+        resize(cx, window, own);
+    }
+
+    /// Notes each dialog, menu or card with a shadow that the window, `room` large, cuts off or that ends under the tabs.
+    fn measure_cards(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, room: Size<Pixels>) {
+        let (scale, shadows) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_shadows())).unwrap();
+        let names = VisualTestContext::from_window(window, cx).named_areas();
         let quads = cx.update_window(window, |_, w, _| w.painted_quads()).unwrap();
         let edges = |b: &Bounds<gpui::ScaledPixels>| [b.left(), b.top(), b.right(), b.bottom()].map(|v| v.0 / scale);
-        let (width, height) = (f32::from(self.smallest.width), f32::from(self.smallest.height));
+        let (width, height) = (f32::from(room.width), f32::from(room.height));
         for s in shadows.iter().filter(|s| s.inset == 0) {
             let ([left, top, right, bottom], seen) = (edges(&s.element_bounds), edges(&s.content_mask.bounds));
             // One that is scrolled is cut by what scrolls it, before the window's edge.
             let window_cuts = [seen[0] <= 0.5 && left < -0.5, seen[1] <= 0.5 && top < -0.5, seen[2] >= width - 0.5 && right > width + 0.5, seen[3] >= height - 0.5 && bottom > height + 0.5];
-            let under = self.under_tabs([left, top, right, bottom.min(seen[3])], s.order, &quads, scale, &names);
+            let under = self.under_tabs([left, top, right, bottom.min(seen[3])], s.order, &quads, scale, &names, room);
             if !under && !window_cuts.contains(&true) {
                 continue;
             }
@@ -1223,8 +1251,6 @@ impl Ruler {
                 found.insert(format!("{what}{line}"));
             }
         }
-        self.measure_main_buttons_scrolled(cx, window, &format!("{what}, 560 high"));
-        resize(cx, own);
     }
 
     /// Looks for a main button through all that scrolls.
@@ -1519,8 +1545,8 @@ impl Ruler {
             ("fields, buttons and names that begin or end a little apart".into(), self.ends.into_iter().take(60).collect()),
             ("a name right under the field before it, or a line right by a box".into(), self.tight.into_iter().take(60).collect()),
             ("beyond the card they stand on".into(), self.out.into_iter().take(40).collect()),
-            ("cut off in a window of 900 × 560".into(), self.cut.into_iter().take(40).collect()),
-            ("under the tabs in a window of 900 × 560".into(), self.under.into_iter().take(40).collect()),
+            ("cut off by a small window".into(), self.cut.into_iter().take(40).collect()),
+            ("under the tabs in a small window".into(), self.under.into_iter().take(40).collect()),
             ("lists with less than two rows in a window of 900 × 560".into(), self.low.into_iter().take(40).collect()),
             ("a main button that scrolls away".into(), self.away.into_iter().take(40).collect()),
             ("clickable, but nothing changes under the pointer".into(), self.unlit.into_iter().take(120).map(|(item, what)| format!("{what}: {item}")).collect()),

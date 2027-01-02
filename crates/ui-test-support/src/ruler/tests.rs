@@ -116,7 +116,7 @@ fn what_runs_out_of_its_card_is_a_fault() {
 #[test]
 fn a_card_that_ends_under_the_tabs_is_a_fault_unless_it_is_a_menu_or_dims_the_window() {
     let ruler = ruler().over_tabs(px(40.));
-    let under = |bottom: f32, behind: &[Quad], names: &[(String, Bounds<Pixels>)]| ruler.under_tabs([10., 60., 290., bottom], 5, behind, 1., names);
+    let under = |bottom: f32, behind: &[Quad], names: &[(String, Bounds<Pixels>)]| ruler.under_tabs([10., 60., 290., bottom], 5, behind, 1., names, SMALLEST);
     let mut dimmed = shape(1, [0., 0., 900., 560.], 0.);
     dimmed.background = gpui::black().opacity(0.4).into();
     let view = shape(1, [0., 0., 900., 560.], 0.);
@@ -125,7 +125,7 @@ fn a_card_that_ends_under_the_tabs_is_a_fault_unless_it_is_a_menu_or_dims_the_wi
     assert!(!under(520., &[view], &[]), "ends where the tabs begin");
     assert!(!under(548., &[dimmed], &[]), "a dialog over the whole window");
     assert!(!under(548., &[], &item("menu:Rename")), "a menu lies over the tabs");
-    assert!(!self::ruler().under_tabs([10., 60., 290., 548.], 5, &[], 1., &[]), "a window without tabs");
+    assert!(!self::ruler().under_tabs([10., 60., 290., 548.], 5, &[], 1., &[], SMALLEST), "a window without tabs");
 }
 
 #[test]
@@ -351,6 +351,29 @@ impl gpui::Render for Fields {
             (true, false) => form.shares_rows(),
             _ => form,
         }
+    }
+}
+
+/// A dialog that opens `top` px down and is 300 px high.
+struct Opens {
+    top: f32,
+}
+
+impl gpui::Render for Opens {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+        let shadow = gpui::BoxShadow { color: gpui::black(), offset: point(px(0.), px(8.)), blur_radius: px(24.), spread_radius: px(0.), inset: false };
+        div().size_full().child(div().absolute().left(px(300.)).top(px(self.top)).w(px(288.)).h(px(300.)).bg(white()).shadow(vec![shadow]))
+    }
+}
+
+#[gpui::test]
+fn a_dialog_a_laptops_window_cuts_off_is_a_fault_in_every_look(cx: &mut TestAppContext) {
+    for (top, cut) in [(400., 0), (500., 1), (700., 2)] {
+        let window = cx.add_window(|_, _| Opens { top }).into();
+        cx.run_until_parked();
+        let mut ruler = Ruler { only_gaps: true, ..ruler() };
+        ruler.measure(cx, window, "test");
+        assert_eq!(ruler.cut.len(), cut, "{top} px down: {:?}", ruler.cut);
     }
 }
 
