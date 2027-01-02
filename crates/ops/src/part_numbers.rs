@@ -9,7 +9,7 @@ use noshape_model::display::{FeatureState, FeatureStatus};
 use noshape_model::document::TabId;
 use noshape_model::features::importing::source_studio;
 use noshape_model::params::ParamValue;
-use noshape_model::part_numbers::{self, MadeFrom, PartNumber};
+use noshape_model::part_numbers::{self, MadeFrom, PartNumber, Renamed};
 use noshape_model::reference::{BodyId, FeatureId, Reference};
 use noshape_model::regen::{RegenOptions, RegenResult, ResultStore};
 use noshape_model::sketch_ids::{NewCurves, renamed_name};
@@ -321,26 +321,37 @@ pub struct Followed {
     pub faces: HashMap<u64, u64>,
 }
 
-/// Part Studio `tab` of `now` is that of `was` with other ids for the sketch curves in `curves`, so it makes the same parts
-/// in the same order. Gives a part made from such a curve, but for one that is another's with a curve drawn anew, the id its
-/// new curves say, and notes it; `rename` gives it to what refers to the part. Both documents' parts are noted before
-/// ([`apply`]).
-pub fn follow_curves(was: &Document, now: &mut Document, tab: TabId, curves: &NewCurves, by: &Reading, rename: impl Fn(&mut Document, &Moved) -> serde_json::Result<()>) -> serde_json::Result<Followed> {
+/// Part Studio `tab` of `now` is that of `was` with other ids for the sketch curves in `curves`, so it makes the same parts,
+/// if in another order. Gives a part made from such a curve, but for one that is another's with a curve drawn anew, the id
+/// its new curves say, and notes it; `rename` gives it to what refers to the part. `sources`: the parts of the Part Studios
+/// it takes from. Both documents' parts are noted before ([`apply`]).
+pub fn follow_curves(was: &Document, now: &mut Document, tab: TabId, curves: &NewCurves, sources: &Moved, by: &Reading, rename: impl Fn(&mut Document, &Moved) -> serde_json::Result<()>) -> serde_json::Result<Followed> {
     let mut out = Followed::default();
     let derived = DocStudios::new(was.clone(), by.cache.clone());
     let Some(before) = Maker::new(was, tab, &derived, by) else { return Ok(out) };
     let shown = Shown::of(was);
     let defaults = before.ps.configuration.defaults();
     let configs: Vec<&ConfigValues> = std::iter::once(&defaults).chain(shown.others(tab, before.ps)).collect();
+    let mut names = Vec::new();
     let made_before: Vec<Vec<FeatureState>> = configs
         .iter()
         .map(|c| {
             let made = before.made(c);
-            let names = made.context.bodies.iter().flat_map(|b| &b.faces);
-            out.faces.extend(names.map(|n| (stable_hash(n), renamed_name(n, curves).map_or_else(|| stable_hash(n), |n| stable_hash(&n)))));
+            for n in made.context.bodies.iter().flat_map(|b| &b.faces) {
+                let (was, now) = (stable_hash(n), renamed_name(n, curves));
+                if out.faces.insert(was, now.as_ref().map_or(was, |n| stable_hash(n))).is_none() {
+                    names.extend(now.map(|now| (n.clone(), now)));
+                }
+            }
             made.display.features
         })
         .collect();
+    let renamed = |f: FeatureId| {
+        let mut renamed = Renamed::default();
+        curves.iter().for_each(|(sketch, ids)| ids.iter().for_each(|(was, now)| renamed.curve(*sketch, *was, *now)));
+        names.iter().for_each(|(was, now)| renamed.face(f, was, now));
+        renamed
+    };
     // (A part's new id can change what a later feature takes and makes.)
     for _ in 0..8 {
         let doc = now.clone();
@@ -349,6 +360,7 @@ pub fn follow_curves(was: &Document, now: &mut Document, tab: TabId, curves: &Ne
         let mut lists: BTreeMap<FeatureId, Vec<PartNumber>> = BTreeMap::new();
         let mut moved = Moved::new();
         for (config, made_before) in configs.iter().zip(&made_before) {
+            let mut ran_as = sources.clone();
             for ((f, s), (old, was)) in after.ps.features.iter().zip(&after.states(config)).zip(before.ps.features.iter().zip(made_before)) {
                 if f.id != old.id || !ran(f, s) || !ran(old, was) || s.made.len() != was.made.len() {
                     continue;
@@ -356,10 +368,14 @@ pub fn follow_curves(was: &Document, now: &mut Document, tab: TabId, curves: &Ne
                 let id = |index: u32| BodyId { feature: f.id, index };
                 let kept = lists.get(&f.id).map_or_else(|| f.kept_parts(), Vec::as_slice);
                 let numbers = part_numbers::numbers_apart(&s.made, kept);
-                for (old, new) in part_numbers::numbers(&was.made, old.kept_parts()).into_iter().zip(&numbers) {
-                    let at = out.parts.insert(id(old), id(*new)).unwrap_or(id(old));
-                    if at != id(*new) {
-                        moved.insert(at, id(*new));
+                let places = if s.made.len() > 1 { part_numbers::places_now(&was.made, &s.made, &renamed(f.id), &ran_as) } else { vec![0; s.made.len()] };
+                let run = part_numbers::numbers(&s.made, f.kept_parts());
+                for (old, place) in part_numbers::numbers(&was.made, old.kept_parts()).into_iter().zip(places) {
+                    let new = id(numbers[place]);
+                    ran_as.insert(id(old), id(run[place]));
+                    let at = out.parts.insert(id(old), new.clone()).unwrap_or(id(old));
+                    if at != new {
+                        moved.insert(at, new);
                     }
                 }
                 let made: Vec<PartNumber> = s.made.iter().zip(&numbers).map(|(m, number)| PartNumber { number: *number, of: m.of.clone() }).collect();

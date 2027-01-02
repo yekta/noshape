@@ -167,7 +167,7 @@ fn renumber(doc: &mut Document, new: &[NewIds], by: &Reading) -> Result<Renumber
     for t in &mut doc.tabs {
         rename(&noted, t, &curves, &HashMap::new())?;
     }
-    let mut parts = HashMap::new();
+    let mut parts: HashMap<TabId, Moved> = HashMap::new();
     let mut faces = HashMap::new();
     for tab in with_derived(&noted, &tabs) {
         let Some(curves) = curves.get(&tab) else { continue };
@@ -175,7 +175,7 @@ fn renumber(doc: &mut Document, new: &[NewIds], by: &Reading) -> Result<Renumber
             let moved = HashMap::from([(tab, moved.clone())]);
             now.tabs.iter_mut().try_for_each(|t| rename(&noted, t, &HashMap::new(), &moved))
         };
-        let Followed { parts: of_tab, faces: names } = part_numbers::follow_curves(&noted, doc, tab, curves, by, follow)?;
+        let Followed { parts: of_tab, faces: names } = part_numbers::follow_curves(&noted, doc, tab, curves, &parts.values().flatten().map(|(was, now)| (was.clone(), now.clone())).collect(), by, follow)?;
         parts.insert(tab, of_tab);
         faces.extend(names);
     }

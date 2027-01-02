@@ -49,10 +49,25 @@ fn volumes(ctx: &mut Ctx, tab: &str) -> Vec<i64> {
     out
 }
 
-/// What one workspace does: draws a plate of its own in "Shape", and uses it in an assembly (fastened by its top), in a
-/// cut 3 mm deep, in another Part Studio, and in a drawing: of the Part Studio and of the assembly, its width in both.
+/// The plate's own depth of cut, in mm.
+fn cut_depth(width: f64) -> f64 {
+    width / 10.0 - 1.5
+}
+
+/// What is left of a plate after its cut, in mm³.
+fn left(width: f64) -> i64 {
+    (width * 10.0 * (10.0 - cut_depth(width))).round() as i64
+}
+
+/// What one workspace does: draws a plate of its own in "Shape", and uses it ([`use_drawn`]).
 fn use_one(ctx: &mut Ctx, name: &str, width: f64, y: f64) {
     rectangle(ctx, width, y);
+    use_drawn(ctx, name, width, y);
+}
+
+/// The plate is in an assembly (fastened by its top), in a cut, in another Part Studio, and in a drawing: of the Part Studio
+/// and of the assembly, its width in both.
+fn use_drawn(ctx: &mut Ctx, name: &str, width: f64, y: f64) {
     let parts = call(ctx, "query_parts", json!({ "tab": PARTS }))["parts"].clone();
     let full = width * 100.0;
     let part = parts.as_array().unwrap().iter().find(|p| (p["volume"].as_f64().unwrap() - full).abs() < 1e-3).unwrap_or_else(|| panic!("no plate {width} wide: {parts}"))["id"].clone();
@@ -76,12 +91,12 @@ fn use_one(ctx: &mut Ctx, name: &str, width: f64, y: f64) {
     call(ctx, "assembly_mate", json!({ "tab": assembly, "type": "fastened", "name": format!("Mate {name}"), "a": { "instance": instance, "entity": top }, "b": { "origin": true } }));
     call(ctx, "sketch_create", json!({ "tab": PARTS, "plane": "plane:top", "name": format!("Cut {name}") }));
     call(ctx, "sketch_draw", json!({ "tab": PARTS, "sketch": format!("Cut {name}"), "tool": "corner_rectangle", "points": [[-200, -200], [200, 400]] }));
-    extrude(ctx, &format!("Use {name}"), json!({ "entities": [format!("Cut {name}")], "depth": "3 mm", "operationType": "REMOVE", "oppositeDirection": false, "defaultScope": false, "booleanScope": [part] }));
+    extrude(ctx, &format!("Use {name}"), json!({ "entities": [format!("Cut {name}")], "depth": format!("{} mm", cut_depth(width)), "operationType": "REMOVE", "oppositeDirection": false, "defaultScope": false, "booleanScope": [part] }));
 }
 
 /// The plates `all` are there, by name and width, and everything [`use_one`] did with one is on it.
 fn has_all(ctx: &mut Ctx, all: &[(&str, f64)], what: &str) {
-    let mut cut: Vec<i64> = all.iter().map(|(_, width)| (width * 70.0) as i64).chain([1000]).collect();
+    let mut cut: Vec<i64> = all.iter().map(|(_, width)| left(*width)).chain([1000]).collect();
     cut.sort();
     assert_eq!(volumes(ctx, PARTS), cut, "{what}");
     let features = call(ctx, "feature_list", json!({ "tab": PARTS }));
@@ -92,7 +107,7 @@ fn has_all(ctx: &mut Ctx, all: &[(&str, f64)], what: &str) {
     let ids: Vec<&str> = sketch["entities"].as_array().unwrap().iter().map(|e| e["id"].as_str().unwrap()).collect();
     assert_eq!(ids.iter().collect::<HashSet<_>>().len(), ids.len(), "{what}: two curves with one id");
     for (name, width) in all {
-        let volume = (width * 70.0) as i64;
+        let volume = left(*width);
         let assembly = format!("Asm {name}");
         let listed = call(ctx, "assembly_list", json!({ "tab": assembly }));
         assert_eq!((listed["instances"].as_array().unwrap().len(), &listed["mates"][0]["ok"]), (1, &json!(true)), "{what}: {assembly}: {listed}");
@@ -194,13 +209,15 @@ fn parts_that_were_never_noted_are_told_apart_too() {
             session.edit_tab(tab, "Older", forget).unwrap();
         }
     };
-    use_one(&mut ctx, "B", 40.0, 40.0);
-    forget(&mut ctx);
-    has_all(&mut ctx, &[("B", 40.0)], "B1 before");
+    for (branch, name, width, y) in [("Main", "A", 30.0, 20.0), ("B1", "B", 40.0, 40.0)] {
+        switch(&mut ctx, branch);
+        rectangle(&mut ctx, width, y);
+        forget(&mut ctx);
+        use_drawn(&mut ctx, name, width, y);
+        forget(&mut ctx);
+        has_all(&mut ctx, &[(name, width)], branch);
+    }
     switch(&mut ctx, "Main");
-    use_one(&mut ctx, "A", 30.0, 20.0);
-    forget(&mut ctx);
-    has_all(&mut ctx, &[("A", 30.0)], "Main before");
     merge(&mut ctx, "B1");
     has_all(&mut ctx, &[("A", 30.0), ("B", 40.0)], "B1 in Main");
 }
