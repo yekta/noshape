@@ -2216,7 +2216,7 @@ impl SelectItemPanel {
             (Some(c), None) => format!("Search in \"{}\"", self.filters()[c].0),
             _ => "Search or paste URL".to_string(),
         };
-        let col = v_flex().flex_1().min_h_0().child(
+        let col = v_flex().shares_rows().flex_1().min_h_0().child(
             h_flex()
                 .h(noshape_ui::lg(39.))
                 .flex_none()
