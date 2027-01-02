@@ -1144,6 +1144,13 @@ against the extrude. How the body was built doesn't matter, and a line drawn the
 A circular edge's axis falls under 1 and 2 as well where no flat face beside it gives the direction. Lands on its own, for
 3 January 16:57 UTC if all is green, else one release later. Until then no change may turn a stored direction.
 
+## FIELDS-SHARE-ONE-WIDTH (user, 2 January 2027)
+
+In the New look, a row with a name and a field (or list) gives the field 40 % of the row's width, so the fields of a panel
+or dialog line up; the name takes the rest, ends in "…" when it doesn't fit and has the full name as its tooltip. One rule
+in `crates/ui/src/form.rs`, the share is a theme token. Switches stay at the right edge; fields without a name stay full
+width. Classic keeps Onshape's layout.
+
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
 - `python3 -I -W ignore /root/lead-scratch/bin/declined.py <your session file>` says for each such result whether a message came with it. If one did, you may run the command again.
