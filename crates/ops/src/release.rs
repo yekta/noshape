@@ -154,11 +154,16 @@ pub fn tab_part_number(session: &Session, tab: TabId) -> String {
     }
 }
 
-/// The solid parts of a Part Studio tab (regenerated): ids and names.
-pub fn studio_parts(provider: &dyn DerivedProvider, studio: TabId, config: &ConfigValues) -> (Vec<BodyId>, Vec<String>) {
+/// The solid parts of a Part Studio tab (regenerated): ids and names, as the Parts list has them.
+pub fn studio_parts(doc: &Document, provider: &dyn DerivedProvider, studio: TabId, config: &ConfigValues) -> (Vec<BodyId>, Vec<String>) {
     let ctx = if config.is_empty() { provider.context(&studio.to_string()) } else { provider.context_configured(&studio.to_string(), config) };
     let Some(ctx) = ctx else { return (Vec::new(), Vec::new()) };
-    ctx.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).map(|b| (b.id.clone(), b.name.clone())).unzip()
+    let renamed = |b: &BodyId| match doc.tab(studio).map(|t| &t.content) {
+        Some(TabContent::PartStudio(ps)) => noshape_model::configured_properties::part_properties_in(ps, b, config)?.name.clone(),
+        _ => None,
+    };
+    let solid = ctx.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid);
+    solid.map(|b| (b.id.clone(), renamed(&b.id).unwrap_or_else(|| b.name.clone()))).unzip()
 }
 
 /// Release items for a tab (tab menu Release…; Release__typical_release_workflow):
@@ -181,11 +186,11 @@ pub fn tab_items(session: &Session, provider: &dyn DerivedProvider, tab: TabId) 
         ReleaseItem { tab: t, part: None, name, kind, revision: log.next_revision(&pn), part_number: pn, not_revision_managed: false, reverted: false, config: Default::default(), document: None }
     };
     let all_parts = |studio: TabId, config: &ConfigValues| {
-        let (ids, names) = studio_parts(provider, studio, config);
+        let (ids, names) = studio_parts(&session.doc, provider, studio, config);
         part_items(session, studio, &ids, &names, config)
     };
     let one_part = |studio: TabId, b: &BodyId, config: &ConfigValues| {
-        let (ids, names) = studio_parts(provider, studio, config);
+        let (ids, names) = studio_parts(&session.doc, provider, studio, config);
         let name = ids.iter().position(|x| x == b).map(|i| names[i].clone()).unwrap_or_else(|| "Part".into());
         part_items(session, studio, std::slice::from_ref(b), &[name], config)
     };
@@ -338,7 +343,7 @@ pub fn refreshed_items(session: &Session, provider: &dyn DerivedProvider, items:
             // Versions don't change.
             _ if it.document.is_some() => it.clone(),
             Some(b) => {
-                let (ids, names) = studio_parts(provider, it.tab, &it.config);
+                let (ids, names) = studio_parts(&session.doc, provider, it.tab, &it.config);
                 let name = ids.iter().position(|x| x == b).map(|i| names[i].clone()).unwrap_or_else(|| it.name.clone());
                 part_items(session, it.tab, std::slice::from_ref(b), &[name], &it.config).pop().unwrap_or_else(|| it.clone())
             }

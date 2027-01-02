@@ -207,7 +207,7 @@ fn create(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 return Err(OpError::param("configuration", "a configured Part Studio's (its Configuration inputs)"));
             }
             let config = super::source_config_arg(od, tab, a)?;
-            let (ids, names) = rel::studio_parts(&*provider, tab, &config);
+            let (ids, names) = rel::studio_parts(od.doc(), &*provider, tab, &config);
             rel::part_items(&od.session, tab, &ids, &names, &config)
         }
         (_, Some(tab), None) => rel::tab_items(&od.session, &*provider, tab),
