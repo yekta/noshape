@@ -539,6 +539,7 @@ impl PreferencesView {
         };
         let on_profile = self.page == Page::Profile;
         v_flex()
+            .shares_rows()
             .w(px(NAV_W))
             .h_full()
             .flex_none()
@@ -954,7 +955,10 @@ impl PreferencesView {
                 .shadow(noshape_ui::large_shadow())
                 .map(noshape_ui::page_popup)
                 .occlude()
-                .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| this.close_edit(cx)))
+                .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                    window.press_only_drawn();
+                    this.close_edit(cx);
+                }))
                 .child(h_flex().absolute().top(noshape_ui::spaced(10.)).right(noshape_ui::spaced(14.)).gap(noshape_ui::room(8.)).child(ok).child(close))
                 .child(div().h(noshape_ui::item_height(30.)).flex().justify_center().items_center().text_size(noshape_ui::text_step(20.)).text_color(noshape_ui::role::text_primary()).child(format!("Edit shortcut: {}", entry.name)))
                 .child(div().mt(noshape_ui::room(3.)).h(noshape_ui::xs(20.)).flex().justify_center().items_center().text_size(noshape_ui::text_step(14.7)).text_color(noshape_ui::role::text_primary()).when(!disable, |d| d.child("Press desired key combination and confirm")))
@@ -1125,6 +1129,7 @@ impl PreferencesView {
         Self::heading("Profile", None)
             .child(
                 v_flex()
+                    .form_row()
                     .mt(noshape_ui::room(14.))
                     .pl(noshape_ui::room(15.))
                     .w(px(noshape_ui::t().prefs.editor))
@@ -1291,6 +1296,7 @@ impl Render for PreferencesView {
                             .pr(noshape_ui::spaced(55.))
                             .pt(noshape_ui::spaced(34.))
                             .map(noshape_ui::page_sheet)
+                            .shares_rows()
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
                             .children(content)

@@ -4741,6 +4741,7 @@ impl FeatureDialog {
                                 div()
                                     .id(SharedString::from(format!("dqt-{path}-{k}")))
                                     .debug_selector(|| format!("dqt-{path}-{k}"))
+                                    .line_height(noshape_ui::sm(24.))
                                     // The ui-parity driver's `{"array_item": title}` (live's runner clicks an entry's title).
                                     .map(|d| crate::ui_script::mark_first(d, || format!("array_item:{label}")))
                                     .flex_1()
@@ -4811,7 +4812,7 @@ impl FeatureDialog {
                         if open {
                             let inner = noshape_ui::on_tint(error && !active, || self.render_params(item_specs, Some((arr_id, k)), Vec::new(), window, cx));
                             // Clicks inside stay with the entry's own fields.
-                            field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(if collapse { noshape_ui::inset(4.) } else { noshape_ui::spaced(4.) }).map(noshape_ui::item_settings).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
+                            field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).shares_rows().pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(if collapse { noshape_ui::inset(4.) } else { noshape_ui::spaced(4.) }).map(noshape_ui::item_settings).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
                         }
                         if collapse {
                             field = field.child(div().h(noshape_ui::line_room(2.)));
@@ -5239,7 +5240,7 @@ impl FeatureDialog {
             let id = s.id;
             // No Tab stop, but Tab goes on from it after a press (live edit-curve-details-degree-points-spans s29).
             let from = self.tab_stops.entry(format!("ro:{path}")).or_insert_with(|| cx.focus_handle().tab_stop(false)).clone();
-            return Some(crate::ui_script::mark(div(), || self.script_field_name(s)).id(SharedString::from(format!("ro-{path}"))).track_focus(&from).debug_selector(|| format!("ro-{id}")).w_full().h(noshape_ui::sm(26.)).flex().items_center().justify_end().pr(noshape_ui::spaced(4.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_faint()).child(text)
+            return Some(crate::ui_script::mark(div(), || self.script_field_name(s)).id(SharedString::from(format!("ro-{path}"))).row_control().track_focus(&from).debug_selector(|| format!("ro-{id}")).w_full().h(noshape_ui::sm(26.)).flex().items_center().justify_end().pr(noshape_ui::spaced(4.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_faint()).child(text)
                 // A press on it takes the keyboard from the dialog's field (live fields-helix-end-point-profiles-3 s5).
                 .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.keyboard_left = true))
                 .into_any_element());

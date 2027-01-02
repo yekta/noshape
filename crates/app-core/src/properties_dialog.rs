@@ -1110,7 +1110,7 @@ impl Render for MetaForm {
         let dirty = self.dirty(cx);
         self.edited = self.edited_fields(cx);
         let view = cx.entity();
-        let group = |l: Div, f: AnyElement| v_flex().w_full().gap(px(0.)).child(l.debug_selector(|| "meta-label".into())).child(div().px(noshape_ui::inset(1.)).py(noshape_ui::spaced(1.)).child(f));
+        let group = |l: Div, f: AnyElement| v_flex().form_row().w_full().gap(px(0.)).child(l.debug_selector(|| "meta-label".into())).child(div().px(noshape_ui::inset(1.)).py(noshape_ui::spaced(1.)).child(f));
         let state_ix = self.state.as_deref().and_then(|s| RELEASE_STATES.iter().position(|x| *x == s)).unwrap_or(0);
         let unit = self.unit.clone().unwrap_or_else(|| DEFAULT_UNIT.to_string());
         let unit_ix = UNITS_OF_MEASURE.iter().position(|u| *u == unit).unwrap_or(0);
@@ -1147,6 +1147,7 @@ impl Render for MetaForm {
         // Exclude from all BOMs right under Not revision managed.
         let joined = titled && item && self.drawing_info.is_none();
         let mut form = v_flex()
+            .shares_rows()
             .w_full()
             .gap(gap)
             .children(release)

@@ -366,6 +366,8 @@ impl RenderOnce for Popover {
                 this.on_mouse_down_out({
                     let state = state.clone();
                     move |_, window, cx| {
+                        // NOSHAPE PATCH: the press that closes it isn't one on the row that reaches there.
+                        window.press_only_drawn();
                         state.update(cx, |state, cx| state.dismiss(window, cx));
                         cx.notify(parent_view_id);
                     }

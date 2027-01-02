@@ -42,7 +42,7 @@ fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: Option<boo
     };
     let row = if switches() { ring_around(row, focused) } else { row };
     let hover = paint(hover_ink(modal));
-    row.id(id).when(state == State::Idle, |d| if switches() { lit(d) } else { d.hover(move |d| d.text_color(hover)) }).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
+    row.id(id).row_control().when(state == State::Idle, |d| if switches() { lit(d) } else { d.hover(move |d| d.text_color(hover)) }).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
 }
 
 /// A setting one only reads: its name and its switch as in [`toggle`], with a line of the colour `mark` around them.
@@ -169,7 +169,7 @@ pub fn at_row_end(check: Stateful<Div>) -> AnyElement {
 
 /// A column of [`toggle`]s right under each other: one height a row in every dialog, `own` between them in Classic.
 pub fn switch_list(own: Pixels) -> Div {
-    div().flex().flex_col().w_full().gap(if floating() { px(0.) } else { own })
+    div().shares_rows().flex().flex_col().w_full().gap(if floating() { px(0.) } else { own })
 }
 
 /// The height of a row around a [`toggle`], `own` in Classic: a name of two lines makes the new look's higher.

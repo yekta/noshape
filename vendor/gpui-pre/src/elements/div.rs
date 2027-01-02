@@ -43,6 +43,7 @@ use std::{
 };
 
 use super::ImageCacheProvider;
+use crate::rows::RowPart;
 
 #[cfg(feature = "stacker")]
 type StackSafe<T> = stacksafe::StackSafe<T>;
@@ -166,6 +167,7 @@ impl Interactivity {
         &mut self,
         listener: impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static,
     ) {
+        self.watched_presses += 1;
         self.mouse_down_listeners
             .push(Box::new(move |event, phase, hitbox, window, cx| {
                 if phase == DispatchPhase::Capture && hitbox.is_hovered(window) {
@@ -805,6 +807,32 @@ pub trait InteractiveElement: Sized {
     /// (`joined.rs`).
     fn joined(mut self) -> Self {
         self.interactivity().joined = true;
+        self
+    }
+
+    /// NOSHAPE PATCH (agent design): the rows of a form in this container share the space between them: what takes a
+    /// click in them reaches to the middle of it, and to the container's edge; nothing is drawn larger (`rows.rs`).
+    fn shares_rows(mut self) -> Self {
+        self.interactivity().row_part = RowPart::Form;
+        self
+    }
+
+    /// NOSHAPE PATCH (agent design): one row in a container that [`shares_rows`](Self::shares_rows), its name and its
+    /// buttons included: its largest control answers for all of it but what has a click of its own.
+    fn form_row(mut self) -> Self {
+        self.interactivity().row_part = RowPart::Row;
+        self
+    }
+
+    /// NOSHAPE PATCH (agent design): a line or a heading between two groups of such rows: they reach up to it.
+    fn row_break(mut self) -> Self {
+        self.interactivity().row_part = RowPart::Break;
+        self
+    }
+
+    /// NOSHAPE PATCH (agent design): takes the presses of its row without a click listener of its own.
+    fn row_control(mut self) -> Self {
+        self.interactivity().row_part = RowPart::Control;
         self
     }
 
@@ -2083,6 +2111,7 @@ impl Element for Div {
         }
 
         let joined = self.interactivity.joined;
+        let row_part = self.interactivity.row_part;
         self.interactivity.prepaint(
             global_id,
             inspector_id,
@@ -2096,6 +2125,10 @@ impl Element for Div {
                     return hitbox;
                 }
 
+                if row_part.is_mark() {
+                    window.mark_row(bounds, row_part);
+                }
+                let first = window.next_frame.hitboxes.len();
                 window.with_image_cache(image_cache, |window| {
                     window.with_element_offset(scroll_offset, |window| {
                         let cells = if joined {
@@ -2125,6 +2158,9 @@ impl Element for Div {
                         listener(children_bounds, window, cx);
                     }
                 });
+                if row_part == RowPart::Form {
+                    window.share_rows(window.hit_area(bounds), first);
+                }
 
                 hitbox
             },
@@ -2243,6 +2279,8 @@ pub struct Interactivity {
     )>,
     pub(crate) group_drag_over_styles: Vec<(TypeId, GroupStyle)>,
     pub(crate) mouse_down_listeners: Vec<MouseDownListener>,
+    /// NOSHAPE PATCH (agent design): how many of them only watch a press on its way to what takes it.
+    pub(crate) watched_presses: usize,
     pub(crate) mouse_up_listeners: Vec<MouseUpListener>,
     pub(crate) mouse_pressure_listeners: Vec<MousePressureListener>,
     pub(crate) mouse_move_listeners: Vec<MouseMoveListener>,
@@ -2273,6 +2311,8 @@ pub struct Interactivity {
     pub(crate) hitbox_behavior: HitboxBehavior,
     /// NOSHAPE PATCH: see [`InteractiveElement::joined`].
     pub(crate) joined: bool,
+    /// NOSHAPE PATCH: see `rows.rs`.
+    pub(crate) row_part: RowPart,
     /// NOSHAPE PATCH: where the element is drawn; its hitbox may start before it.
     pub(crate) drawn: Bounds<Pixels>,
     pub(crate) tab_index: Option<isize>,
@@ -2498,6 +2538,10 @@ impl Interactivity {
                             } else {
                                 None
                             };
+                            if hitbox.is_some() {
+                                let clicks = !self.click_listeners.is_empty() || self.row_part == RowPart::Control;
+                                window.set_last_row_part(if clicks { RowPart::Control } else { RowPart::Other }, self.mouse_down_listeners.len() > self.watched_presses);
+                            }
                             // NOSHAPE PATCH (agent design): the UI script lists what can be clicked, in debug builds.
                             #[cfg(debug_assertions)]
                             if hitbox.is_some() && self.takes_press() {
@@ -2544,6 +2588,7 @@ impl Interactivity {
             || !self.mouse_move_listeners.is_empty()
             || !self.mouse_exit_listeners.is_empty()
             || !self.file_drop_exit_listeners.is_empty()
+            || self.row_part == RowPart::Control
             || !self.click_listeners.is_empty()
             || !self.aux_click_listeners.is_empty()
             || !self.scroll_wheel_listeners.is_empty()
@@ -3363,11 +3408,11 @@ impl Interactivity {
                 // doesn't end it ([`TooltipPressGate`] does, at the release).
                 let stays = self.tooltip_stays_on_click;
                 let check_is_hovered_during_prepaint: Rc<dyn Fn(&Window) -> bool> = Rc::new({
-                    let source_bounds = hitbox.bounds;
+                    let (source_bounds, id) = (hitbox.bounds, hitbox.id);
                     move |window: &Window| {
                         !window.last_input_was_keyboard()
                             && !window.pointer_out()
-                            && source_bounds.contains(&window.mouse_position())
+                            && (source_bounds.contains(&window.mouse_position()) || window.hitbox_at(id, window.mouse_position()))
                     }
                 });
                 // The pointer over the element, pressed or not.
