@@ -45,6 +45,10 @@ impl AssemblyView {
         self.assembly(cx).map(|a| a.configuration.clone()).unwrap_or_default()
     }
 
+    pub(super) fn has_config_inputs(&self, cx: &App) -> bool {
+        self.assembly(cx).is_some_and(|a| !a.configuration.inputs.is_empty())
+    }
+
     pub(super) fn set_active_config(&mut self, input: &str, value: String, window: &mut Window, cx: &mut Context<Self>) {
         self.switch_config(input, value, cx);
         self.schedule_eval(window, cx);

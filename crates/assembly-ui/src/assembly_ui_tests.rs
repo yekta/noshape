@@ -10303,6 +10303,17 @@ fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) 
     let dragged = height(cx);
     assert!((dragged - 180.).abs() < 2., "dragged 100 px down: {dragged}");
     assert!(!cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "all three show");
+
+    // As far down as it goes, the instances keep a few rows.
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1440.), px(700.)));
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.ui.cfg_box.height = Some(5000.);
+        cx.notify();
+    }));
+    draw(cx, window);
+    draw(cx, window);
+    let (low, list) = (bounds(cx, "cfg-box".into()).unwrap(), bounds(cx, "asm-list".into()).unwrap());
+    assert!(f32::from(low.size.height) > 180. && f32::from(list.size.height) >= crate::config_box::list_keeps() - 1. && list.bottom() <= px(700.), "{low:?} over {list:?}");
 }
 
 /// User 01-02: every pixel between the rows of the assembly's Configurations box and of the settings Insert asks for is the

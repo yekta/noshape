@@ -2935,6 +2935,10 @@ impl PartStudioView {
             .into_any_element()
     }
 
+    pub(super) fn has_config_inputs(&self, cx: &App) -> bool {
+        self.studio(cx).is_some_and(|s| !s.configuration.inputs.is_empty())
+    }
+
     /// The "Configurations" box at the top of the feature list of a
     /// configured Part Studio (live part-studio/182, 183): a bold title, a
     /// [▦][▾] split button (show the Configurations panel | add an input),

@@ -10408,7 +10408,14 @@ impl Render for PartStudioView {
                                 let panel = f32::from(e.bounds.size.height).max(1.0);
                                 // Live 10-27 (part-studio.md 6.26): each list goes down to its 30 px header row; the
                                 // parts list's upper limit is the Features header (it shrinks to fit, below).
-                                let h = f32::from(e.bounds.bottom() - e.event.position.y).clamp(30.0, panel.max(30.0));
+                                // (A Configurations box over them keeps its height: the features give theirs.)
+                                let most = if this.has_config_inputs(cx) {
+                                    let features = f32::from(this.ui.list_scroll.bounds().size.height) - crate::config_box::list_keeps();
+                                    this.ui.parts_height.unwrap_or(0.35) * panel + features.max(0.)
+                                } else {
+                                    panel
+                                };
+                                let h = f32::from(e.bounds.bottom() - e.event.position.y).clamp(30.0, most.max(30.0));
                                 let share = h / panel;
                                 if this.ui.parts_height.is_none_or(|p| (share - p).abs() * panel > 0.5) {
                                     this.ui.parts_height = Some(share);
@@ -10419,7 +10426,7 @@ impl Render for PartStudioView {
                                 noshape_ui::list_panel()
                                     .children(noshape_app_core::picture_area::covers_view())
                                     .children(list_head)
-                                    .child(slices.features.clone().cached(StyleRefinement::default().w_full().flex_1().min_h_0()))
+                                    .child(slices.features.clone().cached(StyleRefinement::default().w_full().flex_1().min_h(px(if self.has_config_inputs(cx) { crate::config_box::list_keeps() } else { 0. }))))
                                     // Drag the separator to share space between features and parts.
                                     // Live (part-studio/00): a 1 px #d7d7d7 line over the list's
                                     // 200 px (5 px short of the panel border), the "Parts (N)" row
