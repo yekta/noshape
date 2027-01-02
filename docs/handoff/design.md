@@ -1,4 +1,4 @@
-# design: current state (2 Jan 2027, 10:43 UTC)
+# design: current state (2 Jan 2027, 10:52 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -12,9 +12,6 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | State | Next |
 |---|---|---|---|
-| **design-slide** (agent/design-slide): 1. FORM-ROWS-DEAD-GAPS (P1, the user, 16:57 release): a form's rows share the space between them, 2. SLIDING-DIALOG-LOSES-A-CLICK: dialogs stand in their place from the first frame and only fade | design-callout | **985709de, QUEUED 09:04** (gaps 9fe9640f, slide 985709de). First landing 3b60170c0a was red at 08:16 on Linux only: two ruler tests saw 9 px between two entries of the library's own edit menu (the Mac draws its own). Cure: both kinds of divider in vendor/gpui-component's popup_menu.rs are a row break; its test is in crates/ui/src/step_tests.rs. Spark with the cure: 686 green, 0 red, without it red | landed: tick, lines for users, tell qa; red: ~/land/results on vibe2 |
-| **design-handles-main**: small handles move their card (SECTION-POPUP-HANDLE-DRAGS-NOTHING), the Hole table's Origin takes clicks | design-rnext | **d1c03bcc, QUEUED 09:04** as its own job, same Spark run | the same |
-| psui's release ticket waits in the land queue for the slide; the lead puts it behind | - | - | - |
 | **design-both3** (on the three above): 51 fixes, one/notes-20.txt and notes-unseen.txt | design-states | whole Mac run green 09:31 (clippy 0, 12 crates and the app, 3,128 tests, one/both7-mac.log) | ON HOLD until spark 3549975 (~/tmp/design/third/rest.out) is green; next release |
 | **design-pops9** = 2157464cbc (on both3; agent/design-pops9): menus, messages, hover states, long titles on two lines, STEP import editor, shortcuts sheet, Classic's dark texts, Compare, Measure's ground; last commit: Note color ends above the tabs and leaves the Note panel's ✓ ✕ free (the lead's word on picture 3) | design-states (branch design-ncpage) | whole run one/pops9.run.sh (ymini2, one/pops9-mac.log); the last commit was put into its waiting source, with two breaks | lands after both3; pictures 1, 2, 4 to 8 approved 2 Jan, 3 not yet |
 | **design-deadgaps** (on 2157464cbc): the names beside feature fields in Classic, the dead gaps of the rest of the app, New's smaller warning triangle; the first commit only measures (gapnote.rs, **take it out before landing**), the WIPs are to be folded | design-callout | written; the survey's list for Classic is read and mended (one/gapnote.tsv, one/gapnote.py) | compiled and tested for the first time behind design-pops10 on ymini2 (one/pops10-mac.log, gapbox.tmp.sh); breaks, whole crates, table for the lead, queue by 00:30 UTC |
@@ -25,6 +22,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | New as default: assembly and drawing | - | spark 2099175, 2099216 (~/tmp/design/full45) | one message to the lead: the two counts and the real faults |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | - | never before the lead's word |
 
+- **Landed 10:51** (0.4.129): shared space between a form's rows e733d8c644, dialogs stand still fbe62eda39, small handles 8b9c0122a4, Origin of the Hole table c396412c52; tickets ticked, lines in the draft notes.
 - **Order of landing** (lead, 2 Jan 08:44): gaps, slide, handles today; both3, then pops9 for the next release.
 
 - **Real faults only New had, cured and waiting for their run**: an instance's outline when its face, edge or corner is selected (1.9:1 on the light page) and a hovered
