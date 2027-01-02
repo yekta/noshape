@@ -2576,6 +2576,46 @@ fn a_variable_studio_rename_leaves_formulas_of_another_variable_of_that_name() {
     assert_eq!(formulas(&mut ctx, "Top"), ["#width * 2", "10 mm", "#w * 2"]);
 }
 
+/// A Part Studio follows a rename where it gets the variable through a second studio, also with only some variables
+/// chosen; one whose `#w` is another studio's or its own keeps its formulas.
+#[test]
+fn a_variable_studio_rename_reaches_the_part_studios_that_mean_it() {
+    let mut ctx = Ctx::new();
+    new_sketch(&mut ctx, "vs-rename-chain.noshape", "plane:top");
+    for name in ["Base", "Middle", "Other"] {
+        call(&mut ctx, "tab_create", json!({ "kind": "variablestudio", "name": name }));
+        call(&mut ctx, "variable_studio_settings", json!({ "tab": name, "insert_into_all": false }));
+    }
+    for (tab, name, value) in [("Base", "w", "30 mm"), ("Base", "x", "2 mm"), ("Other", "w", "7 mm")] {
+        call(&mut ctx, "variable_create", json!({ "tab": tab, "name": name, "kind": "LENGTH", "value": value }));
+    }
+    call(&mut ctx, "variable_insert_studio", json!({ "tab": "Middle", "studio": "Base" }));
+    for (name, inserted) in [("Chained", vec![json!({ "studio": "Middle" })]), ("Chosen", vec![json!({ "studio": "Middle", "variables": ["w"] })]), ("Overridden", vec![json!({ "studio": "Base" }), json!({ "studio": "Other" })]), ("Own", vec![json!({ "studio": "Base" })])] {
+        call(&mut ctx, "tab_create", json!({ "kind": "partstudio", "name": name }));
+        for mut args in inserted {
+            args["tab"] = json!(name);
+            call(&mut ctx, "variable_insert_studio", args);
+        }
+        call(&mut ctx, "variable_create", json!({ "tab": name, "name": "twice", "kind": "LENGTH", "value": "#w * 2" }));
+    }
+    call(&mut ctx, "variable_create", json!({ "tab": "Own", "name": "w", "kind": "LENGTH", "value": "1 mm" }));
+    call(&mut ctx, "variable_create", json!({ "tab": "Own", "name": "under", "kind": "LENGTH", "value": "#w * 3" }));
+    let rows = |ctx: &mut Ctx, tab: &str| call(ctx, "variable_list", json!({ "tab": tab }))["variables"].as_array().unwrap().iter().map(|v| (v["expression"].as_str().unwrap().to_string(), v["value"].clone())).collect::<Vec<_>>();
+    let tabs = ["Chained", "Chosen", "Overridden", "Own"];
+    let before = tabs.map(|t| rows(&mut ctx, t));
+
+    call(&mut ctx, "variable_set", json!({ "tab": "Base", "variable": "w", "new_name": "width" }));
+    let after = tabs.map(|t| rows(&mut ctx, t));
+    let formulas = after.clone().map(|rows| rows.into_iter().map(|r| r.0).collect::<Vec<_>>());
+    assert_eq!(formulas, [vec!["#width * 2"], vec!["#width * 2"], vec!["#w * 2"], vec!["#width * 2", "1 mm", "#w * 3"]]);
+    for (old, new) in before.iter().zip(&after) {
+        assert_eq!(old.iter().map(|r| &r.1).collect::<Vec<_>>(), new.iter().map(|r| &r.1).collect::<Vec<_>>());
+        assert!(new.iter().all(|r| r.1.is_string()), "{new:?}");
+    }
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(tabs.map(|t| rows(&mut ctx, t)), before);
+}
+
 /// Variable Studio tables in a Part Studio's Variable table: create, insert,
 /// reorder (the later table's variable wins), remove, settings.
 #[test]

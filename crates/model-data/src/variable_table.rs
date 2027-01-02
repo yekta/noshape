@@ -265,8 +265,20 @@ pub fn rename_in_param(v: &mut ParamValue, old: &str, new: &str) {
 /// `#old` → `#new` in every expression of a Part Studio: feature parameters (array items and sketch dimensions
 /// included), suppression expressions, configured values.
 pub fn rename_refs(ps: &mut PartStudio, old: &str, new: &str) {
+    rename_refs_in(ps, old, new, usize::MAX);
+}
+
+/// [`rename_refs`] for a Variable Studio's variable: under a variable of the Part Studio's own with that name,
+/// `#old` means that one.
+pub fn rename_studio_refs(ps: &mut PartStudio, old: &str, new: &str) {
+    let own = |f: &Feature| f.type_id == "assignVariable" && !f.suppressed && f.params.text("name").trim().trim_start_matches('#') == old;
+    let count = ps.features.iter().position(own).map_or(usize::MAX, |i| i + 1);
+    rename_refs_in(ps, old, new, count);
+}
+
+fn rename_refs_in(ps: &mut PartStudio, old: &str, new: &str, count: usize) {
     let fix = |v: &mut ParamValue| rename_in_param(v, old, new);
-    for f in &mut ps.features {
+    for f in ps.features.iter_mut().take(count) {
         for v in f.params.0.values_mut() {
             fix(v);
         }
@@ -274,7 +286,8 @@ pub fn rename_refs(ps: &mut PartStudio, old: &str, new: &str) {
             *e = rename_in_expr(e, old, new);
         }
     }
-    for c in &mut ps.configuration.configured {
+    let after: std::collections::HashSet<FeatureId> = ps.features.iter().skip(count).map(|f| f.id).collect();
+    for c in ps.configuration.configured.iter_mut().filter(|c| !after.contains(&c.feature)) {
         for v in c.values.values_mut() {
             fix(v);
         }

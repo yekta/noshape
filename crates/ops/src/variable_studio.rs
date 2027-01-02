@@ -2,7 +2,8 @@
 //! (`crates/app/src/variable_studio.rs`) and the agent API: the same edits
 //! with the same history text. Rows are addressed by their index.
 
-use noshape_model::variables::{VarKind, VariableDef, VariableStudio, VsField};
+use noshape_model::document::{Document, TabContent, TabId};
+use noshape_model::variables::{self as vars, StudioRef, VarKind, VariableDef, VariableStudio, VsField};
 use noshape_units::{ExprValue, UnitPrefs, VariableScope};
 
 /// The last row's "Name" cell: a Length variable set to 0 in the
@@ -34,51 +35,56 @@ pub fn renamed_message(old: &str, new: &str, tabs: usize) -> String {
     format!("Renamed variable '{old}' to '{new}' in {tabs} {} in this workspace.", if tabs == 1 { "tab" } else { "tabs" })
 }
 
-/// The tabs that see Variable Studio `studio`: itself, then the Part Studios, Assemblies and Variable Studios that
-/// insert it (by Insert into all or their own reference), in tab order.
-pub fn tabs_seeing(doc: &noshape_model::Document, studio: noshape_model::document::TabId) -> Vec<noshape_model::document::TabId> {
-    use noshape_model::TabContent;
-    let mut out = vec![studio];
-    for t in doc.ordered_tabs() {
-        let sees = match &t.content {
-            TabContent::PartStudio(_) | TabContent::Assembly(_) => noshape_model::variables::element_studios(doc, t.id).iter().any(|r| r.studio == studio && r.external.is_none()),
-            TabContent::VariableStudio(v) => t.id != studio && v.inserted.iter().any(|r| r.studio == studio && r.external.is_none()),
-            _ => false,
-        };
-        if sees {
-            out.push(t.id);
-        }
-    }
-    out
+/// The tabs whose `#name` is Variable Studio `studio`'s variable: itself, then the Part Studios, Assemblies and Variable
+/// Studios that insert it (by Insert into all, their own reference, or inside another studio), in tab order.
+pub fn tabs_seeing(doc: &Document, studio: TabId, name: &str) -> Vec<TabId> {
+    let sees = |t: TabId, refs: &[StudioRef]| t != studio && vars::studio_naming(doc, refs, name) == Some(studio);
+    let inserting = doc.ordered_tabs().into_iter().filter(|t| match &t.content {
+        TabContent::PartStudio(_) | TabContent::Assembly(_) => sees(t.id, &vars::element_studios(doc, t.id)),
+        TabContent::VariableStudio(v) => sees(t.id, &v.inserted),
+        _ => false,
+    });
+    std::iter::once(studio).chain(inserting.map(|t| t.id)).collect()
 }
 
 /// The Name cell ("Rename variable") as live does it: a taken name becomes `<name>_0` (`taken` true), and `#old`
-/// follows in every tab that sees the studio ([`tabs_seeing`]: Part Studios' features and configured values,
-/// Assemblies' mates, patterns and configured values, the formulas of this and of inserting Variable Studios). Returns (the new name, whether it was taken, the tabs), None for no such row.
-pub fn rename_everywhere(doc: &mut noshape_model::Document, studio: noshape_model::document::TabId, i: usize, name: &str) -> Option<(String, bool, Vec<noshape_model::document::TabId>)> {
-    use noshape_model::TabContent;
-    let tabs = tabs_seeing(doc, studio);
+/// follows in every tab that means this variable by it ([`tabs_seeing`]: Part Studios' features and configured values,
+/// Assemblies' mates, patterns and configured values, the formulas of this and of inserting Variable Studios), and in
+/// the lists of chosen variables. Returns (the new name, whether it was taken, the tabs), None for no such row.
+pub fn rename_everywhere(doc: &mut Document, studio: TabId, i: usize, name: &str) -> Option<(String, bool, Vec<TabId>)> {
     let TabContent::VariableStudio(s) = &doc.tab(studio)?.content else { return None };
     let old = s.variables.get(i)?.name.clone();
     let given = name.trim().trim_start_matches('#');
     let others = |n: &str| s.variables.iter().enumerate().any(|(j, v)| j != i && v.name == n);
     let new = if others(given) { (0..).map(|k| format!("{given}_{k}")).find(|n| !others(n)).expect("a free name") } else { given.to_string() };
     let taken = new != given;
-    let outside = noshape_model::variables::names_from_outside(doc, studio).contains(&old);
-    for t in &tabs {
-        let Some(tab) = doc.tab_mut(*t) else { continue };
+    let tabs = tabs_seeing(doc, studio, &old);
+    let outside = vars::names_from_outside(doc, studio).contains(&old);
+    // The studios that hand the variable on: this one and those it is inserted into.
+    let handing: Vec<TabId> = doc.tabs.iter().map(|t| t.id).filter(|t| vars::studio_naming(doc, &[StudioRef::whole(*t)], &old) == Some(studio)).collect();
+    for tab in &mut doc.tabs {
+        let inserted = match &mut tab.content {
+            TabContent::PartStudio(ps) => &mut ps.variable_studios.inserted,
+            TabContent::Assembly(a) => &mut a.variable_studios.inserted,
+            TabContent::VariableStudio(v) => &mut v.inserted,
+            _ => continue,
+        };
+        inserted.iter_mut().filter(|r| handing.contains(&r.studio) && r.external.is_none()).for_each(|r| r.rename_variable(&old, &new));
+        if !tabs.contains(&tab.id) {
+            continue;
+        }
         match &mut tab.content {
-            TabContent::VariableStudio(v) if *t == studio => {
+            TabContent::VariableStudio(v) if tab.id == studio => {
                 // A row sees the rows above it: one that isn't under the variable means another `#old`, if there is one.
                 v.rename_refs(&old, &new, |row| row > i || !outside);
                 rename_variable(v, i, &new);
             }
-            // (From a row of its own with that name on, the studio means that one.)
+            // (Under a row of its own with that name, the studio means that one.)
             TabContent::VariableStudio(v) => {
                 let own = v.variables.iter().position(|v| v.name == old).unwrap_or(usize::MAX);
                 v.rename_refs(&old, &new, |row| row <= own);
             }
-            TabContent::PartStudio(ps) => noshape_model::variable_table::rename_refs(ps, &old, &new),
+            TabContent::PartStudio(ps) => noshape_model::variable_table::rename_studio_refs(ps, &old, &new),
             TabContent::Assembly(a) => a.rename_variable_refs(&old, &new),
             _ => {}
         }
@@ -207,9 +213,6 @@ pub fn studio_table_text(s: &VariableStudio) -> String {
 }
 
 // ------------------------------------------------- inserted Variable Studios
-
-use noshape_model::document::{Document, TabContent, TabId};
-use noshape_model::variables::{self as vars, StudioRef};
 
 /// The history text of the Insert Variable Studio dialog's edits: a table
 /// (or some of its variables) inserted, or its reference removed.

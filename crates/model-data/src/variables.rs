@@ -489,6 +489,12 @@ impl StudioRef {
     pub fn whole(studio: TabId) -> Self {
         Self { studio, variables: None, external: None, config: Default::default() }
     }
+    /// A variable of its studio renamed: the list of chosen variables follows.
+    pub fn rename_variable(&mut self, old: &str, new: &str) {
+        for n in self.variables.iter_mut().flatten().filter(|n| *n == old) {
+            *n = new.to_string();
+        }
+    }
     fn keep(&self, name: &str) -> bool {
         self.variables.as_ref().is_none_or(|v| v.iter().any(|n| n == name))
     }
@@ -690,6 +696,34 @@ fn names_at(doc: &crate::Document, studio: TabId, visiting: &mut Vec<TabId>, out
         }
     }
     visiting.pop();
+}
+
+/// The studio of this document whose variable `#name` is where the tables `refs` are inserted: of the last table that
+/// has it, itself or from a table inserted into it. None: no table's, or another document's.
+pub fn studio_naming(doc: &crate::Document, refs: &[StudioRef], name: &str) -> Option<TabId> {
+    naming_at(doc, refs, name, &mut Vec::new()).flatten()
+}
+
+fn naming_at(doc: &crate::Document, refs: &[StudioRef], name: &str, visiting: &mut Vec<TabId>) -> Option<Option<TabId>> {
+    for r in refs.iter().rev().filter(|r| r.keep(name)) {
+        if let Some(e) = &r.external {
+            if external_document(e).is_some_and(|d| studio_variable_names(&d, r.studio).iter().any(|n| n == name)) {
+                return Some(None);
+            }
+            continue;
+        }
+        let Some(vs) = studio_of(doc, r.studio).filter(|_| !visiting.contains(&r.studio)) else { continue };
+        if vs.variables.iter().any(|v| v.name == name) {
+            return Some(Some(r.studio));
+        }
+        visiting.push(r.studio);
+        let inner = naming_at(doc, &vs.inserted, name, visiting);
+        visiting.pop();
+        if inner.is_some() {
+            return inner;
+        }
+    }
+    None
 }
 
 /// The names a Variable Studio's formulas can use beside its own rows': its configuration variables and the variables
