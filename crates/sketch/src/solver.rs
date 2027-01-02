@@ -2701,7 +2701,7 @@ impl Sketch {
                 (Geometry::Point { pos: p }, Geometry::Point { pos: q }) => (*p - *q).length() > 1e-9,
                 _ => false,
             }));
-            let kept = rep.is_solved() && !moved && self.collapsed_curves(&snapshot).is_empty() && !self.slot_side_crossed(&snapshot);
+            let kept = rep.is_solved() && !moved && !self.moved_projected(&snapshot) && self.collapsed_curves(&snapshot).is_empty() && !self.slot_side_crossed(&snapshot);
             let rep = if kept && opts.analyze {
                 *self = at;
                 self.solve_inner(opts)
