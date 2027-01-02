@@ -2494,6 +2494,88 @@ fn a_used_sketch_shows_where_a_configuration_suppresses_its_extrude() {
     assert_eq!((hidden(&mut ctx, true), hidden(&mut ctx, false), hidden(&mut ctx, true)), (json!(true), json!(false), json!(true)), "Pin on, off, on again");
 }
 
+/// A renamed Variable Studio variable keeps its name's formulas in the same studio: twice in one formula, inside a
+/// function, down a chain, never a longer name; Undo brings the old name back everywhere.
+#[test]
+fn a_variable_studio_rename_reaches_its_own_formulas() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "vs-rename-own.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [10, 10]] }));
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+    call(&mut ctx, "variable_create_studio", json!({}));
+    let rows = [
+        ("a", "30 mm", 30.0),
+        ("ab", "4 mm", 4.0),
+        ("twice", "#a + #a / 2", 45.0),
+        ("longer", "#a + #ab", 34.0),
+        ("inside", "max(#ab, sqrt(#a * #a))", 30.0),
+        ("chain", "#twice * 2", 90.0),
+    ];
+    for (name, value, _) in rows {
+        call(&mut ctx, "variable_create", json!({ "tab": "Variable Studio 1", "name": name, "kind": "LENGTH", "value": value }));
+    }
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "#chain" } }));
+    let list = |ctx: &mut Ctx| call(ctx, "variable_list", json!({ "tab": "Variable Studio 1" }))["variables"].as_array().unwrap().clone();
+    let formulas = |rows: &[Value]| rows.iter().map(|v| (v["name"].as_str().unwrap().to_string(), v["expression"].as_str().unwrap().to_string())).collect::<Vec<_>>();
+    let volume = |ctx: &mut Ctx| num(&call(ctx, "query_parts", json!({}))["parts"][0]["volume"]);
+    let before = list(&mut ctx);
+    assert!((volume(&mut ctx) - 9000.0).abs() < 1e-6, "{before:?}");
+
+    call(&mut ctx, "variable_set", json!({ "tab": "Variable Studio 1", "variable": "a", "new_name": "side" }));
+    let after = list(&mut ctx);
+    let wanted = [("#side", "30 mm"), ("#ab", "4 mm"), ("#twice", "#side + #side / 2"), ("#longer", "#side + #ab"), ("#inside", "max(#ab, sqrt(#side * #side))"), ("#chain", "#twice * 2")];
+    assert_eq!(formulas(&after), wanted.map(|(n, e)| (n.to_string(), e.to_string())));
+    for (old, new) in before.iter().zip(&after) {
+        assert_eq!(old["value"], new["value"], "{new}");
+    }
+    assert!((volume(&mut ctx) - 9000.0).abs() < 1e-6, "{after:?}");
+
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(list(&mut ctx), before, "one Undo brings the name and every formula back");
+    assert!((volume(&mut ctx) - 9000.0).abs() < 1e-6);
+}
+
+/// A configured cell's formulas follow a rename in every configuration, not only in the one shown.
+#[test]
+fn a_variable_studio_rename_reaches_every_configuration() {
+    let mut ctx = Ctx::new();
+    new_sketch(&mut ctx, "vs-rename-configured.noshape", "plane:top");
+    call(&mut ctx, "tab_create", json!({ "kind": "variablestudio", "name": "Sizes" }));
+    for (name, value) in [("w", "10 mm"), ("half", "#w / 2")] {
+        call(&mut ctx, "variable_create", json!({ "tab": "Sizes", "name": name, "kind": "LENGTH", "value": value }));
+    }
+    call(&mut ctx, "variable_studio_settings", json!({ "tab": "Sizes", "insert_into_all": false }));
+    let input = call(&mut ctx, "config_add_input", json!({ "tab": "Sizes", "kind": "list" }))["input"].clone();
+    call(&mut ctx, "config_add_option", json!({ "tab": "Sizes", "input": input, "name": "Big" }));
+    call(&mut ctx, "config_configure", json!({ "tab": "Sizes", "variable": "half", "input": input }));
+    call(&mut ctx, "config_set_value", json!({ "tab": "Sizes", "variable": "half", "configuration": "Big", "value": "#w * 3" }));
+    call(&mut ctx, "variable_set", json!({ "tab": "Sizes", "variable": "w", "new_name": "width" }));
+    let c = call(&mut ctx, "config_list", json!({ "tab": "Sizes" })).to_string();
+    assert!(c.contains("#width / 2") && c.contains("#width * 3") && !c.contains("#w "), "{c}");
+}
+
+/// A formula that means another variable of the same name keeps it: a row above the renamed one means the inserted
+/// studio's, and in a studio that inserts this one the rows under its own variable of that name mean that.
+#[test]
+fn a_variable_studio_rename_leaves_formulas_of_another_variable_of_that_name() {
+    let mut ctx = Ctx::new();
+    new_sketch(&mut ctx, "vs-rename-other.noshape", "plane:top");
+    for name in ["Base", "Middle", "Top"] {
+        call(&mut ctx, "tab_create", json!({ "kind": "variablestudio", "name": name }));
+    }
+    call(&mut ctx, "variable_create", json!({ "tab": "Base", "name": "w", "kind": "LENGTH", "value": "3 mm" }));
+    for (tab, studio) in [("Middle", "Base"), ("Top", "Middle")] {
+        call(&mut ctx, "variable_insert_studio", json!({ "tab": tab, "studio": studio }));
+        for (name, value) in [("above", "#w * 2"), ("w", "10 mm"), ("under", "#w * 2")] {
+            call(&mut ctx, "variable_create", json!({ "tab": tab, "name": name, "kind": "LENGTH", "value": value }));
+        }
+    }
+    call(&mut ctx, "variable_set", json!({ "tab": "Middle", "variable": "w", "new_name": "width" }));
+    let formulas = |ctx: &mut Ctx, tab: &str| call(ctx, "variable_list", json!({ "tab": tab }))["variables"].as_array().unwrap().iter().map(|v| v["expression"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    assert_eq!(formulas(&mut ctx, "Middle"), ["#w * 2", "10 mm", "#width * 2"]);
+    assert_eq!(formulas(&mut ctx, "Top"), ["#width * 2", "10 mm", "#w * 2"]);
+}
+
 /// Variable Studio tables in a Part Studio's Variable table: create, insert,
 /// reorder (the later table's variable wins), remove, settings.
 #[test]

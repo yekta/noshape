@@ -398,6 +398,29 @@ impl VariableStudio {
         }
     }
 
+    /// `#old` → `#new` in the formulas of the rows `follows` names: their values (those of the types a row had before
+    /// too), their configured cells and a description that is an expression.
+    pub fn rename_refs(&mut self, old: &str, new: &str, follows: impl Fn(usize) -> bool) {
+        use crate::variable_table::rename_in_expr;
+        let needle = format!("#{old}");
+        let mut formulas = std::collections::BTreeSet::new();
+        for (_, v) in self.variables.iter_mut().enumerate().filter(|(row, _)| follows(*row)) {
+            for e in std::iter::once(&mut v.expr).chain(v.other_values.values_mut()).filter(|e| e.text.contains(&needle)) {
+                *e = ExprValue::new(rename_in_expr(&e.text, old, new));
+            }
+            if v.description_expr {
+                v.description = rename_in_expr(&v.description, old, new);
+                formulas.insert((v.name.clone(), true));
+            }
+            formulas.insert((v.name.clone(), false));
+        }
+        for c in self.configuration.configured.iter_mut().filter(|c| formulas.contains(&(c.variable.clone(), c.field == VsField::Description))) {
+            for text in c.values.values_mut().filter(|t| t.contains(&needle)) {
+                *text = rename_in_expr(text, old, new);
+            }
+        }
+    }
+
     /// The studio in a configuration: configured cells take that
     /// configuration's text.
     pub fn configured(&self, values: &crate::configuration::ConfigValues) -> std::borrow::Cow<'_, VariableStudio> {
@@ -667,6 +690,17 @@ fn names_at(doc: &crate::Document, studio: TabId, visiting: &mut Vec<TabId>, out
         }
     }
     visiting.pop();
+}
+
+/// The names a Variable Studio's formulas can use beside its own rows': its configuration variables and the variables
+/// of the tables inserted into it.
+pub fn names_from_outside(doc: &crate::Document, studio: TabId) -> std::collections::BTreeSet<String> {
+    let Some(vs) = studio_of(doc, studio) else { return Default::default() };
+    let mut out: std::collections::BTreeSet<String> = vs.configuration.inputs_only().variable_values(&vs.configuration.active, &doc.settings.units).into_keys().collect();
+    for r in &vs.inserted {
+        out.extend(ref_variables(doc, r, &mut vec![studio]).into_keys());
+    }
+    out
 }
 
 /// The variables a Variable Studio passes on from the tables inserted into it and doesn't define itself, in table

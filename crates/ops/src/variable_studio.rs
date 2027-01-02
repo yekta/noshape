@@ -54,7 +54,7 @@ pub fn tabs_seeing(doc: &noshape_model::Document, studio: noshape_model::documen
 
 /// The Name cell ("Rename variable") as live does it: a taken name becomes `<name>_0` (`taken` true), and `#old`
 /// follows in every tab that sees the studio ([`tabs_seeing`]: Part Studios' features and configured values,
-/// Assemblies' mates, patterns and configured values, inserting Variable Studios' values). Returns (the new name, whether it was taken, the tabs), None for no such row.
+/// Assemblies' mates, patterns and configured values, the formulas of this and of inserting Variable Studios). Returns (the new name, whether it was taken, the tabs), None for no such row.
 pub fn rename_everywhere(doc: &mut noshape_model::Document, studio: noshape_model::document::TabId, i: usize, name: &str) -> Option<(String, bool, Vec<noshape_model::document::TabId>)> {
     use noshape_model::TabContent;
     let tabs = tabs_seeing(doc, studio);
@@ -64,16 +64,19 @@ pub fn rename_everywhere(doc: &mut noshape_model::Document, studio: noshape_mode
     let others = |n: &str| s.variables.iter().enumerate().any(|(j, v)| j != i && v.name == n);
     let new = if others(given) { (0..).map(|k| format!("{given}_{k}")).find(|n| !others(n)).expect("a free name") } else { given.to_string() };
     let taken = new != given;
+    let outside = noshape_model::variables::names_from_outside(doc, studio).contains(&old);
     for t in &tabs {
         let Some(tab) = doc.tab_mut(*t) else { continue };
         match &mut tab.content {
-            TabContent::VariableStudio(v) if *t == studio => rename_variable(v, i, &new),
+            TabContent::VariableStudio(v) if *t == studio => {
+                // A row sees the rows above it: one that isn't under the variable means another `#old`, if there is one.
+                v.rename_refs(&old, &new, |row| row > i || !outside);
+                rename_variable(v, i, &new);
+            }
+            // (From a row of its own with that name on, the studio means that one.)
             TabContent::VariableStudio(v) => {
-                for var in &mut v.variables {
-                    if var.expr.text.contains(&format!("#{old}")) {
-                        var.expr = ExprValue::new(noshape_model::variable_table::rename_in_expr(&var.expr.text, &old, &new));
-                    }
-                }
+                let own = v.variables.iter().position(|v| v.name == old).unwrap_or(usize::MAX);
+                v.rename_refs(&old, &new, |row| row <= own);
             }
             TabContent::PartStudio(ps) => noshape_model::variable_table::rename_refs(ps, &old, &new),
             TabContent::Assembly(a) => a.rename_variable_refs(&old, &new),

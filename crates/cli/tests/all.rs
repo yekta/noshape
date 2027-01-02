@@ -5,3 +5,4 @@ mod concurrent_writers;
 mod custom_features;
 mod result_store;
 mod tool_list;
+mod variable_rename;
