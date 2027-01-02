@@ -984,18 +984,61 @@ fn a_patterns_count_label_takes_an_expression(cx: &mut TestAppContext) {
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert_eq!((circles(cx), counted(cx).as_deref()), (4, Some("#n")), "placed");
 
+    // A dimension on the last copy.
+    let dimension = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        let mut made = None;
+        let out = v.with_sketch(cx, |_, d| {
+            let of = |k| d.sketch.entities().filter(move |e| e.kind() == k).max_by_key(|e| e.id.0).expect("one").id;
+            let last = d.sketch.entity(of(noshape_sketch::EntityKind::Circle)).and_then(|e| e.center()).expect("its centre");
+            let at = d.sketch.point(last).expect("its place");
+            let wall = d.sketch.add_line(at + noshape_sketch::DVec2::new(0.02, -0.01), at + noshape_sketch::DVec2::new(0.02, 0.01));
+            let c = d.sketch.add_constraint(noshape_sketch::ConstraintKind::Distance { a: last, b: wall, value: 0.02, mode: Default::default() }).expect("the dimension");
+            d.dimension_exprs.insert(c.0, noshape_units::ExprValue::new("20 mm"));
+            made = Some(c);
+            crate::sketch_mode::EditOutcome { changed: true, redraw: true }
+        }).expect("the editor");
+        v.apply_outcome(out, w, cx);
+        made.expect("made")
+    })).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let copies = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).expect("the sketch");
+        let held = d.sketch.constraint(dimension).is_some() && d.dimension_exprs.get(&dimension.0).is_some_and(|e| e.text == "20 mm");
+        (d.sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Circle).map(|e| e.id).collect::<Vec<_>>(), held)
+    });
+    let was = copies(cx);
+    assert!(was.1);
+
     let sketch = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).feature.id)).expect("the open sketch");
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
-    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
-    for n in [6, 2, 5] {
+    let finish = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    };
+    let reopen = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
+        draw(cx, window);
+    };
+    let follow = |cx: &mut TestAppContext, n: usize| {
         set_n(cx, &n.to_string());
         let regions = |cx: &App| view.read(cx).display.sketches.iter().find(|s| s.feature == sketch).map_or(0, |s| s.regions.len());
         wait_until(cx, window, |cx| regions(cx) == n);
+    };
+    finish(cx);
+    // Live patmid: accepted while the last copies are hidden, which come back with the dimension.
+    follow(cx, 2);
+    reopen(cx);
+    assert_eq!(copies(cx), (was.0[..2].to_vec(), false), "hidden");
+    finish(cx);
+    follow(cx, 4);
+    reopen(cx);
+    assert_eq!(copies(cx), was, "there again");
+    finish(cx);
+    for n in [6, 2, 5] {
+        follow(cx, n);
     }
-    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
-    draw(cx, window);
-    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_some());
-    draw(cx, window);
+    reopen(cx);
     let steps = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.history.undo.len()));
     assert_eq!((circles(cx), counted(cx).as_deref(), steps), (5, Some("#n"), Some(0)), "opened again");
 

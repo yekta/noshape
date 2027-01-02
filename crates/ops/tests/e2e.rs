@@ -1350,6 +1350,53 @@ fn sketch_pattern_counts_follow_their_variable() {
     }
 }
 
+/// Live patmid (live2 0102): a smaller value of the count's variable only hides the copies past it. Its sketch edited and
+/// accepted meanwhile, a larger one brings them back with the dimension and the fillet they had, nothing picked again.
+#[test]
+fn copies_hidden_by_a_smaller_count_come_back_with_what_was_on_them() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("pattern-hidden.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "value": "4" }));
+    call(&mut ctx, "variable_create", json!({ "name": "gap", "value": "17 mm", "type": "LENGTH" }));
+    let text = |v: &Value| v.as_str().unwrap_or_else(|| panic!("{v}")).to_string();
+    let sk = text(&call(&mut ctx, "sketch_create", json!({ "plane": "Top" }))["sketch"]);
+    let seed = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[0, 0], [2, 0]] }));
+    let seed = id_of(created(&seed, "circle")[0]);
+    let lp = call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "entities": [seed], "count": "#n", "distance": "10 mm" }));
+    let last = created(&lp, "circle").into_iter().find(|c| near(&c["center"], 30.0, 0.0)).map(id_of).unwrap();
+    let wall = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[45, -10], [45, 10]] }));
+    let wall = id_of(created(&wall, "line")[0]);
+    call(&mut ctx, "sketch_dimension", json!({ "sketch": sk, "entities": [last, wall], "value": "#gap", "label": [38, 5] }));
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [sk], "depth": "5 mm" } }));
+    let edges = call(&mut ctx, "query_entities", json!({ "kind": "edges", "curve": "circle" }));
+    let rims: Vec<String> = edges["edges"].as_array().unwrap().iter().filter(|e| near(&e["center"], 30.0, 0.0) && num(&e["center"][2]) > 4.0).map(id_of).collect();
+    assert_eq!(rims.len(), 1, "{edges}");
+    let fillet = text(&call(&mut ctx, "feature_add", json!({ "type": "fillet", "params": { "entities": rims, "radius": "0.5 mm" } }))["feature"]);
+    let state = |ctx: &mut Ctx| {
+        let circles: Vec<(String, Value)> = entities(ctx, &sk, "circle").into_iter().map(|c| (id_of(&c), c["center"].clone())).collect();
+        let g = call(ctx, "sketch_get", json!({ "sketch": sk }));
+        let d = g["constraints"].as_array().unwrap().iter().find(|d| matches!(d["expression"].as_str(), Some("#gap" | "#room"))).map(|d| (d["expression"].clone(), d["label"].clone()));
+        let list = call(ctx, "feature_list", json!({}));
+        let row = list["features"].as_array().unwrap().iter().find(|f| f["id"] == fillet.as_str()).unwrap().clone();
+        (circles, d, text(&row["status"]), call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len())
+    };
+    let was = state(&mut ctx);
+    assert_eq!((was.0.len(), was.1.is_some(), was.2.as_str(), was.3), (4, true, "Ok", 4), "{was:?}");
+    let set = |ctx: &mut Ctx, n: usize| call(ctx, "variable_set", json!({ "variable": "n", "value": n.to_string() }));
+    set(&mut ctx, 2);
+    let two = state(&mut ctx);
+    assert_eq!((two.0.len(), two.1.is_some(), two.2.as_str(), two.3), (2, false, "Error", 2), "{two:?}");
+    set(&mut ctx, 4);
+    assert_eq!(state(&mut ctx), was, "nothing was written meanwhile");
+    set(&mut ctx, 2);
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[-90, -90], [-80, -90]] }));
+    call(&mut ctx, "variable_set", json!({ "variable": "gap", "new_name": "room" }));
+    assert_eq!(state(&mut ctx).0.len(), 2);
+    set(&mut ctx, 4);
+    let back = state(&mut ctx);
+    assert_eq!((&back.0, back.1.as_ref().map(|d| d.0.as_str()), back.1.as_ref().map(|d| &d.1), &back.2, back.3), (&was.0, Some(Some("#room")), was.1.as_ref().map(|d| &d.1), &was.2, was.3), "{back:?}");
+}
+
 /// What no count comes of is refused by name (live's label stays open, marked invalid: `2.5`, `0`, `-1`, an unknown
 /// variable, letters, a length, more than 100), and the pattern stays.
 #[test]

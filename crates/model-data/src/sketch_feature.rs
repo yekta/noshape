@@ -108,6 +108,26 @@ pub struct SketchPattern {
     pub polygon: bool,
     #[serde(default, skip_serializing_if = "PatternTexts::is_empty")]
     pub texts: PatternTexts,
+    /// What a typed count that came out smaller took away: it is there again once the count grows (live patmid).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hidden: Option<Box<HiddenCopies>>,
+}
+
+/// The copies a pattern had before its typed counts came out smaller, and what was the user's on them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct HiddenCopies {
+    pub count: usize,
+    pub second_count: usize,
+    pub instances: Vec<Vec<u32>>,
+    pub parted: noshape_sketch::Parted,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub exprs: BTreeMap<u32, ExprValue>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub labels: BTreeMap<u32, [f64; 2]>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub tolerances: BTreeMap<u32, DimTolerance>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub glyph_offsets: BTreeMap<String, [f64; 2]>,
 }
 
 /// What was typed for a pattern's counts, and for its spacings while it has one instance that way and so no dimension

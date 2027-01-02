@@ -1717,6 +1717,29 @@ impl Sketch {
         Ok(())
     }
 
+    /// An entity this sketch had, at its place among the others again.
+    pub(crate) fn put_entity(&mut self, at: usize, e: Entity) {
+        if !self.entities.contains_key(&e.id) {
+            self.entities.shift_insert(at.min(self.entities.len()), e.id, e);
+            self.touch();
+        }
+    }
+
+    pub(crate) fn put_constraint(&mut self, at: usize, c: Constraint) {
+        if !self.constraints.contains_key(&c.id) {
+            self.constraints.shift_insert(at.min(self.constraints.len()), c.id, c);
+            self.touch();
+        }
+    }
+
+    /// A constraint as it was, driving or not as it is now.
+    pub(crate) fn put_back(&mut self, was: Constraint) {
+        if let Some(c) = self.constraints.get_mut(&was.id) {
+            *c = Constraint { driving: c.driving, ..was };
+            self.touch();
+        }
+    }
+
     /// Re-targets a constraint to new entities (same id, so labels and
     /// expressions keyed by it survive). Hints are recomputed from the
     /// current geometry; the change is rejected if the new kind is invalid.

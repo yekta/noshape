@@ -1,7 +1,7 @@
 //! The copies of a sketch's patterns as their counts change: copies past a count go, missing ones are made and linked
 //! as the pattern tool makes them, the rest keep their ids.
 
-use crate::sketch_feature::{PatternTexts, SketchData, SketchPattern};
+use crate::sketch_feature::{HiddenCopies, PatternTexts, SketchData, SketchPattern};
 use glam::DVec2;
 use noshape_sketch::{ConstraintId, ConstraintKind, Curve2, EntityId, EntityKind, ShapeIds, Sketch, Transform};
 use noshape_sketch::sketch::Result;
@@ -91,6 +91,16 @@ fn vector(sk: &Sketch, s: Step) -> Option<DVec2> {
     Some(sk.point(s.to)? - sk.point(s.from)?)
 }
 
+fn typed_in(p: &mut SketchPattern) -> impl Iterator<Item = &mut ExprValue> {
+    let PatternTexts { count, second_count, distance, second_distance } = &mut p.texts;
+    [count, second_count, distance, second_distance].into_iter().flatten().chain(p.hidden.iter_mut().flat_map(|h| h.exprs.values_mut()))
+}
+
+/// The constraint a moved glyph's key names.
+fn glyph_constraint(key: &str) -> Option<u32> {
+    key.split(':').next()?.parse().ok()
+}
+
 /// The angle from one instance of a circular pattern to the next, `total` the angle of them all.
 fn turn_of(total: f64, count: usize) -> f64 {
     let full = (total.abs() - TAU).abs() < 1e-9;
@@ -137,14 +147,26 @@ impl SketchData {
     }
 
     /// Pattern `id` with `first` instances along its first direction (round its centre, a polygon's sides) and `second`
-    /// along the other. Whether its copies changed; the caller solves.
+    /// along the other; copies a typed count hid are the pattern's again first. Whether its copies changed; the caller
+    /// solves.
     pub fn set_pattern_counts(&mut self, id: u32, first: usize, second: usize, gap: f64) -> bool {
-        let Some(at) = self.patterns.iter().position(|p| p.id == id) else { return false };
-        let p = &self.patterns[at];
-        if !p.counts().contains(&first) || !LINEAR_COUNTS.contains(&second) || (p.count, p.second_count) == (first, if p.circular { p.second_count } else { second }) {
+        let Some(p) = self.patterns.iter().find(|p| p.id == id) else { return false };
+        let takes = p.counts().contains(&first) && LINEAR_COUNTS.contains(&second);
+        if !takes || (p.count, p.second_count) == (first, if p.circular { p.second_count } else { second }) {
             return false;
         }
-        let mut p = p.clone();
+        let before = p.hidden.is_some().then(|| self.clone());
+        self.show_hidden(id);
+        let done = self.make_counts(id, first, second, gap);
+        if let Some(before) = before.filter(|_| !done) {
+            *self = before;
+        }
+        done
+    }
+
+    fn make_counts(&mut self, id: u32, first: usize, second: usize, gap: f64) -> bool {
+        let Some(at) = self.patterns.iter().position(|p| p.id == id) else { return false };
+        let mut p = self.patterns[at].clone();
         let done = match (p.polygon, p.circular) {
             (true, _) => self.set_sides(&mut p, first),
             (_, true) => self.set_turned_copies(&mut p, first),
@@ -158,6 +180,66 @@ impl SketchData {
         self.dimension_exprs.retain(|k, _| live.contains(k));
         self.dimension_labels.retain(|k, _| live.contains(k));
         true
+    }
+
+    /// Pattern `id` with the copies a typed count hid, under their old ids, and what was on them.
+    fn show_hidden(&mut self, id: u32) {
+        let Some(at) = self.patterns.iter().position(|p| p.id == id) else { return };
+        let Some(h) = self.patterns[at].hidden.take() else { return };
+        let mut p = self.patterns[at].clone();
+        if p.circular && !p.polygon {
+            self.turn_cells(&p, h.count);
+        }
+        self.sketch.rejoin(&h.parted);
+        let held = |c: &u32| self.sketch.constraint(ConstraintId(*c)).is_some();
+        self.dimension_exprs.extend(h.exprs.into_iter().filter(|(c, _)| held(c)));
+        self.dimension_labels.extend(h.labels.into_iter().filter(|(c, _)| held(c)));
+        self.dimension_tolerances.extend(h.tolerances.into_iter().filter(|(c, _)| held(c)));
+        self.glyph_offsets.extend(h.glyph_offsets.into_iter().filter(|(k, _)| glyph_constraint(k).is_some_and(|c| held(&c))));
+        (p.count, p.second_count, p.instances) = (h.count, h.second_count, h.instances);
+        if !p.circular && let Some(grid) = self.cells(&p) {
+            for (made, text) in [(grid[0].get(1), &mut p.texts.distance), (grid.get(1).and_then(|row| row.first()), &mut p.texts.second_distance)] {
+                if let Some(first) = made {
+                    self.put_spacing_text(first, text.take());
+                }
+            }
+        }
+        self.patterns[at] = p;
+    }
+
+    /// Pattern `id` with the counts its texts come to: the copies that go for it are kept aside with what is on them, for
+    /// when the counts grow again (live patmid: a dimension and a fillet on the last copy are there again).
+    fn follow_count(&mut self, id: u32, first: usize, second: usize, gap: f64) {
+        let before = self.clone();
+        self.show_hidden(id);
+        let whole = self.clone();
+        if !self.make_counts(id, first, second, gap) {
+            *self = before;
+            return;
+        }
+        let parted = self.sketch.parted_from(&whole.sketch);
+        let (Some(was), Some(p)) = (whole.patterns.iter().find(|p| p.id == id), self.patterns.iter_mut().find(|p| p.id == id)) else { return };
+        if parted.is_empty() {
+            return;
+        }
+        let taken: BTreeSet<u32> = parted.constraints().map(|c| c.0).collect();
+        p.hidden = Some(Box::new(HiddenCopies {
+            count: was.count,
+            second_count: was.second_count,
+            instances: was.instances.clone(),
+            exprs: whole.dimension_exprs.iter().filter(|(c, _)| taken.contains(c)).map(|(c, e)| (*c, e.clone())).collect(),
+            labels: whole.dimension_labels.iter().filter(|(c, at)| self.dimension_labels.get(c) != Some(at)).map(|(c, at)| (*c, *at)).collect(),
+            tolerances: whole.dimension_tolerances.iter().filter(|(c, _)| taken.contains(c)).map(|(c, t)| (*c, *t)).collect(),
+            glyph_offsets: whole.glyph_offsets.iter().filter(|(k, _)| glyph_constraint(k).is_some_and(|c| taken.contains(&c))).map(|(k, at)| (k.clone(), *at)).collect(),
+            parted,
+        }));
+        self.dimension_tolerances.retain(|c, _| !taken.contains(c));
+        self.glyph_offsets.retain(|k, _| glyph_constraint(k).is_none_or(|c| !taken.contains(&c)));
+    }
+
+    /// What constraints on hidden copies refer to: to stay, though nothing in the sketch uses it meanwhile.
+    pub fn awaited_by_hidden_copies(&self) -> BTreeSet<EntityId> {
+        self.patterns.iter().filter_map(|p| p.hidden.as_ref()).flat_map(|h| h.parted.awaited()).collect()
     }
 
     /// The patterns whose typed counts now come out other than made (id, instances along each direction), by what `value`
@@ -182,7 +264,7 @@ impl SketchData {
     pub fn follow_counts(&mut self, counts: &[(u32, usize, usize)]) {
         for &(id, first, second) in counts {
             let gap = self.patterns.iter().find(|p| p.id == id).map_or(0.0, |p| p.distance);
-            self.set_pattern_counts(id, first, second, gap);
+            self.follow_count(id, first, second, gap);
         }
     }
 
@@ -240,8 +322,15 @@ impl SketchData {
         }
         let (x, y) = (p.step(false), p.step(true));
         let (wide, high) = (grid[0].len() == 1 && nx > 1, grid.len() == 1 && ny > 1);
-        self.add_columns(&mut grid, (x, nx), steps[0], steps[1], gap).ok()?;
-        self.add_rows(&mut grid, (y, ny), steps[1], gap).ok()?;
+        // (One at a time: a copy has the same ids whether others follow it or not.)
+        for n in grid[0].len() + 1..=nx {
+            let along = steps[0].or_else(|| self.step_to(&grid[0][1..].concat()));
+            self.add_columns(&mut grid, (x, n), along, steps[1], gap).ok()?;
+        }
+        for n in grid.len() + 1..=ny {
+            let along = steps[1].or_else(|| self.step_to(&grid[1..].concat().concat()));
+            self.add_rows(&mut grid, (y, n), along, gap).ok()?;
+        }
         if wide {
             self.put_spacing_text(&grid[0][1], p.texts.distance.take());
         }
@@ -485,21 +574,33 @@ impl SketchData {
         if seeds.is_empty() {
             return None;
         }
-        let (old, new) = (turn_of(p.angle, p.count.max(2)), turn_of(p.angle, count));
         let gone: Vec<EntityId> = cells.split_off((count - 1).min(cells.len())).concat();
         self.sketch.remove_entities(&gone);
-        for (k, cell) in cells.iter().enumerate() {
-            let k = (k + 1) as f64;
-            let turned: Vec<EntityId> = cell.iter().copied().filter(|e| *e != centre).collect();
-            self.sketch.transform(&turned, Transform::Rotate { center: about, angle: (new - old) * k }).ok()?;
-            self.turn_links(&turned, centre, new * k);
-        }
+        self.turn_cells(p, count)?;
+        let new = turn_of(p.angle, count);
         for k in cells.len() + 1..count {
             cells.push(self.sketch.circular_pattern_copy(&seeds, centre, new * k as f64).ok()?);
         }
         p.instances = cells.into_iter().map(|g| g.into_iter().map(|e| e.0).collect()).collect();
         p.center = [about.x, about.y];
         p.count = count;
+        Some(())
+    }
+
+    /// A circular pattern's copies turned to where they stand when it has `count`.
+    fn turn_cells(&mut self, p: &SketchPattern, count: usize) -> Option<()> {
+        let centre = self.pattern_centre_point(&self.present(&p.instances.concat()))?;
+        let about = self.sketch.point(centre)?;
+        let (old, new) = (turn_of(p.angle, p.count.max(2)), turn_of(p.angle, count));
+        for (k, cell) in p.instances.iter().enumerate() {
+            let k = (k + 1) as f64;
+            let turned: Vec<EntityId> = self.present(cell).into_iter().filter(|e| *e != centre).collect();
+            if turned.is_empty() {
+                continue;
+            }
+            self.sketch.transform(&turned, Transform::Rotate { center: about, angle: (new - old) * k }).ok()?;
+            self.turn_links(&turned, centre, new * k);
+        }
         Some(())
     }
 
@@ -557,12 +658,12 @@ impl SketchData {
     /// Every expression typed in the sketch: its dimensions', its patterns' counts and spacings.
     pub fn expressions(&self) -> impl Iterator<Item = &ExprValue> {
         let texts = self.patterns.iter().flat_map(|p| [&p.texts.count, &p.texts.second_count, &p.texts.distance, &p.texts.second_distance]);
-        self.dimension_exprs.values().chain(texts.flatten())
+        let hidden = self.patterns.iter().filter_map(|p| p.hidden.as_ref()).flat_map(|h| h.exprs.values());
+        self.dimension_exprs.values().chain(texts.flatten()).chain(hidden)
     }
 
     pub fn expressions_mut(&mut self) -> impl Iterator<Item = &mut ExprValue> {
-        let texts = self.patterns.iter_mut().flat_map(|p| [&mut p.texts.count, &mut p.texts.second_count, &mut p.texts.distance, &mut p.texts.second_distance]);
-        self.dimension_exprs.values_mut().chain(texts.flatten())
+        self.dimension_exprs.values_mut().chain(self.patterns.iter_mut().flat_map(typed_in))
     }
 }
 
@@ -595,6 +696,7 @@ mod tests {
             second_angle: PI * 0.5,
             polygon: false,
             texts: PatternTexts::default(),
+            hidden: None,
         });
         d.sketch.solve();
         d
@@ -688,5 +790,112 @@ mod tests {
         let back: SketchData = serde_json::from_str(&serde_json::to_string(&d).unwrap()).unwrap();
         assert_eq!(back.patterns, d.patterns);
         assert!(!serde_json::to_string(&patterned(3, 1)).unwrap().contains("texts\":{"), "nothing stored where nothing was typed");
+    }
+
+    fn following(d: &mut SketchData, n: f64) {
+        let scope = BTreeMap::from([("n".to_string(), noshape_units::Quantity::new(n, Dim::UNITLESS))]);
+        assert!(d.follow_count_texts(&UnitPrefs::default(), &scope), "{n}");
+    }
+
+    /// A pattern of four with a dimension from its last circle to a line beside it.
+    fn dimensioned() -> (SketchData, EntityId, ConstraintId) {
+        let mut d = patterned(4, 1);
+        d.patterns[0].texts.count = count_text("#n");
+        let wall = d.sketch.add_line(DVec2::new(0.05, -0.01), DVec2::new(0.05, 0.01));
+        let last = circles(&d)[&(3, 0)];
+        let centre = d.sketch.entity(last).unwrap().point_refs()[0];
+        let c = d.sketch.add_constraint(ConstraintKind::Distance { a: centre, b: wall, value: 0.02, mode: noshape_sketch::DistanceMode::Center }).unwrap();
+        d.dimension_exprs.insert(c.0, ExprValue::new("#gap"));
+        d.dimension_labels.insert(c.0, [0.04, 0.005]);
+        d.dimension_tolerances.insert(c.0, crate::sketch_feature::DimTolerance { upper: 0.001, ..Default::default() });
+        d.glyph_offsets.insert(format!("{}:{}", c.0, wall.0), [0.001, 0.0]);
+        d.sketch.solve();
+        (d, wall, c)
+    }
+
+    /// Live patmid: a dimension on the last copy waits while the variable is smaller, its sketch accepted meanwhile.
+    #[test]
+    fn copies_a_smaller_value_hides_come_back_with_what_was_on_them() {
+        let (mut d, _, c) = dimensioned();
+        let was = d.clone();
+        following(&mut d, 2.0);
+        assert_eq!((circles(&d).len(), d.dimension_exprs.len(), d.dimension_tolerances.len(), d.glyph_offsets.len()), (2, 0, 0, 0));
+        assert!(d.expressions().any(|e| e.text == "#gap") && d.expressions_mut().any(|e| e.text == "#gap"), "a rename reaches it");
+        let mut d: SketchData = serde_json::from_str(&serde_json::to_string(&d).unwrap()).unwrap();
+        following(&mut d, 1.0);
+        following(&mut d, 3.0);
+        assert_eq!(circles(&d), circles(&was).into_iter().filter(|(at, _)| at.0 < 3).collect());
+        following(&mut d, 4.0);
+        assert_eq!(circles(&d), circles(&was));
+        assert_eq!(d.sketch.constraint(c).map(|c| &c.kind), was.sketch.constraint(c).map(|c| &c.kind));
+        assert_eq!((&d.dimension_exprs, &d.dimension_labels, &d.dimension_tolerances, &d.glyph_offsets, &d.patterns), (&was.dimension_exprs, &was.dimension_labels, &was.dimension_tolerances, &was.glyph_offsets, &was.patterns));
+        assert!(d.sketch.entities().map(|e| e.id).eq(was.sketch.entities().map(|e| e.id)) && d.sketch.constraints().map(|c| c.id).eq(was.sketch.constraints().map(|c| c.id)));
+        // A larger value first: the two it adds go with the rest, and one hidden set holds them all.
+        following(&mut d, 6.0);
+        let six = circles(&d);
+        following(&mut d, 2.0);
+        following(&mut d, 6.0);
+        assert_eq!((circles(&d), d.sketch.constraint(c).is_some()), (six, true));
+    }
+
+    #[test]
+    fn hidden_copies_follow_what_changed_meanwhile() {
+        let (mut d, wall, c) = dimensioned();
+        let was = circles(&d);
+        following(&mut d, 2.0);
+        let spacing = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { .. })).unwrap().id;
+        d.sketch.set_dimension_value(spacing, 0.02).unwrap();
+        d.sketch.solve();
+        d.sketch.remove_entities(&[wall]);
+        following(&mut d, 4.0);
+        let now = circles(&d);
+        assert_eq!(now.keys().copied().collect::<Vec<_>>(), [(0, 0), (2, 0), (4, 0), (6, 0)], "the spacing typed meanwhile");
+        assert!(now.values().eq(was.values()));
+        assert!(d.sketch.constraint(c).is_none() && d.dimension_exprs.is_empty(), "the line it went to is gone");
+        // A count typed over the expression: the copies past it go for good.
+        following(&mut d, 2.0);
+        assert!(d.set_pattern_counts(1, 3, 1, 0.005));
+        d.sketch.solve();
+        assert_eq!((circles(&d)[&(4, 0)], d.patterns[0].hidden.is_none()), (was[&(2, 0)], true));
+    }
+
+    #[test]
+    fn a_circular_patterns_hidden_copies_come_back_to_their_places() {
+        let mut d = SketchData::default();
+        let c = d.sketch.add_circle(DVec2::new(0.02, 0.0), 0.002);
+        let groups = d.sketch.circular_pattern_linked_groups(&[c], DVec2::ZERO, 4, TAU).unwrap();
+        let instances = groups.iter().map(|g| g.iter().map(|e| e.0).collect()).collect();
+        d.patterns.push(SketchPattern {
+            id: 1, circular: true, seeds: vec![c.0], instances, count: 4, distance: 0.0, angle: TAU, center: [0.0; 2], second_count: 1,
+            second_distance: 0.0, second_angle: 0.0, polygon: false, hidden: None,
+            texts: PatternTexts { count: count_text("#n"), ..Default::default() },
+        });
+        d.sketch.solve();
+        let places = |d: &SketchData| d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) {
+            Some(Curve2::Circle { center, .. }) => Some((e.id, ((center.x * 1e6).round(), (center.y * 1e6).round()))),
+            _ => None,
+        }).collect::<Vec<_>>();
+        let was = places(&d);
+        for n in [2.0, 3.0, 2.0] {
+            following(&mut d, n);
+            let now = places(&d);
+            assert_eq!(now.len(), n as usize);
+            assert!(now.iter().zip(&was).all(|(a, b)| a.0 == b.0), "{n}: {now:?} {was:?}");
+        }
+        following(&mut d, 4.0);
+        assert_eq!(places(&d), was);
+    }
+
+    /// A later value's copies are the same ones, whether others follow them or not.
+    #[test]
+    fn a_copy_made_has_the_same_id_at_every_larger_count() {
+        let made = |nx: usize, ny: usize| {
+            let mut d = patterned(3, 2);
+            assert!(d.set_pattern_counts(1, nx, ny, 0.005));
+            d.sketch.solve();
+            circles(&d)
+        };
+        let (wide, high) = (made(6, 2), made(3, 5));
+        assert!(made(4, 2).iter().all(|(at, id)| wide[at] == *id) && made(3, 3).iter().all(|(at, id)| high[at] == *id));
     }
 }

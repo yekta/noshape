@@ -9640,6 +9640,7 @@ impl SketchEditor {
                         second_angle: self.pattern_second_angle,
                         polygon: false,
                         texts,
+                        hidden: None,
                     });
                     if !circular {
                         let dimensioned = [(distance, count), (second_distance, self.pattern_second_count)].into_iter().filter(|(_, n)| *n > 1);
@@ -13363,6 +13364,7 @@ pub fn link_circular_pattern(data: &mut SketchData, instances: &[Vec<EntityId>],
         second_angle: 0.0,
         polygon: false,
         texts: PatternTexts::default(),
+        hidden: None,
     }))
 }
 
@@ -13439,6 +13441,7 @@ pub fn link_linear_pattern_grid(data: &mut SketchData, grid: &[Vec<Vec<EntityId>
         second_angle: d2.y.atan2(d2.x),
         polygon: false,
         texts: PatternTexts::default(),
+        hidden: None,
     }))
 }
 
@@ -13462,6 +13465,7 @@ fn record_polygon(data: &mut SketchData, sides: &[EntityId]) {
         second_angle: 0.0,
         polygon: true,
         texts: PatternTexts::default(),
+        hidden: None,
     };
     let Some(c) = data.pattern_centre_point(&p.instances.iter().flatten().map(|e| EntityId(*e)).collect::<Vec<_>>()).and_then(|cp| data.sketch.point(cp)) else { return };
     p.center = [c.x, c.y];
@@ -13652,7 +13656,7 @@ fn nearest_point(sk: &Sketch, p: DVec2, radius: f64) -> Option<EntityId> {
 /// constraint or dimension uses any more, with its link.
 pub fn prune_reference_only(data: &mut SketchData) {
     let sk = &data.sketch;
-    let used: std::collections::HashSet<EntityId> = sk.constraints().flat_map(|c| c.kind.entities().to_vec()).collect();
+    let used: std::collections::HashSet<EntityId> = sk.constraints().flat_map(|c| c.kind.entities().to_vec()).chain(data.awaited_by_hidden_copies()).collect();
     let mut drop: Vec<EntityId> = Vec::new();
     for e in sk.entities().filter(|e| e.reference_only) {
         // A curve stays while it or one of its points is used; its points go with it.
