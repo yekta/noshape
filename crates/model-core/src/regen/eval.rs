@@ -1054,28 +1054,15 @@ impl<'a> EvalCtx<'a> {
         // parallel. Each region's face gets its own edges (region_profile
         // makes them from the segments), so they share nothing.
         let picked = self.picked_regions(refs)?;
-        // A region's profile; one united of picks that were apart before leads from the names of their ends to its own.
-        let profile = |sketch: FeatureId, key: &[u32], s: &SketchResult, region: &noshape_sketch::regions::Region| -> FResult<Profile> {
-            let of = |key: &[u32]| Source::Region { sketch, key: key.to_vec() };
-            let mut made = region_profile_with(s, region, of(key), join_arcs)?;
-            if !region.before.is_empty() {
-                let picks: Vec<&Vec<u32>> = refs.iter().filter_map(|r| match r {
-                    Reference::SketchRegion { sketch: on, key } if *on == sketch => Some(key),
-                    _ => None,
-                }).collect();
-                made.was.ends = region.before.iter().filter_map(|(i, _)| picks.get(*i)).map(|k| of(k)).collect();
-            }
-            Ok(made)
-        };
         if refs.len() >= 16 && refs.iter().all(|r| matches!(r, Reference::SketchRegion { .. })) {
             let mut regions = Vec::with_capacity(refs.len());
             for (r, p) in refs.iter().zip(picked) {
                 let (Reference::SketchRegion { sketch, key }, Some((s, region))) = (r, p) else { continue };
-                regions.push((s, region, *sketch, key));
+                regions.push((s, region, Source::Region { sketch: *sketch, key: key.clone() }));
             }
             use rayon::prelude::*;
             let legacy = noshape_kernel::kernel_legacy();
-            let made: Vec<FResult<Profile>> = regions.into_par_iter().map(|(s, region, sketch, key)| noshape_kernel::with_kernel_legacy(legacy.clone(), || profile(sketch, key, &s, &region))).collect();
+            let made: Vec<FResult<Profile>> = regions.into_par_iter().map(|(s, region, key)| noshape_kernel::with_kernel_legacy(legacy.clone(), || region_profile_with(&s, &region, key, join_arcs))).collect();
             return made.into_iter().collect();
         }
         let mut out = Vec::new();
@@ -1083,7 +1070,7 @@ impl<'a> EvalCtx<'a> {
             match r {
                 Reference::SketchRegion { sketch, key } => {
                     let Some((s, region)) = p else { continue };
-                    out.push(profile(*sketch, key, &s, &region)?);
+                    out.push(region_profile_with(&s, &region, Source::Region { sketch: *sketch, key: key.clone() }, join_arcs)?);
                 }
                 Reference::Face(n) => {
                     for (bi, fi) in self.resolve_faces(std::slice::from_ref(r)) {
@@ -1422,7 +1409,6 @@ impl<'a> EvalCtx<'a> {
         if op == k::BooleanOp::Fuse && targets.len() > 1 {
             return self.fuse_targets(targets, tools, opts);
         }
-        self.ctx.note_cut_parts(self.feature, targets);
         let tool_shapes: Vec<Shape> = tools.iter().map(|t| t.shape.clone()).collect();
         let mut new_bodies: Vec<(usize, Vec<Arc<Body>>)> = Vec::new();
         for &ti in targets {
@@ -1529,7 +1515,7 @@ impl<'a> EvalCtx<'a> {
                 let mut bodies = vec![target.clone()];
                 for (j, &i) in near.iter().enumerate() {
                     let name = self.ctx.alloc_part_name(target.kind);
-                    let id = self.ctx.new_piece(self.feature, ti, 1 + j);
+                    let id = BodyId { feature: self.feature, index: 10_000 + (ti as u32) * 64 + 1 + j as u32 };
                     let tool = self.unified_tool(&tools[i])?;
                     bodies.push(Arc::new(Body::named(id, name, target.kind, tool.shape, tool.names, target.color, self.feature)));
                 }
@@ -1608,7 +1594,7 @@ impl<'a> EvalCtx<'a> {
                 } else {
                     // A name the user gave passes to every piece (a rename too, through `part_source`); default names
                     // are numbered by the list (live split-names-3-1208).
-                    let id = self.ctx.new_piece(self.feature, ti, j);
+                    let id = BodyId { feature: self.feature, index: 10_000 + (ti as u32) * 64 + j as u32 };
                     self.ctx.piece_of(&id, &target.id);
                     let name = if own_name {
                         self.ctx.own_names.insert(id.clone());
@@ -2005,10 +1991,6 @@ pub struct SidesBefore {
     /// The sides meeting at a corner of the profile, and the place of its edge among those between the same two: now,
     /// and then.
     corners: Vec<[CornerName; 2]>,
-    /// The keys of the regions that had ends of their own, now parts of this one's.
-    ends: Vec<Source>,
-    /// A side that is now part of a longer one: its source, and the longer one's.
-    joined: Vec<(Source, Source)>,
 }
 
 type CornerName = (Source, Source, u16);
@@ -2020,8 +2002,6 @@ impl SidesBefore {
         for was in all {
             one.pieces.extend(was.pieces.iter().cloned());
             one.corners.extend(was.corners.iter().cloned());
-            one.ends.extend(was.ends.iter().cloned());
-            one.joined.extend(was.joined.iter().cloned());
         }
         one
     }
@@ -2039,23 +2019,18 @@ impl SidesBefore {
             let was = side(piece);
             names.iter_mut().filter(|n| **n == was).for_each(|n| *n = now(piece));
         }
-        let ends = |key: &Source| [Role::CapStart(Some(key.clone())), Role::CapEnd(Some(key.clone()))].map(|role| Arc::new(TopoName::Face { feature, role }));
-        let caps = ends(key);
+        let caps = [Role::CapStart(Some(key.clone())), Role::CapEnd(Some(key.clone()))].map(|role| Arc::new(TopoName::Face { feature, role }));
         let mut led = Vec::new();
-        for was in self.ends.iter().filter(|was| *was != key) {
-            led.extend(ends(was).into_iter().zip(caps.iter().cloned()));
-        }
-        led.extend(self.joined.iter().map(|(from, to)| (side(from), now(to))));
         for [to, from] in &self.corners {
             let (a, b) = (now(&to.0), now(&to.1));
             let (c, d) = (side(&from.0), side(&from.1));
-            led.push((Arc::new(TopoName::edge(c.clone(), d.clone(), from.2)), Arc::new(TopoName::edge(a.clone(), b.clone(), to.2))));
+            led.push((TopoName::edge(c.clone(), d.clone(), from.2), TopoName::edge(a.clone(), b.clone(), to.2)));
             for cap in &caps {
                 let corner = |x: &Name, y: &Name, ordinal: u16| TopoName::vertex(vec![cap.clone(), x.clone(), y.clone()], ordinal);
-                led.push((Arc::new(corner(&c, &d, from.2)), Arc::new(corner(&a, &b, to.2))));
+                led.push((corner(&c, &d, from.2), corner(&a, &b, to.2)));
             }
         }
-        ev.aliases.lock().extend(led);
+        ev.aliases.lock().extend(led.into_iter().map(|(from, to)| (Arc::new(from), Arc::new(to))));
         names
     }
 }
@@ -2322,7 +2297,7 @@ fn side_sources(s: &SketchResult, region: &noshape_sketch::regions::Region, join
     if region.before.is_empty() && !arc_slit(region) {
         return (count(loops), SidesBefore::default());
     }
-    let before: Vec<&noshape_sketch::regions::Region> = if region.before.is_empty() { vec![region] } else { region.before.iter().map(|(_, r)| r).collect() };
+    let before = if region.before.is_empty() { std::slice::from_ref(region) } else { &region.before };
     // (Regions not united then were each counted on their own.)
     let mut old_loops: Vec<SideLoop> = Vec::new();
     let mut old: Vec<Source> = Vec::new();
@@ -2354,7 +2329,6 @@ fn side_sources(s: &SketchResult, region: &noshape_sketch::regions::Region, join
         if let Some(i) = longer {
             was.pieces.push((fresh.clone(), old[i].clone()));
         }
-        was.joined.extend(old_sides.iter().zip(&old).filter(|((o, oe), _)| oe == e && lies_on(o, sg)).map(|(_, src)| (src.clone(), fresh.clone())));
         sources.push(fresh);
     }
     let (now, then) = (corners(s, loops, &sources), corners(s, &old_loops, &old));

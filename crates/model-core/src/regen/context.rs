@@ -813,23 +813,6 @@ impl Bodies {
         self.v = v;
         self.reads = None;
     }
-    /// Every body, member and note under the id `of` gives for its own.
-    fn renumber(&mut self, of: &impl Fn(&BodyId) -> BodyId) {
-        for b in &mut self.v {
-            let members = b.composite.iter().flat_map(|c| &c.members);
-            if of(&b.id) == b.id && members.clone().all(|m| of(m) == *m) {
-                continue;
-            }
-            let mut moved = b.with_id(of(&b.id));
-            if let Some(c) = &mut moved.composite {
-                c.members.iter_mut().for_each(|m| *m = of(m));
-            }
-            *b = Arc::new(moved);
-        }
-        if self.modified.iter().any(|(id, _)| of(id) != *id) {
-            Arc::make_mut(&mut self.modified).iter_mut().for_each(|(id, _)| *id = of(id));
-        }
-    }
     /// Takes the bodies out, keeping the other names faces go by.
     pub fn take_all(&mut self) -> Vec<Arc<Body>> {
         self.reads = None;
@@ -1124,40 +1107,6 @@ pub struct Context {
     /// their regions as the flat's.
     #[serde(default)]
     pub flat_sketches: BTreeMap<FeatureId, BodyId>,
-    /// The numbers of the bodies each feature's Boolean changed and of the pieces it made ([`PieceNumbers`]), until a
-    /// later feature picks one of them ([`Context::follow_pieces`]).
-    #[serde(default)]
-    pub piece_numbers: BTreeMap<FeatureId, PieceNumbers>,
-}
-
-/// A piece's number: this, 64 times its part's place in the parts list, and its own among the part's pieces (0: the part).
-const PIECE: u32 = 10_000;
-const PIECES_OF_A_PART: u32 = 64;
-const PIECES_END: u32 = 20_000;
-
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct PieceNumbers {
-    parts: std::collections::BTreeSet<u32>,
-    made: std::collections::BTreeSet<u32>,
-}
-
-impl PieceNumbers {
-    /// How far the numbers moved since `picked` was saved, if that is the only way all of it is found again: not where a
-    /// part picked of is still one the feature changes (its piece is gone), nor where several pieces would do.
-    fn moved(&self, picked: &std::collections::BTreeSet<u32>) -> Option<i64> {
-        let part = |n: u32| (n - PIECE) / PIECES_OF_A_PART;
-        if picked.iter().any(|n| self.parts.contains(&part(*n))) {
-            return None;
-        }
-        let first = i64::from(*picked.first()?);
-        let whole = |by: i64| self.made.iter().all(|m| (i64::from(PIECE)..i64::from(PIECES_END)).contains(&(i64::from(*m) - by)));
-        let mut fits = self.made.iter().map(|m| i64::from(*m) - first).filter(|by| {
-            let found = |n: &u32| u32::try_from(i64::from(*n) + by).is_ok_and(|n| self.made.contains(&n));
-            by % i64::from(PIECES_OF_A_PART) == 0 && whole(*by) && picked.iter().all(found)
-        });
-        let by = fits.next()?;
-        fits.next().is_none().then_some(by)
-    }
 }
 
 /// A Decal's image on a face (std decalUtils.fs `DecalData`, the "decals"
@@ -1321,7 +1270,6 @@ impl Context {
             own_names,
             placements,
             flat_sketches,
-            piece_numbers,
         } = self;
         fn same_arcs<T>(a: &[Arc<T>], b: &[Arc<T>]) -> bool {
             a.len() == b.len() && a.iter().zip(b).all(|(x, y)| Arc::ptr_eq(x, y))
@@ -1375,7 +1323,6 @@ impl Context {
             && *own_names == o.own_names
             && *placements == o.placements
             && *flat_sketches == o.flat_sketches
-            && *piece_numbers == o.piece_numbers
     }
 
     pub fn body(&self, id: &BodyId) -> Option<&Arc<Body>> {
@@ -1509,96 +1456,6 @@ impl Context {
         if let Some(c) = self.part_appearance.get(part).copied() {
             self.part_appearance.insert(piece.clone(), c);
         }
-    }
-
-    /// The id of the `own`th piece `feature` cuts off the part at `place` in the parts list.
-    pub fn new_piece(&mut self, feature: FeatureId, place: usize, own: usize) -> BodyId {
-        let index = PIECE + place as u32 * PIECES_OF_A_PART + own as u32;
-        self.piece_numbers.entry(feature).or_default().made.insert(index);
-        BodyId { feature, index }
-    }
-
-    /// Notes the parts `feature`'s Boolean works on, by their places in the list.
-    pub fn note_cut_parts(&mut self, feature: FeatureId, places: &[usize]) {
-        self.piece_numbers.entry(feature).or_default().parts.extend(places.iter().map(|p| *p as u32));
-    }
-
-    /// This context with the pieces `params` picks under the numbers they were saved with: a feature before the cut that
-    /// makes a part more or less than it did moves them (Infento's Extrude 51). The first pick of a cut's pieces decides.
-    pub fn follow_pieces(&self, params: &crate::params::ParamValues) -> Option<Context> {
-        use crate::params::{ParamValue, ParamValues};
-        use std::collections::BTreeSet;
-        fn walk(p: &ParamValues, picked: &mut BTreeMap<FeatureId, BTreeSet<u32>>) {
-            for v in p.0.values() {
-                match v {
-                    ParamValue::Query(q) => {
-                        for r in q.iter() {
-                            if let Reference::Body(id) = r
-                                && (PIECE..PIECES_END).contains(&id.index)
-                            {
-                                picked.entry(id.feature).or_default().insert(id.index);
-                            }
-                        }
-                    }
-                    ParamValue::Array(items) => items.iter().for_each(|i| walk(i, picked)),
-                    _ => {}
-                }
-            }
-        }
-        if self.piece_numbers.is_empty() {
-            return None;
-        }
-        let mut picked = BTreeMap::new();
-        walk(params, &mut picked);
-        let mut out: Option<Context> = None;
-        for (feature, picked) in picked {
-            let Some(numbers) = self.piece_numbers.get(&feature) else { continue };
-            let by = if picked.is_subset(&numbers.made) { 0 } else {
-                let Some(by) = numbers.moved(&picked) else { continue };
-                by
-            };
-            let out = out.get_or_insert_with(|| self.clone());
-            out.piece_numbers.remove(&feature);
-            if by != 0 {
-                out.renumber_pieces(feature, by);
-            }
-        }
-        out
-    }
-
-    fn renumber_pieces(&mut self, feature: FeatureId, by: i64) {
-        let of = |id: &BodyId| {
-            let moved = id.feature == feature && (PIECE..PIECES_END).contains(&id.index);
-            if moved { BodyId { feature, index: (i64::from(id.index) - by) as u32 } } else { id.clone() }
-        };
-        fn keys<V>(m: &mut BTreeMap<BodyId, V>, of: impl Fn(&BodyId) -> BodyId) {
-            *m = std::mem::take(m).into_iter().map(|(k, v)| (of(&k), v)).collect();
-        }
-        let refs = |r: &mut Reference| {
-            if let Reference::Body(id) = r {
-                *id = of(id);
-            }
-        };
-        self.bodies.renumber(&of);
-        keys(&mut self.sheet_metal, of);
-        keys(&mut self.sheet_metal_flats, of);
-        keys(&mut self.frame_members, of);
-        keys(&mut self.part_appearance, of);
-        keys(&mut self.part_source, of);
-        keys(&mut self.placements, of);
-        self.part_source.values_mut().for_each(|(from, _)| *from = of(from));
-        self.own_names = self.own_names.iter().map(of).collect();
-        self.flat_sketches.values_mut().for_each(|id| *id = of(id));
-        self.face_appearance.iter_mut().for_each(|(id, ..)| *id = of(id));
-        self.decals.iter_mut().for_each(|d| d.body = of(&d.body));
-        self.holes.iter_mut().flat_map(|h| &mut h.parts).for_each(|id| *id = of(id));
-        for (r, owner) in &mut self.connector_owners {
-            refs(r);
-            *owner = of(owner);
-        }
-        self.query_variables.values_mut().flatten().for_each(refs);
-        self.fs_attributes.iter_mut().for_each(|(r, _)| refs(r));
-        self.fs_transients.iter_mut().for_each(|(_, r)| refs(r));
     }
 
     /// Onshape numbers default names by list order ("Part 1", "Part 2", …):
