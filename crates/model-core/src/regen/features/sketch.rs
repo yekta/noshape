@@ -1,6 +1,8 @@
 //! Sketch feature.
 
 use crate::params::ParamValue;
+use crate::reference::{FeatureId, Reference, Role, Source, TopoName};
+use crate::naming::Name;
 use crate::regen::context::SketchResult;
 use crate::regen::eval::{EvalCtx, FResult};
 use noshape_sketch::regions::Region;
@@ -413,7 +415,6 @@ fn inner_among(regions: &[&Region]) -> Vec<bool> {
 /// out). The regions, which of them are such pieces, and the sketch's own regions that were split.
 fn imprint(ev: &EvalCtx, frame: &crate::display::PlaneFrame, sk: &noshape_sketch::Sketch, own: Vec<Region>) -> (Vec<Region>, Vec<bool>, Vec<Region>) {
     let plain = |own| (own, Vec::new(), Vec::new());
-    use crate::reference::{Reference, Source};
     let Some(plane) = ev.query("sketchPlane").first().cloned() else { return plain(own) };
     // (Not in a studio saved before imprinting: its references name the regions it had then.)
     if ev.bool("disableImprinting") || noshape_kernel::legacy_topology() {
@@ -421,13 +422,16 @@ fn imprint(ev: &EvalCtx, frame: &crate::display::PlaneFrame, sk: &noshape_sketch
     }
     // A part's face, or another sketch's region (live 1747: "Face of Sketch 2").
     let face = match &plane {
-        Reference::Face(_) => ev.resolve_faces(std::slice::from_ref(&plane)).first().and_then(|&(bi, fi)| ev.face_shape(bi, fi).ok()),
-        Reference::SketchRegion { sketch, key } => ev.resolve_region(*sketch, key).and_then(|(s, r)| crate::regen::eval::region_profile(&s, &r, Source::Index(0)).ok()).map(|p| p.shape),
+        Reference::Face(_) => ev.resolve_faces(std::slice::from_ref(&plane)).first().and_then(|&(bi, fi)| Some((ev.face_shape(bi, fi).ok()?, Edges::Of(bi)))),
+        Reference::SketchRegion { sketch, key } => {
+            ev.resolve_region(*sketch, key).and_then(|(s, r)| crate::regen::eval::region_profile(&s, &r, Source::Index(0)).ok()).map(|p| (p.shape, Edges::Named(p.edge_sources)))
+        }
         _ => None,
     };
-    let Some(face) = face else { return plain(own) };
+    let Some((face, named)) = face else { return plain(own) };
+    let edges = face.edges();
     let mut extra = Vec::new();
-    for (i, e) in face.edges().iter().enumerate() {
+    for (i, e) in edges.iter().enumerate() {
         let Some(c) = face_edge_curve(e, frame) else { return plain(own) };
         extra.push((noshape_sketch::EntityId(IMPRINT_ENTITY + i as u32), c));
     }
@@ -453,8 +457,93 @@ fn imprint(ev: &EvalCtx, frame: &crate::display::PlaneFrame, sk: &noshape_sketch
     // The sketch's own regions first, as without imprinting.
     let (mut first, mut pieces): (Vec<_>, Vec<_>) = regions.into_iter().zip(imprinted).partition(|(_, p)| !p);
     first.append(&mut pieces);
-    let (regions, imprinted) = first.into_iter().unzip();
+    let (mut regions, imprinted): (Vec<Region>, _) = first.into_iter().unzip();
+    if !crate::regen::std_route::legacy_imprint_numbers() {
+        let names: Vec<Name> = match named {
+            Edges::Of(bi) => {
+                let body = &ev.ctx.bodies[bi];
+                let place = |e| body.shape.index_of(e, noshape_kernel::ShapeType::Edge);
+                edges.iter().enumerate().map(|(i, e)| place(e).and_then(|k| body.edges.get(k)).cloned().unwrap_or_else(|| wire(Source::Index(i as u32)))).collect()
+            }
+            Edges::Named(sources) => sources.into_iter().map(wire).collect(),
+        };
+        renumber(&mut regions, &imprint_numbers(&names, |f| ev.features.order_of(f)));
+    }
     (regions, imprinted, split)
+}
+
+/// Where the names of an imprinted face's edges are: a body's, or a sketch region's sides.
+enum Edges {
+    Of(usize),
+    Named(Vec<Source>),
+}
+
+fn wire(source: Source) -> Name {
+    Arc::new(TopoName::Wire { feature: FeatureId(0), source })
+}
+
+/// The name with `of` each feature in it, its sketches too.
+fn with_features(n: &Name, of: impl Fn(FeatureId) -> FeatureId) -> Name {
+    let source = |s: &mut Source| match s {
+        Source::Sketch { sketch, .. } | Source::Region { sketch, .. } => {
+            *sketch = of(*sketch);
+            true
+        }
+        _ => false,
+    };
+    let plain = |n: &Name| {
+        let mut new = (**n).clone();
+        let drawn = match &mut new {
+            TopoName::Face { feature, role: Role::Side(s) | Role::Profile(s) | Role::CapStart(Some(s)) | Role::CapEnd(Some(s)) } | TopoName::Wire { feature, source: s } => {
+                *feature = of(*feature);
+                source(s)
+            }
+            _ => false,
+        };
+        drawn.then(|| Arc::new(new))
+    };
+    n.remade(plain, &of)
+}
+
+/// The numbers of a face's edges among the imprinted ones, by their names, so each keeps its own when a size changes the
+/// order the kernel holds them in: a hash of the name without its features' ids (a copy of them, in a pattern or pasted,
+/// has others), or the next free number where two share it, the earlier features' first (`place` in the list).
+fn imprint_numbers(names: &[Name], place: impl Fn(FeatureId) -> Option<usize>) -> Vec<u32> {
+    let span = noshape_sketch::text::glyph_id_base(1) - IMPRINT_ENTITY;
+    if names.len() >= span as usize {
+        return (0..names.len() as u32).collect();
+    }
+    let hash = |n: &Name| {
+        let text = serde_json::to_vec(&*with_features(n, |_| FeatureId(0))).unwrap_or_default();
+        let h = text.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
+        ((h ^ (h >> 32)) % u64::from(span)) as u32
+    };
+    let mut numbers: Vec<u32> = names.iter().map(hash).collect();
+    let mut order: Vec<usize> = (0..names.len()).collect();
+    let placed = |n: &Name| with_features(n, |f| FeatureId(place(f).map_or(u64::MAX, |p| p as u64)));
+    order.sort_by(|&a, &b| numbers[a].cmp(&numbers[b]).then_with(|| placed(&names[a]).cmp(&placed(&names[b]))).then_with(|| names[a].cmp(&names[b])));
+    let mut taken: std::collections::HashSet<u32> = std::collections::HashSet::new();
+    let shared: Vec<usize> = order.into_iter().filter(|&i| !taken.insert(numbers[i])).collect();
+    for i in shared {
+        while !taken.insert(numbers[i]) {
+            numbers[i] = (numbers[i] + 1) % span;
+        }
+    }
+    numbers
+}
+
+/// The regions' imprinted edges, numbered by their places in the face, get `numbers`.
+fn renumber(regions: &mut [Region], numbers: &[u32]) {
+    let new = |s: &mut noshape_sketch::regions::SegmentSource| {
+        if let Some(n) = s.entity.0.checked_sub(IMPRINT_ENTITY).and_then(|i| numbers.get(i as usize)) {
+            s.entity.0 = IMPRINT_ENTITY + n;
+        }
+    };
+    for r in regions {
+        r.holes.iter_mut().chain([&mut r.outer]).flat_map(|l| &mut l.sources).for_each(new);
+        r.id.boundary.iter_mut().for_each(new);
+        r.id.boundary.sort();
+    }
 }
 
 /// A planar face's edge in its sketch: lines and arcs as such, other curves as their exact B-spline.
@@ -1619,5 +1708,34 @@ mod text_expression_tests {
         let now = old.entity(id).unwrap().point_refs();
         assert_eq!((now[0], now[now.len() - 1], now.len()), (refs[0], refs[refs.len() - 1], n.ctrl.len()));
         assert!(old.curve(id).unwrap().point(0.37).distance(c.point(0.37)) < 1e-12);
+    }
+}
+
+#[cfg(test)]
+mod imprint_number_tests {
+    use super::*;
+
+    fn edge(feature: u64, sketch: u64, entity: u32) -> Name {
+        let face = |role| Arc::new(TopoName::Face { feature: FeatureId(feature), role });
+        let drawn = Source::Sketch { sketch: FeatureId(sketch), entity, segment: 0 };
+        Arc::new(TopoName::edge(face(Role::CapEnd(None)), face(Role::Side(drawn)), 0))
+    }
+
+    #[test]
+    fn a_faces_edges_keep_their_numbers_in_any_order() {
+        let place = |f: FeatureId| Some(f.0 as usize);
+        // (Two features drawn alike: their edges' names differ in the features only.)
+        let names: Vec<Name> = (1..40).flat_map(|e| [edge(2, 1, e), edge(9, 8, e)]).collect();
+        let numbers = imprint_numbers(&names, place);
+        let distinct: std::collections::HashSet<u32> = numbers.iter().copied().collect();
+        assert_eq!(distinct.len(), names.len());
+        let turned: Vec<Name> = names.iter().rev().cloned().collect();
+        let mut back = imprint_numbers(&turned, place);
+        back.reverse();
+        assert_eq!(back, numbers);
+        // Pasted: other ids, in the same order in the list.
+        let pasted: Vec<Name> = (1..40).flat_map(|e| [edge(700, 900, e), edge(300, 500, e)]).collect();
+        let order = [900, 700, 500, 300];
+        assert_eq!(imprint_numbers(&pasted, |f| order.iter().position(|&o| o == f.0)), numbers);
     }
 }

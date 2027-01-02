@@ -436,6 +436,7 @@ impl Regenerator {
         let _blend_pairs = std_route::LegacyBlendPairs::set(studio.legacy_blend_pairs);
         let _stub_joints = std_route::LegacyStubJoints::set(studio.legacy_stub_joints);
         let _imprint_arcs = std_route::LegacyImprintArcs::set(studio.legacy_imprint_arcs);
+        let _imprint_numbers = std_route::LegacyImprintNumbers::set(studio.legacy_imprint_numbers);
         let _smooth_picks = std_route::LegacySmoothPicks::set(studio.legacy_smooth_picks);
         let _import_analytic = std_route::LegacyImportAnalytic::set(studio.legacy_import_analytic);
         let _loft_path_seams = std_route::LegacyLoftPathSeams::set(studio.legacy_loft_path_seams);

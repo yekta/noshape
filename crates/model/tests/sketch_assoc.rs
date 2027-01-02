@@ -354,6 +354,82 @@ fn a_sketch_on_a_face_imprints_the_faces_edges() {
 }
 
 
+/// A boss on a plate, grown until it meets the plate's side and passes it: a pin drawn on the boss keeps the names of
+/// its faces and edges, and the piece of the boss's top beside the circle stays picked, though the kernel holds the
+/// top's edges in another order then (they were numbered by it).
+#[test]
+fn a_new_size_keeps_the_names_of_what_is_drawn_on_a_face() {
+    let units = UnitPrefs::default();
+    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    let rectangle = |b: DVec2| {
+        let mut s = noshape_sketch::Sketch::new();
+        s.corner_rectangle(mm(10.0, 5.0), b);
+        ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: s, ..Default::default() }))
+    };
+    let mut ps = PartStudio::new();
+    let add = |ps: &mut PartStudio, plane: Reference, sketch: ParamValue, depth: &str, imprinted: bool| {
+        let mut f = ps.new_feature("sketch", &units).unwrap();
+        f.params.set("sketchPlane", ParamValue::Query(vec![plane]));
+        f.params.set("sketch", sketch);
+        let id = f.id;
+        ps.features.push(f);
+        let r = regen(ps, &units);
+        let drawn = r.context.sketches.iter().find(|s| s.feature == id).unwrap();
+        let i = (0..drawn.regions.len()).find(|&i| drawn.imprinted.get(i).copied().unwrap_or(false) == imprinted).expect("the region");
+        let key = noshape_model::regen::eval::encode_region_key(&drawn.regions[i].id);
+        let mut e = ps.new_feature("extrude", &units).unwrap();
+        e.params.set("entities", ParamValue::Query(vec![Reference::SketchRegion { sketch: id, key }]));
+        e.params.set("depth", ParamValue::Expr(ExprValue::new(depth)));
+        if ps.features.len() > 1 {
+            e.params.set("operationType", ParamValue::Enum("ADD".into()));
+            e.params.set("defaultScope", ParamValue::Bool(true));
+        }
+        let made = e.id;
+        ps.features.push(e);
+        made
+    };
+    let top = |ps: &PartStudio, of: noshape_model::reference::FeatureId| {
+        let r = regen(ps, &units);
+        let n = r.context.bodies[0].faces.iter().find(|n| n.creator() == Some(of) && format!("{n:?}").contains("CapEnd")).expect("its top");
+        Reference::Face((**n).clone())
+    };
+    let mut plate = noshape_sketch::Sketch::new();
+    plate.corner_rectangle(DVec2::ZERO, mm(60.0, 40.0));
+    let plate = ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: plate, ..Default::default() }));
+    let plate = add(&mut ps, Reference::Plane(DatumPlane::Top), plate, "10 mm", false);
+    let on = top(&ps, plate);
+    let boss = add(&mut ps, on, rectangle(mm(40.0, 20.0)), "8 mm", false);
+    for imprinted in [false, true] {
+        let mut ps = ps.clone();
+        let on = top(&ps, boss);
+        let mut circle = noshape_sketch::Sketch::new();
+        circle.add_circle(mm(20.0, 12.0), 0.004);
+        let pin = add(&mut ps, on, ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: circle, ..Default::default() })), "5 mm", imprinted);
+        let names = |ps: &PartStudio, width: f64| {
+            let mut ps = ps.clone();
+            ps.features[2].params.set("sketch", rectangle(mm(10.0 + width, 20.0)));
+            let r = regen(&ps, &units);
+            let b = &r.context.bodies[0];
+            let of_pin = |n: &noshape_model::reference::TopoName| n.creator() == Some(pin);
+            let faces: std::collections::BTreeSet<String> = b.faces.iter().filter(|n| of_pin(n)).map(|n| format!("{n:?}")).collect();
+            let edges: std::collections::BTreeSet<String> =
+                b.edges.iter().filter(|n| matches!(&***n, noshape_model::reference::TopoName::Edge { faces, .. } if faces.iter().all(|f| of_pin(f)))).map(|n| format!("{n:?}")).collect();
+            (faces, edges, b.shape.volume().unwrap() * 1e9)
+        };
+        let (faces, edges, _) = names(&ps, 30.0);
+        for width in [20.0, 45.0, 50.0, 55.0] {
+            let (f, e, volume) = names(&ps, width);
+            assert_eq!(f, faces, "the pin's faces at {width} mm, imprinted {imprinted}");
+            assert_eq!(e, edges, "the pin's edges at {width} mm, imprinted {imprinted}");
+            let circle = std::f64::consts::PI * 16.0;
+            let area = if imprinted { width * 15.0 - circle } else { circle };
+            let beyond = (width - 50.0).max(0.0) * 15.0 * 8.0;
+            let expected = 24000.0 + (width.min(50.0) * 15.0 * 8.0) + beyond + area * 5.0;
+            assert!((volume - expected).abs() < 1e-3, "{width} mm, imprinted {imprinted}: {volume} mm³, not {expected}");
+        }
+    }
+}
+
 /// Live (skb 10-25, l.15801): a model edge used in a sketch on a face is a line in the edge's place; it follows the
 /// model when the block grows, and the sketch's plane rises with the face.
 #[test]

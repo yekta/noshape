@@ -215,6 +215,32 @@ impl Drop for LegacyImprintArcs {
 }
 
 thread_local! {
+    static LEGACY_IMPRINT_NUMBERS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether a face's edges imprinted on a sketch are numbered by their places in the face on this thread
+/// ([`crate::partstudio::PartStudio::legacy_imprint_numbers`]).
+pub fn legacy_imprint_numbers() -> bool {
+    LEGACY_IMPRINT_NUMBERS.with(|c| c.get())
+}
+
+/// [`legacy_imprint_numbers`] as a studio saved before asks while it regenerates on this thread; the setting before
+/// comes back when dropped.
+pub struct LegacyImprintNumbers(bool);
+
+impl LegacyImprintNumbers {
+    pub fn set(on: bool) -> Self {
+        Self(LEGACY_IMPRINT_NUMBERS.with(|c| c.replace(on)))
+    }
+}
+
+impl Drop for LegacyImprintNumbers {
+    fn drop(&mut self) {
+        LEGACY_IMPRINT_NUMBERS.with(|c| c.set(self.0));
+    }
+}
+
+thread_local! {
     static LEGACY_SMOOTH_PICKS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
