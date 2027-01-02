@@ -1275,6 +1275,12 @@ impl AssemblyView {
                         }
                     });
                 }));
+                // The last good picture stays; nothing is kept of this one.
+                if result.crashed {
+                    this.message = Some((false, noshape_model::assembly::eval::crash::CRASHED.into()));
+                    cx.notify();
+                    return;
+                }
                 let t = std::time::Instant::now();
                 // First seen big (an open with no cached result): once more with the coarser levels (only meshing:
                 // the studios' features stay cached).

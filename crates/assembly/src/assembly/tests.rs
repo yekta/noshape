@@ -791,6 +791,93 @@ fn interference_bom_and_explode() {
     assert_eq!(ex.solved.placements, res.solved.placements, "explode does not change placements");
 }
 
+/// Four blocks: the second and the fourth fastened onto the first, the third onto the second by the mate called `bad`.
+fn stack_with(bad: &str) -> (Fixture, Assembly, AssemblyEvaluator) {
+    let f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let (top, bottom) = (face_with(&r, "CapEnd"), face_with(&r, "CapStart"));
+    let block = |id: u64| part_instance(id, &format!("Block <{id}> of {bad}"), f.studios[0], body.clone(), DVec3::new(0.1 * (id - 1) as f64, 0.0, 0.0), id == 1);
+    let on = |id: u64, name: &str, a: u64, af: &Reference, b: u64, bf: &Reference| Mate {
+        name: name.into(),
+        ..mate(id, MateType::Fastened, conn(a, af.clone(), Inference::Centroid), conn(b, bf.clone(), Inference::Centroid))
+    };
+    let asm = Assembly {
+        instances: (1..=4).map(block).collect(),
+        mates: vec![on(10, "first", 1, &top, 2, &bottom), on(11, bad, 2, &top, 3, &bottom), on(12, "last", 1, &bottom, 4, &top)],
+        ..Default::default()
+    };
+    (f, asm, ev)
+}
+
+/// A crash while an assembly is prepared or solved is the error of the mate behind it: its part stays where it was, the
+/// other mates hold, and without the mate all is well.
+#[test]
+fn a_crash_is_the_error_of_the_mate_behind_it() {
+    use eval::crash::{CRASHED, Stage, crash_on_purpose};
+    for (stage, bad) in [(Stage::Prepare, "crashes in prepare"), (Stage::Solve, "crashes in solve")] {
+        let (f, asm, mut ev) = stack_with(bad);
+        crash_on_purpose(stage, bad);
+        for round in 0..2 {
+            let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+            let states: Vec<_> = res.mates.iter().map(|m| (m.ok, m.inactive, m.message.as_deref())).collect();
+            assert_eq!(states, [(true, false, None), (false, false, Some(CRASHED)), (true, false, None)], "{bad} {round}");
+            assert!(res.has_errors() && !res.crashed && res.prepared.left_out);
+            assert_eq!(res.occurrences.len(), 4);
+            for (id, want) in [(1, DVec3::ZERO), (2, DVec3::new(0.0, 0.0, 0.01)), (3, DVec3::new(0.2, 0.0, 0.0)), (4, DVec3::new(0.0, 0.0, -0.01))] {
+                assert!((origin_of(&res, id) - want).length() < 1e-9, "{bad} {id}: {:?}", origin_of(&res, id));
+            }
+            assert_eq!(res.nodes.iter().map(|n| n.dof).collect::<Vec<_>>(), [Some(0), Some(0), Some(6), Some(0)]);
+        }
+        let mut cured = asm.clone();
+        cured.mates[1].suppressed = true;
+        let res = ev.evaluate(&f.doc, &cured, &SolveOptions::default(), None);
+        assert!(!res.has_errors() && !res.prepared.left_out, "{bad}");
+    }
+}
+
+/// An instance that crashes the evaluation is in error and not shown; the others are.
+#[test]
+fn a_crash_is_the_error_of_the_instance_behind_it() {
+    let (f, asm, mut ev) = stack_with("the instances' stack");
+    eval::crash::crash_on_purpose(eval::crash::Stage::Prepare, "Block <3> of the instances' stack");
+    let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+    assert_eq!(res.nodes.iter().map(|n| n.error.is_some()).collect::<Vec<_>>(), [false, false, true, false]);
+    assert_eq!(res.occurrences.iter().map(|o| o.path[0].0).collect::<Vec<_>>(), [1, 2, 4]);
+    assert!((origin_of(&res, 4) - DVec3::new(0.0, 0.0, -0.01)).length() < 1e-9);
+}
+
+/// A crash in a drag's step leaves every part where the drag had it.
+#[test]
+fn a_drag_that_crashes_moves_nothing() {
+    let (f, asm, mut ev) = stack_with("the dragged stack");
+    let mut prepared = (*ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None).prepared).clone();
+    prepared.faulty = true;
+    let at = Placement { translation: [0.3, 0.1, 0.0], rotation: [0.0, 0.0, 0.0, 1.0] };
+    let start: std::collections::HashMap<_, _> = prepared.instances.iter().map(|(id, p)| (*id, if *id == InstanceId(3) { at } else { *p })).collect();
+    let opts = SolveOptions { start: Some(start.clone()), drags: vec![(InstanceId(3), DVec3::ZERO, DVec3::splat(0.5))], ..Default::default() };
+    let (solved, _) = prepared.solve_drag(&opts, &[DVec3::ZERO], true);
+    assert!(solved.crashed);
+    assert!(solved.placements.iter().all(|(id, p)| start[id] == *p));
+}
+
+/// A crash in a subassembly's own mates is the subassembly's error in the assembly above; what is beside it solves.
+#[test]
+fn a_crash_inside_a_subassembly_stays_there() {
+    use eval::crash::{Stage, crash_on_purpose};
+    for (stage, bad) in [(Stage::Prepare, "crashes in a sub's prepare"), (Stage::Solve, "crashes in a sub's solve")] {
+        let (mut f, asm, mut ev) = stack_with(bad);
+        crash_on_purpose(stage, bad);
+        let sub = f.doc.add_tab("Sub", TabContent::Assembly(Box::new(asm.clone())));
+        let mut top = Assembly { instances: asm.instances.clone(), mates: vec![asm.mates[0].clone()], ..Default::default() };
+        top.instances.push(Instance::new(InstanceId(9), "Sub <1>".into(), InstanceSource::Assembly { assembly: sub, config: ConfigValues::default() }, Placement::default()));
+        let res = ev.evaluate(&f.doc, &top, &SolveOptions::default(), None);
+        assert!(res.mates[0].ok && (origin_of(&res, 2) - DVec3::new(0.0, 0.0, 0.01)).length() < 1e-9, "{bad}");
+        assert_eq!(res.nodes[4].error.as_deref(), Some("Subassembly contains mate error"), "{bad}");
+        assert_eq!(res.occurrences.len(), 8, "{bad}");
+    }
+}
+
 #[test]
 fn sub_assembly_and_nested_mate() {
     let mut f = doc_with(vec![block_studio()]);
