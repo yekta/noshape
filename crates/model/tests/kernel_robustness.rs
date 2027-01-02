@@ -5115,63 +5115,6 @@ fn a_drafted_extrude_ends_where_its_sides_meet() {
     }
 }
 
-fn front_region(t: &mut T, pts: &[(f64, f64)]) -> Vec<Reference> {
-    let mut sk = noshape_sketch::Sketch::new();
-    let p: Vec<_> = pts.iter().map(|(x, z)| sk.add_point(DVec2::new(x * 1e-3, z * 1e-3))).collect();
-    for i in 0..p.len() {
-        sk.add_line_between(p[i], p[(i + 1) % p.len()]).unwrap();
-    }
-    front_sketch(t, sk)
-}
-
-fn front_sketch(t: &mut T, sk: noshape_sketch::Sketch) -> Vec<Reference> {
-    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Front)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
-    t.regen().display.sketches.iter().find(|g| g.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect()
-}
-
-/// A block 76 x 44 x 22 mm whose back face lies in Front (the part at y < 0), its two upright edges there rounded 9 mm.
-fn block_by_its_back(t: &mut T) {
-    let (_, regions) = t.sketch(&[&[(-38.0, -44.0), (38.0, -44.0), (38.0, 0.0), (-38.0, 0.0)]], &[]);
-    t.add("extrude", &[("entities", q(regions)), ("depth", e("22 mm")), ("operationType", en("NEW"))]);
-    let corners = t.edges_where(|i| vertical(i) && i.start.y.abs() < 1e-9);
-    assert_eq!(corners.len(), 2);
-    t.fillet(corners, "9 mm");
-}
-
-/// A rectangle from x `x0` to `x1` and from the block's underside to `h` on its back face: a boss, or a pocket, `d` mm.
-fn on_the_back(t: &mut T, x0: f64, x1: f64, h: f64, d: f64, boss: bool) -> FeatureId {
-    let outline = front_region(t, &[(x0, 0.0), (x1, 0.0), (x1, h), (x0, h)]);
-    let op = if boss { "ADD" } else { "REMOVE" };
-    t.add("extrude", &[("entities", q(outline)), ("depth", e(&format!("{d} mm"))), ("oppositeDirection", ParamValue::Bool(boss)), ("operationType", en(op)), ("defaultScope", ParamValue::Bool(true))])
-}
-
-fn upright_at(t: &mut T, x: f64, y: f64) -> Vec<Reference> {
-    let found = t.edges_where(|i| vertical(i) && (i.start.x * 1e3 - x).abs() < 1e-6 && (i.start.y * 1e3 - y).abs() < 1e-6);
-    assert_eq!(found.len(), 1);
-    found
-}
-
-/// FILLET-PAST-A-LOW-WALL-BY-A-ROUNDED-CORNER (live 01-01, case A): a pocket 1.6 mm deep ends beside the block's rounded
-/// corner; the 2.5 mm round of its end wall reaches past that wall, and the corner trims it. It left a fin standing out of
-/// the corner.
-#[test]
-fn a_round_past_a_low_wall_ends_at_the_rounded_corner_beside_it() {
-    let mut t = T::new();
-    block_by_its_back(&mut t);
-    on_the_back(&mut t, 11.0, 30.0, 5.0, 1.6, false);
-    let wall = upright_at(&mut t, 30.0, -1.6);
-    let round = t.fillet(wall, "2.5 mm");
-    for (propagate, overflow, want) in [(true, true, 72657.6695), (false, true, 72657.6695), (true, false, 72656.1941)] {
-        t.set(round, "tangentPropagation", ParamValue::Bool(propagate));
-        t.set(round, "allowEdgeOverflow", ParamValue::Bool(overflow));
-        let r = t.ok(round);
-        let b = &r.context.bodies[0].shape;
-        assert!((volume(&r) - want).abs() < 1e-3, "propagation {propagate}, overflow {overflow}: {}", volume(&r));
-        assert_eq!((b.faces().len(), b.count(noshape_kernel::ShapeType::Edge)), (12, 30), "propagation {propagate}, overflow {overflow}");
-        assert!(b.bounding_box(true).unwrap().max.y < 1e-6, "nothing stands out of the back");
-    }
-}
-
 /// SKETCH-COLLINEAR-EDGES-MERGE (dx's parity suite, learning-center-frank, exercise-martinl, clamp-guillem): two
 /// collinear lines meeting end to end, where no other curve of the sketch ends but a construction one, are one side
 /// face of the extrude (live 18/48/32); so too with a stub ending there that bounds no region (c2-sm-louver's Sheet

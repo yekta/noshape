@@ -868,9 +868,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   | 0.5 mm | +1.4337, 11 faces, 24 edges | +2.3302 | +2.9998 |
   | 1 mm | +5.1860, 11 faces, 24 edges | +10.2853 (flat strip 19.78 mm²) | +18.9653 |
   Live's round touches side and boss, ends flush with the boss's bottom, and propagation doesn't take the convex edge below it. With the lug joined 0.1 mm inside the boss ours is right (+5.186).
-  In the kept documents, 1 mm, propagation off: c2-housing-draft edges (-11, 10.6344, 1.2474), (-11, -10.6344, 1.2474) and (11, 10.6344, 1.2474), upright between a flat side and the wall R 15.3.
-  By hand the round's section is 1.0289 mm², so +2.5669 over the edge's 2.4948 mm; built is a section of 1.2866 mm²: +2.9288, and +2.9193 since FILLET-PAST-A-LOW-WALL-BY-A-ROUNDED-CORNER.
-  The cure has to get these three right as well. Cure and test written, not built yet (with core-sharp2 on ymini).
+  In the kept documents: c2-housing-draft edge (-10.9998, 10.6345, 1.2474), 1 mm: +2.93 mm³, folded back. Cure and test written, not built yet (with core-sharp2 on ymini).
 - [ ] P1 **FILLET-SEAM-BESIDE-A-CURVED-WALL (core)** (side: ours; core + live2 12-31; for 0.4.127, with core-ledge) An edge that runs into the seam of earlier rounds beside a bowed wall: 1.5 mm is
   refused, live builds it: -3.1269 mm³, 14 faces, 30 edges (one edge) and -54.2306, 20 faces, 40 edges. Cause: the direct blend brings a cut into the bowed round's U period only, these lie a full
   turn off in V. Cure and test written, run core-led14 waits on ymini. INFENTO f0eedd's "Fillet 2" is the same.
