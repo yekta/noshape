@@ -3,7 +3,8 @@
 
 use crate::sketch_feature::{PatternTexts, SketchData, SketchPattern};
 use glam::DVec2;
-use noshape_sketch::{ConstraintId, ConstraintKind, Curve2, EntityId, EntityKind, Result, ShapeIds, Sketch, Transform};
+use noshape_sketch::{ConstraintId, ConstraintKind, Curve2, EntityId, EntityKind, ShapeIds, Sketch, Transform};
+use noshape_sketch::sketch::Result;
 use noshape_units::{Dim, ExprValue, UnitPrefs, VariableScope};
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
