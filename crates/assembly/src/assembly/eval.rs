@@ -3651,16 +3651,12 @@ impl AssemblyEvaluator {
         let active: Vec<&super::Instance> = asm.instances.iter().filter(|i| !inactive.contains(&i.id)).collect();
         prepared.instances = active.iter().map(|i| (i.id, i.placement)).collect();
         let mut assigned: HashMap<InstanceId, (usize, Frame)> = HashMap::new();
-        let mut offsets_left_out: HashSet<usize> = HashSet::new();
-        for g in asm.groups.iter().filter(|g| !g.suppressed) {
-            let members: Vec<&&super::Instance> = asm.group_members(g).iter().filter_map(|id| active.iter().find(|i| i.id == *id)).filter(|i| !assigned.contains_key(&i.id)).collect();
+        let (held, hung_from) = joined_groups(asm, &active);
+        for members in held {
             let Some(rep) = members.first() else { continue };
             let bi = prepared.reps.len();
             prepared.reps.push(rep.id);
             prepared.fixed.push(members.iter().any(|m| m.fixed));
-            if g.offsets_left_out {
-                offsets_left_out.insert(bi);
-            }
             let rep_f = placement_to_frame(&rep.placement);
             for m in &members {
                 let off = rep_f.inverse().mul(&placement_to_frame(&m.placement));
@@ -3688,13 +3684,12 @@ impl AssemblyEvaluator {
             // Where that body starts, seen from the top-level instance, as its children's places are: in a group the
             // top-level instance rides beside its body (the first member's).
             let own = prepared.nested_bodies.iter().find(|(b, ..)| *b == sbody).map(|(.., q)| *q);
-            let beside = || assigned.get(sid).filter(|(b, _)| !offsets_left_out.contains(b)).map(|(_, off)| off.inverse());
+            let beside = || assigned.get(hung_from.get(sid).unwrap_or(sid)).map(|(_, off)| off.inverse());
             let base = own.or_else(beside).unwrap_or_default();
             let key_of = |c: InstanceId| -> Vec<InstanceId> { prefix.iter().copied().chain(std::iter::once(c)).collect() };
             let sub_active: Vec<&super::Instance> = sub.instances.iter().filter(|i| !i.suppressed && q.contains_key(&i.id)).collect();
             let mut done: HashSet<InstanceId> = HashSet::new();
-            for g in sub.groups.iter().filter(|g| !g.suppressed) {
-                let members: Vec<&&super::Instance> = sub.group_members(g).iter().filter_map(|id| sub_active.iter().find(|i| i.id == *id)).filter(|i| !done.contains(&i.id)).collect();
+            for members in joined_groups(sub, &sub_active).0 {
                 let Some(rep) = members.first() else { continue };
                 let on_sub = members.iter().any(|m| m.fixed);
                 let rep_q = q[&rep.id];
@@ -4302,6 +4297,28 @@ impl AssemblyEvaluator {
         };
         Ok((a, b, TangentPair { a: ga, b: gb, internal, chain_a, chain_b, seam, turned: turned_a || turned_b }))
     }
+}
+
+/// What the assembly's groups hold together among its `active` instances, first picked first: groups with a member in
+/// common hold as one. And the member each instance's parts were hung from by a version that left the group's offsets
+/// out ([`super::Group::offsets_left_out`]): the group's first that no earlier group had.
+fn joined_groups<'a>(asm: &Assembly, active: &[&'a super::Instance]) -> (Vec<Vec<&'a super::Instance>>, HashMap<InstanceId, InstanceId>) {
+    let mut out: Vec<Vec<&super::Instance>> = Vec::new();
+    let mut hung_from = HashMap::new();
+    for g in asm.groups.iter().filter(|g| !g.suppressed) {
+        let own: Vec<&super::Instance> = asm.group_members(g).iter().filter_map(|id| active.iter().find(|i| i.id == *id).copied()).collect();
+        let is_in = |held: &[&super::Instance], id: InstanceId| held.iter().any(|h| h.id == id);
+        let new: Vec<InstanceId> = own.iter().map(|i| i.id).filter(|id| !out.iter().any(|held| is_in(held, *id))).collect();
+        if g.offsets_left_out {
+            hung_from.extend(new.iter().map(|id| (*id, new[0])));
+        }
+        let (shared, apart): (Vec<_>, Vec<_>) = out.into_iter().partition(|held| held.iter().any(|h| is_in(&own, h.id)));
+        out = apart;
+        let mut held = shared.concat();
+        held.extend(own.iter().filter(|i| new.contains(&i.id)));
+        out.push(held);
+    }
+    (out, hung_from)
 }
 
 /// One side of a Tangent mate, in its body's coordinates.

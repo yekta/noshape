@@ -909,6 +909,61 @@ fn a_grouped_subassemblys_fixed_parts_stay_in_it() {
     }
 }
 
+/// Groups with a member in common hold as one, whichever is made first, a third one joining two as well; a suppressed
+/// one joins nothing (the second group held nothing: its other part stayed loose).
+#[test]
+fn groups_with_a_part_in_common_hold_as_one() {
+    let mut f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, _) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let studio = f.studios[0];
+    let at = |id: u64| DVec3::new(0.05 * id as f64, 0.01 * (id * id) as f64, 0.003 * id as f64);
+    let parts = |fixed: u64| (1..=4).map(|id| part_instance(id, &format!("Block <{id}>"), studio, body.clone(), at(id), id == fixed)).collect::<Vec<_>>();
+    let group = |id: u64, of: [u64; 2]| Group { id: MateId(id), name: format!("Group {id}"), instances: of.map(InstanceId).to_vec(), suppressed: false, patterns: Vec::new(), hidden: false, offsets_left_out: false };
+    for (pairs, held) in [(vec![[1, 2], [3, 2]], vec![1, 2, 3]), (vec![[3, 2], [1, 2]], vec![1, 2, 3]), (vec![[1, 2], [3, 4], [3, 2]], vec![1, 2, 3, 4])] {
+        for fixed in &held {
+            let groups = pairs.iter().enumerate().map(|(k, of)| group(30 + k as u64, *of)).collect();
+            let mut asm = Assembly { instances: parts(*fixed), groups, ..Default::default() };
+            let loose = |res: &eval::AssemblyResult| -> Vec<u64> { res.nodes.iter().filter(|n| n.dof != Some(0)).map(|n| n.path[0].0).collect() };
+            let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+            let free: Vec<u64> = (1..=4).filter(|i| !held.contains(i)).collect();
+            assert_eq!(loose(&res), free, "groups {pairs:?}, part {fixed} fixed");
+            for id in 1..=4 {
+                assert!((origin_of(&res, id) - at(id)).length() < 1e-12, "groups {pairs:?}, part {fixed} fixed: part {id} moved");
+            }
+            asm.groups.last_mut().unwrap().suppressed = true;
+            let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+            assert!(loose(&res).len() > free.len(), "the last of {pairs:?} suppressed");
+        }
+    }
+}
+
+/// A subassembly held by a second group that an older version saved opens where that version showed it, though the
+/// groups hold as one now.
+#[test]
+fn a_subassembly_in_a_second_group_opens_as_saved() {
+    let mut f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, _) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let studio = f.studios[0];
+    let part = |id: u64, at: DVec3, fixed: bool| part_instance(id, &format!("Block <{id}>"), studio, body.clone(), at, fixed);
+    let inside = DVec3::new(0.01, 0.002, 0.0);
+    let sub = f.doc.add_tab("Sub", TabContent::Assembly(Box::new(Assembly { instances: vec![part(1, inside, true)], ..Default::default() })));
+    let (peg, plate, at) = (DVec3::new(0.2, 0.0, 0.01), DVec3::new(0.0, 0.1, 0.0), DVec3::new(-0.1, 0.01, 0.005));
+    let mut held = Instance::new(InstanceId(5), "Sub <5>".into(), InstanceSource::Assembly { assembly: sub, config: ConfigValues::default() }, Placement { translation: at.into(), rotation: [0.0, 0.0, 0.0, 1.0] });
+    held.fixed = false;
+    let group = |id: u64, of: [u64; 2], old: bool| Group { id: MateId(id), name: format!("Group {id}"), instances: of.map(InstanceId).to_vec(), suppressed: false, patterns: Vec::new(), hidden: false, offsets_left_out: old };
+    // (Picked after the part the first group has, the subassembly was its own group's first; before a loose part too.)
+    for old in [true, false] {
+        for second in [[5, 4], [4, 5]] {
+            let asm = Assembly { instances: vec![part(3, peg, false), part(4, plate, false), held.clone()], groups: vec![group(30, [3, 4], old), group(31, second, old)], ..Default::default() };
+            let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+            let shown = res.occurrences.iter().find(|o| o.path == [InstanceId(5), InstanceId(1)]).unwrap().transform.transform_point3(DVec3::ZERO);
+            assert!((shown - at - inside).length() < 1e-12, "{second:?}, saved before {old}: {shown:?}");
+        }
+    }
+}
+
 #[test]
 fn group_moves_rigidly_and_gear_relation() {
     let f = doc_with(vec![block_studio(), plate_with_hole(), pin_studio()]);
