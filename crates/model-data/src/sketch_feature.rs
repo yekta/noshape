@@ -2,6 +2,7 @@
 //! dimensions, links to external 3D geometry, text boxes and UI placement).
 
 use crate::reference::Reference;
+use crate::sketch_ids::Origins;
 use noshape_sketch::{ConstraintKind, EntityId, Sketch};
 use noshape_units::ExprValue;
 use serde::{Deserialize, Serialize};
@@ -50,6 +51,9 @@ pub struct SketchData {
     /// Inserted images (reference only: no geometry is created).
     #[serde(default)]
     pub images: Vec<SketchImage>,
+    /// What merges brought in from other branches.
+    #[serde(default, skip_serializing_if = "Origins::is_empty")]
+    pub origins: Origins,
 }
 
 /// Tolerance type of a dimension (Onshape dimension context dialog).

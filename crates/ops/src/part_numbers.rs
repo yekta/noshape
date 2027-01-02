@@ -11,9 +11,11 @@ use noshape_model::features::importing::source_studio;
 use noshape_model::params::ParamValue;
 use noshape_model::part_numbers::{self, MadeFrom, PartNumber};
 use noshape_model::reference::{BodyId, FeatureId, Reference};
-use noshape_model::regen::{RegenOptions, ResultStore};
+use noshape_model::regen::{RegenOptions, RegenResult, ResultStore};
+use noshape_model::sketch_ids::{NewCurves, renamed_name};
+use noshape_model::stable_hash::stable_hash;
 use noshape_model::{Document, Feature, PartStudio, TabContent};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 /// How a document's Part Studios are regenerated to read their parts.
@@ -151,7 +153,7 @@ fn taken_configuration(ps: &PartStudio, f: &Feature, config: &ConfigValues) -> C
 }
 
 /// `tabs`, each after those its parts are derived from.
-fn sources_first(doc: &Document, tabs: &[TabId]) -> Vec<TabId> {
+pub fn sources_first(doc: &Document, tabs: &[TabId]) -> Vec<TabId> {
     let mut left = tabs.to_vec();
     let mut out = Vec::new();
     while !left.is_empty() {
@@ -247,11 +249,15 @@ impl<'a> Maker<'a> {
 
     /// What its features make in `config`.
     fn states(&self, config: &ConfigValues) -> Vec<FeatureState> {
+        self.made(config).display.features
+    }
+
+    fn made(&self, config: &ConfigValues) -> RegenResult {
         let key = self.tab.to_string();
         let mut regen = self.cache.lock().remove(&key).unwrap_or_default();
-        let states = regen.regenerate(self.ps, config, self.units, &self.opts).display.features;
+        let made = regen.regenerate(self.ps, config, self.units, &self.opts);
         self.cache.lock().insert(key, regen);
-        states
+        made
     }
 }
 
@@ -305,6 +311,82 @@ pub fn of_shown(doc: &Document, tab: TabId, config: &ConfigValues, states: &[Fea
         }
     }
     (!first || (default && Shown::of(doc).others(tab, ps).next().is_none())).then_some(out)
+}
+
+/// The parts and faces of a Part Studio whose sketch curves have other ids now: old and new ones, also those that stayed.
+#[derive(Default)]
+pub struct Followed {
+    pub parts: Moved,
+    /// The faces' names, as their hashes.
+    pub faces: HashMap<u64, u64>,
+}
+
+/// Part Studio `tab` of `now` is that of `was` with other ids for the sketch curves in `curves`, so it makes the same parts
+/// in the same order. Gives a part made from such a curve, but for one that is another's with a curve drawn anew, the id its
+/// new curves say, and notes it; `rename` gives it to what refers to the part. Both documents' parts are noted before
+/// ([`apply`]).
+pub fn follow_curves(was: &Document, now: &mut Document, tab: TabId, curves: &NewCurves, by: &Reading, rename: impl Fn(&mut Document, &Moved) -> serde_json::Result<()>) -> serde_json::Result<Followed> {
+    let mut out = Followed::default();
+    let derived = DocStudios::new(was.clone(), by.cache.clone());
+    let Some(before) = Maker::new(was, tab, &derived, by) else { return Ok(out) };
+    let shown = Shown::of(was);
+    let defaults = before.ps.configuration.defaults();
+    let configs: Vec<&ConfigValues> = std::iter::once(&defaults).chain(shown.others(tab, before.ps)).collect();
+    let made_before: Vec<Vec<FeatureState>> = configs
+        .iter()
+        .map(|c| {
+            let made = before.made(c);
+            let names = made.context.bodies.iter().flat_map(|b| &b.faces);
+            out.faces.extend(names.map(|n| (stable_hash(n), renamed_name(n, curves).map_or_else(|| stable_hash(n), |n| stable_hash(&n)))));
+            made.display.features
+        })
+        .collect();
+    // (A part's new id can change what a later feature takes and makes.)
+    for _ in 0..8 {
+        let doc = now.clone();
+        let derived = DocStudios::new(doc.clone(), by.cache.clone());
+        let Some(after) = Maker::new(&doc, tab, &derived, by) else { break };
+        let mut lists: BTreeMap<FeatureId, Vec<PartNumber>> = BTreeMap::new();
+        let mut moved = Moved::new();
+        for (config, made_before) in configs.iter().zip(&made_before) {
+            for ((f, s), (old, was)) in after.ps.features.iter().zip(&after.states(config)).zip(before.ps.features.iter().zip(made_before)) {
+                if f.id != old.id || !ran(f, s) || !ran(old, was) || s.made.len() != was.made.len() {
+                    continue;
+                }
+                let id = |index: u32| BodyId { feature: f.id, index };
+                let kept = lists.get(&f.id).map_or_else(|| f.kept_parts(), Vec::as_slice);
+                let numbers = part_numbers::numbers_apart(&s.made, kept);
+                for (old, new) in part_numbers::numbers(&was.made, old.kept_parts()).into_iter().zip(&numbers) {
+                    let at = out.parts.insert(id(old), id(*new)).unwrap_or(id(old));
+                    if at != id(*new) {
+                        moved.insert(at, id(*new));
+                    }
+                }
+                let made: Vec<PartNumber> = s.made.iter().zip(&numbers).map(|(m, number)| PartNumber { number: *number, of: m.of.clone() }).collect();
+                let gone = kept.iter().filter(|k| !numbers.contains(&k.number) && !moved.contains_key(&id(k.number))).cloned();
+                let list = made.into_iter().chain(gone).collect();
+                lists.insert(f.id, list);
+            }
+        }
+        rename(now, &moved)?;
+        let mut noted = false;
+        if let Some(TabContent::PartStudio(ps)) = now.tab_mut(tab).map(|t| &mut t.content) {
+            for (f, list) in lists {
+                let Some(f) = ps.feature_mut(f).filter(|f| f.part_numbers.as_ref() != Some(&list)) else { continue };
+                f.part_numbers = Some(list);
+                noted = true;
+            }
+        }
+        if moved.is_empty() && !noted {
+            break;
+        }
+    }
+    for f in &before.ps.features {
+        for id in f.kept_parts().iter().map(|k| BodyId { feature: f.id, index: k.number }) {
+            out.parts.entry(id.clone()).or_insert(id);
+        }
+    }
+    Ok(out)
 }
 
 /// The ids in `after`, which has noted its parts ([`apply`]), of those Part Studio `tab` of `before` makes in `config`. One

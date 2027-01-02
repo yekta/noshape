@@ -115,6 +115,15 @@ fn likeness(a: &[u64], b: &[u64]) -> Option<(usize, usize)> {
 
 /// The numbers of the parts `made`, whose own are by place, where the feature keeps `kept`.
 pub fn numbers(made: &[PartNumber], kept: &[PartNumber]) -> Vec<u32> {
+    numbers_of(made, kept, true)
+}
+
+/// [`numbers`] where a part that is made from nothing it was made from is another one, also if it's the only one.
+pub fn numbers_apart(made: &[PartNumber], kept: &[PartNumber]) -> Vec<u32> {
+    numbers_of(made, kept, false)
+}
+
+fn numbers_of(made: &[PartNumber], kept: &[PartNumber], drawn_anew: bool) -> Vec<u32> {
     if kept.is_empty() {
         return made.iter().map(|m| m.number).collect();
     }
@@ -165,6 +174,7 @@ pub fn numbers(made: &[PartNumber], kept: &[PartNumber]) -> Vec<u32> {
     // The only part it ever made is the one it makes, drawn anew.
     if let ([m], [k], [None]) = (made, kept, &found[..])
         && let (MadeFrom::Faces(_), MadeFrom::Faces(_)) = (&m.of, &k.of)
+        && drawn_anew
     {
         found[0] = Some(k.number);
     }

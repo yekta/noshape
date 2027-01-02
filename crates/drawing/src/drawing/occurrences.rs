@@ -5,7 +5,7 @@
 use super::part_refs::{self, NumberedIn};
 use super::views::{SourceKey, SourceModel, Sources, source_states, view_source};
 use super::{Drawing, Sheet, ViewId};
-use crate::reference::BodyId;
+use crate::reference::{BodyId, TopoName};
 use std::collections::HashMap;
 
 /// A view that still holds numbered part ids, or others than its source's by now, and the source they count in.
@@ -104,6 +104,16 @@ pub fn move_parts(drawing: &mut Drawing, of: &NumberedView, moves: &HashMap<Body
     if let Some(sheet) = drawing.sheets.get_mut(of.sheet) {
         sheet.move_parts(of.view, moves);
     }
+}
+
+/// Every part id of view `of`, with the name of the face, edge or vertex it is there for.
+pub fn named_refs(drawing: &mut Drawing, of: &NumberedView, mut f: impl FnMut(&mut BodyId, Option<&mut TopoName>)) {
+    let Some(sheet) = drawing.sheets.get_mut(of.sheet) else { return };
+    sheet.named_refs(&mut |view, id, name| {
+        if view == of.view {
+            f(id, name);
+        }
+    });
 }
 
 /// Whether view `of` holds numbered ids.

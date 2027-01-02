@@ -14,9 +14,9 @@ use noshape_model::{Document, PartStudio, TabContent};
 use std::collections::HashMap;
 
 /// A Part Studio in a configuration, at an instance of the assembly asked about (empty: itself).
-struct Shown {
-    path: Vec<InstanceId>,
-    studio: TabId,
+pub(crate) struct Shown {
+    pub(crate) path: Vec<InstanceId>,
+    pub(crate) studio: TabId,
     config: ConfigValues,
 }
 
@@ -126,7 +126,7 @@ fn defaults(doc: &Document, assembly: TabId) -> ConfigValues {
     }
 }
 
-fn shown(doc: &Document, tab: TabId, config: &ConfigValues) -> Vec<Shown> {
+pub(crate) fn shown(doc: &Document, tab: TabId, config: &ConfigValues) -> Vec<Shown> {
     let mut out = Vec::new();
     match doc.tab(tab).map(|t| &t.content) {
         Some(TabContent::PartStudio(_)) => out.push(Shown { path: Vec::new(), studio: tab, config: config.clone() }),

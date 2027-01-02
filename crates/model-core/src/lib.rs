@@ -43,6 +43,7 @@ pub mod regen;
 pub mod select;
 pub mod sheetmetal;
 pub use noshape_model_data::sketch_feature;
+pub use noshape_model_data::sketch_ids;
 pub use noshape_model_data::sketch_pattern;
 pub use noshape_model_data::tolerance_rules;
 pub use noshape_model_data::variables;

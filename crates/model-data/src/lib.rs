@@ -29,6 +29,7 @@ pub mod partstudio;
 pub mod quantity_text;
 pub mod reference;
 pub mod sketch_feature;
+pub mod sketch_ids;
 pub mod sketch_pattern;
 pub mod stable_hash;
 pub mod tolerance_rules;

@@ -3,7 +3,7 @@
 
 use super::{AddedSource, Annotation, AnnotationKind, DrawingView, PointRef, Sheet, TableKind, ViewId, ViewKind};
 use crate::assembly::InstanceId;
-use crate::reference::{BodyId, FeatureId};
+use crate::reference::{BodyId, FeatureId, TopoName};
 use crate::stable_hash::stable_hash;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -42,14 +42,16 @@ pub struct NumberedIn {
     pub version: Option<String>,
 }
 
-type Visit<'a> = &'a mut dyn FnMut(ViewId, &mut BodyId);
+/// A part id, with the name of the face, edge or vertex of that part it is there for.
+type Visit<'a> = &'a mut dyn FnMut(ViewId, &mut BodyId, Option<&mut TopoName>);
 
 fn in_point(p: &mut PointRef, view: ViewId, f: Visit) {
     match p {
-        PointRef::Vertex { body, .. } | PointRef::Center { body, .. } | PointRef::Midpoint { body, .. } | PointRef::Quadrant { body, .. } | PointRef::Thread { body, .. } => f(view, body),
-        PointRef::Intersection { body, body2, .. } => {
-            f(view, body);
-            f(view, body2);
+        PointRef::Vertex { body, name } | PointRef::Center { body, name } | PointRef::Midpoint { body, name } | PointRef::Quadrant { body, name, .. } => f(view, body, Some(name)),
+        PointRef::Thread { body, .. } => f(view, body, None),
+        PointRef::Intersection { body, name, body2, name2 } => {
+            f(view, body, Some(name));
+            f(view, body2, Some(name2));
         }
     }
 }
@@ -57,13 +59,14 @@ fn in_point(p: &mut PointRef, view: ViewId, f: Visit) {
 fn in_view(v: &mut DrawingView, f: Visit) {
     let id = v.id;
     if let ViewKind::Base { part: Some(b), .. } = &mut v.kind {
-        f(id, b);
+        f(id, b, None);
     }
     let points = v.cut_anchor.iter_mut().map(|(p, _)| p).chain(&mut v.section_depth_ref).chain(v.broken_out.iter_mut().flat_map(|b| &mut b.depth_ref));
     points.for_each(|p| in_point(p, id, f));
-    let edges = v.hidden_edges.iter_mut().map(|(b, _)| b).chain(v.edge_styles.iter_mut().map(|s| &mut s.body));
+    let edges = v.hidden_edges.iter_mut().map(|(b, n)| (b, n)).chain(v.edge_styles.iter_mut().map(|s| (&mut s.body, &mut s.name)));
+    edges.for_each(|(b, n)| f(id, b, Some(n)));
     let parts = v.exclude_from_cut.iter_mut().chain(&mut v.hidden_parts).chain(v.broken_out.iter_mut().flat_map(|b| &mut b.exclude));
-    edges.chain(parts).for_each(|b| f(id, b));
+    parts.for_each(|b| f(id, b, None));
 }
 
 fn in_annotation(a: &mut Annotation, f: Visit) {
@@ -83,13 +86,18 @@ fn in_annotation(a: &mut Annotation, f: Visit) {
         in_point(p, view, f);
     }
     if let AnnotationKind::Balloon { callout, .. } = &mut a.kind {
-        callout.part.iter_mut().chain(callout.stacked.iter_mut().flat_map(|s| &mut s.body)).for_each(|b| f(view, b));
+        callout.part.iter_mut().chain(callout.stacked.iter_mut().flat_map(|s| &mut s.body)).for_each(|b| f(view, b, None));
     }
 }
 
 impl Sheet {
     /// Every part id the sheet holds, with the view whose source it is a part of.
     pub fn part_refs(&mut self, f: &mut dyn FnMut(ViewId, &mut BodyId)) {
+        self.named_refs(&mut |view, id, _| f(view, id));
+    }
+
+    /// [`Self::part_refs`] with the names of what they are there for.
+    pub fn named_refs(&mut self, f: Visit) {
         self.views.iter_mut().for_each(|v| in_view(v, f));
         self.annotations.iter_mut().for_each(|a| in_annotation(a, f));
         for t in &mut self.tables {
@@ -146,7 +154,7 @@ impl Sheet {
 mod tests {
     use super::*;
     use crate::drawing::{AnnotationRef, BrokenOut, DatumTargetOpts, HoleView, StackedCallout, Table};
-    use crate::reference::{Role, TopoName};
+    use crate::reference::Role;
 
     /// The part ids in `v`, written as a file has them.
     fn written(v: &serde_json::Value, out: &mut Vec<u64>) {

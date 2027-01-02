@@ -76,10 +76,10 @@ impl Clone for SpareParallels {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(from = "SavedSketch")]
 pub struct Sketch {
-    entities: IndexMap<EntityId, Entity, crate::ids::IdState>,
-    constraints: IndexMap<ConstraintId, Constraint, crate::ids::IdState>,
-    next_entity: u32,
-    next_constraint: u32,
+    pub(crate) entities: IndexMap<EntityId, Entity, crate::ids::IdState>,
+    pub(crate) constraints: IndexMap<ConstraintId, Constraint, crate::ids::IdState>,
+    pub(crate) next_entity: u32,
+    pub(crate) next_constraint: u32,
     #[serde(skip)]
     pub(crate) cache: Cache,
 }

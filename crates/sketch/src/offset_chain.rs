@@ -282,6 +282,30 @@ impl Sketch {
         }
     }
 
+    fn mark_of_copies(&self, distance: ConstraintId) -> Option<u32> {
+        let c = self.constraint(distance)?;
+        if c.holds_chain() {
+            return Some(self.chain_mark(&self.chain_copies(c)?));
+        }
+        self.curve_copies_mark(distance)
+    }
+
+    /// The offsets whose mark is that of the copies they have.
+    pub(crate) fn marked_copies(&self) -> Vec<ConstraintId> {
+        let marked = self.constraints().filter_map(|c| Some((c.id, c.hints.offset_mark?.0)));
+        marked.filter(|(id, mark)| self.mark_of_copies(*id) == Some(*mark)).map(|(id, _)| id).collect()
+    }
+
+    /// Marks the copies of `distances` anew: their ids are others now.
+    pub(crate) fn mark_copies_anew(&mut self, distances: &[ConstraintId]) {
+        for id in distances {
+            let mark = self.mark_of_copies(*id);
+            if let (Some(mark), Some((old, _))) = (mark, self.constraint_mut_silent(*id).and_then(|c| c.hints.offset_mark.as_mut())) {
+                *old = mark;
+            }
+        }
+    }
+
     /// Which chains' offsets are whole, as `solved` (a solve of this sketch) has it.
     pub(crate) fn take_cut_chains(&mut self, solved: &Sketch) {
         let marks: Vec<(ConstraintId, u32, bool)> = self

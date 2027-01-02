@@ -44,6 +44,7 @@ pub mod live;
 pub mod material_data;
 mod merge_ids;
 pub mod merge_plan;
+mod merge_sketches;
 pub mod nested_updates;
 pub mod ops;
 pub mod parity;

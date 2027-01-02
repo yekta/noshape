@@ -1465,6 +1465,11 @@ impl Sketch {
             && ends.iter().enumerate().all(|(k, p)| ends.iter().enumerate().any(|(j, q)| j != k && p.distance(*q) < near) || (!source.is_closed() && caps.iter().any(|c| c.distance(*p) < near)))
     }
 
+    /// [`Self::copies_mark`] of the curve offset `distance` holds.
+    pub(crate) fn curve_copies_mark(&self, distance: ConstraintId) -> Option<u32> {
+        self.curve_copies().iter().find(|g| g.distance == distance).map(|g| self.copies_mark(&g.copies))
+    }
+
     fn curve_copies(&self) -> Vec<Copies> {
         let mut out = Vec::new();
         for c in self.constraints() {

@@ -1,6 +1,8 @@
 //! Items that both sides of a merge counted alike (an assembly's, a Part Studio's folders and contexts), told apart
 //! everywhere the two documents hold them ([`noshape_model::assembly::ids`]).
 
+use crate::merge_sketches;
+use crate::part_numbers::Reading;
 use crate::session::Session;
 use anyhow::Result;
 use noshape_model::assembly::ids::{Branch, NewIds, Side, any_told, names_apart, told_apart, told_since};
@@ -19,14 +21,17 @@ pub fn edits(s: &Session, from: MicroversionId) -> Result<[Edits; 3]> {
     let head = s.head()?;
     let Some(base) = s.store.merge_base(head, from)? else { return Ok(Default::default()) };
     let states = [base, head, from];
-    let docs = states.iter().map(|m| anyhow::Ok(Document::from_blobs(&s.store.read_all(*m)?)?)).collect::<Result<Vec<_>>>()?;
-    let lines = states.iter().map(|m| line(&s.store, *m)).collect::<Result<Vec<_>>>()?;
+    let read = |m: MicroversionId| anyhow::Ok(Document::from_blobs(&s.store.read_all(m)?)?);
+    let stored = [read(base)?, read(head)?, read(from)?];
+    let lines = [line(&s.store, base)?, line(&s.store, head)?, line(&s.store, from)?];
+    let mut docs = stored.clone();
+    merge_sketches::number_alike(&s.store, &mut docs, states, &lines, &s.reading)?;
     let side = |i: usize| Side { doc: &docs[i], line: &lines[i] };
     let ids = told_apart(&side(0), &side(1), &side(2));
     let [mut base, mut ours, mut theirs]: [Document; 3] = std::array::from_fn(|i| {
         let mut doc = docs[i].clone();
         for (t, old) in doc.tabs.iter_mut().zip(&docs[i].tabs) {
-            t.content = renamed(&s.store, &docs[i], old, &ids[i]);
+            t.content = renamed(&s.store, (&side(i), states[i]), old, &ids[i], &s.reading);
         }
         doc
     });
@@ -35,7 +40,7 @@ pub fn edits(s: &Session, from: MicroversionId) -> Result<[Edits; 3]> {
     names_apart(&mut base, &mut ours, &mut theirs, [&names[0], &names[1], &names[2]]);
     keep_shown_views([&mut base, &mut ours, &mut theirs])?;
     let mut out: [Edits; 3] = Default::default();
-    for ((old, new), out) in docs.iter().zip([base, ours, theirs]).zip(&mut out) {
+    for ((old, new), out) in stored.iter().zip([base, ours, theirs]).zip(&mut out) {
         for (old, new) in old.tabs.iter().zip(&new.tabs) {
             let data = serde_json::to_vec(new)?;
             if serde_json::to_vec(old)? != data {
@@ -118,7 +123,7 @@ fn move_references(docs: &[Document], [base, ours, theirs]: [&mut Vec<Tab>; 3]) 
 }
 
 /// The branches the state `at` comes from.
-fn line(store: &Store, at: MicroversionId) -> Result<Vec<Branch>> {
+pub fn line(store: &Store, at: MicroversionId) -> Result<Vec<Branch>> {
     let mut out = Vec::new();
     let mut branch = Some(store.microversion(at)?.branch);
     while let Some(b) = branch {
@@ -130,9 +135,17 @@ fn line(store: &Store, at: MicroversionId) -> Result<Vec<Branch>> {
     Ok(out)
 }
 
-/// The document at state `at`, its items by the ids they have in `now`, where a merge since told them apart.
-pub fn state(store: &Store, at: MicroversionId, now: &Document) -> Option<Document> {
-    let mut doc = Document::from_blobs(&store.read_all(at).ok()?).ok()?;
+/// The document at state `at`, its items, curves and parts by the ids they have in `now` (made from state `head`), where a
+/// merge since told them apart.
+pub fn state(store: &Store, at: MicroversionId, now: &Document, head: MicroversionId, by: &Reading) -> Option<Document> {
+    let line = if merge_sketches::brought_in(now).next().is_some() { line(store, head).ok()? } else { Vec::new() };
+    state_as(store, at, &Side { doc: now, line: &line }, by)
+}
+
+fn state_as(store: &Store, at: MicroversionId, now: &Side, by: &Reading) -> Option<Document> {
+    let stored = Document::from_blobs(&store.read_all(at).ok()?).ok()?;
+    let mut doc = merge_sketches::known_as(store, &stored, at, now, by).ok()?.map_or(stored, |(doc, _)| doc);
+    let now = now.doc;
     if !any_told(now) {
         return Some(doc);
     }
@@ -160,7 +173,8 @@ fn rename_items(t: &mut Tab, ids: &NewIds) {
     }
 }
 
-fn renamed(store: &Store, doc: &Document, t: &Tab, ids: &NewIds) -> TabContent {
+fn renamed(store: &Store, (side, head): (&Side, MicroversionId), t: &Tab, ids: &NewIds, by: &Reading) -> TabContent {
+    let doc = side.doc;
     let mut t = t.clone();
     rename_items(&mut t, ids);
     let mut content = t.content;
@@ -168,7 +182,7 @@ fn renamed(store: &Store, doc: &Document, t: &Tab, ids: &NewIds) -> TabContent {
         TabContent::Drawing(d) if !ids.is_empty() => {
             let mut assemblies = crate::derived::assembly_evaluator(Default::default());
             for v in occurrences::part_views(d, true).into_iter().filter(|v| v.source.version.is_none() && !v.moved_on) {
-                let shown = v.at.as_ref().and_then(|at| state(store, at.parse().ok()?, doc));
+                let shown = v.at.as_ref().and_then(|at| at.parse::<MicroversionId>().ok()).filter(|at| *at != head).and_then(|at| state_as(store, at, side, by));
                 let shown = shown.as_ref().unwrap_or(doc);
                 occurrences::name_by(d, &v, &views::numbered_parts(shown, &v.source, &mut assemblies));
                 let mut moved = HashMap::new();

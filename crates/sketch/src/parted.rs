@@ -8,16 +8,16 @@ use std::collections::BTreeSet;
 /// The difference a change made, as it was before (each with its place in the sketch).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Parted {
-    entities: Vec<(usize, Entity)>,
-    constraints: Vec<(usize, Constraint)>,
+    pub(crate) entities: Vec<(usize, Entity)>,
+    pub(crate) constraints: Vec<(usize, Constraint)>,
     /// Constraints it changed: as they were, as it left them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    changed: Vec<(Constraint, Constraint)>,
+    pub(crate) changed: Vec<(Constraint, Constraint)>,
     /// What it made.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    made: Vec<EntityId>,
+    pub(crate) made: Vec<EntityId>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    tied: Vec<ConstraintId>,
+    pub(crate) tied: Vec<ConstraintId>,
 }
 
 impl Parted {

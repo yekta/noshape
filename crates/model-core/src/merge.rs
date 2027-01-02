@@ -8,8 +8,10 @@
 //! win, otherwise ours).
 
 use crate::document::{Tab, TabContent};
+use crate::params::ParamValue;
 use crate::partstudio::{Feature, PartStudio};
 use crate::reference::FeatureId;
+use crate::sketch_feature::SketchData;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
@@ -49,9 +51,13 @@ pub fn merge_part_studio_with(base: &PartStudio, ours: &PartStudio, theirs: &Par
                     }
                     report.changed.push(*id);
                 } else if of != tf {
-                    report.conflicts.push(*id);
+                    let together = if theirs_wins { sketches_together(bf, of, tf) } else { None };
+                    let (merged, clash) = together.unwrap_or_else(|| (tf.clone(), true));
+                    if clash {
+                        report.conflicts.push(*id);
+                    }
                     if theirs_wins && let Some(slot) = result.features.iter_mut().find(|f| f.id == *id) {
-                        *slot = tf.clone();
+                        *slot = merged;
                     }
                 }
             }
@@ -108,6 +114,47 @@ pub fn merge_part_studio_with(base: &PartStudio, ours: &PartStudio, theirs: &Par
     }
     result.rollback = None;
     (result, report)
+}
+
+/// A sketch both sides of a merge changed (their curves numbered alike, [`crate::sketch_ids`]): what either drew, deleted
+/// or dimensioned, and `theirs` where both changed the same; whether they did.
+fn sketches_together(base: &Feature, ours: &Feature, theirs: &Feature) -> Option<(Feature, bool)> {
+    const SKETCH: &str = "sketch";
+    let sketch = |f: &Feature| match f.params.get(SKETCH) {
+        Some(ParamValue::Sketch(s)) => Some(s.clone()),
+        _ => None,
+    };
+    let (b, o, t) = (sketch(base)?, sketch(ours)?, sketch(theirs)?);
+    let mut sides = [serde_json::to_value(&*b).ok()?, serde_json::to_value(&*o).ok()?, serde_json::to_value(&*t).ok()?];
+    // (Deleted on one side: gone, also where the other side's solve moved it.)
+    for list in ["/sketch/entities", "/sketch/constraints"] {
+        let ids = |v: &Value| -> HashSet<String> { v.pointer(list).and_then(Value::as_object).into_iter().flat_map(|m| m.keys().cloned()).collect() };
+        let (in_ours, in_theirs) = (ids(&sides[1]), ids(&sides[2]));
+        let gone: Vec<String> = ids(&sides[0]).into_iter().filter(|id| !in_ours.contains(id) || !in_theirs.contains(id)).collect();
+        for m in sides.iter_mut().filter_map(|v| v.pointer_mut(list)?.as_object_mut()) {
+            gone.iter().for_each(|id| drop(m.remove(id)));
+        }
+    }
+    // (Where a solve left the curves on either side is for the next solve to say.)
+    const SOLVED: [&str; 10] = ["pos", "aux", "anchor", "radius", "major", "minor", "held direction", "next entity", "next constraint", "origins"];
+    let mut clashes = Clashes::new(true);
+    let mut merged: SketchData = serde_json::from_value(merge_values("", &sides[0], &sides[1], &sides[2], &mut clashes)).ok()?;
+    let mut clash = clashes.dropped.iter().any(|d| !SOLVED.contains(&d.as_str()));
+    merged.sketch.count_on_from(o.sketch.next_ids());
+    merged.sketch.count_on_from(t.sketch.next_ids());
+    merged.sketch.order_as(&o.sketch, &t.sketch);
+    merged.drop_loose_ends();
+    merged.origins = t.origins.clone();
+    let without = |f: &Feature| {
+        let mut f = f.clone();
+        f.params.set(SKETCH, ParamValue::Sketch(Default::default()));
+        f
+    };
+    let (rb, ro, rt) = (without(base), without(ours), without(theirs));
+    clash |= rb != ro && rb != rt && ro != rt;
+    let mut out = if rt == rb { ours.clone() } else { theirs.clone() };
+    out.params.set(SKETCH, ParamValue::Sketch(std::sync::Arc::new(merged)));
+    Some((out, clash))
 }
 
 /// Everything but the features: names and properties of the parts, colours, configuration, folders, views, contexts.
@@ -252,6 +299,8 @@ impl Items {
             "appearances" => Items::Fields(&["target"]),
             "property_tables" => Items::Fields(&["part"]),
             "rows" => Items::Fields(&["config"]),
+            // A sketch's intersection curves.
+            "intersections" => Items::Fields(&["entities"]),
             "part_properties" | "placements" | "start" | "mate_values" | "sub_positions" | "occurrences" | "bend_order" | "default_names" | "plane_sizes" | "plane_centers" | "nested" | "nested_deep" => Items::First,
             "instances" | "patterns" | "features" | "hidden_instances" | "hidden_features" | "hidden_occurrences" | "known" | "position_subs" | "position_drivers" | "pinned_references" | "auto_hidden" | "hidden_defaults" | "made_order" | "suppressed" => Items::Themselves,
             _ => return None,
