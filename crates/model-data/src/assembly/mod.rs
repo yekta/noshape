@@ -420,6 +420,10 @@ impl AsmMateConnector {
     pub fn owner(&self) -> InstanceId {
         self.on.instance
     }
+    /// All it is made on.
+    pub fn refs_mut(&mut self) -> impl Iterator<Item = &mut MateConnectorRef> {
+        std::iter::once(&mut self.on).chain(&mut self.between).chain(&mut self.primary_axis).chain(&mut self.secondary_axis)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

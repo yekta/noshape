@@ -2530,9 +2530,10 @@ impl AssemblyView {
         if ids.is_empty() {
             return;
         }
+        let result = self.result.clone();
         // Live (asm-menu-dissolve-subassembly): nothing is selected after.
         self.edit_doc(noshape_ops::assembly::DISSOLVE_SUBASSEMBLY, cx, |doc, tab| {
-            noshape_ops::assembly::dissolve_subassemblies(doc, tab, &ids);
+            noshape_ops::assembly::dissolve_subassemblies(doc, tab, &ids, &result);
         });
         self.select_only(Vec::new());
     }

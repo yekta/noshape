@@ -1071,15 +1071,25 @@ pub fn create_empty_subassembly(doc: &mut noshape_model::Document, tab: TabId) -
 }
 
 /// Dissolve subassembly: its instances and mates move up into this
-/// assembly; the subassembly tab is left empty when nothing else uses it.
-/// Returns the instances made.
-pub fn dissolve_subassemblies(doc: &mut noshape_model::Document, tab: TabId, ids: &[InstanceId]) -> Vec<InstanceId> {
+/// assembly, where `result` (the assembly as it is now) has them; the subassembly tab is left empty when nothing
+/// else uses it. Returns the instances made.
+pub fn dissolve_subassemblies(doc: &mut noshape_model::Document, tab: TabId, ids: &[InstanceId], result: &AssemblyResult) -> Vec<InstanceId> {
     use noshape_model::document::TabContent;
     let mut created = Vec::new();
     for sid in ids {
-        let Some(InstanceSource::Assembly { assembly: sub_tab, .. }) = assembly_mut(doc, tab).and_then(|p| p.instance(*sid)).map(|i| i.source.clone()) else { continue };
-        let Some(TabContent::Assembly(sub)) = doc.tab(sub_tab).map(|t| t.content.clone()) else { continue };
+        let Some(InstanceSource::Assembly { assembly: sub_tab, config }) = assembly_mut(doc, tab).and_then(|p| p.instance(*sid)).map(|i| i.source.clone()) else { continue };
+        let Some(TabContent::Assembly(sub)) = doc.tab(sub_tab).map(|t| &t.content) else { continue };
+        let sub = noshape_model::assembly::eval::configured(doc, sub, &config).into_owned();
         if let Some(parent) = assembly_mut(doc, tab) {
+            if let (Some(places), Some(i)) = (result.prepared.places_in_rigid(*sid), parent.instance_mut(*sid)) {
+                (i.nested, i.nested_deep) = (Vec::new(), Vec::new());
+                for (path, p) in places {
+                    match path[..] {
+                        [child] => i.nested.push((child, p)),
+                        _ => i.nested_deep.push((path, p)),
+                    }
+                }
+            }
             created.extend(parent.dissolve_subassembly(*sid, &sub));
         }
         let used_elsewhere = doc.tabs.iter().any(|t| match &t.content {

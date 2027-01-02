@@ -10158,6 +10158,168 @@ fn two_part_assembly(ctx: &mut Ctx, file: &str) -> (String, String) {
     (b, p)
 }
 
+/// Dissolve subassembly leaves every part where it stands: a subassembly moved and turned, loose, fixed, mated or with a
+/// part moved from above, one or two levels deep, patterned in and above, locked, its parts hidden or held by its origin.
+#[test]
+fn a_dissolved_subassemblys_parts_stay_where_they_stand() {
+    type Seen = Vec<(String, [f64; 7])>;
+    let seen = |ctx: &mut Ctx| -> Seen {
+        let list = call(ctx, "assembly_list", json!({ "tab": "Top" }));
+        let mut all: Seen = list["occurrences"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|o| {
+                let at: Vec<f64> = ["translation", "rotation"].iter().flat_map(|k| o[*k].as_array().unwrap().iter().map(num).collect::<Vec<_>>()).collect();
+                let turn = if at[3..].iter().rev().find(|v| v.abs() > 1e-6).is_some_and(|v| *v < 0.0) { -1.0 } else { 1.0 };
+                (o["path"].as_str().unwrap().rsplit(" > ").next().unwrap().to_string(), std::array::from_fn(|i| if i < 3 { at[i] } else { turn * at[i] }))
+            })
+            .collect();
+        let key = |(n, at): &(String, [f64; 7])| (n.clone(), at.map(|v| (v * 1e3).round() as i64));
+        all.sort_by_key(key);
+        all
+    };
+    let stays = |what: &str, now: &Seen, was: &Seen| {
+        assert_eq!(now.len(), was.len(), "{what}: {now:?}, was {was:?}");
+        for (a, b) in now.iter().zip(was) {
+            assert!(a.0 == b.0 && a.1.iter().zip(&b.1).all(|(x, y)| (x - y).abs() < 1e-9), "{what}: {a:?}, was {b:?}");
+        }
+    };
+    let build = |what: &str| -> (Ctx, String, String, String) {
+        let mut ctx = Ctx::new();
+        let (block, pin) = two_part_assembly(&mut ctx, &format!("dissolve-{}.noshape", what.replace([' ', ','], "-")));
+        let sub = "Assembly 1";
+        call(&mut ctx, "assembly_transform", json!({ "tab": sub, "instance": block, "translation": ["3 mm", "-7 mm", "2 mm"] }));
+        call(&mut ctx, "assembly_transform", json!({ "tab": sub, "instance": pin, "translation": ["20 mm", "30 mm", "5 mm"], "axis": [1, 0, 0], "angle": "90 deg" }));
+        if what.contains("fixed") && !what.contains("fixed later") {
+            call(&mut ctx, "assembly_set_state", json!({ "tab": sub, "instances": [block], "fixed": true }));
+        }
+        if what.contains("grouped") {
+            call(&mut ctx, "assembly_group", json!({ "tab": sub, "instances": [block, pin] }));
+        }
+        let nth_entity = |ctx: &mut Ctx, tab: &str, i: &str, kind: &str, key: &str, is: &str, n: usize| {
+            let all = call(ctx, "assembly_entities", json!({ "tab": tab, "instance": i, "kind": kind }))[kind].clone();
+            all.as_array().unwrap().iter().filter(|e| e[key] == is).nth(n).unwrap_or_else(|| panic!("no {is}: {all}"))["id"].clone()
+        };
+        let entity = |ctx: &mut Ctx, tab: &str, i: &str, kind: &str, key: &str, is: &str| nth_entity(ctx, tab, i, kind, key, is, 0);
+        if what.contains("mated") {
+            let (on_pin, hole) = (entity(&mut ctx, sub, &pin, "faces", "surface", "cylinder"), entity(&mut ctx, sub, &block, "faces", "surface", "cylinder"));
+            let m = call(&mut ctx, "assembly_mate", json!({ "tab": sub, "type": "revolute", "a": { "instance": pin, "entity": on_pin }, "b": { "instance": block, "entity": hole } }));
+            assert_eq!(m["mate_ok"], true, "{m}");
+        }
+        if what.contains("on its origin") {
+            let face = entity(&mut ctx, sub, &pin, "faces", "surface", "plane");
+            let m = call(&mut ctx, "assembly_mate", json!({ "tab": sub, "type": "fastened", "a": { "instance": pin, "entity": face }, "b": { "origin": true } }));
+            assert_eq!(m["mate_ok"], true, "{m}");
+        }
+        if what.contains("named position") {
+            call(&mut ctx, "assembly_named_position", json!({ "tab": sub, "action": "add", "name": "Open" }));
+            call(&mut ctx, "assembly_transform", json!({ "tab": sub, "instance": pin, "translation": ["-80 mm", "1 mm", "9 mm"] }));
+        }
+        let pattern = |kind: &str, direction: Value| json!({ "tab": sub, "kind": kind, "seeds": [pin], "direction": direction, "distance": "70 mm", "count": 3 });
+        if what.contains("row") {
+            let along = entity(&mut ctx, sub, &block, "edges", "curve", "line");
+            call(&mut ctx, "assembly_pattern", pattern("linear", json!({ "instance": block, "entity": along })));
+        }
+        if what.contains("circle") {
+            let mut p = pattern("circular", json!({ "origin": true }));
+            p.as_object_mut().unwrap().remove("distance");
+            call(&mut ctx, "assembly_pattern", p);
+        }
+        if what.contains("mirror") {
+            let plane = entity(&mut ctx, sub, &block, "faces", "surface", "plane");
+            call(&mut ctx, "assembly_pattern", json!({ "tab": sub, "kind": "mirror", "seeds": [pin], "direction": { "instance": block, "entity": plane } }));
+        }
+        let mut source = sub;
+        if what.contains("two levels") {
+            call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Middle" }));
+            let i = call(&mut ctx, "assembly_insert", json!({ "tab": "Middle", "source": sub }))["instance"].clone();
+            call(&mut ctx, "assembly_transform", json!({ "tab": "Middle", "instance": i, "translation": ["11 mm", "4 mm", "-6 mm"], "axis": [0, 1, 0], "angle": "90 deg" }));
+            source = "Middle";
+        }
+        call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Top" }));
+        let i = call(&mut ctx, "assembly_insert", json!({ "tab": "Top", "source": source }))["instance"].as_str().unwrap().to_string();
+        if what.contains("twice") {
+            call(&mut ctx, "assembly_insert", json!({ "tab": "Top", "source": source }));
+        }
+        if what == "never moved" {
+            return (ctx, i, block, pin);
+        }
+        if what.contains("held") {
+            call(&mut ctx, "assembly_set_state", json!({ "tab": "Top", "instances": [i], "fixed": true }));
+        }
+        call(&mut ctx, "assembly_transform", json!({ "tab": "Top", "instance": i, "translation": ["500 mm", "40 mm", "10 mm"], "axis": [0, 0, 1], "angle": "90 deg" }));
+        if what.contains("fixed later") {
+            call(&mut ctx, "assembly_set_state", json!({ "tab": sub, "instances": [block], "fixed": true }));
+        }
+        if what.contains("moved again") {
+            call(&mut ctx, "assembly_transform", json!({ "tab": "Top", "instance": i, "translation": ["-60 mm", "15 mm", "250 mm"], "axis": [1, 0, 0], "angle": "30 deg" }));
+        }
+        let inner = if source == sub { format!("{i} > {pin}") } else { format!("{i} > Assembly 1 <1> > {pin}") };
+        if what.contains("moved from above") {
+            call(&mut ctx, "assembly_transform", json!({ "tab": "Top", "instance": inner, "translation": ["-30 mm", "300 mm", "7 mm"] }));
+        }
+        if what.contains("mate above") {
+            let parts = call(&mut ctx, "query_parts", json!({ "tab": "Part Studio 1" }))["parts"].clone();
+            let base = call(&mut ctx, "assembly_insert", json!({ "tab": "Top", "source": "Part Studio 1", "part": parts[0]["id"] }))["instance"].as_str().unwrap().to_string();
+            call(&mut ctx, "assembly_transform", json!({ "tab": "Top", "instance": base, "translation": ["-200 mm", "0 mm", "35 mm"] }));
+            call(&mut ctx, "assembly_set_state", json!({ "tab": "Top", "instances": [base], "fixed": true }));
+            let (face, on) = (entity(&mut ctx, "Top", &inner, "faces", "surface", "plane"), nth_entity(&mut ctx, "Top", &base, "faces", "surface", "plane", 4));
+            let m = call(&mut ctx, "assembly_mate", json!({ "tab": "Top", "type": "fastened", "a": { "instance": inner, "entity": face }, "b": { "instance": base, "entity": on } }));
+            assert_eq!(m["mate_ok"], true, "{m}");
+        }
+        if what.contains("its copy") {
+            call(&mut ctx, "assembly_pattern", json!({ "tab": "Top", "kind": "linear", "seeds": [i], "direction": { "origin": true }, "distance": "90 mm", "count": 2 }));
+        }
+        if what.contains("locked") {
+            call(&mut ctx, "assembly_lock", json!({ "tab": "Top", "instance": i, "lock": if what.contains("named position") { "Open" } else { "current" } }));
+        }
+        if what.contains("hidden") {
+            call(&mut ctx, "assembly_set_state", json!({ "tab": "Top", "instances": [inner], "hidden": true }));
+        }
+        (ctx, i, block, pin)
+    };
+    let h = 0.5f64.sqrt();
+    let moved: Seen = vec![("Part 1 <1>".into(), [507.0, 43.0, 12.0, 0.0, 0.0, h, h]), ("Part 2 <1>".into(), [470.0, 60.0, 15.0, 0.5, 0.5, 0.5, 0.5])];
+    for what in [
+        "never moved", "loose", "fixed", "held", "fixed, held", "fixed later", "fixed later, moved again", "twice", "grouped", "mated", "fixed, mated", "two levels", "two levels, fixed", "two levels, mated", "loose, one moved from above", "two levels, one moved from above", "mated, mate above", "two levels, mate above",
+        "on its origin", "on its origin, held", "named position, locked", "loose, locked", "row", "circle", "circle, held", "circle, fixed", "mirror", "loose, its copy", "its copy itself", "hidden",
+    ] {
+        let (mut ctx, i, ..) = build(what);
+        let i = if what == "its copy itself" { "Assembly 1 <2>".to_string() } else { i };
+        let was = seen(&mut ctx);
+        if ["loose", "fixed", "held", "fixed, held", "fixed later", "grouped", "hidden"].contains(&what) {
+            stays(&format!("{what}, by hand"), &was, &moved);
+        }
+        call(&mut ctx, "assembly_dissolve_subassembly", json!({ "tab": "Top", "instances": [i] }));
+        stays(what, &seen(&mut ctx), &was);
+        if what.contains("two levels") {
+            call(&mut ctx, "assembly_dissolve_subassembly", json!({ "tab": "Top", "instances": ["Assembly 1 <1>"] }));
+            stays(&format!("{what}, the second too"), &seen(&mut ctx), &was);
+        }
+        let list = call(&mut ctx, "assembly_list", json!({ "tab": "Top" }));
+        let row = |name: &str| list["instances"].as_array().unwrap().iter().find(|r| r["name"] == name).cloned().unwrap_or_else(|| panic!("no {name}: {list}"));
+        assert_eq!(row("Part 2 <1>")["hidden"] == json!(true), what == "hidden", "{what}");
+        for m in list["mates"].as_array().unwrap() {
+            assert!(m["ok"] == json!(true) || what.starts_with("on its origin"), "{what}: {m}");
+        }
+        if what.contains("its copy") {
+            assert_eq!(list["patterns"], json!([]), "{what}: the pattern had nothing left to repeat");
+        }
+        // And through the next edit.
+        call(&mut ctx, "assembly_create_subassembly", json!({ "tab": "Top" }));
+        stays(&format!("{what}, edited"), &seen(&mut ctx), &was);
+    }
+    // A suppressed part is there again where it would have been.
+    let (mut ctx, .., block, _) = build("fixed");
+    let was = seen(&mut ctx);
+    call(&mut ctx, "assembly_set_state", json!({ "tab": "Assembly 1", "instances": [block], "suppressed": true }));
+    call(&mut ctx, "assembly_dissolve_subassembly", json!({ "tab": "Top", "instances": ["Assembly 1 <1>"] }));
+    assert_eq!(seen(&mut ctx).len(), 1);
+    call(&mut ctx, "assembly_set_state", json!({ "tab": "Top", "instances": ["Part 1 <1>"], "suppressed": false }));
+    stays("suppressed", &seen(&mut ctx), &was);
+}
+
 /// A Slider's distance counts how far the first connector lies from the second along the first one's arrow: facing each
 /// other, a part put 4 mm down reads +4 whichever was picked first (live hm1227-asm-slidersign-facing, -sameway).
 #[test]

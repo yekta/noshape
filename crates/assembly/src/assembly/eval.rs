@@ -271,6 +271,14 @@ impl Solved {
     pub fn placement(&self, id: InstanceId) -> Option<Placement> {
         self.placements.iter().find(|(i, _)| *i == id).map(|(_, p)| *p)
     }
+    /// Every instance by its path, flexible subassemblies' children too, in the one that holds it.
+    fn in_holders(&self) -> Vec<(Vec<InstanceId>, Placement)> {
+        let inner = self.nested.iter().filter_map(|(path, q)| match path.len() {
+            2 => Some((path.clone(), *q)),
+            n => Some((path.clone(), Placement::from_dmat4(&(self.nested.get(&path[..n - 1])?.to_dmat4().inverse() * q.to_dmat4())))),
+        });
+        self.placements.iter().map(|(id, p)| (vec![*id], *p)).chain(inner).collect()
+    }
     /// World frame of a flexible subassembly child by its path (None for other instances).
     pub fn nested_world(&self, path: &[InstanceId]) -> Option<Frame> {
         let q = self.nested.get(path)?;
@@ -350,6 +358,8 @@ pub struct Prepared {
     flex_levels: Vec<(Vec<InstanceId>, Assembly)>,
     /// Top-level instances that are flexible subassemblies.
     pub flexible: HashSet<InstanceId>,
+    /// Subassemblies that move as one (locked, suppressed, or with a pattern that doesn't flex), as solved by themselves.
+    rigid: HashMap<InstanceId, SubassemblyDone>,
     /// The mates' residuals and values between solves of this preparation
     /// (each drag step); see [`solver::MateMemo`].
     memo: Arc<std::sync::Mutex<solver::MateMemo>>,
@@ -532,6 +542,12 @@ struct LoneMate<'a> {
 }
 
 impl Prepared {
+    /// Where the instances of a subassembly that moves as one stand in it, by path below it, each in the one that holds it
+    /// (None for a flexible one: its instance keeps them).
+    pub fn places_in_rigid(&self, sub: InstanceId) -> Option<Vec<(Vec<InstanceId>, Placement)>> {
+        Some(self.rigid.get(&sub)?.3.in_holders())
+    }
+
     /// [`SolverMate::xy_turn`] of mate `id`, turned by `angle`.
     pub fn xy_turn(&self, id: MateId, angle: f64) -> Option<DQuat> {
         self.mates.iter().find(|(m, ..)| *m == id).map(|(.., m)| m.xy_turn(angle))
@@ -3295,6 +3311,9 @@ impl AssemblyEvaluator {
         let flexible = mirror.is_none() && inst.lock.is_flexible() && !suppressed && sub.patterns.iter().all(|p| p.suppressed || matches!(p.kind, PatternKind::Linear { .. } | PatternKind::Circular { .. }));
         node.rigid = solved.instance_dof.values().all(|d| *d == 0) && sub.fixed_instances().len() == 1 && sub_prep.failed_mates.is_empty();
         let place: HashMap<InstanceId, DMat4> = solved.placements.iter().map(|(id, p)| (*id, frame_matrix(&placement_to_frame(p)))).collect();
+        if !flexible && mirror.is_none() {
+            prepared.rigid.insert(inst.id, done.clone());
+        }
         if flexible {
             prepared.flexible.insert(inst.id);
             let in_sub: HashMap<InstanceId, Frame> = solved.placements.iter().map(|(id, p)| (*id, placement_to_frame(p))).collect();

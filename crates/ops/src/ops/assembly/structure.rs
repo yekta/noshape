@@ -228,7 +228,7 @@ fn dissolve_subassembly(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         return Err(OpError::param(&format!("instances[{i}]"), "not a subassembly instance"));
     }
     let r = solve(od, tab, &SolveOptions::default())?;
-    commit_doc(od, tab, sa::DISSOLVE_SUBASSEMBLY, &r, |d| sa::dissolve_subassemblies(d, tab, &ids))?;
+    commit_doc(od, tab, sa::DISSOLVE_SUBASSEMBLY, &r, |d| sa::dissolve_subassemblies(d, tab, &ids, &r))?;
     Ok(describe(od, tab)?.into())
 }
 

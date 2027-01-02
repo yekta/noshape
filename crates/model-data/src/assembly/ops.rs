@@ -2,7 +2,7 @@
 //! its colon commands, copy / paste of instances with their mates and mate
 //! connectors, renaming, hide / show helpers and Unfix all.
 
-use super::{Assembly, Instance, InstanceId, MateConnectorRef, MateId, PatternKind, Placement, SubassemblyLock};
+use super::{AsmMateConnector, Assembly, Instance, InstanceId, InstancePattern, MateConnectorRef, MateId, OccurrenceState, PatternKind, Placement, SubassemblyLock};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -474,10 +474,17 @@ impl Assembly {
 
     /// Onshape "Dissolve subassembly": the subassembly instance `sub_inst`
     /// (content `sub`) is replaced by copies of its instances, mates, mate
-    /// connectors, relations, groups and patterns at the same world positions; parent
-    /// mates into the subassembly are re-pathed. Returns the new instance ids.
+    /// connectors, relations, groups and patterns, each part where it stands in this
+    /// assembly; references into the subassembly are re-pathed. What the subassembly's own
+    /// origin holds can't hold it where the subassembly stood elsewhere: such a mate comes
+    /// suppressed, such a pattern's copies as instances of their own. Returns the new instance ids.
     pub fn dissolve_subassembly(&mut self, sub_inst: InstanceId, sub: &Assembly) -> Vec<InstanceId> {
         let Some(si) = self.instance(sub_inst).cloned() else { return vec![] };
+        // A pattern of the subassembly itself has nothing left to repeat: its copies stay as they are.
+        let of_it: Vec<MateId> = self.patterns.iter().filter(|p| p.seeds.contains(&sub_inst) || p.generated.iter().any(|g| g.instance == sub_inst)).map(|p| p.id).collect();
+        for p in of_it {
+            self.dissolve_pattern(p);
+        }
         let base = si.placement.to_dmat4();
         let mut next = self.next_id();
         let mut inst_map: HashMap<InstanceId, InstanceId> = HashMap::new();
@@ -491,8 +498,31 @@ impl Assembly {
         for i in &sub.instances {
             let id = InstanceId(fresh(&mut next));
             inst_map.insert(i.id, id);
-            let placement = Placement::from_dmat4(&(base * i.placement.to_dmat4()));
-            new_instances.push(Instance { id, placement, fixed: i.fixed && si.fixed, ..i.clone() });
+            let here = si.nested.iter().find(|(c, _)| *c == i.id).map_or(i.placement, |(_, p)| *p);
+            let placement = Placement::from_dmat4(&(base * here.to_dmat4()));
+            let set = self.occurrence(&[sub_inst, i.id]);
+            let mut n = Instance { id, placement, fixed: i.fixed && si.fixed || set.fixed, hidden: i.hidden || set.hidden, best_tessellation: i.best_tessellation || set.best_tessellation, ..i.clone() };
+            // The places stored here for what is in it win over its own.
+            for (path, p) in si.nested_deep.iter().filter(|(path, _)| path.len() > 1 && path[0] == i.id) {
+                if let [inner] = path[1..] {
+                    n.nested.retain(|(c, _)| *c != inner);
+                    n.nested.push((inner, *p));
+                } else {
+                    n.nested_deep.retain(|(d, _)| d[..] != path[1..]);
+                    n.nested_deep.push((path[1..].to_vec(), *p));
+                }
+            }
+            n.nested.sort_by_key(|(c, _)| *c);
+            n.nested_deep.sort_by(|a, b| a.0.cmp(&b.0));
+            new_instances.push(n);
+        }
+        // What is set on the instances deeper in it, here and in it.
+        let deeper = |path: &[InstanceId]| -> Vec<InstanceId> { path.iter().enumerate().map(|(k, i)| if k == 0 { inst_map.get(i).copied().unwrap_or(*i) } else { *i }).collect() };
+        let inside = sub.occurrences.iter().map(|(p, s)| (deeper(p), s.clone()));
+        let inside: Vec<_> = inside.chain(self.occurrences.iter().filter(|(p, _)| p.len() > 2 && p[0] == sub_inst).map(|(p, s)| (deeper(&p[1..]), s.clone()))).collect();
+        self.occurrences.retain(|(p, _)| p.first() != Some(&sub_inst));
+        for (path, set) in inside {
+            self.set_occurrence(&path, |s| *s = OccurrenceState { hidden: s.hidden || set.hidden, fixed: s.fixed || set.fixed, best_tessellation: s.best_tessellation || set.best_tessellation });
         }
         for c in &sub.connectors {
             feat_map.insert(c.id, MateId(fresh(&mut next)));
@@ -522,28 +552,46 @@ impl Assembly {
             c
         };
         // Parent references into the subassembly: [sub, child, ...] -> [child copy, ...].
-        let map_outer = |c: &mut MateConnectorRef| {
-            if c.instance == sub_inst && c.connector.is_none() && !c.path.is_empty() {
-                let child = c.path.remove(0);
+        let map_path = |instance: &mut InstanceId, path: &mut Vec<InstanceId>| {
+            if *instance == sub_inst && !path.is_empty() {
+                let child = path.remove(0);
                 if let Some(n) = inst_map.get(&child) {
-                    c.instance = *n;
+                    *instance = *n;
                 }
             }
+        };
+        for c in self.connectors.iter_mut().flat_map(AsmMateConnector::refs_mut).filter(|c| c.connector.is_none()) {
+            map_path(&mut c.instance, &mut c.path);
+        }
+        let owners: HashMap<MateId, InstanceId> = self.connectors.iter().map(|c| (c.id, c.owner())).collect();
+        let map_outer = |c: &mut MateConnectorRef| match c.connector {
+            Some(id) => c.instance = owners.get(&id).copied().unwrap_or(c.instance),
+            None => map_path(&mut c.instance, &mut c.path),
         };
         for m in &mut self.mates {
             map_outer(&mut m.a);
             map_outer(&mut m.b);
-            for c in &mut m.extra {
-                map_outer(c);
+            m.extra.iter_mut().for_each(map_outer);
+        }
+        for p in &mut self.patterns {
+            p.connector_refs_mut().into_iter().for_each(map_outer);
+            p.generated.iter_mut().filter_map(|g| g.target.as_mut()).for_each(map_outer);
+            if let PatternKind::Replicate { scope_refs, .. } = &mut p.kind {
+                scope_refs.iter_mut().for_each(|e| map_path(&mut e.instance, &mut e.path));
             }
         }
-        for c in &mut self.connectors {
-            map_outer(&mut c.on);
-        }
+        // What the subassembly's origin holds.
+        let is_turned = glam::DVec3::from_slice(&si.placement.rotation[..3]).length() > 1e-9;
+        let is_elsewhere = is_turned || glam::DVec3::from(si.placement.translation).length() > 1e-9;
+        let on_origin = |c: &MateConnectorRef| match c.connector {
+            Some(id) => sub.connector(id).is_some_and(|c| c.clone().refs_mut().any(|r| r.is_origin())),
+            None => c.is_origin(),
+        };
+        let loses_hold = |p: &InstancePattern| p.connector_refs().into_iter().any(on_origin) && if matches!(p.kind, PatternKind::Linear { .. }) { is_turned } else { is_elsewhere };
         for c in &sub.connectors {
             let mut n = c.clone();
             n.id = feat_map[&c.id];
-            n.on = map_inner(&c.on);
+            n.refs_mut().for_each(|r| *r = map_inner(r));
             self.connectors.push(n);
         }
         for m in &sub.mates {
@@ -552,6 +600,10 @@ impl Assembly {
             n.a = map_inner(&m.a);
             n.b = map_inner(&m.b);
             n.extra = m.extra.iter().map(map_inner).collect();
+            if is_elsewhere && m.connectors().any(on_origin) {
+                n.suppressed = true;
+                n.unsuppressed_if = None;
+            }
             self.mates.push(n);
         }
         for r in &sub.relations {
@@ -581,14 +633,15 @@ impl Assembly {
         for g in &sub.groups {
             let mut n = g.clone();
             n.id = feat_map[&g.id];
-            n.instances = g.instances.iter().filter_map(|i| inst_map.get(i).copied()).collect();
-            n.patterns = g.patterns.iter().filter_map(|p| feat_map.get(p).copied()).collect();
+            let (free, kept): (Vec<&InstancePattern>, Vec<&InstancePattern>) = g.patterns.iter().filter_map(|p| sub.pattern(*p)).partition(|p| loses_hold(p));
+            n.instances = g.instances.iter().chain(free.iter().flat_map(|p| p.generated.iter().map(|c| &c.instance))).filter_map(|i| inst_map.get(i).copied()).collect();
+            n.patterns = kept.iter().filter_map(|p| feat_map.get(&p.id).copied()).collect();
             self.groups.push(n);
         }
         // Patterns come back with their seeds and copies (live request 1564).
         let inst = |i: InstanceId| inst_map.get(&i).copied().unwrap_or(i);
         let feat = |m: MateId| feat_map.get(&m).copied().unwrap_or(m);
-        for p in &sub.patterns {
+        for p in sub.patterns.iter().filter(|p| !loses_hold(p)) {
             let mut n = p.clone();
             n.id = feat_map[&p.id];
             n.typed.hidden.clear();
@@ -597,6 +650,7 @@ impl Assembly {
                 g.seed = inst(g.seed);
                 g.instance = inst(g.instance);
                 g.mate = g.mate.map(feat);
+                g.more_mates.iter_mut().for_each(|m| *m = feat(*m));
                 g.target = g.target.as_ref().map(map_inner);
             }
             for c in n.connector_refs_mut() {
