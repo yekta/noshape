@@ -578,6 +578,12 @@ impl PartStudioView {
                 }
                 cx.notify();
             }
+            Action::PopupMoved(moved) => {
+                if let Some(p) = self.ui.section_dialog.as_mut().and_then(|d| d.popup.as_mut()) {
+                    p.moved = moved;
+                }
+                cx.notify();
+            }
             Action::PopupPick(k) => {
                 let Some(d) = &mut self.ui.section_dialog else { return };
                 let normal = [DVec3::Z, DVec3::NEG_Y, DVec3::X][k.min(2)];

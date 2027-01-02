@@ -1980,3 +1980,54 @@ fn a_narrow_tables_selected_cell_comes_into_view_beside_its_name(cx: &mut TestAp
     press_in(&mut cx, &format!("cfgname opt-{row}"));
     assert_eq!(at(&mut cx, &cells[0]), first, "on Name the table is back at its start");
 }
+
+/// Drags the handle `id` by `by` in steps and lets go.
+fn drag_handle(cx: &mut TestAppContext, window: AnyWindowHandle, id: &'static str, by: gpui_kit::Point<gpui_kit::Pixels>) {
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let from = vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")).center();
+    vcx.simulate_mouse_down(from, gpui_kit::MouseButton::Left, Modifiers::default());
+    for k in 1..=10 {
+        vcx.simulate_mouse_move(from + by * (k as f32 / 10.), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+    }
+    vcx.simulate_mouse_up(from + by, gpui_kit::MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+}
+
+/// A card dragged by its handle follows it, stays whole in the window, and opens at its own place again.
+pub(super) fn follows_its_handle(cx: &mut TestAppContext, window: AnyWindowHandle, card: &'static str, handle: &'static str, reopen: impl Fn(&mut TestAppContext)) {
+    let at = |cx: &mut TestAppContext| VisualTestContext::from_window(window, cx).debug_bounds(card).unwrap_or_else(|| panic!("no {card}"));
+    let placed = at(cx);
+    let by = point(px(60.), px(40.));
+    drag_handle(cx, window, handle, by);
+    let moved = at(cx);
+    let off = moved.origin - placed.origin - by;
+    assert!(off.x.abs() < px(0.51) && off.y.abs() < px(0.51) && moved.size == placed.size, "{card} moved with its handle: {placed:?} to {moved:?}");
+    let view = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
+    for (far, corner) in [(point(px(3000.), px(3000.)), "right bottom"), (point(px(-3000.), px(-3000.)), "left top")] {
+        drag_handle(cx, window, handle, far);
+        let b = at(cx);
+        assert!(b.left() >= px(0.) && b.top() >= px(0.) && b.right() <= view.width && b.bottom() <= view.height, "{card} dragged far to the {corner} stays in the window: {b:?} in {view:?}");
+        assert_eq!(b.size, placed.size);
+        assert_ne!(b.origin, moved.origin);
+    }
+    reopen(cx);
+    draw(cx, window);
+    assert_eq!(at(cx), placed, "{card} opens at its own place");
+}
+
+#[gpui::test]
+fn section_views_plane_popup_is_moved_by_its_handle(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "section_views_plane_popup_is_moved_by_its_handle", crate::theme::set_dark) {
+        return;
+    }
+    use crate::section_dialog::Action;
+    let (window, view, _, _) = block_part(cx, "section-popup-handle");
+    let act = |cx: &mut TestAppContext, a: Action| cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.on_section_action(a, w, cx))).unwrap();
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_section_dialog(w, cx))).unwrap();
+    act(cx, Action::PlaneButton);
+    draw(cx, window);
+    follows_its_handle(cx, window, "sec-plane-popup", "sec-pop-handle", |cx| {
+        act(cx, Action::PopupCancel);
+        act(cx, Action::PlaneButton);
+    });
+}

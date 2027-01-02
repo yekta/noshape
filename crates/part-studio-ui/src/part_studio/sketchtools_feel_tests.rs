@@ -1143,3 +1143,22 @@ fn trim_drops_the_selection_when_a_piece_lights(cx: &mut TestAppContext) {
     cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| d.sketch.set_construction(lines[0], true).unwrap())));
     assert_eq!(selected_after(cx, lines[0], (320., 300.), &[(480., 300.)]), [1], "a selected construction line keeps it");
 }
+
+#[gpui::test]
+fn a_conics_rho_box_is_moved_by_its_handle(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_conics_rho_box_is_moved_by_its_handle", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = sketch_with(cx, "rho-box-handle", Tool::Conic);
+    for at in [(400., 300.), (500., 300.), (450., 250.)] {
+        click(cx, window, &view, at);
+    }
+    draw(cx, window);
+    super::new_look_tests::follows_its_handle(cx, window, "sketch-otf-box", "sketch-otf-grip", |cx| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.close_otf_input();
+            v.open_otf_input(None, w, cx);
+        }))
+        .unwrap();
+    });
+}
