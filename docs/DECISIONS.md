@@ -1078,8 +1078,12 @@ No saved document goes Ok to Error against 0.4.128. At a changed size these do, 
 another, right answer (most warned before) and a later feature can't use it: bottle-split-3 Shell 1 and Split 1,
 impeller-loft-4 (corpus and compat) Fillet 1 (live fails too, or the pick is gone); wave-washer-2 Loft 1, rings-loft-1
 Chamfer 2, lora-enclosure-ribs-3 OLED Hole Slope Chamfer and both Main Fillet Internal Trim, extension-spring-2 and -3
-Plane 1 and Mirror 1, loft-guide-curves-driven-pattern-2 Sweep 1 (live not asked or reason not traced). The second group
-is accepted for 0.4.129 only: each gets a reason or a cure, skasm traces them, a kernel cause goes to core.
+Plane 1 and Mirror 1, loft-guide-curves-driven-pattern-2 Sweep 1. The second group is accepted for 0.4.129 only: each
+gets a reason or a cure. skasm, 01-02: **wave-washer-2 is right, live refuses it too** (the guide misses the profiles;
+behaviours 12948, 48888). **driven-pattern-2 is right, live refuses it too** (the path is a zigzag whose tips bend at 0.013
+to 0.020 mm, tighter than the wire's radius of 0.0203 mm; behaviours 553, same words). rings-loft-1: core's ticket
+CHAMFER-OVER-A-SLIVER-TIP-FAILS. The springs: skasm's SKETCH-BAR-ON-ONE-FREE-LINE-THROWN, waits for live (TB).
+lora-enclosure-ribs-3: waits for live (L).
 
 ## SHEET-METAL-HOLES-WITH-REAPPLY (lead, 2027-01-02)
 A pattern of holes in active sheet metal with "Reapply features" on: live gives an info and builds nothing (behaviours.md
