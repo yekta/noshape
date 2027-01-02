@@ -73,6 +73,7 @@ pub struct Ruler {
     checks: BTreeSet<String>,
     /// What takes a click and is drawn narrower or lower than the smallest item, and where that was first seen.
     tiny: BTreeMap<String, String>,
+    dead: BTreeMap<String, String>,
 }
 
 mod even;
@@ -275,7 +276,7 @@ impl Ruler {
     }
 
     fn of(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, field_fills: Vec::new(), label: None, labels: Vec::new(), uneven: BTreeMap::new(), square: BTreeSet::new(), unlit: BTreeMap::new(), checks: BTreeSet::new(), standing: Vec::new(), tiny: BTreeMap::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, field_fills: Vec::new(), label: None, labels: Vec::new(), uneven: BTreeMap::new(), square: BTreeSet::new(), unlit: BTreeMap::new(), checks: BTreeSet::new(), standing: Vec::new(), tiny: BTreeMap::new(), dead: BTreeMap::new() }
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -968,6 +969,7 @@ impl Ruler {
             let pressed = cx.update_window(window, |_, w, _| w.pressed_items()).unwrap();
             self.measure_beside_fields(&pressed, &quads, scale, what);
             self.measure_square(&pressed, &quads, scale, what);
+            self.measure_dead(cx, window, what);
         }
         items.iter_mut().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q) } else { None }).for_each(as_a_group);
         self.measure_switches(&quads, scale, &names, what);
@@ -1308,6 +1310,36 @@ impl Ruler {
         })
     }
 
+    /// Notes a space between two neighbours, one above the other, that neither takes. What lies in different cards, or has
+    /// a line or a text between it, is no neighbour.
+    #[cfg(debug_assertions)]
+    fn measure_dead(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
+        let (scale, dead, items) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.dead_gaps(), w.painted_in_order())).unwrap();
+        let holds = |o: Bounds<Pixels>, i: Bounds<Pixels>| [i.left() - o.left(), i.top() - o.top(), o.right() - i.right(), o.bottom() - i.bottom()].iter().all(|d| *d > px(-1.1));
+        for (above, below, free) in dead {
+            let (a, b) = (above.drawn, below.drawn);
+            let gap = Bounds::from_corners(point(a.left().max(b.left()), a.bottom()), point(a.right().min(b.right()), b.top()));
+            let parted = items.iter().any(|item| match item {
+                PaintedItem::Text { bounds, .. } => bounds.center().y > gap.top() && bounds.center().y < gap.bottom() && bounds.left() < gap.right() && bounds.right() > gap.left(),
+                PaintedItem::Quad(q) => {
+                    let place = q.bounds.map(|v| px(v.0 / scale));
+                    let line = place.size.height < px(1.6) && place.size.width > gap.size.width / 2. && place.intersects(&gap);
+                    let larger = |own: Bounds<Pixels>| place.size.height > own.size.height + px(3.) || place.size.width > own.size.width + px(3.);
+                    line || (holds(place, a) && !holds(place, b) && larger(a)) || (holds(place, b) && !holds(place, a) && larger(b))
+                }
+            });
+            if parted {
+                continue;
+            }
+            let said = |item: &gpui::PressedItem| {
+                let id = item.id.as_ref().map(|id| id.to_string()).unwrap_or_default();
+                let made = item.made.map(|at| format!("{}:{}", at.file(), at.line())).unwrap_or_default();
+                format!("{id} ({made})")
+            };
+            self.dead.entry(format!("{} px between {} and {}", f32::from(free), said(&above), said(&below))).or_insert_with(|| what.into());
+        }
+    }
+
     /// Notes what takes a click and is drawn smaller than the smallest item.
     #[cfg(debug_assertions)]
     fn measure_tiny(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
@@ -1419,7 +1451,7 @@ impl Ruler {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
         let uneven = self.uneven.into_iter().map(|(rule, at)| (rule.to_string(), at.into_iter().collect()));
-        let faults: [(String, Vec<String>); 22] = [
+        let faults: [(String, Vec<String>); 23] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
             ("bare texts in line with their card's fields and buttons, not further in, or not in line with its switches' texts".into(), self.flush.into_iter().take(60).collect()),
@@ -1437,6 +1469,7 @@ impl Ruler {
             ("a main button that scrolls away".into(), self.away.into_iter().take(40).collect()),
             ("clickable, but nothing changes under the pointer".into(), self.unlit.into_iter().take(120).map(|(item, what)| format!("{what}: {item}")).collect()),
             ("takes a click and is less than 20 px wide or high".into(), self.tiny.into_iter().take(120).map(|(item, what)| format!("{what}: {item}")).collect()),
+            ("dead space between neighbours".into(), self.dead.into_iter().take(150).map(|(item, what)| format!("{what}: {item}")).collect()),
             ("a checkbox beside the middle of its label's first line".into(), self.checks.into_iter().take(40).collect()),
             ("off the scale".into(), off),
             ("not as wide as their list (left and right)".into(), self.beside.into_iter().collect()),

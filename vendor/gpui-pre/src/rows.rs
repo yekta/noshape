@@ -103,6 +103,42 @@ impl Window {
         let inner = |i: usize| places.iter().enumerate().any(|(k, p)| k != i && holds(*p, places[i]) && (k < i || !holds(places[i], *p)));
         (0..places.len()).filter(|i| !inner(*i)).map(|i| places[i]).collect()
     }
+
+    /// Two neighbours, one above the other, with a space between them that neither takes, and how much of it is dead, in
+    /// the most recently rendered frame. A line or a heading between them (`InteractiveElement::row_break`) may be dead.
+    #[cfg(debug_assertions)]
+    pub fn dead_gaps(&self) -> Vec<(crate::PressedItem, crate::PressedItem, Pixels)> {
+        let frame = &self.rendered_frame;
+        let takes = |p: crate::Point<Pixels>| {
+            let hit = frame.hit_test(p);
+            let here = hit.ids.into_iter().take(hit.hover_hitbox_count);
+            here.filter_map(|id| frame.hitboxes.iter().find(|h| h.id == id)?.item.clone()).map(|i| i.drawn).collect::<SmallVec<[_; 4]>>()
+        };
+        let seen = |h: &&Hitbox| h.item.as_ref().is_some_and(|i| holds(h.content_mask.bounds, i.drawn) && takes(i.drawn.center()).contains(&i.drawn));
+        let items: Vec<crate::PressedItem> = frame.hitboxes.iter().filter(seen).filter_map(|h| h.item.clone()).collect();
+        let breaks: Vec<Bounds<Pixels>> = frame.hitboxes.iter().filter(|h| h.part == RowPart::Break).map(|h| h.seen()).collect();
+        let mut dead = Vec::new();
+        for above in &items {
+            for below in &items {
+                let (a, b) = (above.drawn, below.drawn);
+                let (left, right) = (a.left().max(b.left()), a.right().min(b.right()));
+                if right - left < px(4.) || b.top() - a.bottom() <= SAME || b.top() - a.bottom() > APART {
+                    continue;
+                }
+                let gap = Bounds::from_corners(point(left, a.bottom()), point(right, b.top()));
+                let between = |o: &Bounds<Pixels>| !o.intersect(&gap).is_empty() && !(holds(*o, a) && holds(*o, b));
+                if breaks.iter().chain(items.iter().map(|i| &i.drawn)).any(between) {
+                    continue;
+                }
+                let places = (0..f32::from(gap.size.height).round() as usize).map(|k| point(gap.center().x, gap.top() + px(k as f32 + 0.5)));
+                let free = places.filter(|p| takes(*p).iter().all(|o| holds(*o, a) && holds(*o, b))).count();
+                if free > 1 {
+                    dead.push((above.clone(), below.clone(), px(free as f32)));
+                }
+            }
+        }
+        dead
+    }
 }
 
 impl Hitbox {
