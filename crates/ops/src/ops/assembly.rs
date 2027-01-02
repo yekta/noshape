@@ -348,7 +348,10 @@ fn describe(od: &mut OpenDoc, tab: TabId) -> Result<Value, OpError> {
             }
             // The row's red error (live dm-1120: "Failed to resolve instance." after a configuration without its part).
             if let Some(e) = r.nodes.iter().find(|n| n.path == [i.id]).and_then(|n| n.error.as_deref()) {
-                v["error"] = json!(e);
+                // (A copy its mates pull off its pattern: the red row has no text in live, the pattern's says why.)
+                let pattern = || eff.patterns.iter().find(|p| p.generated.iter().any(|g| g.instance == i.id) && r.pattern_errors.iter().any(|(id, _)| *id == p.id));
+                let why = e.is_empty().then(pattern).flatten().and_then(|p| r.pattern_errors.iter().find(|(id, _)| *id == p.id).map(|(_, why)| format!("{}: {why}", p.name)));
+                v["error"] = json!(why.as_deref().unwrap_or(e));
             }
             if a.pinned_references.contains(&i.id) {
                 v["reference_pinned"] = json!(true);

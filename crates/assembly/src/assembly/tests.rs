@@ -1650,6 +1650,62 @@ fn mirror_instances_across_connector_plane() {
     assert!((quat_of(&p).length() - 1.0).abs() < 1e-9);
 }
 
+/// A mirrored subassembly is one rigid copy of it: its parts stand to each other as the original's do, also after one of them
+/// was moved, whether a part is fixed in it or none is.
+#[test]
+fn a_mirrored_subassembly_stays_together() {
+    for fixed in [true, false] {
+        let mut f = doc_with(vec![block_studio()]);
+        let mut ev = AssemblyEvaluator::new();
+        let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+        let (top, bottom) = (face_with(&r, "CapEnd"), face_with(&r, "CapStart"));
+        // Block 2 lies on block 1, 30 mm along X and 10 mm along Y from it.
+        let sub = Assembly {
+            instances: vec![part_instance(1, "Block <1>", f.studios[0], body.clone(), DVec3::ZERO, fixed), part_instance(2, "Block <2>", f.studios[0], body, DVec3::new(0.03, 0.01, 0.01), false)],
+            mates: vec![mate(10, MateType::Planar, conn(1, top, Inference::Centroid), conn(2, bottom, Inference::Centroid))],
+            ..Default::default()
+        };
+        let tab = f.doc.add_tab("Sub", TabContent::Assembly(Box::new(sub)));
+        let place = Placement { translation: [0.05, 0.0, 0.0], ..Default::default() };
+        let mut asm = Assembly {
+            instances: vec![Instance::new(InstanceId(5), "Sub <1>".into(), InstanceSource::Assembly { assembly: tab, config: ConfigValues::default() }, place)],
+            connectors: vec![x_axis_connector(60)],
+            ..Default::default()
+        };
+        asm.instances[0].lock = SubassemblyLock::Flexible;
+        asm.patterns.push(InstancePattern {
+            id: MateId(70),
+            name: "Mirror 1".into(),
+            kind: PatternKind::Mirror { plane: MateConnectorRef::assembly_connector(MateId(60), InstanceId::ORIGIN), handed: false, derived: vec![], placement: vec![], mirrored_studios: vec![] },
+            seeds: vec![InstanceId(5)],
+            generated: vec![],
+            suppressed: false,
+            typed: Default::default(),
+        });
+        let copy = asm.sync_pattern(MateId(70))[0];
+        let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+        let between = |s: &eval::Solved, top: InstanceId| {
+            let at = |child: u64| s.nested_world(&[top, InstanceId(child)]).unwrap();
+            at(1).inverse().mul(&at(2))
+        };
+        let together = |s: &eval::Solved, when: &str| {
+            let (own, copied) = (between(s, InstanceId(5)), between(s, copy));
+            assert!((own.origin - copied.origin).length() < 1e-7 && own.rotation.angle_between(copied.rotation) < 1e-6, "fixed {fixed}, {when}: {own:?} {copied:?}");
+            assert!(s.converged, "fixed {fixed}, {when}");
+        };
+        together(&res.solved, "made");
+        // The two blocks span x 50..120 mm, y 0..30, z 0..20; their copy the mirror image of that.
+        let boxes: Vec<(DVec3, DVec3)> = res.occurrences.iter().filter(|o| o.top() == copy).filter_map(|o| o.world_bounds()).collect();
+        let (lo, hi) = boxes.iter().copied().reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).unwrap();
+        assert!((lo - DVec3::new(-0.12, 0.0, 0.0)).length() < 1e-6 && (hi - DVec3::new(-0.05, 0.03, 0.02)).length() < 1e-6, "fixed {fixed}: {lo:?} {hi:?}");
+        let before = between(&res.solved, InstanceId(5)).origin;
+        let to = res.solved.nested_world(&[InstanceId(5), InstanceId(2)]).unwrap().origin + DVec3::new(0.005, 0.004, 0.0);
+        let s = res.prepared.solve(&SolveOptions { nested_drags: vec![(vec![InstanceId(5), InstanceId(2)], DVec3::ZERO, to)], ..Default::default() });
+        assert!((between(&s, InstanceId(5)).origin - before).length() > 1e-3, "fixed {fixed}: the block moved");
+        together(&s, "moved");
+    }
+}
+
 /// Live's Mirror strategy (behaviours "skb (10-23 15:30)" (2), (3)): a part's
 /// symmetry is detected about its bounding box mid-planes; Transform with
 /// Placement type Bounding box XY / Origin XY is the reflection completed by
