@@ -5265,6 +5265,7 @@ impl PartStudioView {
         if let Some(ui) = self.ui_mut() {
             ui.otf_input = Some((state, sub));
         }
+        self.ui.otf_box_offset = Point::default();
         cx.notify();
     }
 
@@ -8702,17 +8703,28 @@ impl PartStudioView {
                     .when(!floating && (focused || invalid), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(line)));
                 // A conic's Rho opens in a dimension's panel without its chevron and tolerance (live
                 // hm1219-sktools3-conic click-control: 159 × 47 px, its left 90 px left of the label, its top 13 above).
+                let standing = crate::ui::CardPlace::default();
+                let handle = |bar: Stateful<Div>| {
+                    let view = cx.entity();
+                    crate::ui::card_handle("sketch-rho-box", bar.debug_selector(|| "sketch-otf-grip".into()), &standing, move |m, _, cx| view.update(cx, |this, cx| {
+                        this.ui.otf_box_offset += m.by;
+                        cx.notify();
+                    }))
+                };
+                let moved = self.ui.otf_box_offset;
                 let frame = if rho_box && floating {
                     let commit = st.clone();
                     div()
                         .id("sketch-otf-box")
+                        .debug_selector(|| "sketch-otf-box".into())
                         .absolute()
-                        .left(px(x - noshape_ui::value_width(172.) / 2.))
-                        .top(px(y - 26.0))
+                        .left(px(x - noshape_ui::value_width(172.) / 2.) + moved.x)
+                        .top(px(y - 26.0) + moved.y)
                         .map(|d| noshape_ui::dimension_box(d, false))
                         .w(px(noshape_ui::value_width(172.)))
                         .occlude()
-                        .child(noshape_ui::dimension_grip(div().id("sketch-otf-grip")))
+                        .child(handle(noshape_ui::dimension_grip(div().id("sketch-otf-grip"))))
+                        .child(crate::ui::card_probe(&standing))
                         .child(
                             noshape_ui::dimension_row(false, div)
                                 .child(crate::quantity_field::invalid_field(noshape_ui::dimension_field(div().id("sketch-otf-field"), focused, false).child(field), invalid))
@@ -8734,12 +8746,14 @@ impl PartStudioView {
                     let commit = st.clone();
                     div()
                         .id("sketch-otf-box")
+                        .debug_selector(|| "sketch-otf-box".into())
                         .absolute()
-                        .left(px(x - 90.0))
-                        .top(px(y - 13.0))
+                        .left(px(x - 90.0) + moved.x)
+                        .top(px(y - 13.0) + moved.y)
                         .w(noshape_ui::text_width(159.))
                         .occlude()
-                        .child(div().h(noshape_ui::text_line(13.)).flex().items_center().justify_center().bg(white).border_1().border_color(edge).text_size(noshape_ui::text_step(9.33)).text_color(noshape_ui::role::text_primary()).child("◻◻◻"))
+                        .child(crate::ui::card_probe(&standing))
+                        .child(handle(div().id("sketch-otf-grip").h(noshape_ui::text_line(13.)).flex().items_center().justify_center().bg(white).border_1().border_color(edge).text_size(noshape_ui::text_step(9.33)).text_color(noshape_ui::role::text_primary()).child("◻◻◻")))
                         .child(
                             h_flex()
                                 .h(noshape_ui::md(34.))

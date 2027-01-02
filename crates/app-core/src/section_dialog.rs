@@ -67,6 +67,8 @@ pub fn next_plane_number(used: impl IntoIterator<Item = usize> + Clone) -> usize
 pub struct PlanePopup {
     /// Its plane list is open.
     pub list_open: bool,
+    /// How far its handle moved it from its place beside the dialog.
+    pub moved: Point<Pixels>,
 }
 
 /// What the user did.
@@ -91,6 +93,8 @@ pub enum Action {
     PopupFlip,
     PopupCommit,
     PopupCancel,
+    /// The popup's handle: how far it stands from its place now.
+    PopupMoved(Point<Pixels>),
 }
 
 /// The Selection type select for `view` (Exclude | Include); a pick runs [`Action::Include`] through `on`.
@@ -199,6 +203,16 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         };
         let square = || div().size(noshape_ui::dot(6.)).border_1().border_color(inks.dot);
         let button = |id: &'static str, tip: &'static str, a: Action| noshape_ui::field_button(div().id(id).debug_selector(move || id.into()), noshape_ui::t().radius.control).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
+        let bar = h_flex().id("sec-pop-handle").debug_selector(|| "sec-pop-handle".into()).h(noshape_ui::text_line(16.)).justify_center();
+        let bar = match floating {
+            true => noshape_ui::grip(bar),
+            false => bar.gap(noshape_ui::between(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()),
+        };
+        let (standing, beside) = (crate::ui::CardPlace::default(), std::rc::Rc::new(std::cell::Cell::new(Point::default())));
+        let handle = crate::ui::card_handle("section-plane-popup", bar, &standing, {
+            let (v, beside) = (view.clone(), beside.clone());
+            move |m, w, cx| v.update(cx, |this, cx| on(this, Action::PopupMoved(m.to - beside.get()), w, cx))
+        });
         let card = v_flex()
             .id("sec-plane-popup")
             .debug_selector(|| "sec-plane-popup".into())
@@ -206,11 +220,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .w(noshape_ui::text_width(308.))
             .map(noshape_ui::form_edge)
             .map(noshape_ui::section_plane)
-            .child(if noshape_ui::floating() {
-                noshape_ui::grip(h_flex().h(noshape_ui::text_line(16.)).justify_center())
-            } else {
-                h_flex().h(noshape_ui::text_line(16.)).justify_center().gap(noshape_ui::between(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square())
-            })
+            .child(handle)
             .child(
                 h_flex()
                     .map(noshape_ui::section_plane_row)
@@ -240,10 +250,10 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             );
         // Live ui-snapv/25: 14 px right of the plane button, 69 px below the dialog's top.
         let place = div().absolute().left(noshape_ui::dialog_width(220.) + noshape_ui::spaced(11.)).top(noshape_ui::spaced(71.));
-        if !floating {
-            return place.child(card);
-        }
-        place.child(deferred(anchored().snap_to_window_with_margin(noshape_ui::window_room()).child(card)))
+        let card = div().relative().child(card).child(crate::ui::card_probe(&standing));
+        place
+            .child(canvas(move |place, _, _| beside.set(place.origin), |_, _, _, _| {}).absolute().top_0().left_0())
+            .child(deferred(anchored().offset(pp.moved).snap_to_window_with_margin(noshape_ui::window_room()).child(card)))
     });
     v_flex()
         .id("section-dialog")
