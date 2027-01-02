@@ -2,7 +2,8 @@
 
 use crate::params::ParamValue;
 use crate::regen::context::SketchResult;
-use crate::regen::eval::{EvalCtx, FResult};
+use crate::regen::eval::{EvalCtx, FResult, encode_region_key};
+use crate::reference::Reference;
 use noshape_sketch::regions::Region;
 use noshape_sketch::{ConstraintId, ConstraintKind};
 use noshape_units::Dim;
@@ -388,6 +389,14 @@ pub fn inner_regions(s: &SketchResult) -> Vec<bool> {
     out
 }
 
+/// A whole sketch picked for its regions (live's qSketchRegion(…, true)): the regions it has now, not the face's imprinted
+/// pieces nor what its holes hold.
+pub fn whole_regions(s: &SketchResult) -> Vec<Reference> {
+    let inner = inner_regions(s);
+    let left_out = |i: usize| s.imprinted.get(i).copied().unwrap_or(false) || inner.get(i).copied().unwrap_or(false);
+    s.regions.iter().enumerate().filter(|(i, _)| !left_out(*i)).map(|(_, g)| Reference::SketchRegion { sketch: s.feature, key: encode_region_key(&g.id) }).collect()
+}
+
 /// [`inner_regions`]' rule among these regions.
 fn inner_among(regions: &[&Region]) -> Vec<bool> {
     use std::collections::BTreeSet;
@@ -423,7 +432,7 @@ fn inner_among(regions: &[&Region]) -> Vec<bool> {
 /// out). The regions, which of them are such pieces, and the sketch's own regions that were split.
 fn imprint(ev: &EvalCtx, frame: &crate::display::PlaneFrame, sk: &noshape_sketch::Sketch, own: Vec<Region>) -> (Vec<Region>, Vec<bool>, Vec<Region>) {
     let plain = |own| (own, Vec::new(), Vec::new());
-    use crate::reference::{Reference, Source};
+    use crate::reference::Source;
     let Some(plane) = ev.query("sketchPlane").first().cloned() else { return plain(own) };
     // (Not in a studio saved before imprinting: its references name the regions it had then.)
     if ev.bool("disableImprinting") || noshape_kernel::legacy_topology() {
