@@ -105,6 +105,33 @@ fn a_lying_l_profiles_new_width_keeps_its_left_free_level_line() {
     }
 }
 
+/// live2 hm1231-sk-slotloop14 s57: the right side of an open outline typed 40 for 40.0459 takes the top down; the short
+/// upright hanging from it, of no size, keeps its free end.
+#[test]
+fn an_unsized_line_keeps_its_free_end_as_the_other_comes_along_it() {
+    let mut sk = Sketch::new();
+    let at = [v(0.0, 0.0), v(0.06, 0.0), v(0.06, 0.0400459), v(0.0, 0.0400459), v(0.0, 0.0122477)];
+    let lines: Vec<EntityId> = at.windows(2).map(|p| sk.add_line(p[0], p[1])).collect();
+    for (i, l) in lines.iter().enumerate() {
+        sk.add_constraint(if i % 2 == 0 { ConstraintKind::Horizontal { a: *l, b: None } } else { ConstraintKind::Vertical { a: *l, b: None } }).unwrap();
+        if i > 0 {
+            sk.add_constraint(ConstraintKind::Coincident { a: sk.endpoints(lines[i - 1]).unwrap().1, b: sk.endpoints(*l).unwrap().0 }).unwrap();
+        }
+    }
+    let (origin, corner) = (sk.endpoints(lines[0]).unwrap().0, sk.endpoints(lines[2]).unwrap().1);
+    sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+    sk.add_constraint(ConstraintKind::Vertical { a: origin, b: Some(corner) }).unwrap();
+    sk.add_constraint(ConstraintKind::Length { curve: lines[0], value: 0.06 }).unwrap();
+    let typed = sk.add_constraint(ConstraintKind::Length { curve: lines[1], value: 0.0400459 }).unwrap();
+    assert!(sk.solve().is_solved());
+    sk.set_dimension_value(typed, 0.04).unwrap();
+    sk.scale_for_edit(typed);
+    assert!(sk.solve_with(&sk.dimension_edit_options(typed)).is_solved());
+    let now = <[EntityId; 2]>::from(sk.endpoints(lines[3]).unwrap()).map(|p| sk.point(p).unwrap());
+    assert!(now[0].distance(v(0.0, 0.04)) < 1e-8, "{now:?}");
+    assert!(now[1].distance(at[4]) < 1e-8, "{now:?}");
+}
+
 /// Live maker-tangent-to-used-arc s16: a circle Tangent to a corner arc (centre (8, 8), r 8, 180°–270°) from beyond
 /// the arc's open side moves through its centre to touch the quarter from inside, its radius kept (centre (4.44, 4.53));
 /// beside the quarter it touches it from outside, as before.
