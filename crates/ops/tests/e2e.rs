@@ -9108,6 +9108,36 @@ fn tabs_moved_together_keep_their_references() {
     check(&mut ctx, &copy, ["Part Studio 1 (1)", "From it (1)", "Assembly 1 (1)", "Assembly 1 Drawing 1 (1)"]);
 }
 
+/// A part derived from a Part Studio that moved to another document keeps its name and colour there (qa's linkder.py).
+#[test]
+fn a_part_derived_from_another_document_keeps_its_name_and_colour() {
+    let mut ctx = Ctx::new();
+    let path = scratch("derived-names.noshape");
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+    let sketch = call(&mut ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "sketch", "params": { "sketchPlane": ["plane:top"] } }))["feature"].clone();
+    for corner in [[0, 0], [30, 0]] {
+        call(&mut ctx, "sketch_draw", json!({ "tab": "Part Studio 1", "sketch": sketch, "tool": "corner_rectangle", "points": [corner, [corner[0] + 20, 20]] }));
+    }
+    call(&mut ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "extrude", "params": { "entities": [format!("sketch:{}", sketch.as_str().unwrap())], "depth": "5 mm" } }));
+    call(&mut ctx, "part_set_properties", json!({ "tab": "Part Studio 1", "part": "Part 1", "name": "Base" }));
+    call(&mut ctx, "part_set_properties", json!({ "tab": "Part Studio 1", "part": "Part 2", "name": "Cube" }));
+    call(&mut ctx, "part_set_appearance", json!({ "tab": "Part Studio 1", "parts": ["Cube"], "color": "#ff0000" }));
+    call(&mut ctx, "tab_create", json!({ "kind": "partstudio", "name": "From it" }));
+    call(&mut ctx, "feature_add", json!({ "tab": "From it", "type": "importDerived", "params": { "partStudio": "Part Studio 1" } }));
+    let parts = |ctx: &mut Ctx| {
+        let p = call(ctx, "query_parts", json!({ "tab": "From it" }));
+        p["parts"].as_array().unwrap().iter().map(|p| (p["name"].clone(), p["color"].clone())).collect::<Vec<_>>()
+    };
+    let before = parts(&mut ctx);
+    assert_eq!((&before[0].0, &before[1].0, &before[1].1), (&json!("Base"), &json!("Cube"), &json!("#ff0000")), "{before:?}");
+    let r = call(&mut ctx, "tab_move_to_document", json!({ "tabs": ["Part Studio 1"], "name": "derived-names-source" }));
+    assert_eq!(parts(&mut ctx), before);
+    call(&mut ctx, "document_close", json!({}));
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    assert_eq!(parts(&mut ctx), before);
+    let _ = std::fs::remove_file(r["document"].as_str().unwrap());
+}
+
 /// Copy to clipboard, then Paste tab (live2 hm0101-ref-paste): in another document the tabs it uses come along with new
 /// ids; in its own the copy uses the same ones. Neither document gets a version.
 #[test]
