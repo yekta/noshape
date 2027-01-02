@@ -155,7 +155,7 @@ mod tests {
         let mut v = DrawingView { id: view, cut_anchor: Some((at(), [0.0; 2])), section_depth_ref: Some(at()), ..Default::default() };
         v.broken_out.push(BrokenOut { profile: Vec::new(), spline: false, depth: 0.0, depth_ref: Some(at()), offset: 0.0, exclude: Vec::new(), created_before: 0 });
         let refs = vec![AnnotationRef { slot: 0, point: at() }];
-        let target = Some(DatumTargetOpts { origin_ref: Some(at()), ..Default::default() });
+        let target = Some(Box::new(DatumTargetOpts { origin_ref: Some(at()), ..Default::default() }));
         let mut kind = AnnotationKind::balloon(view, [0.0; 2], "");
         let mut table = Table::new(1, serde_json::from_str(r#"{"Hole":{"view":1,"origin":[0.0,0.0]}}"#).unwrap(), [0.0; 2]);
         let TableKind::Hole { origin_ref, more, .. } = &mut table.kind else { unreachable!() };

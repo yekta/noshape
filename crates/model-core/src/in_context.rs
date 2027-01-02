@@ -123,7 +123,7 @@ type FaceLook = (std::mem::Discriminant<k::Surface>, usize, f64);
 
 fn looks(b: &ContextBody) -> Vec<Option<FaceLook>> {
     let Ok(shape) = k::Shape::from_brep_bytes(b.brep.as_bytes()) else { return Vec::new() };
-    let look = |f: &k::Shape| Some((std::mem::discriminant(&f.surface().ok()?), f.count(k::ShapeType::Edge), f.area().ok()?));
+    let look = |f: &k::Shape| Some((std::mem::discriminant(&f.face_surface().ok()?), f.count(k::ShapeType::Edge), f.area().ok()?));
     shape.faces().iter().map(look).collect()
 }
 
