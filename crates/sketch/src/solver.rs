@@ -2771,6 +2771,7 @@ impl Sketch {
         let rep = if opts.constructive { self.lines_unfolded(&snapshot, rep, opts) } else { rep };
         if rep.is_solved() && opts.constructive {
             self.free_ends_kept(&snapshot, opts);
+            self.still_ends_put_back(&snapshot);
         }
         let mut rep = rep;
         self.keep_analysis(analysis, &mut rep);
@@ -3170,6 +3171,30 @@ impl Sketch {
         }
         if !any_lost(&kept_all) {
             *self = kept_all;
+        }
+    }
+
+    /// A line end only its own line uses, moved along that line while the other end and everything else could stay, is where it
+    /// was drawn: how far a solve that needs many steps takes it depends on the last digits of the sizes.
+    fn still_ends_put_back(&mut self, before: &Sketch) {
+        let lines: Vec<(EntityId, EntityId, EntityId)> = self.entities().filter(|e| !e.external && e.kind() == EntityKind::Line).filter_map(|e| self.endpoints(e.id).map(|(s, f)| (e.id, s, f))).collect();
+        let loose = lines.iter().flat_map(|&(l, s, f)| [(l, s, f), (l, f, s)]).filter_map(|(l, kept, free)| {
+            let (stays, was, now) = (before.point(kept)?, before.point(free)?, self.point(free)?);
+            let along = (now - was).perp_dot(was - stays).abs() <= 1e-9 * (was - stays).length();
+            let alone = || self.coincident_class(free).is_empty() && !self.entities().any(|e| e.id != l && e.point_refs().contains(&free));
+            (self.point(kept)?.distance(stays) <= 1e-9 && now.distance(was) > 1e-9 && along && alone()).then_some((free, was))
+        });
+        let loose: Vec<(EntityId, DVec2)> = loose.collect();
+        if loose.is_empty() {
+            return;
+        }
+        let unheld = self.unheld_constraints(1e-9);
+        for (free, was) in loose {
+            let now = self.point(free);
+            let _ = self.set_point(free, was);
+            if !self.unheld_constraints(1e-9).is_subset(&unheld) && let Some(now) = now {
+                let _ = self.set_point(free, now);
+            }
         }
     }
 
