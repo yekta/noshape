@@ -52,6 +52,7 @@ impl Sketch {
             for e in self.entities().map(|e| e.id).collect::<Vec<_>>() {
                 if let Some(g) = split.entity(e).map(|x| x.geometry.clone())
                     && let Some(mine) = self.entity_mut_silent(e)
+                    && !mine.external
                 {
                     match (&mut mine.geometry, g) {
                         (Geometry::Point { pos }, Geometry::Point { pos: q }) => *pos = q,
@@ -79,6 +80,13 @@ impl Sketch {
                 if !us.contains(&e.id) {
                     us.push(e.id);
                 }
+            }
+        }
+        // (A projected point stays itself: a drawn curve through it always gets a copy.)
+        for (p, us) in &mut users {
+            if self.entity(*p).is_some_and(|e| e.external) {
+                us.retain(|u| self.entity(*u).is_some_and(|e| !e.external));
+                us.insert(0, *p);
             }
         }
         let shared: Vec<(EntityId, Vec<EntityId>)> = users.into_iter().filter(|(_, us)| us.len() > 1).collect();
@@ -290,6 +298,11 @@ impl Sketch {
             });
         }
         left
+    }
+
+    /// Whether projected geometry isn't where `before` has it: nothing in a sketch moves it.
+    pub(crate) fn moved_projected(&self, before: &Sketch) -> bool {
+        self.entities().filter(|e| e.external).any(|e| before.entity(e.id).is_some_and(|b| b.geometry != e.geometry))
     }
 
     /// Whether a point or a radius here is off where nothing of `before` comes near: what meets its constraints only out there
