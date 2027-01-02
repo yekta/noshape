@@ -63,17 +63,21 @@ fn a_hook_goes_along_with_the_points_it_hangs_on() {
     let barb: &[&str] = &["inner", "lip", "hookstart", "hookend", "hookmid", "hookcorner"];
     let arm: &[&str] = &["root", "inner", "lip", "hookstart", "hookend", "hookmid", "hookcorner"];
     let mut off = vec![];
-    for (what, size, parts) in [
-        ("the points", None, vec![]),
-        ("and the overhang", Some((across, 2.05 * MM)), vec![(arm, v(0.0, -0.0382)), (web, v(0.2715, 0.0))]),
-        ("and the angle", Some((angle, 53f64.to_radians())), vec![(barb, v(-0.038, 0.2745))]),
+    let (wide, steep) = ((across, 2.05 * MM), (angle, 53f64.to_radians()));
+    for (what, to, sizes, parts) in [
+        ("the points", 2.4, vec![], vec![]),
+        ("and the overhang", 2.4, vec![wide], vec![(arm, v(0.0, -0.0382)), (web, v(0.2715, 0.0))]),
+        ("and the angle", 2.4, vec![steep], vec![(barb, v(-0.038, 0.2745))]),
+        ("and both", 2.4, vec![wide, steep], vec![(&["root"], v(0.0, -0.0382)), (barb, v(-0.038, 0.2364)), (web, v(0.2715, 0.0))]),
+        ("the other way", -2.4, vec![wide, steep], vec![(&["root"], v(0.0, -0.0382)), (barb, v(-0.038, 0.2364)), (web, v(0.2715, 0.0))]),
     ] {
+        let to = v(to, 0.0);
         let mut sk = drawn.clone();
         for e in &p[..2] {
-            sk.set_point(*e, drawn.point(*e).unwrap() + v(2.4, 0.0)).unwrap();
+            sk.set_point(*e, drawn.point(*e).unwrap() + to).unwrap();
         }
         sk.carry_with_projected(&drawn);
-        if let Some((c, value)) = size {
+        for (c, value) in sizes {
             sk.set_dimension_value(c, value).unwrap();
         }
         let r = sk.solve_with(&o);
@@ -82,7 +86,7 @@ fn a_hook_goes_along_with_the_points_it_hangs_on() {
             continue;
         }
         for (e, name) in p.iter().zip(NAMES) {
-            let live = drawn.point(*e).unwrap() + v(2.4, 0.0) + parts.iter().find(|(of, _)| of.contains(&name)).map_or(DVec2::ZERO, |(_, d)| *d);
+            let live = drawn.point(*e).unwrap() + to + parts.iter().find(|(of, _)| of.contains(&name)).map_or(DVec2::ZERO, |(_, d)| *d);
             let ours = sk.point(*e).unwrap();
             if ours.distance(live) > 1.5e-4 * MM {
                 off.push(format!("{what}: {name} {:.4}, live {:.4}", ours / MM, live / MM));
