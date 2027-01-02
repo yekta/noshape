@@ -130,7 +130,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   (e) Seven features with a cone, each made in place, patterned (circular, linear), mirrored, moved 7 mm, turned 90°, and the whole part mirrored or patterned, then ten steps each (three Shells, seven Move faces; `cone1.py`, results `cone1.txt`, `cone1b.txt`).
   Only **pointed** cones go wrong: drilled tip, tip under a counterbore, revolved cone, revolved dent. Countersunk and counterbored through holes and a drafted round boss are right in every comparison. Wrong with Ok: a counterbored hole patterned in a circle, all sides 0.15 in:
   +274.151 for -732.232, its tip 1.8 mm out of the top; hollow Shell 1.5 mm of a moved part with a drilled hole -60,402.916 for -60,401.160, with a counterbored one -60,221.749 for -60,218.704; a revolved cone moved 7 mm, Shell 2 mm open below:
-  -62,231.316 for -62,269.627; the cone's own face offset 0.1 after a move: +14.965 for +15.171, its point stays where it was; the dent's own face, even in place: +9.908 and -10.208, by hand +9.741 and -10.383. A linear pattern, a feature mirror and a mirrored part are right
+  -62,231.316 for -62,269.627; the cone's own face offset 0.1 after a move: +14.965 for +15.171, its point stays where it was; the dent's own face, even in place: +9.908 and -10.208, by hand +9.739 and -10.383. A linear pattern, a feature mirror and a mirrored part are right
   but for the dent's own face, an Error after a mirror. STL, STEP and an assembly of such parts, mirrored and turned: volumes right, meshes closed (`cone2.py`).
   Right in every case: a flat-bottomed hole, Reapply on, a mirrored copy, only flat sides, top, round, chamfer, draft or delete afterwards. Replay (`/root/qa-scratch/encl`, `. ./env.sh` first): `tip2.py 2 direct,copy,again` (a, b), `tip3.py 0,90,180`, `tip5.py` (c), `NOSTL=1 dent.py 0,1,2,3` (d). Done when: `cone1.py drill,cbtip,cone,dent` says ok in every row, and the dent's in-place row has -378.058 for "round + 2 sides".
 - [ ] P2 **EXPORT-OF-A-HUGE-BODY-RUNS-TEN-MINUTES (core: the mesh, a check before writing)** (side: ours; qa 01-02, the lead's order; 0.4.126 makes the same body) Exporting as STL a part with an edge some million kilometres long
@@ -180,6 +180,13 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   156 Extrude 93: Part 25 346369.439 18/48. 157 Extrude 94: Part 26 169701.475 18/48. 162 Mirror 5: Parts 27 140528.893 25/65 and 28 19600.544 23/63 (165 Linear pattern 3: 33, 34). 213 Transform 23: Ducktail extension base
   406361.236 26/56, foam 165365.539. 224 Transform 24: Ducktail base 561350.918 32/82, foam 225609.216. 245 Fillet 13: 7" wheel house 133644.170 51/121 (has its own row). 341 Transform 46: battery block 732616.000 26/48, two
   connectors 4417.865 3/2. Every line of it: `/root/qa-scratch/cure/steps2.log` (FIRST). Done when: each is right or has a row of its own.
+
+## qa 01-02: found while checking that solids are closed
+
+- [ ] P2 **SHELL-OF-A-LOFT-LEAVES-A-HOLE-IN-THE-MESH (core)** (side: ours; not new, 0.4.126 has it too, mirrored) c2-impeller-loft at a changed size (`corpus_c2-impeller-loft-1` and the compat copy, both in `/root/qa-scratch/cure/f42.tar.zst`):
+  Shell Gehäuse reports Ok, but the exported STL has a hole of about 1 x 2 mm at (0, 8.4, -12.5), where the inner wall passes the seam of the loft; it stays in every later body. Open edges 7 (Coarse), 12 (Medium), 71 (Fine), so it isn't the mesh's fineness. The
+  Loft before it is closed (4 faces); after the Shell 6 faces, 51,964.9 mm³, the two walls' faces 515.4 and 539.5 mm² meet there. 101 other solids of the 42 files that changed with the new solver are closed. A slicer repairs such a hole or leaves a gap in the wall. Done
+  when: no open edge in all three, volume unchanged, and the files at their saved size too. Replay: `/root/qa-scratch/cure/open1.py <program>` (the edges), `open2.py` (which feature), `closed42.py` (all).
 
 ## qa 01-02: found while checking what the Configurations panel keeps
 
