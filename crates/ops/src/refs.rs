@@ -304,7 +304,7 @@ pub fn parse(v: &Value) -> Result<Reference, OpError> {
         Value::String(s) if parse_str(s).is_none() && let Some(problem) = short_id_problem(s) => Err(OpError::invalid(problem)),
         Value::String(s) if parse_str(s).is_none() && let Some(part) = by_part_name(s) => part,
         Value::String(s) if parse_str(s).is_none() && let Some(other) = by_other_name(s) => other,
-        Value::String(s) => parse_str(s).or_else(|| serde_json::from_value(v.clone()).ok()).ok_or_else(|| OpError::invalid(format!("not a valid reference: `{s}`; give {REFERENCE_FORMS}"))),
+        Value::String(s) => parse_str(s).or_else(|| serde_json::from_value(v.clone()).ok()).ok_or_else(|| OpError::invalid(format!("not a valid reference: `{s}`; give {REFERENCE_FORMS}; in a feature's selections also a query variable (`qvar:<name>`)"))),
         Value::Object(_) => serde_json::from_value(v.clone()).map_err(|e| OpError::invalid(format!("not a valid reference object: {e}"))),
         _ => Err(OpError::invalid("a reference is an id string")),
     }
