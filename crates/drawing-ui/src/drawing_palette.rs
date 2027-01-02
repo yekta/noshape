@@ -1067,8 +1067,10 @@ impl DrawingEditor {
             .when(matches!(tol, "Symmetrical" | "Deviation" | "Limits"), |e| e.child(crate::ui_script::wrap(field(&d.tol_a, Some(70.), tall(26.)).into_any_element(), || "field:Tolerance".into())))
             .when(matches!(tol, "Deviation" | "Limits"), |e| e.child(flip("dp-flip-a", true, cx)).child(field(&d.tol_b, Some(70.), tall(26.))).child(flip("dp-flip-b", false, cx)));
         let (touched, tol_word) = (d.touched, d.tol);
+        let standing = crate::ui::CardPlace::within(Bounds { origin: self.bounds.origin, size: self.page });
         let palette = v_flex()
                 .id("dr-dim-palette")
+                .debug_selector(|| "dr-dim-palette".into())
                 // Esc in any of its fields closes it, keeping what was typed (live dp213-value-escape: 2 stays).
                 .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "escape" {
@@ -1079,7 +1081,7 @@ impl DrawingEditor {
                 // Opened from the launcher: leaving it closes it (live), but
                 // not into its own open list (qa DIM-PALETTE-DROPDOWN-COLLAPSE).
                 .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
-                    if !*hovered && !crate::os_menu::is_open(cx) {
+                    if !*hovered && !cx.has_active_drag() && !crate::os_menu::is_open(cx) {
                         this.launcher_palette_left(cx);
                     }
                 }))
@@ -1106,8 +1108,15 @@ impl DrawingEditor {
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                // The drag handle.
-                .child(h_flex().h(noshape_ui::text_line(13.)).justify_center().map(|d| if noshape_ui::floating() { noshape_ui::grip(d) } else { d.border_b_1().border_color(noshape_ui::role::drawing_grip_rule()).child(div().text_size(noshape_ui::picture_text(8.)).text_color(noshape_ui::role::text_sign()).child("▫▫▫")) }))
+                .child(crate::ui::card_handle("drawing-dimension-palette", h_flex().id("dr-dim-handle").debug_selector(|| "dr-dim-handle".into()).h(noshape_ui::text_line(13.)).justify_center().map(|d| if noshape_ui::floating() { noshape_ui::grip(d) } else { d.border_b_1().border_color(noshape_ui::role::drawing_grip_rule()).child(div().text_size(noshape_ui::picture_text(8.)).text_color(noshape_ui::role::text_sign()).child("▫▫▫")) }), &standing, {
+                    let view = cx.entity();
+                    move |m, _, cx| view.update(cx, |this, cx| {
+                        if let Some(at) = this.palette.as_mut().and_then(|p| p.at.as_mut()) {
+                            *at = [at[0] + f32::from(m.by.x), at[1] + f32::from(m.by.y)];
+                        }
+                        this.redraw(cx);
+                    })
+                }))
                 .child(crate::ui_script::mark(area(&d.above), || "field:Text above".into()))
                 .children(dual_row)
                 .child(middle)
@@ -1142,7 +1151,7 @@ impl DrawingEditor {
                         cx.stop_propagation();
                     }
                 }))
-                .child(palette)
+                .child(div().relative().child(palette).child(crate::ui::card_probe(&standing)))
                 .into_any_element(),
         )
     }

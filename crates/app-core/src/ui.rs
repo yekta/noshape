@@ -1898,6 +1898,72 @@ impl PanelOffsets {
     }
 }
 
+/// Where a small card over the graphics was last drawn, and the part of the window it stays in ([`card_probe`]).
+#[derive(Clone, Default)]
+pub struct CardPlace {
+    at: std::rc::Rc<std::cell::Cell<(Bounds<Pixels>, Bounds<Pixels>)>>,
+    area: Option<Bounds<Pixels>>,
+}
+
+impl CardPlace {
+    /// A card that stays in `area`, not anywhere in the window.
+    pub fn within(area: Bounds<Pixels>) -> Self {
+        Self { area: Some(area), ..Default::default() }
+    }
+}
+
+/// A card moved by its handle: its new top left in the window, and how far that is from the last one.
+#[derive(Clone, Copy)]
+pub struct CardMove {
+    pub to: Point<Pixels>,
+    pub by: Point<Pixels>,
+}
+
+#[derive(Clone)]
+struct CardDrag(&'static str);
+
+#[derive(Clone, Copy)]
+struct CardPress {
+    pointer: Point<Pixels>,
+    card: Bounds<Pixels>,
+    within: Bounds<Pixels>,
+    moved: Point<Pixels>,
+    window: WindowId,
+}
+
+thread_local! {
+    /// Kept out of the drag value for the reason of [`PANEL_PRESS`].
+    static CARD_PRESS: std::cell::Cell<Option<CardPress>> = const { std::cell::Cell::new(None) };
+}
+
+/// Records where the card stands: its child, or that of a box around it alone.
+pub fn card_probe(place: &CardPlace) -> impl IntoElement {
+    let place = place.clone();
+    canvas(move |card, window, _| place.at.set((card, place.area.unwrap_or_else(|| window.content_mask().bounds))), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
+}
+
+/// The handle a small card over the graphics is moved by: from the press on the card follows the pointer, whole in
+/// sight. The host keeps the place.
+pub fn card_handle(key: &'static str, handle: Stateful<Div>, card: &CardPlace, on_move: impl Fn(CardMove, &mut Window, &mut App) + 'static) -> Stateful<Div> {
+    let card = card.clone();
+    handle
+        .cursor(CursorStyle::OpenHand)
+        .on_mouse_down(MouseButton::Left, move |e, window, _| {
+            let (card, within) = card.at.get();
+            CARD_PRESS.set(Some(CardPress { pointer: e.position, card, within, moved: Point::default(), window: window.window_handle().window_id() }));
+        })
+        .on_drag(CardDrag(key), |_, _, _, cx| cx.new(|_| PanelMoveGhost))
+        .on_drag_move(move |e: &DragMoveEvent<CardDrag>, window, cx| {
+            let Some(press) = CARD_PRESS.get().filter(|p| e.drag(cx).0 == key && p.window == window.window_handle().window_id()) else { return };
+            let (at, room) = (press.card.origin + (e.event.position - press.pointer), noshape_ui::window_room());
+            let (first, last) = (press.within.origin + point(room, room), press.within.bottom_right() - point(press.card.size.width + room, press.card.size.height + room));
+            let to = point(at.x.min(last.x).max(first.x), at.y.min(last.y).max(first.y));
+            let moved = to - press.card.origin;
+            CARD_PRESS.set(Some(CardPress { moved, ..press }));
+            on_move(CardMove { to, by: moved - press.moved }, window, cx);
+        })
+}
+
 /// `panel` moved by `offset` (its own placement stays as is).
 pub fn moved_panel(panel: impl IntoElement, offset: Point<Pixels>) -> AnyElement {
     if offset == Point::default() {

@@ -4002,6 +4002,36 @@ fn a_section_view_opens_empty_takes_a_face_and_esc_cancels_it(cx: &mut TestAppCo
     .unwrap();
 }
 
+#[gpui::test]
+fn section_views_plane_popup_is_moved_by_its_handle(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "section_views_plane_popup_is_moved_by_its_handle", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = pattern_assembly(cx, "section-popup-handle");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.hover = None;
+            v.toggle_section(w, cx);
+            v.on_section_action(crate::section_dialog::Action::PlaneButton, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let placed = vcx.debug_bounds("sec-plane-popup").expect("the popup");
+    let from = vcx.debug_bounds("sec-pop-handle").expect("its handle").center();
+    let by = Point::new(px(60.), px(40.));
+    vcx.simulate_mouse_down(from, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    for k in 1..=10 {
+        vcx.simulate_mouse_move(from + by * (k as f32 / 10.), Some(gpui_kit::MouseButton::Left), gpui_kit::Modifiers::default());
+    }
+    vcx.simulate_mouse_up(from + by, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let moved = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sec-plane-popup").expect("the popup");
+    let off = moved.origin - placed.origin - by;
+    assert!(off.x.abs() < px(0.51) && off.y.abs() < px(0.51) && moved.size == placed.size, "moved with its handle: {placed:?} to {moved:?}");
+}
+
 /// Live extras-1118: opening Linear pattern adds its red row at once, counted in "Instances (N)".
 #[gpui::test]
 fn an_opened_linear_pattern_counts_its_row(cx: &mut TestAppContext) {

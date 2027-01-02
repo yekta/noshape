@@ -6304,12 +6304,18 @@ impl AssemblyView {
         Some(crate::section_dialog::render(props, "asm-section", &view, Self::on_section_action, cx))
     }
 
-    fn on_section_action(&mut self, a: crate::section_dialog::Action, w: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn on_section_action(&mut self, a: crate::section_dialog::Action, w: &mut Window, cx: &mut Context<Self>) {
         use crate::section_dialog::Action;
         if matches!(a, Action::Accept | Action::Cancel) {
             return self.close_section_dialog(a == Action::Accept, w, cx);
         }
         let Some(s) = &mut self.ui.section else { return };
+        if let Action::PopupMoved(moved) = a {
+            if let Some(p) = s.dialog.as_mut().and_then(|d| d.popup.as_mut()) {
+                p.moved = moved;
+            }
+            return cx.notify();
+        }
         match a {
             Action::Include(include) => s.include = include,
             Action::Intersection(on) => {
@@ -6397,7 +6403,7 @@ impl AssemblyView {
                     d.active = s.planes.len().saturating_sub(1);
                 }
             }
-            Action::Accept | Action::Cancel => {}
+            Action::Accept | Action::Cancel | Action::PopupMoved(_) => {}
         }
         self.rebuild_scene(false, cx);
         cx.notify();

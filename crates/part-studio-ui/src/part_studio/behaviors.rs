@@ -926,6 +926,8 @@ pub struct UiState {
     pub split_wait: Option<Task<()>>,
     /// The sketch dimension box moved by its drag strip (reset when a box opens).
     pub dim_box_offset: Point<Pixels>,
+    /// A conic's Rho box moved by its handle (reset when a box opens).
+    pub otf_box_offset: Point<Pixels>,
     /// The dimension box's text doesn't evaluate (live: the field's invalid
     /// state, ✓ disabled, the box stays open; cleared by typing).
     pub dim_invalid: bool,
@@ -1381,6 +1383,7 @@ impl UiState {
             split_task: None,
             split_wait: None,
             dim_box_offset: Point::default(),
+            otf_box_offset: Point::default(),
             dim_invalid: false,
             dim_box_typed: false,
             dim_restore: None,
