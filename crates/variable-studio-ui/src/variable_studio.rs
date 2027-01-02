@@ -1960,7 +1960,20 @@ impl VariableStudioView {
                             .relative()
                             .map(crate::ui::graphics_share)
                             .h_full()
-                            .child(v_flex().id("vars").debug_selector(|| "vs-rows".into()).flex_1().min_h_0().pt(noshape_ui::spaced(5.)).items_center().overflow_y_scroll().child(div().shares_rows().pb(noshape_ui::spaced(2.)).child(insert)).children(inserted).child(table))
+                            // Centred where there is room; a table wider than that starts at its left edge and scrolls sideways.
+                            .child(
+                                v_flex().id("vars").debug_selector(|| "vs-rows".into()).flex_1().min_h_0().w_full().items_start().overflow_scroll().child(
+                                    v_flex()
+                                        .flex_none()
+                                        .min_w_full()
+                                        .pt(noshape_ui::spaced(5.))
+                                        .when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().form.pad)))
+                                        .items_center()
+                                        .child(div().shares_rows().pb(noshape_ui::spaced(2.)).child(insert))
+                                        .children(inserted)
+                                        .child(table),
+                                ),
+                            )
                             .child(footer)
                             .when(panel.is_some(), |d| d.child(crate::ui::right_splitter_outside()))
                             .child(div().debug_selector(|| "vs-config-tab".into()).absolute().right_0().top_0().bottom_0().flex().items_center().child(tab))

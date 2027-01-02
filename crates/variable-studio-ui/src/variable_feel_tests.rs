@@ -654,6 +654,57 @@ fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAp
     }
 }
 
+/// Beside the Configuration panel in a small window the table has less room than it is wide: it starts at its left edge and
+/// scrolls sideways to its last column. In a wide window it stands in the middle. A long #name leaves its input's ⋯ in the
+/// panel, and in the new look the Configurations box's names, its switch's too, start on one line.
+#[gpui::test]
+fn a_table_wider_than_its_room_scrolls_sideways(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, ScrollDelta, ScrollWheelEvent, point, size};
+    use noshape_model::configuration::{ConfigInputKind, VariableKind};
+    use noshape_ops::vs_config as vsc;
+    use noshape_units::ExprValue;
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_table_wider_than_its_room_scrolls_sideways", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = studio(cx, "table-narrow");
+    let [long, switch] = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mut ids = [String::new(), String::new()];
+            v.cfg_edit("Configure", cx, |c| {
+                let kind = ConfigInputKind::Variable { kind: VariableKind::Length, default: ExprValue::new("25 mm"), min: None, max: None };
+                ids[0] = vsc::add_named_input(c, "distanceFromTheWallToTheOuterEdgeOfThePlate", kind);
+                ids[1] = vsc::add_named_input(c, "Ribs", ConfigInputKind::Checkbox { default: true });
+            });
+            ids
+        })
+    });
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let at = |cx: &mut gpui_kit::VisualTestContext, name: String| cx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
+    cx.simulate_resize(size(px(1919.), px(900.)));
+    draw(&mut cx, window);
+    let (room, first, last) = (at(&mut cx, "vs-rows".into()), at(&mut cx, "vs-cell-n0".into()), at(&mut cx, "vs-cell-d0".into()));
+    assert!(((first.left() - room.left()) - (room.right() - last.right())).abs() < px(3.), "{first:?} to {last:?} in the middle of {room:?}");
+    let button = at(&mut cx, "vs-config-tab".into());
+    cx.simulate_click(button.center(), Modifiers::default());
+    cx.simulate_resize(size(px(1000.), px(700.)));
+    draw(&mut cx, window);
+    draw(&mut cx, window);
+    let (room, first, last) = (at(&mut cx, "vs-rows".into()), at(&mut cx, "vs-cell-n0".into()), at(&mut cx, "vs-cell-d0".into()));
+    assert!(last.right() - first.left() > room.size.width, "{first:?} to {last:?} are wider than {room:?}");
+    assert!(first.left() >= room.left() && first.left() < room.left() + px(20.), "the table starts at the left edge of {room:?}: {first:?}");
+    cx.simulate_event(ScrollWheelEvent { position: first.center(), delta: ScrollDelta::Pixels(point(px(-2000.), px(0.))), ..Default::default() });
+    draw(&mut cx, window);
+    let last = at(&mut cx, "vs-cell-d0".into());
+    assert!(last.right() <= room.right() + px(0.5) && last.right() > room.right() - px(20.), "scrolled to the last column: {last:?} in {room:?}");
+    let (panel, id, more) = (at(&mut cx, "vs-config-panel".into()), at(&mut cx, format!("vcfg-id-{long}")), at(&mut cx, format!("vcfg-more-{long}")));
+    assert!(more.right() <= panel.right() && id.right() <= more.left() && id.size.width > px(20.), "{id:?} and {more:?} in {panel:?}");
+    if noshape_ui::floating() {
+        let inset = noshape_ui::text_inset();
+        let (title, name, switch) = (at(&mut cx, "vcfg-box-title".into()), at(&mut cx, format!("vcfg-box-name-{long}")), at(&mut cx, format!("vcfg-box-{switch}")));
+        assert!((name.left() - title.left() - inset).abs() < px(0.5) && (name.left() - switch.left() - inset).abs() < px(0.5), "{name:?} starts with the title {title:?} and the switch's name in {switch:?}");
+    }
+}
+
 /// The Configuration panel is dragged between 235 px and all but the table's 160; a narrower window takes from it, a
 /// wider one gives to the table (live hm1230-panelw-vs). The button stays at its edge.
 #[gpui::test]

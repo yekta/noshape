@@ -373,7 +373,7 @@ impl VariableStudioView {
             )
             .child(div().flex_none().max_w(noshape_ui::text_width(180.)).child(name_cell))
             // A configuration variable: "CV (#CV)" (live vs-914).
-            .when(matches!(input.kind, ConfigInputKind::Variable { .. }), |d| d.child(div().flex_none().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(format!("(#{})", input.name))))
+            .when(matches!(input.kind, ConfigInputKind::Variable { .. }), |d| d.child(div().debug_selector(|| format!("vcfg-id-{iid}")).min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(format!("(#{})", input.name))))
             .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_hint()).child(format!("Default: {default_text}")))
             // "Usages ①" once a value is set to it (live vs-922).
             .when(matches!(input.kind, ConfigInputKind::Variable { .. }) && cfg.configured.iter().any(|c| c.input == iid), |d| {
@@ -383,6 +383,7 @@ impl VariableStudioView {
             .child(
                 div()
                     .id(SharedString::from(format!("vcfg-more-{iid}")))
+                    .debug_selector(|| format!("vcfg-more-{iid}"))
                     .map(|d| crate::ui_script::mark(d, || format!("config_more:{}", input.name)))
                     .map(|d| noshape_ui::head_button(d, 25., noshape_ui::spaced(6.), crate::assets::icon("more", 20., cx)))
                     .on_click(move |e: &ClickEvent, window, cx| {
@@ -1001,7 +1002,7 @@ impl VariableStudioView {
         for input in &cfg.inputs {
             let chosen = cfg.value_of(&cfg.active, &input.id).unwrap_or_default();
             let iid = input.id.clone();
-            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(noshape_ui::cut_user_name(&iid, t));
+            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).when(noshape_ui::floating(), |d| d.pl(noshape_ui::text_inset())).child(div().debug_selector(|| format!("vcfg-box-name-{iid}")).min_w_0().child(noshape_ui::cut_user_name(&iid, t)));
             let row: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => {
                     let shown = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();
@@ -1010,7 +1011,7 @@ impl VariableStudioView {
                         .id(SharedString::from(format!("vcfg-box-{iid}")))
                         .group(BOX_ROW)
                         .h(px(noshape_ui::setting_row(27.)))
-                        .map(|d| noshape_ui::fold_title(d, px(0.)))
+                        .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
                         .child(label(input.name.clone()))
                         .child(h_flex().flex_1().debug_selector(|| format!("vcfg-box-field-{iid}")).map(noshape_ui::setting_field).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::choice_box).id("list").map(|d| noshape_ui::answering_with(d, BOX_ROW, false)).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary())))
                         .on_click(move |e: &ClickEvent, window, cx| {
@@ -1074,7 +1075,7 @@ impl VariableStudioView {
                 .flex_none()
                 .bg(noshape_ui::role::surface_panel())
                 .map(|d| noshape_ui::line_beside(d, true, noshape_ui::role::border_subtle()))
-                .child(h_flex().shares_rows().h(px(noshape_ui::setting_row(36.))).px(px(noshape_ui::side_room(4.))).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Configurations")).child(tab))
+                .child(h_flex().shares_rows().h(px(noshape_ui::setting_row(36.))).px(px(noshape_ui::side_room(4.))).child(div().debug_selector(|| "vcfg-box-title".into()).flex_1().when(noshape_ui::floating(), |d| d.pl(noshape_ui::text_inset())).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Configurations")).child(tab))
                 .child(col)
                 .into_any_element(),
         )
