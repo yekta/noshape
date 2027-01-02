@@ -665,6 +665,8 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
   them share the gap as hit area; the gap between their hover shapes is visual only. A test per component walks the pointer across the group.
 - **No dead space between the rows of a form either** (user, 01-02, with pictures of the Configurations panel): switches, dropdowns and fields one
   below the other share the space between them as click area, docs/DESIGN.md "Components". In the shared form row, both looks, every dialog and panel.
+- **What a saved pick follows** (lead, 01-02, from live's takes): a pick keeps every later piece of what was picked, also when the edge or face is cut in two
+  later (live rounds both pieces), and never takes in an edge or face that wasn't part of it. What can't be told for sure is missing, never another piece.
 - **Dialogs don't slide in** (lead, 01-02): a dialog, popover or menu stands in its final place from its first frame, both looks. While dialogs slid, a normal
   90 ms click started right after opening was lost in 11 of 20 tries (the button had moved on before the release). Motion stays for a toast, the camera, a spinner.
 - **Hover and selected switch instantly** (user, 12-23): no opacity or colour transitions between an item's states, docs/DESIGN.md "Components".
