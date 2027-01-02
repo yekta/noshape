@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use crate::display::{BodyKind, PlaneFrame};
 use crate::naming::{GeoKey, Name, name_edges, name_vertices};
-use crate::reference::{BodyId, DatumPlane, FeatureId, Reference, TopoName};
+use crate::reference::{BodyId, DatumPlane, FeatureId, Look, Reference, Role, Source, TopoName};
 use glam::{DMat4, DVec3};
 use noshape_kernel::{Shape, ShapeType};
 use noshape_units::Quantity;
@@ -1436,6 +1436,41 @@ impl Context {
     /// A sketch's result: of its pieces, the one holding its regions first.
     pub fn sketch(&self, f: FeatureId) -> Option<&Arc<SketchResult>> {
         self.sketches.iter().find(|s| s.feature == f && s.holds_sheet()).or_else(|| self.sketches.iter().find(|s| s.feature == f))
+    }
+
+    /// `n` by the sketch regions there are now, where it says one the sketch no longer has and finds nothing so: a whole
+    /// sketch's ends are named by its regions of the day, and a size that makes its curves cross gives them others.
+    pub fn name_now(&self, kind: LookupKind, n: &TopoName) -> Option<TopoName> {
+        let region = |n: &TopoName| match n {
+            TopoName::Face { role: Role::CapStart(Some(s @ Source::Region { .. })) | Role::CapEnd(Some(s @ Source::Region { .. })) | Role::Profile(s @ Source::Region { .. }), .. } => Some(s.clone()),
+            _ => None,
+        };
+        if !n.look(|n| if region(n).is_some() { Look::Found } else { Look::Inside }) {
+            return None;
+        }
+        let exact = |n: &TopoName| self.bodies.v.iter().any(|b| b.has_exact(n));
+        if exact(n) {
+            return None;
+        }
+        let now = n.renamed_throughout(&|n| {
+            let Source::Region { sketch, key } = region(n)? else { return None };
+            let (s, id) = (self.sketch(sketch)?, super::eval::decode_region_key(&key)?);
+            if s.regions.iter().chain(&s.split).any(|r| r.id == id) {
+                return None;
+            }
+            let key = super::eval::encode_region_key(&noshape_sketch::regions::find_region_in(&s.regions, &id)?.id);
+            let mut n = n.clone();
+            if let TopoName::Face { role: Role::CapStart(Some(s)) | Role::CapEnd(Some(s)) | Role::Profile(s), .. } = &mut n {
+                *s = Source::Region { sketch, key };
+            }
+            Some(Arc::new(n))
+        })?;
+        let found = |n: &TopoName| !self.bodies.find_untracked(kind, n).is_empty();
+        if !exact(&now) && (found(n) || !found(&now)) {
+            return None;
+        }
+        self.bodies.note_lookup(kind, n);
+        Some(now)
     }
 
     /// The piece of a sketch holding an entity's body.

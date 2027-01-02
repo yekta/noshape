@@ -368,7 +368,24 @@ pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamS
             _ => true,
         }
     }
-    fn prune(v: &ParamValues, specs: &[crate::params::ParamSpec], resolves: &dyn Fn(&Reference) -> bool, missing: &mut Vec<Reference>) -> Option<ParamValues> {
+    let now = |r: &Reference| match r {
+        Reference::Face(n) => ctx.name_now(LookupKind::Face, n).map(Reference::Face),
+        Reference::Edge(n) => ctx.name_now(LookupKind::Edge, n).map(Reference::Edge),
+        Reference::Vertex(n) => ctx.name_now(LookupKind::Vertex, n).map(Reference::Vertex),
+        _ => None,
+    };
+    /// What a pick is now: itself, by another name, or gone.
+    enum Pick {
+        Same,
+        Now(Reference),
+        Gone,
+    }
+    let pick = |r: &Reference| match now(r) {
+        Some(to) => Pick::Now(to),
+        None if resolves(r) => Pick::Same,
+        None => Pick::Gone,
+    };
+    fn prune(v: &ParamValues, specs: &[crate::params::ParamSpec], pick: &dyn Fn(&Reference) -> Pick, missing: &mut Vec<Reference>) -> Option<ParamValues> {
         let mut out: Option<ParamValues> = None;
         for (k, p) in v.0.iter() {
             let spec = specs.iter().find(|s| s.id == k.as_str());
@@ -376,16 +393,26 @@ pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamS
                 continue;
             }
             let new = match p {
-                ParamValue::Query(q) if q.iter().any(|r| !resolves(r)) => {
-                    missing.extend(q.iter().filter(|r| !resolves(r)).cloned());
-                    Some(ParamValue::Query(q.iter().filter(|r| resolves(r)).cloned().collect()))
+                ParamValue::Query(q) => {
+                    let picks: Vec<Pick> = q.iter().map(pick).collect();
+                    let changed = picks.iter().any(|p| !matches!(p, Pick::Same));
+                    changed.then(|| {
+                        ParamValue::Query(q.iter().zip(picks).filter_map(|(r, p)| match p {
+                            Pick::Same => Some(r.clone()),
+                            Pick::Now(to) => Some(to),
+                            Pick::Gone => {
+                                missing.push(r.clone());
+                                None
+                            }
+                        }).collect())
+                    })
                 }
                 ParamValue::Array(items) => {
                     let item: &[crate::params::ParamSpec] = match spec.map(|s| &s.kind) {
                         Some(crate::params::ParamKind::Array { item, .. }) => item,
                         _ => &[],
                     };
-                    let pruned: Vec<Option<ParamValues>> = items.iter().map(|it| prune(it, item, resolves, missing)).collect();
+                    let pruned: Vec<Option<ParamValues>> = items.iter().map(|it| prune(it, item, pick, missing)).collect();
                     pruned.iter().any(|x| x.is_some()).then(|| ParamValue::Array(items.iter().zip(pruned).map(|(it, x)| x.unwrap_or_else(|| it.clone())).collect()))
                 }
                 _ => None,
@@ -397,7 +424,7 @@ pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamS
         out
     }
     let mut missing = Vec::new();
-    let out = prune(params, specs, &resolves, &mut missing);
+    let out = prune(params, specs, &pick, &mut missing);
     (out, missing)
 }
 
@@ -665,12 +692,17 @@ impl<'a> EvalCtx<'a> {
 
     // ------------------------------------------------------------ resolution
 
+    fn find(&self, kind: LookupKind, n: &TopoName) -> Vec<(usize, usize)> {
+        let now = self.ctx.name_now(kind, n);
+        self.ctx.bodies.find(kind, now.as_ref().unwrap_or(n))
+    }
+
     /// Sub-shape lookups: (body index, sub-shape index).
     pub fn resolve_faces(&self, refs: &[Reference]) -> Vec<(usize, usize)> {
         let mut out = Vec::new();
         for r in refs {
             match r {
-                Reference::Face(n) => out.extend(self.ctx.bodies.find(LookupKind::Face, n)),
+                Reference::Face(n) => out.extend(self.find(LookupKind::Face, n)),
                 Reference::QueryVariable(name) => out.extend(self.resolve_faces(self.query_variable(name))),
                 _ => {}
             }
@@ -684,10 +716,10 @@ impl<'a> EvalCtx<'a> {
         let mut out = Vec::new();
         for r in refs {
             match r {
-                Reference::Edge(n) => out.extend(self.ctx.bodies.find(LookupKind::Edge, n)),
+                Reference::Edge(n) => out.extend(self.find(LookupKind::Edge, n)),
                 // A face selection means all of its edges (Onshape fillet/chamfer behavior).
                 Reference::Face(n) => {
-                    for (bi, fi) in self.ctx.bodies.find(LookupKind::Face, n) {
+                    for (bi, fi) in self.find(LookupKind::Face, n) {
                         let b = &self.ctx.bodies[bi];
                         {
                             if let Ok(map) = b.shape.ancestor_map(ShapeType::Edge, ShapeType::Face) {
@@ -723,7 +755,7 @@ impl<'a> EvalCtx<'a> {
         match r {
             Reference::Origin => self.ctx.defaults.origin(),
             Reference::Vertex(n) => {
-                let (bi, vi) = *self.ctx.bodies.find(LookupKind::Vertex, n).first()?;
+                let (bi, vi) = *self.find(LookupKind::Vertex, n).first()?;
                 self.ctx.bodies[bi].shape.sub_shape(ShapeType::Vertex, vi).ok()?.vertex_point().ok()
             }
             Reference::SketchEntity { sketch, entity } => {
