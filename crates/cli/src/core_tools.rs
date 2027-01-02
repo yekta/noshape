@@ -27,6 +27,7 @@ pub const CORE: &[Core] = &[
     c("document_create", "Create a .noshape document; it becomes current. New documents have \"Part Studio 1\" and \"Assembly 1\". Edits save at once.", &[("path", ""), ("length_unit", "Workspace length unit (default mm).")]),
     c("document_open", "Open a .noshape document and make it current.", &[("path", "")]),
     c("document_info", "The document's tabs (name, kind, id), units and undo state.", &[]),
+    c("document_check", "Everything in the document that needs a look: failed features, mates and instances, and features that lost a selection (\"1 missing selection\").", &[]),
     c("tab_create", "Add a tab: partstudio, assembly, drawing, variablestudio, featurestudio.", &[("kind", ""), ("name", "")]),
     // Features.
     c("feature_types", "Feature types (id, name, category); `search` words (\"fillet\", \"move face\") or `category` narrow the list.", &[("search", "Words of the name (or the type id)."), ("category", "Sketch, Solid, Detail, Pattern, Transform, Direct, Surface, SheetMetal...")]),

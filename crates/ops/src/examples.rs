@@ -34,6 +34,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("document_create", &[r##"{"path": "/tmp/bracket.noshape", "length_unit": "mm"}"##]),
     ("document_open", &[r##"{"path": "/tmp/bracket.noshape"}"##]),
     ("document_info", &[r##"{}"##]),
+    ("document_check", &[r##"{}"##]),
     ("document_close", &[r##"{}"##]),
     ("document_protect", &[r##"{}"##]),
     ("document_unprotect", &[r##"{}"##]),

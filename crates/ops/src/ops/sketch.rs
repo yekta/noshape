@@ -603,7 +603,6 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
         Some(ParamValue::Sketch(d)) => (**d).clone(),
         _ => SketchData::default(),
     };
-    let features: Vec<(FeatureId, String)> = ps.features.iter().map(|f| (f.id, f.name.clone())).collect();
     let r = od.regenerate(tab, None)?;
     // As the app shows it: its Uses where the model has them now, its dimensions and its patterns' counts as their
     // variables give them.
@@ -612,14 +611,8 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
         carrying_labels(&mut data, |d| d.sketch.adopt_solved(&s.sketch));
     }
     // Features the edit broke downstream (or that were already failing), as feature replies report them.
-    let failed: Vec<Value> = features
-        .iter()
-        .filter_map(|(fid, name)| {
-            let st = r.display.feature_state(*fid)?;
-            (crate::ops::api_status(st) == noshape_model::display::FeatureStatus::Error).then(|| json!({ "feature": fid.to_string(), "name": name, "message": st.message, "faulty_params": st.faulty }))
-        })
-        .collect();
-    let mut v = json!({ "sketch": id.to_string(), "units": crate::ops::query::units_json(&units), "failed": failed });
+    let (failed, warnings) = super::checks::to_look_at(doc::studio(od.doc(), tab)?, &r.display);
+    let mut v = json!({ "sketch": id.to_string(), "units": crate::ops::query::units_json(&units), "failed": failed, "warnings": warnings });
     // Reference-only geometry (the Origin, model edges constraints point
     // at) isn't a sketch entity in live: constraints name the reference.
     // (`created`: what was drawn, one entry a shape; a spline's handle arms come with it, named in its
@@ -1335,9 +1328,9 @@ fn dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     only_changed_regions(&mut v, &before);
     if list.is_some() {
         v["dimensions"] = json!(warnings.iter().map(|(d, _)| d).collect::<Vec<_>>());
-        let w: Vec<Value> = warnings.iter().filter_map(|(d, w)| w.map(|w| json!({ "dimension": d, "warning": w }))).collect();
-        if !w.is_empty() {
-            v["warnings"] = json!(w);
+        let w = warnings.iter().filter_map(|(d, w)| w.map(|w| json!({ "dimension": d, "warning": w })));
+        if let Some(list) = v["warnings"].as_array_mut() {
+            list.extend(w);
         }
     } else {
         let (d, w) = &warnings[0];
