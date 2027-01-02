@@ -12,6 +12,7 @@ mod live_fuzz;
 mod misc;
 mod offset_chains;
 mod offset_curves;
+mod offset_of_used;
 mod onshape_ux;
 mod regions;
 mod shapes;
