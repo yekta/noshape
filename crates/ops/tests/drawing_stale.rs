@@ -41,7 +41,7 @@ fn document(name: &str) -> (Ctx, PathBuf) {
     let c = &mut ctx;
     call(c, "document_create", json!({ "path": path }));
     call(c, "tab_create", json!({ "kind": "variablestudio", "name": "Sizes" }));
-    for name in ["Base", "Unused"] {
+    for name in ["Base", "Gap"] {
         call(c, "variable_create", json!({ "tab": "Sizes", "name": name, "kind": "LENGTH", "value": "5 mm" }));
     }
     call(c, "tab_create", json!({ "kind": "variablestudio", "name": "More sizes" }));
@@ -105,7 +105,7 @@ fn a_variable_or_a_derived_source_makes_every_drawing_out_of_date() {
     call(c, "feature_edit", json!({ "tab": "Source", "feature": "Block", "params": { "depth": "#Height + 1 mm" } }));
     assert_eq!(updated(c), all(true, 25.0), "a feature two Derived back");
 
-    call(c, "variable_set", json!({ "tab": "Sizes", "variable": "Unused", "value": "33 mm" }));
+    call(c, "variable_set", json!({ "tab": "Sizes", "variable": "Gap", "value": "33 mm" }));
     call(c, "tab_create", json!({ "kind": "partstudio", "name": "Other" }));
     call(c, "feature_add", json!({ "tab": "Other", "type": "importDerived", "params": { "partStudio": "Source" } }));
     assert_eq!(updated(c), all(false, 25.0), "a variable and a Part Studio none of them uses");
@@ -114,9 +114,23 @@ fn a_variable_or_a_derived_source_makes_every_drawing_out_of_date() {
     call(c, "history_undo", json!({}));
     assert_eq!(updated(c), all(false, 25.0), "changed and undone");
 
-    let mut ctx = Ctx::new();
-    call(&mut ctx, "document_open", json!({ "path": path }));
-    assert_eq!(updated(&mut ctx), all(false, 25.0), "opened again");
+    call(c, "document_close", json!({}));
+    call(c, "document_open", json!({ "path": path }));
+    assert_eq!(updated(c), all(false, 25.0), "opened again");
+}
+
+#[test]
+fn an_assemblys_own_variable_makes_the_drawings_of_it_out_of_date() {
+    let (mut ctx, _) = document("pattern.noshape");
+    let c = &mut ctx;
+    call(c, "variable_insert_studio", json!({ "tab": "Assembly 1", "studio": "Sizes" }));
+    let inst = call(c, "assembly_list", json!({ "tab": "Assembly 1" }))["instances"][0]["name"].clone();
+    let edges = call(c, "assembly_entities", json!({ "tab": "Assembly 1", "instance": inst, "kind": "edges" }));
+    let up = edges["edges"].as_array().unwrap().iter().find(|e| e["direction"][2].as_f64().is_some_and(|z| z.abs() > 0.9)).unwrap()["id"].clone();
+    call(c, "assembly_pattern", json!({ "tab": "Assembly 1", "kind": "linear", "seeds": [inst], "direction": { "instance": inst, "entity": up }, "distance": "#Gap * 4", "count": 2 }));
+    assert_eq!(updated(c), [(false, 10.0), (true, 30.0), (true, 30.0)], "a pattern added");
+    call(c, "variable_set", json!({ "tab": "Sizes", "variable": "Gap", "value": "6 mm" }));
+    assert_eq!(updated(c), [(false, 10.0), (true, 34.0), (true, 34.0)], "the variable of its distance");
 }
 
 #[test]
