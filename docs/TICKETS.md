@@ -185,8 +185,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 - [ ] P1 **SHELL-OF-A-LOFT-LEAVES-A-HOLE-IN-THE-MESH (core)** (side: ours; not new, 0.4.126 has it too, mirrored) c2-impeller-loft at a changed size (`corpus_c2-impeller-loft-1` and the compat copy, both in `/root/qa-scratch/cure/f42.tar.zst`):
   Shell Gehäuse reports Ok, but the exported STL has a hole of about 1 x 2 mm at (0, 8.4, -12.5), where the inner wall passes the seam of the loft; it stays in every later body. Open edges 7 (Coarse), 12 (Medium), 71 (Fine), so it isn't the mesh's fineness. The
-  Loft before it is closed (4 faces); after the Shell 6 faces, 51,964.9 mm³, the two walls' faces 515.4 and 539.5 mm² meet there. 101 other solids of the 42 files that changed with the new solver are closed. A slicer repairs such a hole or leaves a gap in the wall. Done
-  when: no open edge in all three, volume unchanged, and the files at their saved size too. Replay: `/root/qa-scratch/cure/open1.py <program>` (the edges), `open2.py` (which feature), `closed42.py` (all).
+  Loft before it is closed (4 faces); after the Shell 6 faces, 51,964.9 mm³, the two walls' faces 515.4 and 539.5 mm² meet there. 101 other solids of the 42 files that changed with the new solver are closed. A slicer repairs such a hole or leaves a gap in the wall. Small example:
+  `/root/qa-scratch/cure/shell-hole.noshape` (two sketches, the Loft from a round with a flat to a D outline closed by a spline, Shell 3 mm with both end faces open). The hole lies in x -1.1 to 1.1, y 4.5 to 9.4, z -12.9 to -11.5 mm, just under the flat's corner; with the
+  sizes 0.4.128 solves to it is there on both sides (y -9.4 to 7.9). Made-up lofts like it, the D closed by a half circle, shelled 2 and 3 mm, are closed: the spline seems needed. Done when: no open edge in all three finenesses, and the wall 3 mm thick there too. Replay (40 s):
+  `hole.py <program>` in the same folder; all 103 solids: `closed42.py`.
 
 ## qa 01-02: found while checking what the Configurations panel keeps
 
