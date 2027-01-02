@@ -4,6 +4,12 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui 01-02: a pick lost after an edit
+
+- [x] (lands with this fix) P1 **PICK-LOST-WHEN-AN-EDIT-LEVELS-TWO-FACES (psui)** (side: ours; found while checking kept results, 01-01; in every release, without kept results too) When an edit made two faces level, so that they became one, the
+  features after it that weren't computed again brought back the earlier run's list of face names, without the new "this face is now part of that one". A later pick on the face that went was missing until the document was reopened. A reused
+  feature now only adds what it noted itself. Tests: `a_reused_feature_keeps_the_names_merged_before_it_as_they_are_now` (crates/model/tests/kernel_robustness.rs).
+
 ## psui 01-01: a document that grows, and its reopening (user)
 
 - [x] (lands with this fix) P0 **DEEP-NAME-DOCUMENT-DOESNT-OPEN (psui)** (side: ours; found by psui 01-01 while timing reopenings; every release since v0.1.0, seen in the published 0.4.126) A document that refers to a face off which many features have each cut a piece (hollow bosses; plain holes and pins don't count) was saved without a word and never
