@@ -30,13 +30,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-02 09:12 UTC; older history: git log of this file)
-- **FIRST: two P0s, a wrong part with everything still OK (lead 01-02 08:35, 08:56), on ONE branch psui-drwids (worktree psui-handoff), for the next release, which the lead cuts early when they're ready:**
+## NOW (01-02 09:45 UTC; older history: git log of this file)
+- **FIRST: three P0s, a wrong part or size with everything still OK (lead 01-02 08:35, 08:56, 09:30), on ONE branch psui-drwids (worktree psui-handoff), for the next release, which the lead cuts early when they're ready:**
   - DRW-DIMENSIONS-MOVE-TO-ANOTHER-PART: a drawing knows a part by its instance's path (model-data `drawing/part_refs.rs`, `occurrence_id`), no longer by its place in the list. Older files: converted by the list their views were made from (drawing `occurrences.rs`; `DrawingView.numbered_in` while a view has gone to another source).
   - CTX-UPDATE-MOVES-TO-ANOTHER-PART: an assembly context's part keeps its number over every Update context; a gone one leaves an empty place (`keep_numbers` in model-core `in_context.rs`); faces keep theirs by name.
-  - Tests: ops `drawing_parts.rs` (6), `context_parts.rs` (3), a window test in drawing-ui (`an_older_drawings_dimensions_keep_to_their_parts`), files saved by 0.4.128 in `ops/tests/fixtures/`. Not compiled yet: unit psui-drw waits for spark's turn `dir:psui-handoff:45` (about 11:00), ymini drw1.sh.
+  - DRAWING-OF-AN-ASSEMBLY-MISSES-A-VARIABLE-STUDIO-CHANGE: a drawing compares a hash of everything its model is made from, over any number of tabs (custom `shape_hash.rs`; `source_hash` in drawing `views.rs`). The hash is in no file, so no saved drawing turns out of date by it. Tests: ops `drawing_stale.rs` (3); then qa's stale.py and nestdrw.py, and the time on a large assembly.
+  - Tests: ops `drawing_parts.rs` (6), `context_parts.rs` (3), a window test in drawing-ui (`an_older_drawings_dimensions_keep_to_their_parts`), files saved by 0.4.128 in `ops/tests/fixtures/`. Not compiled yet: unit psui-drw waits for spark's turn `dir:psui-handoff:45` (early afternoon), ymini drw1.sh. Before queueing: `bash /root/qa-scratch/asm/family.sh <program> psui` (lead).
   - Then: must-fails, AGENT_API.md, qa's kinds.py checks (/root/qa-scratch/asm), a new file opened by 0.4.128, 299 public documents before and after (/root/psui-scratch/drwids/cmp.py, "before" in /tmp/psui-cmp-before), live2's takes of lost annotations and references, two clean commits, release lines, ticks.
   - After them: DRW-EXPLODED-VIEW-BY-PLACE (P2).
+- **spark 01-02 09:30:** the waiting replays of the stack (drw5/dr6.sh takes7, takes8; ood/again.sh; drw7/dr7.sh a to d) are ended, their scripts and apps are gone there. Landings 1b and 2 need them again, with a new app, after the two P0s.
+- **psui-cfgcopy** (worktree psui-rounds, parked; P3 CHOSEN-CONFIGURATION-GOES-TO-A-COPY): written, its test runs in the P0s' turn on spark; lands alone.
 - **Landing order (lead 01-02 ~04:00; each alone, all parked as parked/<name>):** the small ones first, kept results after bool's gate. Target for the 16:57 release: 2 to 5 in the queue by 11:00 UTC. vibe2: no agent builds of mine until 12:00.
   1. LANDED 01-02: 49d6ec6a56 stale face names; a5035e378d the Windows hover tests (main's CI); 27d4cffd8f a mate on a pattern's copy no longer ends the app (qa repeated it, all right).
   0. LANDED 09:04: fa6821761f (P0 from the user: chosen configuration values stay) and 761d54a28f (P1 from the user: counts take expressions). Owed: qa's n1-n5 on the green build; my kill check (~/tmp/psui/cfgkill/ck.log on spark, CFGKILL-DONE).
