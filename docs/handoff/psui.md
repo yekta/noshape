@@ -30,20 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-01 19:40 UTC; older history: git log of this file)
-- **The lead's order of 01-01 11:50 (verbatim in psui-scratch/next-1145.md), each landing alone; all branches parked as parked/<name>:**
-  1. **psui-keep** d3fd2dcf83 (kept results; worktree psui-handoff). First opening +9.4 % (1157 -> 1266 ms, 60 bosses), second 95 ms. A kept shape read back differed in the last digit (OCCT's reader rescales directions and
-     placements): its exact numbers are now stored with it (`ExactNumbers`, kernel/cpp/io.cpp; kernel test green on vibe2). esp17 green for the openings; a moved body now keeps its very place too (d3fd2dcf83). esp18 green: kernel 87, the seven public documents and ten openings 0 differences, both must-fails red. Only OCCT's "free" mark is left out of the bit-for-bit comparison (told the lead).
-     Running: esp11 (261 public documents, ymini), the private documents on this machine (kp/kplocal.sh, logs kp/log). Then esp12a, esp12b (suites, ymini), espfin.sh (ESP32 figures), tk-keep.py, land alone.
-     Once the release is out: an app build for the picture / turning check (spark akgo.sh).
-  2. **psui-oldpic** 3c56ff29d9 (the earlier version's picture after an update; worktree psui-oldpic): all its Mac runs green (pu3: 17, must-fail red); still a real old-build / new-build check on spark (two.sh, go.sh) after the release.
-  3. **psui-older** dbe832df38 (an edit adds only what it changed), then **psui-copyfresh** 192a1f2640 (Copy workspace starts a fresh history; regenerate AGENT_API.md; worktree psui-older). cp1 green on ymini; the must-fail lostnote
-     had no test that could see it (an older release going back to a LOST difference): the test now covers it, cp2.sh proves it.
-  4. **psui-rounds** c72a0303ab (results kept during a rebuild): rebased, lint clean; esp8.sh, esp9.sh (the 2 % measurement).
-  5. **psui-picture** 49405fca64 (equal meshes once, a size bound): lint clean; pic2.sh on ymini, sizes on the private copy.
-  6. **psui-resultcode** 5faae02219 (the fingerprint, P2; rebased 18:06): lint, a release-like build; lands last.
-  Small: **psui-appstop** 9ccecd81b9 (P3), ap1.sh. Ticket rows psui-scratch/rows-*.md, ticknotes.md, release lines release-lines.md. Private copies: vibe2 ~/tmp/psui/esp, local psui-scratch/esp32; delete when done.
-- **After these:** the stack. Its tip is now psui-asmmenu b3aadced8c (cw58a, b, c prove it on ymini). spark builds its app (/tmp/psui-sparkb.out), then drw7/dr7.sh a b c d.
+## NOW (01-02 04:28 UTC; older history: git log of this file)
+- **Landing order (lead 01-02 ~04:00; each alone, all parked as parked/<name>):** the small ones first, kept results after bool's gate. Target for the 16:57 release: 2 to 5 in the queue by 11:00 UTC. vibe2: no agent builds of mine until 12:00.
+  1. LANDED 49d6ec6a56, 04:24: **psui-stalenames** (P1 in main: an edit that leaves a feature's result reused brought back older face names, so a pick went missing until reopening; `Bodies::follow_notes`).
+  2. **psui-reviewopen** 259fd6a761 (qa's P2: a pending release opens with Release and Reject): queued from worktree psui-updclean.
+  3. **psui-landcounts** 054a5919ab (P1 from the user: counts of sketch patterns, polygons and assembly patterns take expressions; cap 2500), then 4. **psui-landmissing** d62121bdf1 (B3: a feature with missing selections answers Warning "1 missing selection"; op `document_check`), then
+  5. **psui-landqvar** dc9235cc72 (B12, B13: docs of query variables). One line of branches, tests of the tip wait on spark (/tmp/psui-ck-c.out); AGENT_API.md is then regenerated per branch. If the lead swaps the sketch solver, rerun the count tests.
+  6. **psui-wholebodies** cec1300ca1 (kernel: ribs the same from run to run; Thicken and sections leave the body before as it is): sent to bool 04:26 for its whole gate. Own tests: wb1.sh (ymini, waiting).
+  7. **psui-keep2** adf95be87c (kept results, 14 commits on 6; worktree psui-oldpic; parked as psui-keep). Final tree: ops 674 passed (spark), 261 public documents, 303 studios, 12518 shapes, 0 differences on a slightly older base (repeat esp34, ymini); private documents
+     dock, macmini-m6, rack, rack2, hat8, hat15, hat15b 0 differences; ESP32 board running here. bool's condition: the 943 saved documents at 0 differences against 6 (asked 04:26). Then esp33 (free mark), esp21 (first opening again), app check on spark (akgo.sh), ESP32 figures (espfin.sh, vibe2 after 12:00).
+  8. **psui-oldpic** 3c56ff29d9 (the earlier version's picture after an update): green; a real old/new build check on spark (two.sh, go.sh) is left. On it **psui-picture** 49405fca64 (equal meshes once, a size bound): pic2.sh.
+  9. **psui-older** aeb7d09140 (an edit adds only what it changed), then **psui-copyfresh** 458b42a461 (Copy workspace starts a fresh history): tests wait on spark (/tmp/psui-ck-o.out).
+  10. **psui-rounds** 98f8067da9 (results kept during a rebuild; on psui-keep2): lint, esp8.sh, esp9.sh (the 2 % measurement).
+  11. **psui-resultcode** 5aa44f51ec (the fingerprint, P2; on psui-keep2): lint, a release-like build; lands last.
+  Small: **psui-appstop** 9ccecd81b9 (P3), ap1.sh. Notes: psui-scratch/rows-*.md, ticknotes.md, release-lines.md. Private copies: vibe2 ~/tmp/psui/esp, local psui-scratch/esp32, kp, mem31; delete when done.
+- **After these:** the stack. Its tip is now psui-asmmenu 5e9d168b89 (cw58a, b green; cw58c waits on ymini2). spark builds its app (/tmp/psui-sparkb.out), then drw7/dr7.sh a b c d.
 - **New, P2, after the ordered work:** WIN-CLOSED-DOCUMENT-FILE-STAYS-IN-USE (qa, Windows only): the probe is parked/psui-winprobe (never to land), run after the release.
 - **Snap mode rule settled 01-01** (behaviours.md 58286): adbfd94ab3 and bc357461f8 may land with the stack.
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
