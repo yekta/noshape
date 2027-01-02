@@ -1097,7 +1097,7 @@ fn opt_bool(a: &Args, name: &str) -> Result<Option<bool>, OpError> {
 /// `exclude`: parts that `view` shows, by instance ("Screw <2>"), part name or id.
 fn parts_of(t: &Target, view: ViewId, list: &[Value]) -> Result<Vec<noshape_model::BodyId>, OpError> {
     let src = noshape_model::drawing::views::view_source(&t.d.sheets[t.sheet], view).and_then(|(k, _)| t.m.sources.get(&k));
-    let bodies = src.map(|s| s.context.bodies.as_slice()).unwrap_or_default();
+    let bodies = src.map(|s| &*s.context.bodies).unwrap_or_default();
     let named = |s: &str| {
         let part = || src?.parts.iter().find(|p| p.name == s)?.body.clone();
         bodies.iter().find(|b| b.name == s).map(|b| b.id.clone()).or_else(part)
