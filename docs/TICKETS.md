@@ -110,7 +110,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 01-02: found by building made-up printed enclosures and changing their sizes (0.4.128's program)
 
-- [ ] P1 **SKETCH-THIN-RECTANGLE-JUMPS-ACROSS-THE-ORIGIN (skasm)** (side: ours; not new, 0.4.126 does the same; first of these to cure: a wrong body with Ok) Top: rectangle x 30 to 40, y 20 to 22, its four sides each
+- [x] VERIFIED (qa 01-02, green e1efffe652: the flipped rectangle right 4 of 4, the near-Origin sizes 3 of 3; live has the same places; 42 documents at changed sizes opened in 0.4.127 and now, nothing unexplained) P1 **SKETCH-THIN-RECTANGLE-JUMPS-ACROSS-THE-ORIGIN (skasm)** (side: ours; not new, 0.4.126 does the same; first of these to cure: a wrong body with Ok) Top: rectangle x 30 to 40, y 20 to 22, its four sides each
   dimensioned from the Origin by a variable (30, 40, 20, 22). Right 40 -> 41, bottom 20 -> 16, top 22 -> 18. Expected x 30 to 41, y 16 to 18. Ours: x -41 to -30, y -18 to -16, turned half round, "fully defined", and every
   feature on it follows with Ok. The right side alone, or bottom and top alone: right. It takes a thin rectangle that moves further than its own thickness while it gets longer: 1 or 2 mm thick, moved 4 or 6 mm: 13 of
   61; 4 mm and thicker, or moved 2 mm: 0 of 195. That is the sketch of a rib beside a boss: a box's depth 58 -> 50 with its wall 2.2 -> 1.8 puts the rib in the opposite corner. Going back heals it. Drawn
