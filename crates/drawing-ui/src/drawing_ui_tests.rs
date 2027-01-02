@@ -619,6 +619,8 @@ fn a_replace_left_without_a_pick_replaces_nothing_later(cx: &mut TestAppContext)
 /// assembly as it is and in one made before its last change.
 #[gpui::test]
 fn an_older_drawings_dimensions_keep_to_their_parts(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::drawing_hooks::register_for_tests();
     for (assembly, want) in [("Assembly 1", vec!["30", "50", "70", "20"]), ("Nested", vec!["30", "50", "70", "40", "80"])] {
         let path = std::env::temp_dir().join(format!("noshape-drawing-ui-older-{assembly}-{}.noshape", std::process::id()));
         std::fs::copy(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ops/tests/fixtures/assembly-drawings-v0.4.128.noshape"), &path).unwrap();
