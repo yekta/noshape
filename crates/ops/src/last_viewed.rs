@@ -138,10 +138,11 @@ fn get_in(dir: &Path, path: &Path) -> Viewed {
 fn note_in(dir: &Path, path: &Path, branch: BranchId, tab: Option<TabId>) {
     let _one = WRITING.lock();
     let mut all = load(dir);
+    let moved = take_along(&mut all, path, &branch.to_string());
     let entry = entry_of(&mut all, path);
     let was = parse(entry);
     let tab = tab.or(was.tab);
-    if was.branch == Some(branch) && was.tab == tab {
+    if !moved && was.branch == Some(branch) && was.tab == tab {
         return;
     }
     entry["branch"] = json!(branch);
@@ -157,16 +158,53 @@ fn entry_of<'a>(all: &'a mut Map<String, Value>, path: &Path) -> &'a mut Value {
     entry
 }
 
-/// The choices made in `place`, by tab: noted for the document at `path`, or for the file it was before it was moved
-/// (a workspace's or version's id is no other document's).
-fn choices(all: &Map<String, Value>, path: &Path, place: &str) -> Option<Value> {
-    let of = |entry: &Value| entry["configurations"].get(place).filter(|c| c.is_object()).cloned();
-    let moved = || all.iter().filter(|(p, _)| !Path::new(p).exists()).find_map(|(_, e)| of(e));
-    all.get(&key(path)).and_then(of).or_else(moved)
+/// The choices made in `place`, by tab, noted for the document at `path`.
+fn choices<'a>(all: &'a Map<String, Value>, path: &str, place: &str) -> Option<&'a Value> {
+    all.get(path)?["configurations"].get(place).filter(|c| c.is_object())
+}
+
+/// The files with choices made in `place` that are no longer there: the one at `path` was one of them before it was moved
+/// (a workspace's or version's id is no other document's). Not those whose choices have gone along already.
+fn moved_from(all: &Map<String, Value>, path: &str, place: &str) -> Vec<String> {
+    let gone = |(p, e): &(&String, &Value)| *p != path && choices(all, p, place).is_some() && e["taken"][place].is_null() && !Path::new(p).exists();
+    all.iter().filter(gone).map(|(p, _)| p.clone()).collect()
+}
+
+/// The choices of a moved document come along to `path`, where those made since stay. They go with it alone: a copy of it
+/// starts from the defaults. True: something changed.
+fn take_along(all: &mut Map<String, Value>, path: &Path, place: &str) -> bool {
+    let to = key(path);
+    let from = moved_from(all, &to, place);
+    for p in &from {
+        let old = all[p]["configurations"].as_object().cloned().unwrap_or_default();
+        for (place, chosen) in old {
+            let entry = entry_of(all, path);
+            if entry["configurations"][&place].is_null() {
+                object(&mut entry["configurations"]).insert(place.clone(), chosen);
+            }
+            object(&mut all[p]["taken"]).insert(place, json!(true));
+        }
+    }
+    !from.is_empty()
+}
+
+fn object(v: &mut Value) -> &mut Map<String, Value> {
+    if !v.is_object() {
+        *v = json!({});
+    }
+    v.as_object_mut().expect("just made one")
 }
 
 fn config_in(dir: &Path, path: &Path, place: &str, tab: TabId) -> Option<ConfigValues> {
-    serde_json::from_value(choices(&load(dir), path, place)?[tab.0.to_string()].clone()).ok()
+    let (mut all, at) = (load(dir), key(path));
+    if choices(&all, &at, place).is_none() && !moved_from(&all, &at, place).is_empty() {
+        let _one = WRITING.lock();
+        all = load(dir);
+        if take_along(&mut all, path, place) {
+            save(dir, all.clone());
+        }
+    }
+    serde_json::from_value(choices(&all, &at, place)?.get(tab.0.to_string())?.clone()).ok()
 }
 
 fn note_config_in(dir: &Path, path: &Path, place: &str, tab: TabId, values: &ConfigValues) {
@@ -177,13 +215,11 @@ fn note_config_in(dir: &Path, path: &Path, place: &str, tab: TabId, values: &Con
 /// (With [`WRITING`] held.)
 fn write_config(dir: &Path, path: &Path, place: &str, tab: TabId, values: &ConfigValues) {
     let mut all = load(dir);
-    let mut here = choices(&all, path, place).unwrap_or_else(|| json!({}));
-    here[tab.0.to_string()] = json!(values);
+    take_along(&mut all, path, place);
     let entry = entry_of(&mut all, path);
-    if !entry["configurations"].is_object() {
-        entry["configurations"] = json!({});
-    }
-    entry["configurations"][place] = here;
+    let here = object(&mut entry["configurations"]).entry(place).or_insert_with(|| json!({}));
+    object(here).insert(tab.0.to_string(), json!(values));
+    object(&mut entry["taken"]).remove(place);
     save(dir, all);
 }
 
@@ -243,6 +279,39 @@ mod tests {
 
         note_config_in(&dir, &a, &other, TabId(9), &on);
         assert_eq!(config_in(&dir, &a, &other, TabId(3)), None, "another document at the old path");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A moved document that was only looked at since, not configured anew: its choices came along, so a copy of it has
+    /// none, and another document at its old path doesn't cost it them.
+    #[test]
+    fn a_moved_documents_choices_stay_with_it() {
+        let (main, large) = (BranchId::generate(), chosen(&[("Size", "Large")]));
+        let place = main.to_string();
+        for (n, look) in ["noted", "asked", "configured"].into_iter().enumerate() {
+            let dir = std::env::temp_dir().join(format!("noshape-last-moved-{n}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            let [a, moved, copy, again] = ["a", "moved", "copy", "again"].map(|n| dir.join(format!("{n}.noshape")));
+            std::fs::write(&a, "").unwrap();
+            note_config_in(&dir, &a, &place, TabId(3), &large);
+            std::fs::rename(&a, &moved).unwrap();
+            match look {
+                "noted" => note_in(&dir, &moved, main, Some(TabId(7))),
+                "asked" => assert_eq!(config_in(&dir, &moved, &place, TabId(3)), Some(large.clone())),
+                _ => note_config_in(&dir, &moved, &place, TabId(4), &large),
+            }
+            std::fs::copy(&moved, &copy).unwrap();
+            assert_eq!(config_in(&dir, &copy, &place, TabId(3)), None, "{look}: a copy");
+            std::fs::write(&a, "").unwrap();
+            assert_eq!(config_in(&dir, &moved, &place, TabId(3)), Some(large.clone()), "{look}: another document at the old path");
+            std::fs::remove_file(&a).unwrap();
+            std::fs::rename(&moved, &again).unwrap();
+            assert_eq!(config_in(&dir, &again, &place, TabId(3)), Some(large.clone()), "{look}: moved again");
+            assert_eq!(config_in(&dir, &copy, &place, TabId(3)), None, "{look}: a copy after that");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+        let dir = std::env::temp_dir().join(format!("noshape-last-moved-end-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
