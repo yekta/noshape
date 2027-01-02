@@ -1107,8 +1107,7 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
     });
     let on_key = open.clone();
     // A click on the button while its own menu is open only closes it (live2 drw-hcallout-fit, drw-hatch-panel: a
-    // list opened and closed again by a second click). Read at the press, before the press closes the menu, and kept
-    // outside the button, which is drawn anew before the click.
+    // list opened and closed again by a second click).
     let clicked = own.clone();
     div()
         .id(id)
@@ -1116,18 +1115,9 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
         .flex_none()
         .child(button)
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-        .capture_any_mouse_down(move |_, window, cx| {
-            let open = dropdown_open(&own, window, cx);
-            PRESSED_OPEN.with_borrow_mut(|pressed| {
-                if open {
-                    *pressed = Some(own.clone());
-                } else if pressed.as_ref() == Some(&own) {
-                    *pressed = None;
-                }
-            })
-        })
+        .capture_any_mouse_down(move |_, window, cx| press_dropdown(&own, window, cx))
         .on_click(move |_, window, cx| {
-            if PRESSED_OPEN.take().as_ref() != Some(&clicked) {
+            if !pressed_open(&clicked) {
                 open(window, cx);
             }
         })
@@ -1149,6 +1139,24 @@ thread_local! {
 /// `dropdown_open` sees it: a second click on its button then only closes it.
 pub fn remember_dropdown(id: &str, menu: &Entity<crate::os_menu::OsMenu>) {
     OPEN_DROPDOWNS.with(|o| o.borrow_mut().insert(id.to_string(), menu.downgrade()));
+}
+
+/// Notes at the press on dropdown `id`'s button, before the press closes the menu, whether it is open.
+pub fn press_dropdown(id: &str, window: &Window, cx: &App) {
+    let open = dropdown_open(id, window, cx);
+    PRESSED_OPEN.with_borrow_mut(|pressed| {
+        if open {
+            *pressed = Some(id.to_string());
+        } else if pressed.as_deref() == Some(id) {
+            *pressed = None;
+        }
+    })
+}
+
+/// Whether dropdown `id` was open when its button was pressed: this click then only closes it. Kept outside the button,
+/// which is drawn anew between the press and the click.
+pub fn pressed_open(id: &str) -> bool {
+    PRESSED_OPEN.take().as_deref() == Some(id)
 }
 
 /// Whether the dropdown `id` ([`OsDropdownExt::os_dropdown_menu`]) has its menu open in this window: its button keeps the
