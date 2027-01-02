@@ -82,6 +82,28 @@ impl InstanceSource {
         }
     }
 
+    /// [`Self::config_mut`], read.
+    pub fn config(&self) -> Option<&ConfigValues> {
+        match self {
+            InstanceSource::Part { config, .. }
+            | InstanceSource::PartStudio { config, .. }
+            | InstanceSource::Assembly { config, .. }
+            | InstanceSource::MirroredPart { config, .. }
+            | InstanceSource::External { config, .. }
+            | InstanceSource::Sketch { config, .. } => Some(config),
+            InstanceSource::Standard { .. } | InstanceSource::DerivedMirror { .. } => None,
+        }
+    }
+
+    /// The one part it is, in its Part Studio's ids.
+    pub fn body_mut(&mut self) -> Option<&mut BodyId> {
+        match self {
+            InstanceSource::Part { body, .. } | InstanceSource::MirroredPart { body, .. } => Some(body),
+            InstanceSource::External { body, .. } => body.as_mut(),
+            _ => None,
+        }
+    }
+
     /// The opposite-handed version of a part source (mirrored parts turn
     /// back into the plain part). `None` for Part Studios and assemblies.
     pub fn mirrored(&self) -> Option<InstanceSource> {

@@ -24,6 +24,7 @@ pub mod in_context;
 pub mod material_library;
 pub mod naming;
 pub mod params;
+pub mod part_numbers;
 pub mod partstudio;
 pub mod quantity_text;
 pub mod reference;

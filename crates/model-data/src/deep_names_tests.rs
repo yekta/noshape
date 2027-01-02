@@ -182,7 +182,7 @@ fn sketch_on(name: &Arc<TopoName>) -> PartStudio {
     params.set("sketchPlane", ParamValue::Query(vec![Reference::Face((**name).clone()), Reference::Face((**name).clone())]));
     params.set("note", ParamValue::Text(r#"{"Split":{"parent":{"#.into()));
     let mut ps = PartStudio::new();
-    ps.features.push(Feature { id: FeatureId(1), type_id: "sketch".into(), name: "Sketch \"1\" \\".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None });
+    ps.features.push(Feature { id: FeatureId(1), type_id: "sketch".into(), name: "Sketch \"1\" \\".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None, part_numbers: None });
     ps
 }
 

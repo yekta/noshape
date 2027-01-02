@@ -26,6 +26,7 @@ mod mesh_pixels;
 mod notices;
 mod overflow_fillets;
 mod parity;
+mod part_numbers;
 mod planar_face_mesh;
 mod regen_determinism;
 mod regen_profile;

@@ -1205,6 +1205,7 @@ impl PartStudioView {
                 scene_builder::log_regen_perf(if refine { "preview" } else { "full" }, &result.display, &studio);
                 this.note_open_display(!refine, result.display.regen_ms);
                 let display = Arc::new(result.display);
+                let shown = display.clone();
                 // The coarse display the cache keeps beside the full one (cached_open.rs: shown first on a reopen).
                 this.ui.preview_for_cache = refine.then(|| (seq, display.clone()));
                 if !refine {
@@ -1223,7 +1224,7 @@ impl PartStudioView {
                 }
                 this.note_real_display(!refine, window, cx);
                 this.note_variable_texts(cx);
-                this.note_done(done_studio, upto, done_config, full.clone());
+                this.note_done(done_studio, upto, done_config, full.clone(), &shown, cx);
                 this.perf_script_note("display applied");
                 if !refine {
                     this.perf_script_step(cx);
@@ -1264,6 +1265,7 @@ impl PartStudioView {
                     scene_builder::log_regen_perf("refine", &fine.display, &studio);
                     this.note_open_display(true, fine.display.regen_ms);
                     let display = Arc::new(fine.display);
+                    let shown = display.clone();
                     crate::start_thumbnail::regen_done(&path, this.tab, head.then(|| (studio.clone(), shown_vars, display.clone())), cx);
                     if this.edit.is_some() || !this.ui.first_full_shown {
                         this.apply_display_async(display, window, cx);
@@ -1273,7 +1275,7 @@ impl PartStudioView {
                     this.ui.first_full_shown = true;
                     this.note_real_display(true, window, cx);
                     this.note_variable_texts(cx);
-                    this.note_done(studio, upto, config, full);
+                    this.note_done(studio, upto, config, full, &shown, cx);
                     this.perf_script_step(cx);
                 });
             }
@@ -1283,8 +1285,11 @@ impl PartStudioView {
 
     /// A result just shown: with no dialog open it is the committed
     /// document's, what a later cancel goes back to (`last_done`).
-    fn note_done(&mut self, studio: Arc<PartStudio>, upto: Option<usize>, config: noshape_model::configuration::ConfigValues, full: Option<std::collections::BTreeMap<String, noshape_units::Quantity>>) {
+    fn note_done(&mut self, studio: Arc<PartStudio>, upto: Option<usize>, config: noshape_model::configuration::ConfigValues, full: Option<std::collections::BTreeMap<String, noshape_units::Quantity>>, shown: &StudioDisplay, cx: &mut Context<Self>) {
         if self.edit.is_none() {
+            let tab = self.tab;
+            let noted = self.doc.update(cx, |d, cx| d.note_parts(tab, &studio, &config, &shown.features, cx));
+            let studio = noted.map_or(studio, Arc::new);
             self.last_done = Some(ShownResult { studio, upto, config, display: self.display.clone(), context: self.context.clone(), full });
         }
     }

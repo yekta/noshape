@@ -35,6 +35,7 @@ pub use noshape_model_data::material_library;
 pub mod merge;
 pub use noshape_model_data::naming;
 pub use noshape_model_data::params;
+pub use noshape_model_data::part_numbers;
 pub use noshape_model_data::partstudio;
 pub use noshape_model_data::reference;
 pub mod regen;

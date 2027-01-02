@@ -6161,7 +6161,7 @@ mod angle_text_tests {
         params.set("name", ParamValue::Text("wall_thickness".into()));
         params.set("variableType", ParamValue::Enum("ANGLE".into()));
         params.set("angleValue", ParamValue::Expr(noshape_units::ExprValue::new("30 deg")));
-        let f = Feature { id: FeatureId(1), type_id: "assignVariable".into(), name: "Variable 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None };
+        let f = Feature { id: FeatureId(1), type_id: "assignVariable".into(), name: "Variable 1".into(), suppressed: false, params, folder: None, custom_name: false, hidden: false, suppression_expr: None, sub_features: Vec::new(), first_name: None, part_numbers: None };
         let units = super::UnitPrefs::default();
         let name = noshape_model::interaction::display_name_computed(&f, &|k| super::shown_length(&f, k, &units, &Default::default()));
         assert_eq!(name, "#wall_thickness = 30 deg");

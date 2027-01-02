@@ -29,6 +29,7 @@ use crate::configured_properties::configured_value;
 use crate::in_context::ContextBodies;
 use crate::configuration::ConfigValues;
 use crate::display::{FeatureState, FeatureStatus, MeshBuffers, StudioDisplay};
+use crate::part_numbers::{self, PartNumber};
 use crate::partstudio::PartStudio;
 use crate::reference::FeatureId;
 use context::Context;
@@ -77,6 +78,8 @@ pub struct RegenOptions {
 /// A stored feature whose context the loop hasn't read (only if a later feature runs).
 struct Pending {
     key: RegenKey,
+    /// The feature's parts to number otherwise once its context is read.
+    numbers: Option<(FeatureId, MovedNumbers)>,
     variables: BTreeMap<String, Quantity>,
     sheet_metal: bool,
 }
@@ -208,6 +211,17 @@ struct CacheEntry {
     local: RegenKey,
     input: Option<Arc<Context>>,
     reads: Option<Arc<ReadSet>>,
+    /// `ctx` with the feature's parts under the numbers they keep ([`Regenerator::number_parts`]).
+    numbered: Option<(MovedNumbers, Arc<Context>)>,
+}
+
+/// Old and new numbers of a feature's parts.
+type MovedNumbers = Vec<(u32, u32)>;
+
+/// The numbers of the parts `made` that change where the feature keeps `kept`, if any do.
+pub(crate) fn moved_numbers(made: &[PartNumber], kept: &[PartNumber]) -> Option<MovedNumbers> {
+    let moved: MovedNumbers = made.iter().map(|m| m.number).zip(part_numbers::numbers(made, kept)).filter(|(old, new)| old != new).collect();
+    (!moved.is_empty()).then_some(moved)
 }
 
 /// What an evaluation read of its input's bodies: bodies by address (the entry's input keeps them alive) and the
@@ -359,7 +373,7 @@ pub fn is_kept(studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, op
 fn effective_features(studio: &PartStudio, config: &ConfigValues) -> Vec<eval::EffectiveFeature> {
     let applied = studio.features.iter().map(|f| {
         let (params, suppressed) = studio.configuration.apply(f, config);
-        eval::EffectiveFeature { id: f.id, type_id: f.type_id.clone(), name: f.name.clone(), params, suppressed }
+        eval::EffectiveFeature { id: f.id, type_id: f.type_id.clone(), name: f.name.clone(), params, suppressed, part_numbers: f.kept_parts().to_vec() }
     });
     applied.collect()
 }
@@ -408,7 +422,41 @@ pub(crate) fn hash_bytes(prev: RegenKey, data: &[u8]) -> RegenKey {
     RegenKey::from_le_bytes(out)
 }
 
+/// The key of what comes after a feature whose parts have other numbers than their places.
+fn numbered_key(key: RegenKey, moved: &MovedNumbers) -> RegenKey {
+    hash_bytes(key, &moved.iter().flat_map(|(old, new)| [old.to_le_bytes(), new.to_le_bytes()]).flatten().collect::<Vec<u8>>())
+}
+
+impl Pending {
+    fn context(&self, store: &Arc<dyn ResultStore>) -> Option<Context> {
+        let mut ctx = persist::decode_context(store.clone(), &store.get(persist::context_key(self.key))?)?;
+        if let Some((feature, moved)) = &self.numbers {
+            ctx.renumber_parts(*feature, moved);
+        }
+        Some(ctx)
+    }
+}
+
 impl Regenerator {
+    /// After `f`, whose entry is `of`: its parts under the numbers it keeps for them (the entry's are by place, so it
+    /// serves whatever the feature keeps).
+    fn number_parts(&mut self, f: &crate::partstudio::Feature, of: RegenKey, ctx: &mut Arc<Context>, key: &mut RegenKey) {
+        if f.kept_parts().is_empty() {
+            return;
+        }
+        let Some(e) = self.entries.get_mut(&f.id).and_then(|v| v.iter_mut().find(|e| e.key == of)) else { return };
+        let Some(moved) = moved_numbers(&e.state.made, f.kept_parts()) else { return };
+        *key = numbered_key(*key, &moved);
+        if e.numbered.as_ref().is_none_or(|(m, _)| *m != moved) {
+            let mut numbered = (**ctx).clone();
+            numbered.renumber_parts(f.id, &moved);
+            e.numbered = Some((moved, Arc::new(numbered)));
+        }
+        if let Some((_, numbered)) = &e.numbered {
+            *ctx = numbered.clone();
+        }
+    }
+
     pub fn new() -> Self {
         Self::default()
     }
@@ -565,7 +613,7 @@ impl Regenerator {
                 keys.push((f.id, key));
             }
             if i >= upto {
-                states.push(FeatureState { id: f.id, status: FeatureStatus::RolledBack, message: None, underdefined: false, time_ms: 0.0, faulty: Vec::new(), invalid_input: false, drawn_failed: false, missing: 0, missing_refs: Vec::new(), computed: Vec::new(), variable: None, touched: Vec::new(), error_mesh: None, error_parts: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), manipulators: Vec::new() });
+                states.push(FeatureState { id: f.id, status: FeatureStatus::RolledBack, message: None, underdefined: false, time_ms: 0.0, faulty: Vec::new(), invalid_input: false, drawn_failed: false, missing: 0, missing_refs: Vec::new(), computed: Vec::new(), variable: None, touched: Vec::new(), error_mesh: None, error_parts: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), made: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), manipulators: Vec::new() });
                 continue;
             }
             if let Some(versions) = self.entries.get_mut(&f.id)
@@ -578,6 +626,7 @@ impl Regenerator {
                 states.push(e.state.clone());
                 versions.insert(0, e);
                 cached += 1;
+                self.number_parts(f, ekey, &mut ctx, &mut key);
                 continue;
             }
             // Kept across sessions: this feature's state from the store (an edit after reopening runs from the edit on);
@@ -588,14 +637,18 @@ impl Regenerator {
                 && let Some(light) = store.get(persist::feature_key(ekey)).and_then(|b| persist::decode_feature_state(&b))
                 && light.state.id == f.id
             {
+                let moved = moved_numbers(&light.state.made, f.kept_parts());
+                if let Some(moved) = &moved {
+                    key = numbered_key(key, moved);
+                }
                 states.push(light.state);
-                pending = Some(Pending { key: ekey, variables: light.variables, sheet_metal: light.sheet_metal });
+                pending = Some(Pending { key: ekey, numbers: moved.map(|m| (f.id, m)), variables: light.variables, sheet_metal: light.sheet_metal });
                 cached += 1;
                 continue;
             }
             // (The context the features before left in the store: this one runs on it.)
             if let Some(p) = pending.take() {
-                match opts.store.as_ref().and_then(|s| s.get(persist::context_key(p.key)).and_then(|b| persist::decode_context(s.clone(), &b))) {
+                match opts.store.as_ref().and_then(|s| p.context(s)) {
                     Some(c) => ctx = Arc::new(c),
                     // Missing or damaged: the whole studio again without the store.
                     None => return self.regenerate(studio, config, units, &RegenOptions { store: None, ..opts.clone() }),
@@ -624,13 +677,14 @@ impl Regenerator {
                 state.time_ms = t.elapsed().as_secs_f32() * 1000.0;
                 let input = ctx.clone();
                 ctx = Arc::new(out);
-                versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads });
+                versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads, numbered: None });
                 versions.truncate(VERSIONS);
                 if storable {
                     fresh.push((ekey, ctx.clone(), state.clone()));
                 }
                 states.push(state);
                 cached += 1;
+                self.number_parts(f, ekey, &mut ctx, &mut key);
                 continue;
             }
             let input = ctx.clone();
@@ -641,7 +695,7 @@ impl Regenerator {
                 noshape_kernel::kernel_profile_mark("");
             }
             let ft = Instant::now();
-            let mut state = FeatureState { id: f.id, status: FeatureStatus::Ok, message: None, underdefined: false, time_ms: 0.0, faulty: Vec::new(), invalid_input: false, drawn_failed: false, missing: 0, missing_refs: Vec::new(), computed: Vec::new(), variable: None, touched: Vec::new(), error_mesh: None, error_parts: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), manipulators: Vec::new() };
+            let mut state = FeatureState { id: f.id, status: FeatureStatus::Ok, message: None, underdefined: false, time_ms: 0.0, faulty: Vec::new(), invalid_input: false, drawn_failed: false, missing: 0, missing_refs: Vec::new(), computed: Vec::new(), variable: None, touched: Vec::new(), error_mesh: None, error_parts: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), made: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), manipulators: Vec::new() };
             if let Some(msg) = expr_error.take() {
                 state.status = FeatureStatus::Error;
                 state.message = Some(msg);
@@ -776,6 +830,7 @@ impl Regenerator {
                                 state.computed = std::mem::take(&mut ev.computed);
                                 state.touched = std::mem::take(&mut ev.touched);
                                 state.touched_behind = std::mem::take(&mut ev.touched_behind);
+                                state.made = ev.ctx.parts_made(f.id, &ev.copies);
                                 state.debug = std::mem::take(&mut ev.debug);
                                 state.toggle_points = std::mem::take(&mut ev.toggle_points);
                                 state.manipulators = std::mem::take(&mut ev.manipulators);
@@ -851,15 +906,16 @@ impl Regenerator {
             }
             let reads = body_reads.filter(|r| !r.all.load(std::sync::atomic::Ordering::Relaxed)).map(|r| Arc::new(ReadSet { bodies: r.bodies.lock().clone(), lookups: r.lookups.lock().clone(), bounds: *r.bounds.lock(), scopes: r.scopes.lock().clone() }));
             let versions = self.entries.entry(f.id).or_default();
-            versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads });
+            versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads, numbered: None });
             versions.truncate(VERSIONS);
             if storable {
                 fresh.push((ekey, ctx.clone(), state.clone()));
             }
             states.push(state);
+            self.number_parts(f, ekey, &mut ctx, &mut key);
         }
         if let Some(p) = pending.take() {
-            match opts.store.as_ref().and_then(|s| s.get(persist::context_key(p.key)).and_then(|b| persist::decode_context(s.clone(), &b))) {
+            match opts.store.as_ref().and_then(|s| p.context(s)) {
                 Some(c) => ctx = Arc::new(c),
                 None => return self.regenerate(studio, config, units, &RegenOptions { store: None, ..opts.clone() }),
             }
