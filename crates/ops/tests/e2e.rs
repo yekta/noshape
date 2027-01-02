@@ -9138,6 +9138,116 @@ fn a_part_derived_from_another_document_keeps_its_name_and_colour() {
     let _ = std::fs::remove_file(r["document"].as_str().unwrap());
 }
 
+/// `tabs` of `from` moved to `to` (made here, or there already) as older versions did: new ids, contents as they were.
+fn move_as_older_versions_did(from: &std::path::Path, tabs: &[&str], to: &std::path::Path) {
+    use noshape_ops::session::Session;
+    let mut source = Session::open(from).unwrap();
+    let moved: Vec<noshape_model::document::Tab> = tabs.iter().map(|n| source.doc.tabs.iter().find(|t| t.name == *n).unwrap().clone()).collect();
+    let add = |d: &mut noshape_model::document::Document| moved.iter().for_each(|t| { d.add_tab(&t.name, t.content.clone()); });
+    if to.exists() {
+        Session::open(to).unwrap().edit_document(&format!("Insert tab : {}", tabs.join(", ")), add).unwrap();
+    } else {
+        let mut new = noshape_model::document::Document { settings: source.doc.settings.clone(), tabs: Vec::new() };
+        new.settings.tab_order.clear();
+        add(&mut new);
+        Session::create(to, new).unwrap();
+    }
+    source.edit_document_not_undoable(&format!("Move tab to document : {}", tabs.join(", ")), |d| moved.iter().for_each(|t| { d.remove_tab(t.id); })).unwrap();
+}
+
+/// Tabs an older version moved together, which lost each other there, are linked again when their document opens: the
+/// one they came from has them as they were before. Only when it is certain that they are the same tabs.
+#[test]
+fn tabs_an_older_version_moved_are_linked_again() {
+    const MOVED: [&str; 7] = ["Part Studio 1", "Sizes", "Blocks", "Variable Studio 1", "From it", "Assembly 1", "Assembly 1 Drawing 1"];
+    let mut ctx = Ctx::new();
+    let dir = scratch("relink");
+    let _ = std::fs::remove_dir_all(&dir);
+    let folder = |name: &str| {
+        std::fs::create_dir_all(dir.join(name)).unwrap();
+        dir.join(name)
+    };
+    let (home, away) = (folder("home"), folder("away"));
+    let old = home.join("old.noshape");
+    document_of_references(&mut ctx, &old);
+    call(&mut ctx, "tab_create", json!({ "kind": "partstudio", "name": "Left here" }));
+    call(&mut ctx, "document_close", json!({}));
+    let whole = away.join("whole");
+    std::fs::copy(&old, &whole).unwrap();
+    let new = home.join("new.noshape");
+    move_as_older_versions_did(&old, &MOVED, &new);
+    let lost = away.join("lost.noshape");
+    std::fs::copy(&new, &lost).unwrap();
+
+    let open = |ctx: &mut Ctx, doc: &std::path::Path| call(ctx, "document_open", json!({ "path": doc.to_str().unwrap() }));
+    let statuses = |ctx: &mut Ctx, tab: &str| call(ctx, "feature_list", json!({ "tab": tab }))["features"].as_array().unwrap().iter().map(|f| f["status"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let entries = |ctx: &mut Ctx| ctx.doc(None).unwrap().session.store.graph().unwrap().microversions.len();
+    let fine = |ctx: &mut Ctx| {
+        for tab in ["Part Studio 1", "From it"] {
+            let p = call(ctx, "query_parts", json!({ "tab": tab }));
+            assert!((num(&p["parts"][0]["volume"]) - 8000.0).abs() < 1e-6, "{tab} is 40 × 20 × 10: {p}");
+        }
+        let a = call(ctx, "assembly_list", json!({ "tab": "Assembly 1" }));
+        let doc = ctx.doc(None).unwrap().doc().clone();
+        let id_of = |name: &str| doc.tabs.iter().find(|t| t.name == name).unwrap().id;
+        let noshape_model::TabContent::Assembly(data) = &doc.tab(id_of("Assembly 1")).unwrap().content else { panic!("{a}") };
+        let noshape_model::assembly::InstanceSource::Part { studio, .. } = &data.instances[0].source else { panic!("{a}") };
+        assert_eq!(*studio, id_of("Part Studio 1"));
+        let g = call(ctx, "drawing_get", json!({ "drawing": "Assembly 1 Drawing 1" }));
+        assert!(g["views"].as_array().unwrap().iter().all(|v| v["error"].is_null() && v["edges"].as_array().is_some_and(|e| !e.is_empty())), "{g}");
+    };
+
+    // Without the document they came from nothing tells which tab is which, whatever their names say.
+    let o = open(&mut ctx, &lost);
+    assert!(o["recovered"].is_null() && entries(&mut ctx) == 1, "{o}");
+    assert!(statuses(&mut ctx, "Part Studio 1").iter().any(|s| s == "Error"), "moved as older versions did, the tabs lose each other");
+    call(&mut ctx, "document_close", json!({}));
+
+    // Beside it, also once something changed in the new document: one entry in its history, which Undo takes back.
+    noshape_ops::session::Session::open_with_markers(&new, None).unwrap().edit_document("Rename tab", |d| d.tabs.iter_mut().filter(|t| t.name == "Blocks").for_each(|t| t.name = "My blocks".into())).unwrap();
+    let o = open(&mut ctx, &new);
+    assert!(o["recovered"][0].as_str().is_some_and(|n| ["Part Studio 1", "Sizes", "My blocks", "Assembly 1"].iter().all(|t| n.contains(t)) && !n.contains("Drawing")), "{}", o["recovered"]);
+    assert!(entries(&mut ctx) == 3 && ctx.doc(None).unwrap().session.can_undo(), "{o}");
+    fine(&mut ctx);
+    call(&mut ctx, "document_close", json!({}));
+    let o = open(&mut ctx, &new);
+    assert!(o["recovered"].is_null() && entries(&mut ctx) == 3, "once: {o}");
+    fine(&mut ctx);
+    call(&mut ctx, "document_close", json!({}));
+
+    // Into a document that was there.
+    let third = folder("third");
+    let (from, into) = (third.join("from.noshape"), third.join("into.noshape"));
+    std::fs::copy(&whole, &from).unwrap();
+    call(&mut ctx, "document_create", json!({ "path": into.to_str().unwrap() }));
+    for (tab, name) in [("Part Studio 1", "Its own"), ("Assembly 1", "Its assembly")] {
+        call(&mut ctx, "tab_rename", json!({ "tab": tab, "name": name }));
+    }
+    call(&mut ctx, "document_close", json!({}));
+    move_as_older_versions_did(&from, &MOVED, &into);
+    let o = open(&mut ctx, &into);
+    assert!(o["recovered"].is_array(), "{o}");
+    fine(&mut ctx);
+    call(&mut ctx, "document_close", json!({}));
+
+    // Tabs of the same names that aren't the same: another height in the one that left.
+    let other = folder("other");
+    std::fs::copy(&lost, other.join("new.noshape")).unwrap();
+    let from = other.join("from.noshape");
+    std::fs::copy(&whole, &from).unwrap();
+    open(&mut ctx, &from);
+    let sizes = call(&mut ctx, "featurestudio_get", json!({ "tab": "Sizes" }))["source"].as_str().unwrap().replace("10 * millimeter", "12 * millimeter");
+    call(&mut ctx, "featurestudio_edit", json!({ "tab": "Sizes", "source": sizes }));
+    call(&mut ctx, "featurestudio_commit", json!({ "tab": "Sizes" }));
+    call(&mut ctx, "document_close", json!({}));
+    move_as_older_versions_did(&from, &MOVED, &other.join("elsewhere.noshape"));
+    let o = open(&mut ctx, &other.join("new.noshape"));
+    assert!(o["recovered"].is_null() && entries(&mut ctx) == 1, "{o}");
+    assert!(statuses(&mut ctx, "Part Studio 1").iter().any(|s| s == "Error"));
+    call(&mut ctx, "document_close", json!({}));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Copy to clipboard, then Paste tab (live2 hm0101-ref-paste): in another document the tabs it uses come along with new
 /// ids; in its own the copy uses the same ones. Neither document gets a version.
 #[test]

@@ -168,7 +168,8 @@ pub struct Session {
     /// Onshape's "Switch to view only mode" (☰ menu).
     pub view_only: bool,
     /// What opening did to features that had crashed a process while they
-    /// were evaluated ([`Session::open`]): one note per feature.
+    /// were evaluated, one note per feature, and the moved tabs it linked
+    /// again ([`Session::open`]).
     pub recovered: Vec<String>,
     /// Set while an allowed edit runs on a protected workspace (release
     /// metadata; [`Session::with_protection_lifted`]).
@@ -233,7 +234,10 @@ impl Session {
 
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         noshape_model::regen::crash_guard::enable(noshape_model::regen::crash_guard::default_dir());
-        Self::open_with_markers(path, noshape_model::regen::crash_guard::dir().map(|d| d.as_path()))
+        let mut s = Self::open_with_markers(path, noshape_model::regen::crash_guard::dir().map(|d| d.as_path()))?;
+        let linked = crate::tab_relink::relink(&mut s);
+        s.recovered.extend(linked);
+        Ok(s)
     }
 
     /// [`Session::open`] with the crash markers read from `markers` (the
