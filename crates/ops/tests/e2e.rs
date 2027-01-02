@@ -10899,6 +10899,20 @@ fn a_configured_material_or_mass_is_what_the_part_weighs() {
     bom(&mut ctx, &[aluminum, steel, aluminum + steel, 3.0]);
 }
 
+/// Renamed parts are called so in a release of their Part Studio and of an assembly, as in the Parts list, and take their
+/// part numbers by that name.
+#[test]
+fn a_release_calls_parts_what_they_were_renamed_to() {
+    let mut ctx = Ctx::new();
+    two_part_assembly(&mut ctx, "released-renamed.noshape");
+    call(&mut ctx, "part_rename", json!({ "part": "Part 1", "name": "Plate" }));
+    for tab in ["Part Studio 1", "Assembly 1"] {
+        let draft = call(&mut ctx, "release_create", json!({ "tab": tab, "name": tab, "notes": "e2e", "draft": true, "part_numbers": { "Plate": "P-1", "Part 2": "P-2" } }));
+        let named = |name: &str| draft["items"].as_array().unwrap().iter().find(|i| i["name"] == name).map(|i| i["part_number"].clone());
+        assert_eq!((named("Plate"), named("Part 2"), named("Part 1")), (Some(json!("P-1")), Some(json!("P-2")), None), "{tab}: {draft}");
+    }
+}
+
 /// Insert and Replace › Other documents › View released items: a released part by its part number (and revision),
 /// at the version it was released at.
 #[test]

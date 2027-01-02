@@ -57,7 +57,7 @@ pub fn tab_part_number(doc: &DocModel, tab: TabId) -> String {
 
 /// The parts of a Part Studio tab (regenerated): ids and names.
 fn studio_parts(doc: &DocModel, studio: TabId, config: &noshape_model::configuration::ConfigValues) -> (Vec<BodyId>, Vec<String>) {
-    noshape_ops::release::studio_parts(&*doc.derived_provider(), studio, config)
+    noshape_ops::release::studio_parts(&doc.session.doc, &*doc.derived_provider(), studio, config)
 }
 
 /// A tab's Properties › "Not revision managed" (drawings, Variable
