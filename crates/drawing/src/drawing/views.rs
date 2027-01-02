@@ -69,9 +69,18 @@ impl SourceKey {
         }
     }
 
-    /// Has `v`, a base view of this source from now on, show what of the assembly this one shows.
-    pub fn shown_by(self, v: &mut super::DrawingView) {
-        (v.explode, v.named_position, v.display_state) = (self.explode, self.position, self.display);
+    /// Has `v`, a base view of this source from now on, show the version `pinned` of it ([`source_pin`]), and what of an
+    /// assembly this one shows, or `v` by its own choice.
+    pub fn shown_by(self, pinned: Option<super::PinnedVersion>, v: &mut super::DrawingView) {
+        (v.pinned, v.explode, v.named_position, v.display_state) = (pinned, self.explode, self.position, self.display);
+        if let Some(p) = v.own_position.take() {
+            v.set_asm_position(p);
+        }
+        match v.own_display.take() {
+            Some(super::DisplayChoice::State(s)) => v.display_state = Some(s),
+            Some(super::DisplayChoice::ShowAll) => v.display_state = None,
+            None => {}
+        }
     }
 }
 
@@ -1079,14 +1088,14 @@ pub fn free_projected_children(drawing: &mut Drawing, si: usize, id: ViewId) {
             let own = orientation_frame(orientation);
             let custom = (own.dir.distance(frame.dir) > 1e-9 || own.up.distance(frame.up) > 1e-9).then(|| [frame.dir.to_array(), frame.up.to_array()]);
             let kind = ViewKind::Base { source: key.tab, config: key.config.clone(), orientation, part };
-            Some((v.id, kind, key, custom, view_scale(sheet, v.id), view_rotation(sheet, v.id)))
+            Some((v.id, kind, key, source_pin(sheet, v.id), custom, view_scale(sheet, v.id), view_rotation(sheet, v.id)))
         })
         .collect();
     let sheet = &mut drawing.sheets[si];
-    for (vid, kind, key, custom, scale, rotation) in freed {
+    for (vid, kind, key, pinned, custom, scale, rotation) in freed {
         if let Some(v) = sheet.view_mut(vid) {
             v.kind = kind;
-            key.shown_by(v);
+            key.shown_by(pinned, v);
             v.custom_frame = custom;
             v.scale = Some(scale);
             v.rotation = rotation;
@@ -1172,6 +1181,11 @@ pub fn root_view(sheet: &Sheet, id: ViewId) -> Option<ViewId> {
         }
     }
     None
+}
+
+/// The version view `id`'s source is pinned to.
+pub fn source_pin(sheet: &Sheet, id: ViewId) -> Option<super::PinnedVersion> {
+    sheet.view(root_view(sheet, id)?)?.pinned.clone()
 }
 
 /// Source and part filter of a view.

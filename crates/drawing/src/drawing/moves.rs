@@ -82,7 +82,7 @@ impl ViewMoves for Drawing {
                     }
                 }
                 v.kind = ViewKind::Base { source: key.tab, config: key.config.clone(), orientation: root_orientation, part };
-                key.shown_by(&mut v);
+                key.shown_by(views::source_pin(src, *id), &mut v);
                 v.custom_frame = Some([frame.dir.to_array(), frame.up.to_array()]);
                 v.scale = Some(scale);
                 v.rotation = rotation;

@@ -834,7 +834,7 @@ pub fn apply_view_props(doc: &Document, d: &mut Drawing, sheet: usize, id: ViewI
     // (live workflows-1123 11 s13: its View orientation is a dropdown).
     let rebased_view = match (&old.kind, p.orientation) {
         (ViewKind::Projected { .. }, Some(n)) if d.sheets[sheet].linked_parent(id).is_some() && views::standard_orientation(d, &d.sheets[sheet], id) != Some(n) => {
-            views::view_source(&d.sheets[sheet], id).map(|(key, part)| (key, part, n, views::view_scale(&d.sheets[sheet], id)))
+            views::view_source(&d.sheets[sheet], id).map(|(key, part)| (key, views::source_pin(&d.sheets[sheet], id), part, n, views::view_scale(&d.sheets[sheet], id)))
         }
         _ => None,
     };
@@ -908,9 +908,9 @@ pub fn apply_view_props(doc: &Document, d: &mut Drawing, sheet: usize, id: ViewI
         }
     }
     let rebased = rebased_view.is_some();
-    if let Some((key, part, n, scale)) = rebased_view {
+    if let Some((key, pinned, part, n, scale)) = rebased_view {
         v.kind = ViewKind::Base { source: key.tab, config: key.config.clone(), orientation: n, part };
-        key.shown_by(v);
+        key.shown_by(pinned, v);
         v.custom_frame = None;
         v.scale = v.scale.or(Some(scale));
     }

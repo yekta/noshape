@@ -2289,6 +2289,29 @@ fn pinned_views_use_their_version() {
     assert!(none.keys().all(|k| k.version.as_deref() != Some("nope")));
 }
 
+/// A projected view whose parent is deleted, or that moves to another sheet without it, goes on showing the same version,
+/// exploded view and display state.
+#[test]
+fn a_view_without_its_parent_shows_what_it_showed() {
+    let (_, mut drawing) = demo();
+    let base = &mut drawing.sheets[0].views[0];
+    base.pinned = Some(PinnedVersion { locked: false, id: "v1".into(), name: "V1".into() });
+    (base.explode, base.display_state) = (Some(ListedView::Key("Explode 1".into())), Some("Open".into()));
+    let (parent, top) = (base.id, ViewId(2));
+    for own in [None, Some(DisplayChoice::ShowAll)] {
+        drawing.sheets[0].view_mut(top).unwrap().own_display = own;
+        let before = views::view_source(&drawing.sheets[0], top).unwrap();
+        let mut freed = drawing.clone();
+        views::free_projected_children(&mut freed, 0, parent);
+        assert!(matches!(freed.sheets[0].view(top).unwrap().kind, ViewKind::Base { .. }));
+        assert_eq!(views::view_source(&freed.sheets[0], top).unwrap(), before);
+        let mut moved = drawing.clone();
+        let to = moved.add_sheet(0);
+        let ids = moved.move_views_to_sheet(0, &[top], to, None).unwrap();
+        assert_eq!(views::view_source(&moved.sheets[to], ids[0].1).unwrap(), before);
+    }
+}
+
 #[test]
 fn callouts_stack_and_justify() {
     let (doc, mut drawing) = demo();
