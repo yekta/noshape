@@ -1089,7 +1089,7 @@ impl DrawingEditor {
         };
         let section = |title: &'static str| {
             rec_text(title);
-            div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(noshape_ui::bar_edge(noshape_ui::role::drawing_heading())).mt(px(noshape_ui::row_gap(0.))).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(8.)).child(title).into_any_element()
+            div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(noshape_ui::bar_edge(noshape_ui::role::drawing_heading())).mt(px(noshape_ui::row_gap(0.))).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(8.)).child(title).into_any_element()
         };
         let precision_items = |cur: Option<u8>, max: usize, set: fn(&mut DrawingProps, Option<u8>)| -> Vec<(String, bool, Act)> {
             (0..=max).map(|k| (precision_label(k), cur == Some(k as u8), std::rc::Rc::new(move |p: &mut DrawingProps| set(p, Some(k as u8))) as Act)).collect()
@@ -1098,7 +1098,7 @@ impl DrawingEditor {
         // Live 1710: a tab longer than the panel scrolls with Chrome's 15 px
         // scrollbar at the right, the groups ending before it.
         let overflow = self.drawing_props.overflow.get();
-        let mut body = v_flex().id("dr-dprops-body").flex_1().min_h_0().overflow_y_scroll().track_scroll(&self.drawing_props.scroll).when(overflow && !noshape_ui::floating(), |d| d.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)));
+        let mut body = v_flex().id("dr-dprops-body").shares_rows().flex_1().min_h_0().overflow_y_scroll().track_scroll(&self.drawing_props.scroll).when(overflow && !noshape_ui::floating(), |d| d.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)));
         if self.drawing_props.tab == 0 {
             let unit_items: Vec<(String, bool, Act)> = DimUnits::ALL
                 .iter()
@@ -1122,7 +1122,7 @@ impl DrawingEditor {
             };
             body = body
                 // The first group sits right under the title (no 4 px gap).
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Units and precision"))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Units and precision"))
                 .child(section("Primary"))
                 .child(row("Units", select("dp-units", unit_label, unit_items)))
                 .child(row("Decimal separator", select("dp-sep", if props.decimal_comma { "Comma".into() } else { "Period".into() }, sep_items)))
@@ -1180,7 +1180,7 @@ impl DrawingEditor {
             };
             let std_name = |ansi: bool| if ansi { "ANSI".to_string() } else { "ISO".to_string() };
             body = body
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Dimensions"))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Dimensions"))
                 // Live 1710: the group's column at 123 px (selects 1 px
                 // further, 220 px wide), rows 32 / 32 / 30 / 33 / 33 px.
                 .child(section("All dimensions"))
@@ -1243,7 +1243,7 @@ impl DrawingEditor {
                 all.iter().map(|&v| (name(v).to_string(), v == cur, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, v)) as Act)).collect()
             }
             body = body
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Annotations"))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Annotations"))
                 // Live 1710: column 111, a 32 px row with the field 1 px down.
                 .child(section("All annotations"))
                 .child(trow("Arrowhead", 111., 32., 1., controls().child(field(1)).child(div().ml(noshape_ui::spaced(10.)).mt(noshape_ui::spaced(1.)).child(asel("dp-aarrow", props.ann_arrow_type, arrow_items))).into_any_element()));
@@ -1383,7 +1383,7 @@ impl DrawingEditor {
             };
             let tangent_items: Vec<(String, bool, Act)> = ["Hidden", "Solid", "Phantom"].iter().enumerate().map(|(i, n)| (crate::i18n::word("line", n).to_string(), vd.tangent == i as u8, std::rc::Rc::new(move |p: &mut DrawingProps| p.view_defaults.tangent = i as u8) as Act)).collect();
             body = body
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Views"))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Views"))
                 // Live 1710: Visible edges a 193 px pen select and its colour
                 // 6 px on; View labels a font select, then a row of the
                 // 100 px height, Bold / Italic and the colour.
@@ -1555,7 +1555,7 @@ impl DrawingEditor {
                 })))
             };
             body = body
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Construction geometry"))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Construction geometry"))
                 // Live 1710: Extended lines first (a 44 px row), then column
                 // 149 with 181 px spinboxes; Centerlines from column 130.
                 // Live 1710: Created in drawing: Virtual sharps' style select
@@ -1603,7 +1603,7 @@ impl DrawingEditor {
                 ("Locked".into(), locked, std::rc::Rc::new(|p: &mut DrawingProps| p.formats_locked = true) as Act),
             ];
             body = body
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Formats"))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Formats"))
                 // Live 1710: a Lock group with an Unlocked / Locked select
                 // (column 112, 147 px); the colours at column 111.
                 .child(section("Lock"))
@@ -1620,7 +1620,7 @@ impl DrawingEditor {
                 .child(trow("Thickness", 112., 33., 2., thick_sel("dp-ftitlew", props.title_block_thickness, |p, v| p.title_block_thickness = v, 147.)));
         } else if self.drawing_props.tab == 6 {
             body = body
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Tables"))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Tables"))
                 // Live 1710: column 181, 100 px spinboxes 1 px down 32 px rows.
                 .child(section("All tables"))
                 .child(trow("Horizontal padding", 181., 32., 1., self.wt_field_w(0, &ed, Some(100.))))
@@ -1738,7 +1738,7 @@ impl DrawingEditor {
             let border_items: Vec<(String, bool, Act)> = (0..=5u8).map(|n| (border_chars_label(n), n == props.inspection_border_chars, std::rc::Rc::new(move |p: &mut DrawingProps| p.inspection_border_chars = n) as Act)).collect();
             let field = |i: usize| self.wt_field(i, &ed);
             body = body
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Inspection"))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Inspection"))
                 // Live: one "Inspection items" group, then "Automatic inspection items".
                 // Live 1710: column 105 (selects 106, 253 px), the Text row's
                 // field followed by Bold and Italic.
@@ -1776,7 +1776,7 @@ impl DrawingEditor {
                 .child(check("dp-iexcl", "Exclude callouts", props.inspection_exclude_callouts, |p, v| p.inspection_exclude_callouts = v, cx));
         } else {
             body = body
-                .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(TABS[self.drawing_props.tab].0))
+                .child(div().row_break().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(TABS[self.drawing_props.tab].0))
                 .child(div().px(noshape_ui::spaced(12.)).py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("These properties are set per item for now (select a dimension, note or table)."));
         }
         if recording {
@@ -1798,7 +1798,7 @@ impl DrawingEditor {
         }
         // Live drawing/341: 38 px cells flush left, `#adadad` rules, `#f4f5f6`;
         // the active one white and open to the white section below.
-        let mut tabs = h_flex().h(noshape_ui::lg(38.)).flex_none().px(noshape_ui::tools_side(noshape_ui::panel_side(0.))).mb(noshape_ui::spaced(1.));
+        let mut tabs = h_flex().row_break().h(noshape_ui::lg(38.)).flex_none().px(noshape_ui::tools_side(noshape_ui::panel_side(0.))).mb(noshape_ui::spaced(1.));
         for (i, (tip, icon)) in TABS.iter().enumerate() {
             let on = i == self.drawing_props.tab;
             tabs = tabs.child(
@@ -2017,6 +2017,7 @@ impl DrawingEditor {
             m
         });
         v_flex()
+            .shares_rows()
             .flex_none()
             .map(|d| noshape_ui::line_above(d, noshape_ui::role::border_divider()))
             // Live drawing/160, 1710: an input-like row 4 px under the rule

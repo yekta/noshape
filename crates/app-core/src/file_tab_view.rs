@@ -838,9 +838,10 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .border_0()
             .bg(noshape_ui::role::surface_panel())
             .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
-            .map(noshape_ui::page_dialog)
+            .map(|d| if noshape_ui::floating() { noshape_ui::form_edge_look(d) } else { d })
             .child(
                 v_flex()
+                    .shares_rows()
                     .h(noshape_ui::page_dialog_height(584., window))
                     .child(header)
                     .child(tabs)

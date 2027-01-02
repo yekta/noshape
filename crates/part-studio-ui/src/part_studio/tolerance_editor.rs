@@ -591,7 +591,7 @@ impl PartStudioView {
         let frame = if noshape_ui::floating() {
             frame.h(noshape_ui::form_height(500.)).bg(noshape_ui::form_fill()).map(noshape_ui::form_edge)
         } else {
-            frame.h(noshape_ui::text_line(560.)).bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::menu_shadow())
+            frame.shares_rows().h(noshape_ui::text_line(560.)).bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::menu_shadow())
         };
         let editor = frame
             .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| {

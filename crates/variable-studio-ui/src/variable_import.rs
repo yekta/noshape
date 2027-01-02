@@ -187,6 +187,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             let above = noshape_ui::form_place_in_window().y + noshape_ui::form_height(noshape_ui::t().size.control + noshape_ui::t().shell.side);
             v_flex()
                 .id("imp-settings")
+                .shares_rows()
                 .max_h(window.viewport_size().height - above)
                 .overflow_y_scroll()
                 .child(
@@ -205,6 +206,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                 .into_any_element()
         } else {
             v_flex()
+                .shares_rows()
                 .p(noshape_ui::spaced(10.))
                 .gap(noshape_ui::between(6.))
                 .child(h_flex().gap(noshape_ui::between(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Name")).child(underline(&name)))
@@ -240,7 +242,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                 .rounded_none()
                 .border_0()
                 .bg(noshape_ui::form_fill())
-                .map(noshape_ui::form_edge)
+                .map(noshape_ui::form_edge_look)
                 .child(noshape_ui::form_header().child(noshape_ui::form_title(div()).min_w_0().truncate().child(title)).child(accept).child(cancel))
         } else {
             dialog.w(noshape_ui::text_width(260.)).title(

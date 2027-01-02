@@ -998,7 +998,7 @@ impl VariableStudioView {
             return None;
         }
         let view = cx.entity();
-        let mut col = v_flex().gap(noshape_ui::nudge(2.)).px(px(noshape_ui::side_room(4.)));
+        let mut col = v_flex().shares_rows().gap(noshape_ui::nudge(2.)).px(px(noshape_ui::side_room(4.)));
         for input in &cfg.inputs {
             let chosen = cfg.value_of(&cfg.active, &input.id).unwrap_or_default();
             let iid = input.id.clone();
@@ -1047,7 +1047,7 @@ impl VariableStudioView {
                     };
                     let value = self.cfg_text(format!("box-{iid}"), chosen.clone(), (13.33, noshape_ui::regular(), noshape_ui::role::text_primary().into()), commit, cx);
                     // Right-aligned (live vs-914 "1 mm").
-                    h_flex().h(px(noshape_ui::setting_row(27.))).child(label(input.name.clone())).child(div().flex_1().debug_selector(|| format!("vcfg-box-field-{iid}")).map(noshape_ui::setting_field).flex().when(noshape_ui::numbers_at_end(), |d| d.text_right()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(value)).into_any_element()
+                    h_flex().form_row().h(px(noshape_ui::setting_row(27.))).child(label(input.name.clone())).child(div().flex_1().debug_selector(|| format!("vcfg-box-field-{iid}")).map(noshape_ui::setting_field).flex().when(noshape_ui::numbers_at_end(), |d| d.text_right()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(value)).into_any_element()
                 }
             };
             col = col.child(row);
@@ -1075,7 +1075,7 @@ impl VariableStudioView {
                 .flex_none()
                 .bg(noshape_ui::role::surface_panel())
                 .map(|d| noshape_ui::line_beside(d, true, noshape_ui::role::border_subtle()))
-                .child(h_flex().h(px(noshape_ui::setting_row(36.))).px(px(noshape_ui::side_room(4.))).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Configurations")).child(tab))
+                .child(h_flex().shares_rows().h(px(noshape_ui::setting_row(36.))).px(px(noshape_ui::side_room(4.))).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Configurations")).child(tab))
                 .child(col)
                 .into_any_element(),
         )

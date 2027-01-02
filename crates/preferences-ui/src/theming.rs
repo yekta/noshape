@@ -228,10 +228,12 @@ impl ThemingPrefsView {
         let Choice { id, section, label, note, on, enabled, extra } = choice;
         crate::ui_script::set_section(section);
         v_flex()
+            .form_row()
             .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.65)))
             .child(
                 h_flex()
                     .id(id)
+                    .row_control()
                     .debug_selector(|| format!("radio:{label}"))
                     .map(|d| {
                         let name = crate::ui_script::note_control(&label, "radio", serde_json::json!(on));

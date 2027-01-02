@@ -540,7 +540,8 @@ impl Render for OsSelect {
                 }
             }))
             .on_mouse_down_out(cx.listener(|this, ev: &MouseDownEvent, window, cx| {
-                if !this.list_bounds.get().contains(&ev.position) {
+                if this.is_open() && !this.list_bounds.get().contains(&ev.position) {
+                    window.press_only_drawn();
                     this.close(window, cx);
                 }
             }))

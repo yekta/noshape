@@ -1255,6 +1255,7 @@ impl Render for OsMenu {
             .on_mouse_down_out(cx.listener(move |this, e: &MouseDownEvent, window, cx| {
                 // A submenu stays open for a click on its parent's rows (live asm-menu-edit-dynamic-suppression).
                 if !this.contains(e.position, cx) && !this.parent_contains(e.position, cx) {
+                    window.press_only_drawn();
                     this.dismiss(window, cx);
                     // Ctrl+click is Onshape's context-menu gesture: beside an open context menu it opens the menu there
                     // (live sketch-used-ctrl-multiselect s81-s84: the rows change, the next Ctrl+click lands on a row).

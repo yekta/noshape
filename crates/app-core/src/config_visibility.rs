@@ -864,7 +864,7 @@ impl VisibilityDialog {
         // Incomplete conditions don't count yet (Onshape disables the preview
         // until every condition is valid).
         let (vis, eff) = self.complete_only().visibility(&self.preview);
-        let mut col = v_flex().p(noshape_ui::modal_side(25.)).joined().gap(noshape_ui::between(2.)).child(div().ml(noshape_ui::text_inset()).mb(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Configurations"));
+        let mut col = v_flex().shares_rows().p(noshape_ui::modal_side(25.)).gap(noshape_ui::between(2.)).child(div().ml(noshape_ui::text_inset()).mb(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Configurations"));
         for (k, (input, v)) in self.cfg.inputs.iter().zip(&vis).enumerate() {
             if !v.visible && !self.show_hidden {
                 continue;
@@ -877,6 +877,7 @@ impl VisibilityDialog {
             let tip = format!("{}: (Default: {})", input.name, input.default_text());
             let row = h_flex()
                 .id(SharedString::from(format!("vis-pv-row-{id}")))
+                .form_row()
                 .min_h(noshape_ui::item_height(34.))
                 .when(!noshape_ui::floating(), |d| d.px(noshape_ui::spaced(5.)))
                 .pb(noshape_ui::spaced(5.))
@@ -902,6 +903,7 @@ impl VisibilityDialog {
                     let field_at = noshape_ui::Place::default();
                     let button = h_flex()
                         .id(SharedString::from(format!("vis-pv-{id}")))
+                        .row_control()
                         .debug_selector(|| format!("vis-pv-{id}"))
                         .child(noshape_ui::keep_place(&field_at))
                         .flex_1()

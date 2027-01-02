@@ -831,6 +831,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
     };
     Some(
         v_flex()
+            .shares_rows()
             .when(!new, |d| d.px(noshape_ui::spaced(10.)))
             .pb(noshape_ui::room(6.))
             .border_b_1()

@@ -1251,7 +1251,7 @@ impl PartStudioView {
         // Live 10-27 (dom/psui-dihedral-panel.json): Dihedral's rows touch, the field 5 px under the header, Units 5 px
         // under the field; the panel 226 high when empty.
         let dihedral = kind == ToolKind::Dihedral;
-        let mut body = if dihedral { v_flex().px(noshape_ui::spaced(3.)).pt(noshape_ui::spaced(5.)).pb(noshape_ui::spaced(5.)) } else { v_flex().p(noshape_ui::spaced(4.)).gap(noshape_ui::between(6.)) }.map(noshape_ui::pane_form);
+        let mut body = if dihedral { v_flex().px(noshape_ui::spaced(3.)).pt(noshape_ui::spaced(5.)).pb(noshape_ui::spaced(5.)) } else { v_flex().p(noshape_ui::spaced(4.)).gap(noshape_ui::between(6.)) }.map(noshape_ui::pane_form).shares_rows();
         if kind == ToolKind::Deviation {
             // Curve | Surface tabs.
             let tab = |label: &'static str, surface: bool, on: bool, cx: &mut Context<Self>| {

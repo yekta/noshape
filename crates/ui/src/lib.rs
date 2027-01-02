@@ -745,12 +745,14 @@ pub fn keep_place(at: &Place) -> impl IntoElement + use<> {
     gpui_kit::canvas(move |bounds, _, _| at.set(bounds), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
 }
 
-/// A press outside an open list: `close`, but for a press on the field `at`, whose own click closes the list.
+/// A press outside an open list: `close`, but for a press on the field `at`, whose own click closes the list. In the
+/// space beside a row it does no more than that.
 pub fn press_elsewhere(at: &Place, close: impl Fn(&gpui_kit::MouseDownEvent, &mut gpui_kit::Window, &mut gpui_kit::App) + 'static) -> impl Fn(&gpui_kit::MouseDownEvent, &mut gpui_kit::Window, &mut gpui_kit::App) + 'static {
     let at = at.clone();
     move |press, window, cx| {
         let own = press.button == gpui_kit::MouseButton::Left && at.get().dilate(px(t().size.border)).contains(&press.position);
         if !own {
+            window.press_only_drawn();
             close(press, window, cx);
         }
     }

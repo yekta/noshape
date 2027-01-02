@@ -763,7 +763,7 @@ pub enum WindowControlArea {
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Hash)]
 pub struct HitboxId(u64);
 
-#[cfg(feature = "test-support")]
+#[cfg(any(test, feature = "test-support"))]
 impl HitboxId {
     /// A placeholder HitboxId exclusively for integration testing API's that
     /// need a hitbox but where the value of the hitbox does not matter. The
@@ -842,6 +842,11 @@ pub struct Hitbox {
     pub behavior: HitboxBehavior,
     /// NOSHAPE PATCH (agent psui): the element's own place, where the hitbox reaches past it ([`Window::reach_over`]).
     pub own: Option<Bounds<Pixels>>,
+    /// NOSHAPE PATCH (agent design): what it is to the form around it, whether it takes presses, and its place where it
+    /// reaches further in that form (`rows.rs`).
+    pub(crate) part: crate::rows::RowPart,
+    pub(crate) press: bool,
+    pub(crate) drawn: Option<crate::rows::Drawn>,
     /// NOSHAPE PATCH (agent design): the item a press here goes to, in debug builds, for the UI script's list of shapes.
     #[cfg(debug_assertions)]
     pub item: Option<PressedItem>,
@@ -1295,24 +1300,53 @@ impl Frame {
     }
 
     /// NOSHAPE PATCH (agent psui): whether `hitbox` is at `position`: past its own place only where no other item lies.
-    fn hits(&self, hitbox: &Hitbox, position: Point<Pixels>) -> bool {
+    fn hits(&self, index: usize, position: Point<Pixels>) -> bool {
+        let hitbox = &self.hitboxes[index];
         let shown = |h: &Hitbox| h.bounds.intersect(&h.content_mask.bounds);
-        if !shown(hitbox).contains(&position) {
+        if hitbox.part.is_mark() || !shown(hitbox).contains(&position) {
             return false;
         }
         let Some(own) = hitbox.own.filter(|own| !own.contains(&position)) else { return true };
-        !self.hitboxes.iter().any(|other| {
+        // A row of a form reaches past the texts around it too, and over whatever lies behind the form.
+        let in_form = hitbox.drawn.is_some();
+        let behind = hitbox.drawn.as_ref().map_or(0, |d| index.saturating_sub(d.after));
+        !self.hitboxes[behind..].iter().any(|other| {
+            if other.part.is_mark() || in_form && !other.stops_row() {
+                return false;
+            }
             let place = other.own.unwrap_or_else(|| shown(other));
             // What holds the whole of it is around it, not on it.
-            place.contains(&position) && place.intersect(&own) != own
+            place.contains(&position) && !crate::rows::holds(place, own)
         })
     }
 
+    pub(crate) fn rows_dbg(&self, p: Point<Pixels>) {
+        for (i, h) in self.hitboxes.iter().enumerate() {
+            let shown = h.bounds.intersect(&h.content_mask.bounds);
+            if shown.contains(&p) || h.bounds.dilate(px(30.)).contains(&p) && h.drawn.is_some() {
+                #[cfg(debug_assertions)]
+                let item = h.item.as_ref().map(|i| format!("{i:?}").chars().take(160).collect::<String>());
+                #[cfg(not(debug_assertions))]
+                let item = ();
+                eprintln!("RDBG {:?} #{i} {:?} in={} press={} beh={:?} shown={:?} own={:?} {item:?}", p, h.part, shown.contains(&p), h.press, h.behavior, shown, h.own);
+            }
+        }
+    }
+
     pub(crate) fn hit_test(&self, position: Point<Pixels>) -> HitTest {
+        self.hit_test_where(position, |_| true)
+    }
+
+    /// NOSHAPE PATCH (agent design): [`Self::hit_test`] without what a form's rows reach past their own places.
+    pub(crate) fn hit_test_drawn(&self, position: Point<Pixels>) -> HitTest {
+        self.hit_test_where(position, |h| h.drawn.is_none() || h.own.is_none_or(|own| own.contains(&position)))
+    }
+
+    fn hit_test_where(&self, position: Point<Pixels>, counts: impl Fn(&Hitbox) -> bool) -> HitTest {
         let mut set_hover_hitbox_count = false;
         let mut hit_test = HitTest::default();
-        for hitbox in self.hitboxes.iter().rev() {
-            if self.hits(hitbox, position) {
+        for (index, hitbox) in self.hitboxes.iter().enumerate().rev() {
+            if counts(hitbox) && self.hits(index, position) {
                 hit_test.ids.push(hitbox.id);
                 if !set_hover_hitbox_count
                     && hitbox.behavior == HitboxBehavior::BlockMouseExceptScroll
@@ -1406,7 +1440,7 @@ pub struct Window {
     focus_lost_path: SmallVec<[FocusId; 8]>,
     default_prevented: bool,
     mouse_position: Point<Pixels>,
-    mouse_hit_test: HitTest,
+    pub(crate) mouse_hit_test: HitTest,
     /// NOSHAPE PATCH (agent psui): see `pointer_rests`.
     pointer_rests: bool,
     /// NOSHAPE PATCH (agent psui): the pointer left the window (MouseExited) and hasn't moved in again: nothing is
@@ -5848,6 +5882,9 @@ impl Window {
             content_mask,
             behavior,
             own: None,
+            part: Default::default(),
+            press: false,
+            drawn: None,
             #[cfg(debug_assertions)]
             item: None,
         };
@@ -5871,7 +5908,7 @@ impl Window {
     /// NOSHAPE PATCH (agent psui): whether `hitbox` of the frame shown is at `position`, also under what blocks it.
     pub fn hitbox_at(&self, hitbox: HitboxId, position: Point<Pixels>) -> bool {
         let frame = &self.rendered_frame;
-        frame.hitboxes.iter().find(|h| h.id == hitbox).is_some_and(|h| frame.hits(h, position))
+        frame.hitboxes.iter().position(|h| h.id == hitbox).is_some_and(|index| frame.hits(index, position))
     }
 
     /// NOSHAPE PATCH (agent design): names the item of the hitbox inserted last.

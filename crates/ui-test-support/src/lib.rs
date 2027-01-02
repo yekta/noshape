@@ -9,6 +9,7 @@
 //! A test crate must name this crate (`use noshape_ui_test_support as _;` under `cfg(test)`) to link it.
 
 pub mod bench;
+pub mod rows;
 pub mod ruler;
 pub mod tips;
 

@@ -930,8 +930,8 @@ impl DrawingEditor {
         let field_ink = noshape_ui::ink(noshape_ui::role::text_label());
         let line = noshape_ui::role::border_divider();
         let label = |w: f32, t: &'static str| div().ml(noshape_ui::text_inset()).w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(t);
-        let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
-        let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(noshape_ui::line_row(26.))).pt(px(noshape_ui::row_gap(0.) / 2.)).child(label(136., t)).child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).mt(noshape_ui::inset(1.)), || format!("field:{t}")).child(body)).into_any_element();
+        let info_row = |t: &'static str, body: AnyElement| h_flex().form_row().items_start().min_h(noshape_ui::item_height(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
+        let row = |t: &'static str, body: AnyElement| h_flex().form_row().items_start().min_h(px(noshape_ui::line_row(26.))).pt(px(noshape_ui::row_gap(0.) / 2.)).child(label(136., t)).child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).mt(noshape_ui::inset(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
         let named = |s: String| div().truncate().child(crate::ui::user_text(s)).into_any_element();
         let value = |s: AnyElement| div().pl(noshape_ui::value_side(5.)).pt(noshape_ui::spaced(if noshape_ui::floating() { 7. } else { 6. })).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
@@ -948,7 +948,7 @@ impl DrawingEditor {
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(noshape_ui::role::drawing_focus()) } else { b };
             let b = noshape_ui::input_box(noshape_ui::choice_value(b));
             if !enabled {
-                return div().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
+                return div().row_control().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
             }
             b.os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                 for (label, checked, f) in &items {
@@ -1213,7 +1213,7 @@ impl DrawingEditor {
                     }),
             )
             .into_any_element();
-        rows.push(h_flex().items_start().min_h(px(noshape_ui::line_row(28.))).pt(px(noshape_ui::row_gap(0.) / 2.)).child(label(136., "Rotation angle")).child(rotation).into_any_element());
+        rows.push(h_flex().form_row().items_start().min_h(px(noshape_ui::line_row(28.))).pt(px(noshape_ui::row_gap(0.) / 2.)).child(label(136., "Rotation angle")).child(rotation).into_any_element());
         let tangent_items = [TangentMode::Hidden, TangentMode::Solid, TangentMode::Phantom]
             .into_iter()
             .map(|m| {

@@ -10314,6 +10314,66 @@ fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) 
     assert!(!cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "all three show");
 }
 
+/// User 01-02: every pixel between the rows of the assembly's Configurations box and of the settings Insert asks for is the
+/// nearer row's, which answers a click there.
+#[gpui::test]
+fn the_space_between_configuration_rows_is_the_nearer_ones(cx: &mut TestAppContext) {
+    const TEST: &str = "the_space_between_configuration_rows_is_the_nearer_ones";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    use gpui_kit::{VisualTestContext, point};
+    use noshape_ui_test_support::rows::down;
+    let path = two_parts_document(cx, "row-space-insert", |ctx| {
+        for (kind, name) in [("checkbox", "Holes"), ("checkbox", "Feet"), ("list", "Size")] {
+            call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": kind, "name": name }));
+        }
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "variable", "name": "d", "value": "10 mm", "range": ["1 mm", "100 mm"] }));
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "variable", "variable_kind": "TEXT", "name": "label", "value": "A1" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let ids: Vec<String> = [("Checkbox", "Lids"), ("Checkbox", "Wide"), ("List", "Wood"), ("Variable", "High")]
+        .map(|(kind, name)| cx.update(|cx| view.update(cx, |v, cx| v.edit("Configure", cx, |a| noshape_ops::asm_config::add_input(a, kind, Some(name))).unwrap())))
+        .into();
+    cx.update(|cx| view.update(cx, |v, _| v.ui.cfg_box.height = Some(300.)));
+    draw(cx, window);
+    draw(cx, window);
+    let bounds = |cx: &mut TestAppContext, name: String| VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(name.into_boxed_str()));
+    let switch = if noshape_ui::floating() { "acfgbox-cb" } else { "cfgbox-field" };
+    let (first, last) = (bounds(cx, format!("{switch}-{}", ids[0])).unwrap(), bounds(cx, format!("cfgbox-field-{}", ids[3])).unwrap());
+    let x = if noshape_ui::floating() { first.right() - px(20.) } else { first.left() + px(8.) };
+    let (rows, faults) = down(&mut VisualTestContext::from_window(window, cx), x, first.top(), last.bottom());
+    assert!(faults.is_empty() && rows.len() == 4, "the box: {faults:?} in {rows:?}");
+    let on = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.config_values.0.get(&ids[0]).is_some_and(|v| v == "true"));
+    for (y, now) in [(rows[0].last, true), (rows[0].first, false)] {
+        VisualTestContext::from_window(window, cx).simulate_click(point(x, y), Default::default());
+        draw(cx, window);
+        assert_eq!(on(cx), now, "a click at {y:?} turns the switch at {:?} over", rows[0].place);
+    }
+
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+        })
+    })
+    .unwrap();
+    let mut column = None;
+    for _ in 0..200 {
+        draw(cx, window);
+        column = bounds(cx, "insert-config".into());
+        if column.is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let column = column.expect("the settings of the Part Studio");
+    let (rows, faults) = down(&mut VisualTestContext::from_window(window, cx), column.left() + px(12.), column.top(), column.bottom());
+    assert!(faults.is_empty() && rows.len() >= 6, "in Insert, {column:?}: {faults:?} in {rows:?}");
+    // Generate, grey until something is typed, keeps its area from the field over it.
+    assert!(rows.iter().any(|row| row.place.size.width == noshape_ui::text_width(80.)), "the grey Generate: {rows:?}");
+}
+
 /// An assembly whose named positions and whose configuration table (its input's id is returned) have a column beside Name.
 fn assembly_with_wide_tables(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<AssemblyView>, String) {
     use noshape_model::assembly::config::{ConfigTarget, param};
