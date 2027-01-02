@@ -113,7 +113,7 @@ impl PartStudioView {
             }
             let body_tops = ctx
                 .context
-                .and_then(|id| self.studio(cx).and_then(|s| s.contexts.iter().find(|c| c.id == id)).map(|c| c.bodies.iter().map(|b| InstanceId(b.path.first().copied().unwrap_or(0))).collect()))
+                .and_then(|id| self.studio(cx).and_then(|s| s.contexts.iter().find(|c| c.id == id)).map(|c| c.parts().map(|(_, b)| InstanceId(b.path.first().copied().unwrap_or(0))).collect()))
                 .unwrap_or_default();
             InContextUi { ctx, gpu, hidden: HashSet::new(), show_internal: false, select_transparent: true, slider: DEFAULT_SLIDER, hide_show_open: false, hs_filter: None, hs_flat: false, hs_selected: None, slider_bounds: Default::default(), body_tops, split_go_to_assembly: false, insert_go: false }
         });
