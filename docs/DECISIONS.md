@@ -1057,6 +1057,11 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   its 12 picks are missing there, and today's Ok is a wrong body (both edges stay sharp, a groove is cut beside them; FILLET-CUTS-BESIDE-ITS-EDGE). Only
   this feature at that one of qa's eight sizes; "never Ok to Error" stands for everything else. At the saved size it is an Error today already, where live
   builds it (TRUNKHANGER-15-TJUNCTION-CONIC).
+- 01-02 09:12 (lead) **A-PART-IS-NEVER-SWAPPED-SILENTLY** (core, psui, look; tickets 00a8f8cb5c, 0164183fa6): a reference to a part, its faces or edges (an
+  assembly's instance, a Remove's or Add's chosen parts, a Derived, a context, a drawing, name, colour, material, part number) belongs to that part by an id of
+  its own, never by its place in a list, a file or a feature's results, and an id is never given to another part. If the part is gone or can't be told for
+  sure, the reference shows as missing. This holds even if live mixes parts up in such a case; what live decides is which default names are shown and which
+  changed part still counts as the same one. Saved documents open unchanged: old references are carried over at the saved state.
 
 ## A "declined" result that was only an interruption (lead, 01-01)
 A message that arrives while a command starts can end it with "The user doesn't want to take this action right now. STOP …". It happened five times on 1 January, each time with an agent's message in the same seconds.
