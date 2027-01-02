@@ -211,6 +211,13 @@ fn query_param(queries: &mut String, ps: &PartStudio, f: &Feature, param: &str, 
     if refs.is_empty() {
         return "qUnion([])".into();
     }
+    // A sketch picked whole is its regions' query (live hm0102-sk-region1).
+    if noshape_model::features::solid::keeps_whole_sketches(&f.type_id, param) && refs.iter().any(|r| matches!(r, Reference::Sketch(_))) {
+        let (whole, rest): (Vec<Reference>, Vec<Reference>) = refs.iter().cloned().partition(|r| matches!(r, Reference::Sketch(_)));
+        let others = (!rest.is_empty()).then(|| query_param(queries, ps, f, param, &rest));
+        let whole = whole.iter().filter_map(|r| r.depends_on()).map(|sketch| format!("qSketchRegion(id + {}, true)", quoted(&feature_id(sketch))));
+        return format!("qUnion([{}])", whole.chain(others).collect::<Vec<_>>().join(", "));
+    }
     let packed = if refs.len() == 1 {
         persistent(ps, &refs[0])
     } else {
@@ -300,6 +307,11 @@ fn feature_profile(ps: &PartStudio, f: FeatureId) -> Vec<(FeatureId, u32)> {
         .flat_map(|r| match r {
             Reference::SketchRegion { sketch, key } => region_entities(*sketch, key),
             Reference::SketchEntity { sketch, entity } => vec![(*sketch, *entity)],
+            Reference::Sketch(sketch) => {
+                let data = ps.feature(*sketch).and_then(|f| f.params.0.values().find_map(|v| if let ParamValue::Sketch(d) = v { Some(d) } else { None }));
+                let curves = data.into_iter().flat_map(|d| d.sketch.entities()).filter(|e| !e.construction && !matches!(e.geometry, Geometry::Point { .. }));
+                curves.map(|e| (*sketch, e.id.0)).collect()
+            }
             _ => Vec::new(),
         })
         .collect();

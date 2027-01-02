@@ -11,6 +11,12 @@ use crate::params::{Hints, NumSpec, ParamSpec, ParamValues, QueryFilter};
 /// Hidden Hole parameter: the sketches whose points were picked whole ([`ParamSpec::text`], space-separated ids).
 pub const GROUPED_SKETCHES_PARAM: &str = "groupedSketches";
 
+/// The fields that keep a sketch picked from its row as the sketch itself ([`crate::reference::Reference::Sketch`]): the
+/// regions it gets later are taken too (live hm0102-sk-region1, -region2, -region6b).
+pub fn keeps_whole_sketches(ty: &str, param: &str) -> bool {
+    matches!((ty, param), ("extrude" | "revolve", "entities") | ("sweep", "profiles"))
+}
+
 pub fn register(out: &mut Vec<FeatureType>) {
     out.push(revolve());
     out.push(sweep());

@@ -3212,6 +3212,74 @@ fn reopened_region_clicks_stay_a_chip_each_and_a_thickens_row_pick_reads_its_fac
     assert_eq!(reopened(cx, "Thicken 1"), vec!["Faces of Sketch 1".to_string()], "the one-region sketch picked from its row");
 }
 
+/// Live hm0102-sk-region1 and -region4: an Extrude of a sketch picked from its row takes a region drawn there later, and
+/// reads "Faces of Sketch 1" when opened again; with one of the regions clicked out it holds the other alone. One an
+/// older version stored as the sketch's regions keeps those.
+#[gpui::test]
+fn an_extrude_of_a_sketchs_row_takes_its_later_regions(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[50, 0], [70, 10]] }, { "corner_rectangle": [[0, 50], [10, 60]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "dlg-row-sketch-later-regions", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 2);
+    let ids = cx.update(|cx| view.read(cx).display.sketches.iter().map(|s| s.feature).collect::<Vec<_>>());
+    let (one, two) = (ids[0], ids[1]);
+    let solids = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count());
+    let stored = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.type_id == "extrude").map(|f| (f.id, f.params.query("entities").to_vec()))).expect("the Extrude");
+    let store = |cx: &mut TestAppContext, id: noshape_model::reference::FeatureId, param: &str, value: noshape_model::ParamValue| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            let tab = v.tab;
+            v.doc.clone().update(cx, |d, cx| d.edit_studio(tab, "edit", cx, |ps| ps.feature_mut(id).expect("the feature").params.set(param, value)));
+        }));
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    let sketch_of = |cx: &mut TestAppContext, id: noshape_model::reference::FeatureId| cx.update(|cx| view.read(cx).studio(cx).unwrap().feature(id).unwrap().params.get("sketch").unwrap().clone());
+
+    view.update(cx, |v, _| v.selected_features = vec![one]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    let (extrude, picked) = stored(cx);
+    assert_eq!((picked, solids(cx)), (vec![Reference::Sketch(one)], 1), "stored as the sketch");
+
+    // Sketch 1 gets Sketch 2's two rectangles.
+    let shapes = sketch_of(cx, two);
+    store(cx, one, "sketch", shapes);
+    assert_eq!(solids(cx), 2, "both of its regions now");
+
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(extrude, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_some());
+        cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.clone())
+    };
+    let accept = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).edit.is_none());
+    };
+    let dialog = open(cx);
+    assert_eq!(cx.update(|cx| dialog.read(cx).chip_labels("entities")), vec!["Faces of Sketch 1".to_string()]);
+    let regions = cx.update(|cx| dialog.read(cx).feature.params.query("entities").to_vec());
+    assert_eq!(regions.len(), 2, "the dialog holds its regions: {regions:?}");
+    accept(cx);
+    assert_eq!(stored(cx).1, vec![Reference::Sketch(one)], "\u{2713} keeps the sketch");
+
+    let dialog = open(cx);
+    cx.update(|cx| dialog.update(cx, |d, cx| d.set_value("entities", noshape_model::ParamValue::Query(regions[..1].to_vec()), cx)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(cx.update(|cx| dialog.read(cx).chip_labels("entities")), vec!["Face of Sketch 1".to_string()]);
+    accept(cx);
+    assert_eq!((stored(cx).1, solids(cx)), (regions[..1].to_vec(), 1), "one region clicked out");
+
+    // (An older version's Extrude: both regions, and the sketch they came from.)
+    store(cx, extrude, "entities", noshape_model::ParamValue::Query(regions.clone()));
+    store(cx, extrude, noshape_model::features::solid::GROUPED_SKETCHES_PARAM, noshape_model::ParamValue::Text(one.0.to_string()));
+    open(cx);
+    accept(cx);
+    assert_eq!(stored(cx).1, regions, "an older version's stays its regions");
+}
+
 /// Live hm1224-thinmass s173 (hm1218-thinreach s485 too) and hm1226-strip-region: in Extrude's field a strip between two
 /// sketch lines on a block's top, 3.05 px wide, is all under its lines, and a click on its middle takes the region around
 /// it; 4.08 px wide or more, the strip. A strip with nothing around it is taken at any width.

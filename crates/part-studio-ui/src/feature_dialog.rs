@@ -14,6 +14,7 @@ use crate::os_menu::OsContextMenuExt as _;
 use gpui_kit::*;
 use noshape_model::display::FeatureStatus;
 use noshape_model::features::FeatureType;
+use noshape_model::features::solid::keeps_whole_sketches;
 use noshape_model::params::{Hints, ParamKind, ParamSpec, ParamValue, ParamValues, QueryFilter, fill_defaults};
 use noshape_model::partstudio::{ConnectorOrigin, Feature};
 use noshape_model::reference::{FeatureId, Reference};
@@ -306,6 +307,9 @@ pub struct FeatureDialog {
     /// show as one "Faces of Sketch 1" row, even when there is one region (live EXTRUDE-SKETCH-ROW-CHIP: the row stands
     /// for the whole sketch); regions clicked one by one keep a "Face of Sketch 1" chip each.
     pub whole_sketches: std::collections::HashSet<FeatureId>,
+    /// Those of them stored as the sketch itself: picked in this dialog, or stored so before. (An older version's stay the
+    /// regions it stored.)
+    pub kept_whole: std::collections::HashSet<FeatureId>,
     /// Open `#` variable autofill list of a numeric field.
     completion: Option<crate::var_complete::VarCompletion>,
     /// The dialog takes the keyboard at its next render (see `set_value`).
@@ -615,6 +619,7 @@ impl FeatureDialog {
             sketch_vertices: Arc::new(|_| Vec::new()),
             grouped_sketches: Default::default(),
             whole_sketches: Default::default(),
+            kept_whole: Default::default(),
             completion: None,
             just_applied: None,
             press_applies_typed: false,
@@ -2514,6 +2519,14 @@ impl FeatureDialog {
                 rows.push((format!("Edges of {}", (self.labeler)(r)), vec![k], r.clone()));
                 continue;
             }
+            // A whole sketch whose regions are gone.
+            if let Reference::Sketch(_) = r
+                && keeps_whole_sketches(self.ty.id, s.id)
+            {
+                let label = if self.ref_missing(r) { "Missing Faces".to_string() } else { format!("Faces of {}", (self.labeler)(r)) };
+                rows.push((label, vec![k], r.clone()));
+                continue;
+            }
             // An entity whose creating feature is gone reads by its kind (live 1993 (c): "Missing Edge").
             let missing = match r {
                 // In a field that takes planes too, an Entity (live ce438-sketch-plane-repick: Sketch plane on a deleted
@@ -3280,9 +3293,59 @@ impl FeatureDialog {
         out
     }
 
-    /// The feature as the list shows its row while the dialog is open.
+    /// The feature as the list shows its row and the preview makes it while the dialog is open.
     pub fn row_feature(&self) -> Feature {
-        self.shown_feature()
+        self.with_whole_sketches(self.shown_feature())
+    }
+
+    /// The feature as ✓ stores it.
+    pub fn stored_feature(&self) -> Feature {
+        self.with_whole_sketches(self.feature.clone())
+    }
+
+    /// `f` with each sketch picked from its row as the sketch itself, where all its regions are still picked
+    /// ([`keeps_whole_sketches`]). The dialog holds its regions.
+    fn with_whole_sketches(&self, mut f: Feature) -> Feature {
+        if f.params.is("domain", "FLAT") {
+            return f;
+        }
+        for s in self.ty.params.iter().filter(|s| keeps_whole_sketches(self.ty.id, s.id)) {
+            let mut refs = f.params.query(s.id).to_vec();
+            for sketch in &self.kept_whole {
+                let row = (self.sketch_row_regions)(*sketch);
+                let Some(at) = refs.iter().position(|r| row.contains(r)).filter(|_| row.iter().all(|r| refs.contains(r))) else { continue };
+                refs.retain(|r| !row.contains(r));
+                refs.insert(at, Reference::Sketch(*sketch));
+            }
+            if refs != f.params.query(s.id) {
+                f.params.set(s.id, ParamValue::Query(refs));
+            }
+        }
+        f
+    }
+
+    /// The stored feature's whole sketches as the regions they have now.
+    pub fn open_whole_sketches(&mut self) {
+        let mut whole = std::collections::HashSet::new();
+        for s in self.ty.params.iter().filter(|s| keeps_whole_sketches(self.ty.id, s.id)) {
+            let mut refs: Vec<Reference> = Vec::new();
+            for r in self.feature.params.query(s.id) {
+                let row = match r {
+                    Reference::Sketch(sketch) => (self.sketch_row_regions)(*sketch),
+                    _ => Vec::new(),
+                };
+                if let (Reference::Sketch(sketch), false) = (r, row.is_empty()) {
+                    whole.insert(*sketch);
+                    refs.extend(row);
+                } else {
+                    refs.push(r.clone());
+                }
+            }
+            if !whole.is_empty() {
+                self.feature.params.set(s.id, ParamValue::Query(refs));
+            }
+        }
+        self.kept_whole = whole;
     }
 
     /// The text Esc puts back in a number field whose applied value is in error (blamed by the regeneration, out of
