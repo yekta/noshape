@@ -171,7 +171,51 @@ const PIECES: u32 = 20_000;
 /// Where the indices start for pieces whose own is another body's.
 const MORE_PIECES: u32 = PIECES + 100;
 
+/// A feature saved before picked regions sharing an arc went as one without walls inside (`legacySlits`) keeps building
+/// them as then, until others are picked: what hangs on its part stays where it was.
+#[derive(Default)]
+pub struct Slits {
+    kept: bool,
+    /// Its regions would be built differently now.
+    met: std::sync::atomic::AtomicBool,
+}
+
+impl Slits {
+    fn note(&self, differs: bool) {
+        self.met.fetch_or(differs, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+/// Runs a feature. Where [`Slits`] are kept and it fails, it's built as a new one (live 1dc32b's Extrude 51).
+pub fn run_feature(ev: &mut EvalCtx, eval_fn: super::features::EvalFn) -> FResult<()> {
+    let before = ev.slits.kept.then(|| (ev.ctx.clone(), ev.refused.len()));
+    let first = eval_fn(ev);
+    let (Err(e), Some((ctx, refused))) = (&first, before) else { return first };
+    if e.warning || ev.cancelled() || !ev.slits.met.load(std::sync::atomic::Ordering::Relaxed) {
+        return first;
+    }
+    let failed = std::mem::replace(&mut ev.ctx, ctx);
+    let aliases = std::mem::take(&mut *ev.aliases.lock());
+    let said = (std::mem::take(&mut ev.error_shapes), std::mem::take(&mut ev.error_bodies), std::mem::take(&mut ev.error_refs));
+    let touched = (std::mem::take(&mut ev.touched), std::mem::take(&mut ev.touched_behind));
+    ev.refused.truncate(refused);
+    ev.warnings.clear();
+    ev.infos.clear();
+    ev.manipulators.clear();
+    ev.toggle_points.clear();
+    ev.slits = Slits::default();
+    if eval_fn(ev).is_ok() {
+        return Ok(());
+    }
+    ev.ctx = failed;
+    *ev.aliases.lock() = aliases;
+    (ev.error_shapes, ev.error_bodies, ev.error_refs) = said;
+    (ev.touched, ev.touched_behind) = touched;
+    first
+}
+
 pub struct EvalCtx<'a> {
+    pub slits: Slits,
     /// (another name, the face's name) for merged faces named since the last [`EvalCtx::flush_aliases`]: put in the
     /// context's bodies (looked up only where a name finds nothing).
     pub aliases: parking_lot::Mutex<Vec<(Name, Name)>>,
@@ -507,7 +551,7 @@ impl<'a> EvalCtx<'a> {
     /// A context for evaluating one feature (no feature list, no pattern
     /// transform, not editing a sketch).
     pub fn new(feature: FeatureId, name: &'a str, params: &'a ParamValues, units: &'a UnitPrefs, ctx: Context, outer_vars: &'a BTreeMap<String, Quantity>) -> Self {
-        EvalCtx { aliases: Default::default(), feature, name, params, units, ctx, outer_vars, warnings: Vec::new(), warning_faulty: Vec::new(), refused: Vec::new(), infos: Vec::new(), computed: Vec::new(), manipulators: Vec::new(), touched: Vec::new(), error_shapes: Vec::new(), error_bodies: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), editing_sketch: None, derived: None, features: Features::default(), xform: None, custom: None, custom_type: None, cancel: None, scratch: false, tool_only: false, seed_op: None, probe_touched: false }
+        EvalCtx { slits: Slits { kept: params.slits_kept(), met: Default::default() }, aliases: Default::default(), feature, name, params, units, ctx, outer_vars, warnings: Vec::new(), warning_faulty: Vec::new(), refused: Vec::new(), infos: Vec::new(), computed: Vec::new(), manipulators: Vec::new(), touched: Vec::new(), error_shapes: Vec::new(), error_bodies: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), editing_sketch: None, derived: None, features: Features::default(), xform: None, custom: None, custom_type: None, cancel: None, scratch: false, tool_only: false, seed_op: None, probe_touched: false }
     }
 
     /// Puts the merged faces' other names noted while naming into the context's bodies (before the context is handed
@@ -1010,7 +1054,13 @@ impl<'a> EvalCtx<'a> {
                 continue;
             }
             let regions: Vec<_> = picked.iter().map(|(_, r)| r.clone()).collect();
-            let united = noshape_sketch::regions::union_touching(&regions);
+            let united = if self.slits.kept {
+                let (united, differs) = noshape_sketch::regions::union_touching_as_before(&regions);
+                self.slits.note(differs);
+                united
+            } else {
+                noshape_sketch::regions::union_touching(&regions)
+            };
             for ((&i, (s, _)), u) in idx.iter().zip(picked).zip(united) {
                 out[i] = u.map(|r| (s, r));
             }
@@ -1057,7 +1107,8 @@ impl<'a> EvalCtx<'a> {
         // A region's profile; one united of picks that were apart before leads from the names of their ends to its own.
         let profile = |sketch: FeatureId, key: &[u32], s: &SketchResult, region: &noshape_sketch::regions::Region| -> FResult<Profile> {
             let of = |key: &[u32]| Source::Region { sketch, key: key.to_vec() };
-            let mut made = region_profile_with(s, region, of(key), join_arcs)?;
+            self.slits.note(self.slits.kept && arc_slits(region));
+            let mut made = region_profile_with(s, region, of(key), join_arcs, !self.slits.kept)?;
             if !region.before.is_empty() {
                 let picks: Vec<&Vec<u32>> = refs.iter().filter_map(|r| match r {
                     Reference::SketchRegion { sketch: on, key } if *on == sketch => Some(key),
@@ -2126,18 +2177,18 @@ fn encloses_no_area(region: &noshape_sketch::regions::Region) -> bool {
 
 /// Kernel face for a sketch region, with each edge's sketch source.
 pub fn region_profile(s: &SketchResult, region: &noshape_sketch::regions::Region, key: Source) -> FResult<Profile> {
-    region_profile_with(s, region, key, true)
+    region_profile_with(s, region, key, true, true)
 }
 
-/// [`region_profile`]; `join_arcs` as [`EvalCtx::profiles_with`]'s.
-pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::Region, key: Source, join_arcs: bool) -> FResult<Profile> {
+/// [`region_profile`]; `join_arcs` as [`EvalCtx::profiles_with`]'s, `cut` as [`side_loops`]'.
+pub fn region_profile_with(s: &SketchResult, region: &noshape_sketch::regions::Region, key: Source, join_arcs: bool, cut: bool) -> FResult<Profile> {
     // A tool of no volume gives an invalid part in a Boolean: the feature fails instead.
     if encloses_no_area(region) {
         return Err(FeatureError::new(format!("{KERNEL_FAILURE}a selected region encloses no area")));
     }
     let plane = kernel_plane(&s.frame);
-    let loops = side_loops(s, region, join_arcs, true);
-    let (sources_in, was) = side_sources(s, region, join_arcs, &loops);
+    let loops = side_loops(s, region, join_arcs, cut);
+    let (sources_in, was) = side_sources(s, region, join_arcs, &loops, cut);
     let mut segments = loops.iter().map(|lp| lp.iter().map(|(sg, _)| to_segment(sg)).collect::<Vec<k::Segment2d>>());
     let outer = segments.next().unwrap_or_default();
     let holes: Vec<Vec<k::Segment2d>> = segments.collect();
@@ -2306,9 +2357,14 @@ fn side_loops(s: &SketchResult, region: &noshape_sketch::regions::Region, join_a
     std::iter::once(outer_m).chain(holes_m).collect()
 }
 
+/// Whether a loop of the region runs along an arc and back.
+fn arc_slits(r: &noshape_sketch::regions::Region) -> bool {
+    std::iter::once(&r.outer).chain(&r.holes).any(|lp| lp.slits().iter().any(|&(i, _)| !matches!(lp.segments[i], noshape_sketch::regions::ProfileSegment::Line { .. })))
+}
+
 /// Each side's source, in the order of `loops`, and the names of then. The sides are counted per entity; a region an
 /// arc run along and back was cut out of keeps the numbers it had before that.
-fn side_sources(s: &SketchResult, region: &noshape_sketch::regions::Region, join_arcs: bool, loops: &[SideLoop]) -> (Vec<Source>, SidesBefore) {
+fn side_sources(s: &SketchResult, region: &noshape_sketch::regions::Region, join_arcs: bool, loops: &[SideLoop], cut: bool) -> (Vec<Source>, SidesBefore) {
     let source = |entity: u32, segment: u16| Source::Sketch { sketch: s.feature, entity, segment };
     let count = |regions: &[SideLoop]| -> Vec<Source> {
         let mut count: BTreeMap<u32, u16> = BTreeMap::new();
@@ -2318,8 +2374,7 @@ fn side_sources(s: &SketchResult, region: &noshape_sketch::regions::Region, join
             source(*e, *c - 1)
         }).collect()
     };
-    let arc_slit = |r: &noshape_sketch::regions::Region| std::iter::once(&r.outer).chain(&r.holes).any(|lp| lp.slits().iter().any(|&(i, _)| !matches!(lp.segments[i], noshape_sketch::regions::ProfileSegment::Line { .. })));
-    if region.before.is_empty() && !arc_slit(region) {
+    if !cut || region.before.is_empty() && !arc_slits(region) {
         return (count(loops), SidesBefore::default());
     }
     let before: Vec<&noshape_sketch::regions::Region> = if region.before.is_empty() { vec![region] } else { region.before.iter().map(|(_, r)| r).collect() };

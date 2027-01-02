@@ -709,7 +709,7 @@ impl Regenerator {
                                 let mut run = || {
                                     eval_sub_features(&mut ev, &subs, units, &outer_vars)?;
                                     ev.check_bounds(specs)?;
-                                    noshape_kernel::DeclineScope::default().run(|| eval_fn(&mut ev))
+                                    noshape_kernel::DeclineScope::default().run(|| eval::run_feature(&mut ev, eval_fn))
                                 };
                                 match &cancel {
                                     Some(c) => c.scope(run),

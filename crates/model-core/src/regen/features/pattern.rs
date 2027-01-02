@@ -1680,7 +1680,7 @@ fn seed_tool(ev: &EvalCtx, f: FeatureId) -> Option<Shape> {
     sub.tool_only = true;
     sub.seed_op = seed_op;
     sub.cancel = ev.cancel.clone();
-    eval_fn(&mut sub).ok()?;
+    crate::regen::eval::run_feature(&mut sub, eval_fn).ok()?;
     let made: Vec<Shape> = sub.ctx.bodies.iter().filter(|b| b.id.feature == tmp).map(|b| b.shape.clone()).collect();
     (!made.is_empty()).then(|| Shape::compound(&made))
 }
@@ -2141,7 +2141,7 @@ pub fn rerun_instance(ev: &mut EvalCtx, id: FeatureId, type_id: &str, m: Option<
             None => m,
         });
     }
-    let r = eval_fn(ev);
+    let r = crate::regen::eval::run_feature(ev, eval_fn);
     for (k, s) in moved {
         if let Some(slot) = ev.ctx.sketches.get_mut(k) {
             *slot = s;
@@ -2237,7 +2237,7 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
             sub.custom = ev.custom.clone();
             sub.custom_type = crate::custom::is_custom(&seed.type_id).then(|| seed.type_id.clone());
             let eval_fn = super::evaluator(&seed.type_id).expect("checked above");
-            match eval_fn(&mut sub) {
+            match crate::regen::eval::run_feature(&mut sub, eval_fn) {
                 Ok(()) => {
                     ok += 1;
                     for w in sub.warnings {
@@ -2336,7 +2336,7 @@ fn reapply_as_tools(ev: &mut EvalCtx, seeds: &[&EffectiveFeature], ops: &[Option
                 sub.xform = Some(total);
                 sub.custom = custom.clone();
                 let eval_fn = super::evaluator(&seed.type_id).expect("checked by the caller");
-                match eval_fn(&mut sub) {
+                match crate::regen::eval::run_feature(&mut sub, eval_fn) {
                     Ok(()) => {
                         let (ra, rm) = (Renamer { tmp: atmp, seed: seeds[ai].id, pattern: feature, code: inst.code }, Renamer { tmp, seed: seed.id, pattern: feature, code: inst.code });
                         let made: Made = sub.ctx.bodies.iter().filter(|b| b.id.feature == atmp).map(|b| (ra.body_id(&b.id), b.kind, b.shape.clone(), b.faces.iter().map(|n| ra.rename(&rm.rename(n))).collect())).collect();
@@ -2369,7 +2369,7 @@ fn reapply_as_tools(ev: &mut EvalCtx, seeds: &[&EffectiveFeature], ops: &[Option
             sub.custom = custom.clone();
             sub.custom_type = crate::custom::is_custom(&seed.type_id).then(|| seed.type_id.clone());
             let eval_fn = super::evaluator(&seed.type_id).expect("checked by the caller");
-            out.push(match eval_fn(&mut sub) {
+            out.push(match crate::regen::eval::run_feature(&mut sub, eval_fn) {
                 Ok(()) => {
                     let rn = Renamer { tmp, seed: seed.id, pattern: feature, code: inst.code };
                     let made = sub.ctx.bodies.iter().filter(|b| b.id.feature == tmp).map(|b| (rn.body_id(&b.id), b.kind, b.shape.clone(), b.faces.iter().map(|n| rn.rename(n)).collect())).collect();

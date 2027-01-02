@@ -33,6 +33,9 @@ pub enum ParamValue {
     Lookup(Vec<String>),
 }
 
+/// The picks [`ParamValues::keep_slits`] noted.
+const SLITS: &str = "legacySlits";
+
 /// Parameter values of a feature instance, keyed by parameter id.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ParamValues(pub IndexMap<String, ParamValue>);
@@ -44,6 +47,38 @@ impl ParamValues {
     pub fn set(&mut self, id: &str, v: ParamValue) {
         self.0.insert(id.to_string(), v);
     }
+    /// Notes the sketch regions picked now as put together the way they were up to 0.4.128.
+    pub fn keep_slits(&mut self) {
+        let marks = self.region_marks();
+        if !marks.is_empty() {
+            self.set(SLITS, ParamValue::Text(marks.join(" ")));
+        }
+    }
+
+    /// Whether its regions are still put together that way: noted so, and none picked since.
+    pub fn slits_kept(&self) -> bool {
+        let noted: Vec<&str> = match self.0.get(SLITS) {
+            Some(ParamValue::Text(t)) => t.split(' ').collect(),
+            _ => return false,
+        };
+        self.region_marks().iter().all(|m| noted.contains(&m.as_str()))
+    }
+
+    /// A mark for each pick of sketch regions, the same in a copy under another sketch's id.
+    fn region_marks(&self) -> Vec<String> {
+        let mark = |r: &Reference| match r {
+            Reference::SketchRegion { key, .. } => Some(format!("{:x}", key.iter().flat_map(|k| k.to_le_bytes()).fold(0x811c9dc5u32, |h, b| (h ^ b as u32).wrapping_mul(0x01000193)))),
+            Reference::Sketch(_) => Some("sketch".into()),
+            Reference::QueryVariable(_) => Some("query".into()),
+            _ => None,
+        };
+        self.0.values().flat_map(|v| match v {
+            ParamValue::Query(refs) => refs.iter().filter_map(mark).collect(),
+            ParamValue::Array(items) => items.iter().flat_map(ParamValues::region_marks).collect(),
+            _ => Vec::new(),
+        }).collect()
+    }
+
     pub fn bool(&self, id: &str) -> bool {
         matches!(self.0.get(id), Some(ParamValue::Bool(true)))
     }

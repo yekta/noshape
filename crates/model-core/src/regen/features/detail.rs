@@ -1330,6 +1330,44 @@ fn past_an_edge(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> bool {
     matches!(super::blend_section::foot_overflow_blend(ev, bi, edges, r, true), Ok(true))
 }
 
+/// `round`, its faces named as the plain `sections` name them: up to 0.4.128 those made it, and what hangs on it stays.
+fn named_as_sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], sections: &super::blend_section::BlendSpec, round: impl FnOnce(&mut EvalCtx) -> bool) -> bool {
+    let before = ev.ctx.clone();
+    if !round(ev) {
+        return false;
+    }
+    let made = std::mem::replace(&mut ev.ctx, before);
+    let then = super::blend_section::section_blend(ev, bi, edges, sections).is_ok().then(|| ev.ctx.bodies[bi].clone());
+    ev.ctx = made;
+    ev.aliases.lock().clear();
+    if let Some(names) = then.and_then(|then| blends_named_as(ev.feature, &ev.ctx.bodies[bi], &then)) {
+        let shape = ev.ctx.bodies[bi].shape.clone();
+        ev.replace_body(bi, shape, names);
+    }
+    true
+}
+
+/// `now`'s face names, `feature`'s own faces named as `then`'s on the same surface, where only one of each lies on it.
+/// None where that changes nothing.
+fn blends_named_as(feature: crate::reference::FeatureId, now: &crate::regen::context::Body, then: &crate::regen::context::Body) -> Option<Vec<Name>> {
+    let own = |b: &crate::regen::context::Body| -> Vec<(usize, k::Surface)> {
+        b.faces.iter().zip(b.shape.faces()).enumerate().filter(|(_, (n, _))| n.creator() == Some(feature)).filter_map(|(i, (_, f))| Some((i, f.face_surface().ok()?))).collect()
+    };
+    let (ours, theirs) = (own(now), own(then));
+    let only = |all: &[(usize, k::Surface)], s: &k::Surface| {
+        let mut on = all.iter().filter(|(_, x)| crate::regen::context::same_surfaces(x, s)).map(|(i, _)| *i);
+        on.next().filter(|_| on.next().is_none())
+    };
+    let mut names = now.faces.clone();
+    for (i, s) in &ours {
+        if let (Some(_), Some(j)) = (only(&ours, s), only(&theirs, s)) {
+            names[*i] = then.faces[j].clone();
+        }
+    }
+    let unlike = names.iter().collect::<BTreeSet<_>>().len() == names.len();
+    (unlike && names != now.faces).then_some(names)
+}
+
 fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<()> {
     if ev.is("filletType", "FULL_ROUND") {
         // A round that fails on its faces blames all three fields (live ev1212-fillet-full-round-undo-redo s80-83: the
@@ -1697,9 +1735,14 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // (For the rolling balls below, which hold a round to its faces where overflow is off.)
         let reuse = first.is_err() && ev.bool("allowEdgeOverflow") && made.as_ref().is_some_and(|m| m.done(edges.len()));
         let first = match first {
-            Err(_) if lines_overflow && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
             // (Past a sharp edge of a wall before the plain sections, which would hang out there.)
-            Err(_) if lines_overflow && !propagate && edges.len() == 1 && (past_an_edge(ev, bi, &edges, radius) || super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok()) => continue,
+            Err(_) if lines_overflow && !propagate && edges.len() == 1 && {
+                let plain = unpropagated(radius);
+                let trimmed = super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) };
+                named_as_sections(ev, bi, &edges, &plain, |ev| super::blend_section::section_blend(ev, bi, &edges, &trimmed).is_ok() || past_an_edge(ev, bi, &edges, radius))
+                    || super::blend_section::section_blend(ev, bi, &edges, &plain).is_ok()
+            } => continue,
+            Err(_) if lines_overflow && (propagate || edges.len() != 1) && super::blend_section::section_blend(ev, bi, &edges, &super::blend_section::BlendSpec { overflow: true, ..unpropagated(radius) }).is_ok() => continue,
             Err(_) if lines_overflow => occt(),
             other => other,
         };
@@ -1707,7 +1750,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Ok(r) => r,
             // Without propagation a single straight edge whose ball fits its faces
             // can still be filleted by booleans (F3: R4 after R2/R3 stopped at their edges).
-            Err(_) if !lines_overflow && !propagate && edges.len() == 1 && (!width && ev.bool("allowEdgeOverflow") && past_an_edge(ev, bi, &edges, radius) || super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok()) => continue,
+            Err(_) if !lines_overflow && !propagate && edges.len() == 1 && (!width && ev.bool("allowEdgeOverflow") && named_as_sections(ev, bi, &edges, &unpropagated(radius), |ev| past_an_edge(ev, bi, &edges, radius)) || super::blend_section::section_blend(ev, bi, &edges, &unpropagated(radius)).is_ok()) => continue,
             Err(_) if !cliff_first && !overflow && rims.as_ref().is_some_and(|r| ring_blend(ev, bi, r, &edges, &radii, RimBlend::Round).is_ok()) => continue,
             // Overflow off: a ball wider than a face along a curved edge rests on the face's far edge, as sections (live
             // c2-impeller-loft's Fillet 4: r 5 on a 4 mm flange's curved rim, OCCT's fillet fails).

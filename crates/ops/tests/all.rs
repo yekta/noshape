@@ -17,6 +17,7 @@ mod drawing_stale;
 mod dx_perf;
 mod e2e;
 mod frame_gpu_perf;
+mod held_parts;
 mod hidden_edges;
 mod install;
 mod live;

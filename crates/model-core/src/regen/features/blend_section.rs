@@ -4015,8 +4015,35 @@ pub fn foot_overflow_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64,
     if !shape.is_valid() || shape.count(ShapeType::Solid) != 1 {
         return Err(fail("a foot's round past an edge isn't one valid solid"));
     }
+    // (Merged first: the piece of a round wall that trims it is the wall's again.)
+    let names = if open { rounds_keep_their_names(ev.feature, &shape, names) } else { names };
     ev.replace_body(bi, shape, names);
     Ok(true)
+}
+
+/// The names of a rounded edge's faces as where no wall trims it: the round has the edge's, its flat ends are made beside
+/// it. (Named alike, each was a piece, and what hung on the round before was lost: goggles' vent corners.)
+fn rounds_keep_their_names(feature: crate::reference::FeatureId, shape: &Shape, mut names: Vec<Name>) -> Vec<Name> {
+    let mut made: BTreeMap<Name, [Vec<(u16, usize)>; 2]> = BTreeMap::new();
+    for (i, (n, face)) in names.iter().zip(shape.faces()).enumerate() {
+        let TopoName::Split { parent, by, ordinal } = &**n else { continue };
+        if *by == feature && matches!(&**parent, TopoName::Face { feature: f, role: Role::Blend(_) } if *f == feature) {
+            let flat = matches!(face.face_surface(), Ok(k::Surface::Plane(_)));
+            made.entry(parent.clone()).or_default()[flat as usize].push((*ordinal, i));
+        }
+    }
+    for (round, [rounds, mut ends]) in made {
+        let TopoName::Face { role: Role::Blend(edge), .. } = &*round else { continue };
+        let [(_, at)] = rounds[..] else { continue };
+        names[at] = round.clone();
+        ends.sort_unstable();
+        let end: Name = Arc::new(TopoName::face(feature, Role::Generated(edge.clone())));
+        let alone = ends.len() == 1;
+        for (n, (_, i)) in ends.into_iter().enumerate() {
+            names[i] = if alone { end.clone() } else { Arc::new(TopoName::Split { parent: end.clone(), by: feature, ordinal: n as u16 }) };
+        }
+    }
+    names
 }
 
 /// Whether an edge of `shape` still runs through the middle of one of `edges`, rounded in it from `before`. (As many as

@@ -1402,6 +1402,12 @@ pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
     out
 }
 
+/// [`union_touching`] as up to 0.4.128, and whether it comes out differently now.
+pub fn union_touching_as_before(regions: &[Region]) -> (Vec<Option<Region>>, bool) {
+    let slits = |r: &Region| std::iter::once(&r.outer).chain(&r.holes).any(|l| !l.slits().is_empty());
+    (union_by(regions, false).0, regions.iter().any(slits) || union_by(regions, true).2)
+}
+
 /// [`union_touching`], each region's group, and whether two loops went as one but for slivers. `cut`: without the slits
 /// in the loops and with such loops taken as one (not: as up to 0.4.127).
 fn union_by(regions: &[Region], cut: bool) -> (Vec<Option<Region>>, Vec<usize>, bool) {

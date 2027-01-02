@@ -222,13 +222,14 @@ impl Feature {
 /// Fillet leaving its smooth picks among sharp ones out ([`PartStudio::legacy_smooth_picks`]); 25, an import's B-spline
 /// faces within live's tolerance of an analytic surface made that surface ([`PartStudio::legacy_import_analytic`]); 26, a
 /// loft along a path whose cut sections cross its single-edge profiles' seam built ([`PartStudio::legacy_loft_path_seams`]);
+/// 27, no walls inside a solid along an arc that several picked regions share (features saved before have `legacySlits`);
 /// 0, older studios.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScopeRule(pub u8);
 
 impl Default for ScopeRule {
     fn default() -> Self {
-        ScopeRule(26)
+        ScopeRule(27)
     }
 }
 
@@ -819,6 +820,10 @@ impl PartStudio {
         }
         if self.scope_rule.0 < 26 && self.features.iter().any(|f| f.type_id == "loft") {
             self.legacy_loft_path_seams = true;
+        }
+        // Picked regions are put together as they were, so what hangs on the part stays where it was.
+        if self.scope_rule.0 < 27 {
+            self.features.iter_mut().for_each(|f| f.params.keep_slits());
         }
         self.scope_rule = ScopeRule::default();
     }

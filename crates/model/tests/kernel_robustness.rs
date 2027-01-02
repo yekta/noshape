@@ -4181,6 +4181,55 @@ fn a_region_around_holes_on_one_arc_extrudes() {
     }
 }
 
+/// A plate around three teeth on one drawn arc, saved by 0.4.128: its Extrude keeps the solid it had (the whole arc one
+/// wall), so what hangs on it stays. With the teeth picked too it failed then, and is the plain plate now. An Extrude
+/// added since has a wall for each tooth.
+#[test]
+fn an_extrude_of_regions_on_one_arc_saved_before_stays_as_it_was() {
+    use noshape_model::reference::{Role, Source, TopoName};
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let polar = |r: f64, deg: f64| DVec2::from_angle(deg.to_radians()) * r * 1e-3;
+    let corners = [DVec2::new(-0.05, -0.05), DVec2::new(0.05, -0.05), DVec2::new(0.05, 0.05), DVec2::new(-0.05, 0.05)];
+    for i in 0..4 {
+        sk.add_line(corners[i], corners[(i + 1) % 4]);
+    }
+    let arc = sk.add_arc(DVec2::ZERO, polar(20.0, 30.0), polar(20.0, 150.0));
+    for at in [30.0, 80.0, 130.0] {
+        sk.add_line(polar(20.0, at), polar(35.0, at));
+        sk.add_line(polar(20.0, at + 20.0), polar(35.0, at + 20.0));
+        sk.add_arc(DVec2::ZERO, polar(35.0, at), polar(35.0, at + 20.0));
+    }
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let r = t.regen();
+    let mut regions: Vec<_> = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| (g.area, Reference::SketchRegion { sketch: s, key: g.key.clone() })).collect();
+    regions.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let all: Vec<Reference> = regions.into_iter().map(|g| g.1).collect();
+    let around = |t: &mut T| t.add("extrude", &[("entities", q(all[..1].to_vec())), ("depth", e("6 mm")), ("operationType", en("NEW"))]);
+    let walls = |r: &RegenResult, x: FeatureId| -> Vec<f64> {
+        let b = r.context.bodies.iter().find(|b| b.id.feature == x).unwrap();
+        let on_arc = |n: &TopoName| matches!(n.root(), TopoName::Face { role: Role::Side(Source::Sketch { entity, .. }), .. } if *entity == arc.0);
+        let mut areas: Vec<f64> = b.faces.iter().zip(b.shape.faces()).filter(|(n, _)| on_arc(n)).map(|(_, f)| (f.area().unwrap() * 1e6).round()).collect();
+        areas.sort_by(f64::total_cmp);
+        areas
+    };
+    let saved = around(&mut t);
+    assert_eq!(walls(&t.ok(saved), saved), [42.0; 3]);
+    t.ps.scope_rule = noshape_model::partstudio::ScopeRule(26);
+    t.ps.upgrade_saved_params();
+    assert_eq!(walls(&t.ok(saved), saved).last(), Some(&251.0), "the whole arc's wall, as then");
+    t.set(saved, "depth", e("7 mm"));
+    assert_eq!(walls(&t.ok(saved), saved).last(), Some(&293.0), "another depth, built the same way");
+    t.set(saved, "depth", e("6 mm"));
+    let fresh = around(&mut t);
+    assert_eq!(walls(&t.ok(fresh), fresh), [42.0; 3]);
+    t.ps.features.pop();
+    t.set(saved, "entities", q(all));
+    let r = t.ok(saved);
+    assert!((volume(&r) - 60000.0).abs() < 1e-3, "{}", volume(&r));
+    assert_eq!(r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face), 6);
+}
+
 /// INFENTO-EXTRUDE-51-SLIT-ARC's names: up to 0.4.127 the region around three holes on one drawn arc was one wall along
 /// the whole arc (its segment 0) and a zero-thickness wall back between two holes each (1 and 2). A reference saved then
 /// finds the same edges and corners, and the whole wall's finds what is left of it.
@@ -5156,10 +5205,12 @@ fn upright_at(t: &mut T, x: f64, y: f64) -> Vec<Reference> {
 /// the corner.
 #[test]
 fn a_round_past_a_low_wall_ends_at_the_rounded_corner_beside_it() {
+    use noshape_model::reference::{Role, TopoName};
     let mut t = T::new();
     block_by_its_back(&mut t);
     on_the_back(&mut t, 11.0, 30.0, 5.0, 1.6, false);
     let wall = upright_at(&mut t, 30.0, -1.6);
+    let Reference::Edge(rounded) = wall[0].clone() else { panic!("no edge") };
     let round = t.fillet(wall, "2.5 mm");
     for (propagate, overflow, want) in [(true, true, 72657.6695), (false, true, 72657.6695), (true, false, 72656.1941)] {
         t.set(round, "tangentPropagation", ParamValue::Bool(propagate));
@@ -5169,6 +5220,11 @@ fn a_round_past_a_low_wall_ends_at_the_rounded_corner_beside_it() {
         assert!((volume(&r) - want).abs() < 1e-3, "propagation {propagate}, overflow {overflow}: {}", volume(&r));
         assert_eq!((b.faces().len(), b.count(noshape_kernel::ShapeType::Edge)), (12, 30), "propagation {propagate}, overflow {overflow}");
         assert!(b.bounding_box(true).unwrap().max.y < 1e-6, "nothing stands out of the back");
+        // (0.4.128's names: the balls' round, and the sections' without propagation or overflow.)
+        let edge = std::sync::Arc::new(rounded.clone());
+        let own = if propagate && overflow { TopoName::face(round, Role::Blend(edge)) } else { TopoName::Split { parent: std::sync::Arc::new(TopoName::face(round, Role::Generated(edge))), by: round, ordinal: 1 } };
+        let named: Vec<_> = r.context.bodies[0].faces.iter().zip(b.faces()).filter(|(n, _)| ***n == own).map(|(_, f)| f.face_surface().unwrap()).collect();
+        assert!(matches!(named[..], [noshape_kernel::Surface::Cylinder { .. }]), "propagation {propagate}, overflow {overflow}: the round keeps its name: {named:?}");
     }
 }
 
