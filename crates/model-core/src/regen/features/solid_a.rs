@@ -518,6 +518,15 @@ fn guided_error(e: k::KernelError) -> crate::regen::eval::FeatureError {
     }
 }
 
+/// A guide's curves as one wire, `None` without any; curves with a gap between them reach no two profiles.
+fn one_guide(edges: &[super::helpers_a::SourcedEdge]) -> FResult<Option<Shape>> {
+    let mut wires = wires_from(edges)?;
+    if wires.len() > 1 {
+        return err(LOFT_GUIDE_MISS);
+    }
+    Ok(wires.pop())
+}
+
 /// Onshape's LOFT_CONFLICTING_CONDITIONS.
 const LOFT_CONFLICT: &str = "The selected end condition or guide constraint may be in conflict.";
 
@@ -541,7 +550,7 @@ fn guide_conditions(ev: &EvalCtx, profiles: &[Shape]) -> FResult<()> {
         }
         let refs = g.query("guideEntities");
         let edges = resolve_curves(ev, refs)?;
-        let Some(guide) = wires_from(&edges)?.into_iter().next() else { continue };
+        let Some(guide) = one_guide(&edges)? else { continue };
         // The profile's tangent where the guide meets it.
         let tangents = || -> FResult<Vec<(DVec3, DVec3)>> {
             let mut out = Vec::new();
@@ -1537,7 +1546,7 @@ pub fn loft(ev: &mut EvalCtx) -> FResult<()> {
             };
             let mut each = Vec::new();
             for g in ev.params.array("guidesArray") {
-                if let Some(w) = wires_from(&resolve_curves(ev, g.query("guideEntities"))?)?.into_iter().next() {
+                if let Some(w) = one_guide(&resolve_curves(ev, g.query("guideEntities"))?)? {
                     each.push((w, !matches!(g.enum_("guideDerivativeType"), "DEFAULT" | "")));
                 }
             }

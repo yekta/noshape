@@ -13398,6 +13398,51 @@ fn a_fillet_moved_above_its_extrude_reports_its_missing_selection() {
     assert_eq!((&whole["ok"], &whole["tabs"][0]["failed"]), (&json!(false), &list["failed"]), "{whole}");
 }
 
+/// One of three picked sketch lines deleted: the feature goes on with the other two and counts the lost one, the walls
+/// left keep their names and colours; with no line left it fails on its empty selection.
+#[test]
+fn a_feature_goes_on_without_a_deleted_sketch_line() {
+    let thin = |lines: &Value| json!({ "bodyType": "THIN", "wallShape": lines, "thickness1": "1 mm", "depth": "5 mm", "operationType": "NEW" });
+    let surface = |lines: &Value| json!({ "bodyType": "SURFACE", "surfaceEntities": lines, "depth": "5 mm" });
+    let cases: [(&str, &str, &dyn Fn(&Value) -> Value); 2] = [("thin", "wallShape", &thin), ("surface", "surfaceEntities", &surface)];
+    for (name, field, params) in cases {
+        let mut ctx = Ctx::new();
+        let path = scratch(&format!("deleted-line-{name}.noshape"));
+        call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+        let sketch = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" }))["sketch"].as_str().unwrap().to_string();
+        for (y, x) in [(0, 30), (20, 40), (40, 50)] {
+            call(&mut ctx, "sketch_draw", json!({ "sketch": sketch, "tool": "line", "points": [[0, y], [x, y]] }));
+        }
+        let all = call(&mut ctx, "sketch_get", json!({ "sketch": sketch }))["entities"].clone();
+        let lines: Vec<Value> = all.as_array().unwrap().iter().filter(|e| e["type"] == "line").map(|e| e["id"].clone()).collect();
+        call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": params(&json!(lines)) }));
+        let width = |p: &Value| p["bounding_box"]["max"][0].as_f64().unwrap().round() as i64;
+        let parts = |ctx: &mut Ctx| call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().clone();
+        for p in parts(&mut ctx) {
+            let (w, id) = (width(&p), p["id"].clone());
+            call(&mut ctx, "part_rename", json!({ "part": id, "name": format!("Wall {w}") }));
+            call(&mut ctx, "part_set_appearance", json!({ "parts": [id], "color": format!("#{w}0000") }));
+        }
+        let look = |ctx: &mut Ctx| {
+            let mut v: Vec<(i64, Value, Value)> = parts(ctx).iter().map(|p| (width(p), p["name"].clone(), p["color"].clone())).collect();
+            v.sort_by_key(|p| p.0);
+            v
+        };
+        let before = look(&mut ctx);
+        assert_eq!(before.iter().map(|p| p.0).collect::<Vec<_>>(), [30, 40, 50], "{name}: {before:?}");
+        call(&mut ctx, "sketch_delete", json!({ "sketch": sketch, "entities": [lines[0]] }));
+        let row = |ctx: &mut Ctx| call(ctx, "feature_list", json!({}))["features"].as_array().unwrap().iter().find(|f| f["name"] == "Extrude 1").unwrap().clone();
+        let one = row(&mut ctx);
+        assert_eq!((&one["status"], &one["message"], &one["missing_selections"]), (&json!("Warning"), &json!("1 missing selection"), &json!(1)), "{name}: {one}");
+        assert_eq!(one["missing_ids"], json!({ field: [lines[0]] }), "{name}: {one}");
+        assert_eq!(look(&mut ctx), before[1..], "{name}");
+        call(&mut ctx, "sketch_delete", json!({ "sketch": sketch, "entities": [lines[1], lines[2]] }));
+        let none = row(&mut ctx);
+        assert_eq!((&none["status"], &none["missing_selections"]), (&json!("Error"), &json!(3)), "{name}: {none}");
+        assert_eq!(parts(&mut ctx), Vec::<Value>::new(), "{name}");
+    }
+}
+
 /// Live missing-sel-1210: a Chamfer on an edge Chamfer 1 made and a plain edge stays OK when Chamfer 1 is deleted, its
 /// lost pick counted ("1 missing selection" in the row's tooltip), the other edge chamfered: 12000 − 40 × 0.5 mm³.
 #[test]

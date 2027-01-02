@@ -318,14 +318,18 @@ fn shown(s: &crate::params::ParamSpec, v: &ParamValues) -> bool {
 /// parameters the dialog shows (`specs`' visibility): live evaluates the active parameters' queries only, so a stale
 /// Up to face pick under Blind is no missing selection (hat15 SSD pad 45° feet).
 pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamSpec], ctx: &Context, own: &dyn Fn(FeatureId) -> bool, derived: bool) -> (Option<ParamValues>, Vec<Reference>) {
+    /// A feature of this studio, or a deleted one (a plain id, not a synthetic one: an Assembly context's, a sheet
+    /// metal flat's).
+    fn of_feature(f: FeatureId, own: &dyn Fn(FeatureId) -> bool) -> bool {
+        own(f) || (f.0 != 0 && f.0 >> 48 == 0)
+    }
     /// Whether every face `n` is named after comes from this studio's features
     /// (sketch and wire-body curves are left alone).
     fn own_topo(n: &TopoName, own: &dyn Fn(FeatureId) -> bool) -> bool {
         !n.look(|n| match n {
             // A deleted feature's too (live ce438-delete-extrude-key: Fillet 1 on a deleted Extrude's edge, "1 missing
-            // selection"): a plain id. Not a synthetic one (an Assembly context's, a sheet metal flat's), whose faces
-            // live outside the studio's bodies.
-            TopoName::Face { feature, .. } if own(*feature) || (feature.0 != 0 && feature.0 >> 48 == 0) => Look::Past,
+            // selection"). A synthetic one's faces live outside the studio's bodies.
+            TopoName::Face { feature, .. } if of_feature(*feature, own) => Look::Past,
             TopoName::Face { .. } | TopoName::Wire { .. } => Look::Found,
             TopoName::Vertex { faces, .. } if faces.is_empty() => Look::Found,
             _ => Look::Inside,
@@ -356,6 +360,13 @@ pub fn drop_missing_regions(params: &ParamValues, specs: &[crate::params::ParamS
             Reference::SketchRegion { sketch, key } => ctx
                 .sketch(*sketch)
                 .is_some_and(|s| decode_region_key(key).is_some_and(|id| s.split.iter().any(|r| r.id == id) || noshape_sketch::regions::find_region_in(&s.regions, &id).is_some())),
+            // A sketch or one of its curves and points deleted: the feature builds from the rest of its picks (qa
+            // ONE-DELETED-LINE, as a surface Extrude, a Hole and a Fillet do). Only a feature's sketch ([`own_topo`]).
+            Reference::Sketch(sketch) if !derived && of_feature(*sketch, own) => ctx.sketch(*sketch).is_some(),
+            Reference::SketchEntity { sketch, entity } | Reference::SketchCurveEnd { sketch, entity, .. } if !derived && of_feature(*sketch, own) => ctx.sketch_holding(*sketch, *entity).is_some(),
+            Reference::SketchRegionEdge { sketch, region, edge, .. } if !derived && of_feature(*sketch, own) => ctx
+                .sketch(*sketch)
+                .is_some_and(|s| region_edges(s).of_region.iter().any(|(k, list)| k == region && list.get(*edge as usize).is_some())),
             // A part that doesn't exist at this point of the list (live "(7) Dragging feature rows": a feature
             // moved above the one that made its part fails on its own empty selection, "1 missing selection").
             // Only this studio's own parts: a derived feature lists another studio's. A part of a deleted feature is
