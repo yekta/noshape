@@ -7002,6 +7002,27 @@ fn a_reference_at_one_version_changes_without_the_other() {
     assert!(replaced[0].1.is_none() && replaced[1] == large[1], "{replaced:?}");
 }
 
+/// Insert view shows the part as picked, at Main, also in a drawing whose other views of it were all changed to a version
+/// (hm1228-drw-tworefs: "In progress" beside "In progress VD").
+#[test]
+fn a_new_view_of_a_part_shown_at_a_version_is_at_main() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_new_view_at_main.noshape");
+    call(&mut ctx, "history_create_version", json!({ "name": "VD" }));
+    let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+    let insert = |ctx: &mut Ctx, x: u32| call(ctx, "drawing_insert_view", json!({ "drawing": tab, "source": "Part Studio 1", "part": "Part 1", "position": [x, 150] }))["view"].clone();
+    insert(&mut ctx, 100);
+    let od = ctx.doc(None).unwrap();
+    let vd = od.session.store.list_versions().unwrap().into_iter().find(|v| v.name == "VD").unwrap().id.to_string();
+    od.session.edit_document("Change to version : VD", |d| {
+        let drawing = d.tabs.iter_mut().find_map(|t| if let noshape_model::TabContent::Drawing(d) = &mut t.content { Some(d) } else { None }).unwrap();
+        drawing.sheets[0].views[0].pinned = Some(noshape_model::drawing::PinnedVersion { locked: false, id: vd, name: "VD".into() });
+    }).unwrap();
+    insert(&mut ctx, 280);
+    let views = call(&mut ctx, "drawing_get", json!({ "drawing": tab, "edges": false }))["views"].clone();
+    assert_eq!([&views[0], &views[1]].map(|v| v["version"].as_str()), [Some("VD"), None], "{views}");
+}
+
 /// Insert view of an assembly at a configuration: scaled by what is left in it, centred on that where it was put. A BOM
 /// table keeps the configuration it was made at when its views go to another (live hm1228-drw-varlite, -varviews).
 #[test]
