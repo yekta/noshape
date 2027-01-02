@@ -1287,6 +1287,90 @@ fn sketch_mirror_patterns_transform() {
     assert!(near(&moved["center"], 55.0, -40.0), "{moved}");
 }
 
+/// A pattern's count is an expression, as its label in live takes one (live2 0101 pattern-count: `#n`, `1+1`,
+/// `max(#n - 1, 1)`): kept as typed, its copies follow the variable both ways, in both directions and round a centre,
+/// with the features on them.
+#[test]
+fn sketch_pattern_counts_follow_their_variable() {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": scratch("pattern-count.noshape").to_str().unwrap() }));
+    call(&mut ctx, "variable_create", json!({ "name": "n", "value": "4" }));
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "Top" }))["sketch"].clone();
+    let circle = |ctx: &mut Ctx, x: f64, y: f64| {
+        let c = call(ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[x, y], [x + 2.0, y]] }));
+        id_of(created(&c, "circle")[0])
+    };
+    let (row, round) = (circle(&mut ctx, 0.0, 0.0), circle(&mut ctx, 0.0, 200.0));
+    let lp = call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "entities": [row], "count": "#n", "distance": "10 mm", "second_count": "max(#n - 3, 1)", "second_distance": "20 mm" }));
+    assert_eq!(created(&lp, "circle").len(), 3, "{lp}");
+    let cp = call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "entities": [round], "count": " #n + 1 ", "center": [0, 150] }));
+    assert_eq!(created(&cp, "circle").len(), 4, "{cp}");
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [sk], "depth": "5 mm" } }));
+    let check = |ctx: &mut Ctx, name: &str, n: usize| {
+        let g = call(ctx, "sketch_get", json!({ "sketch": sk }));
+        let p = g["patterns"].as_array().unwrap();
+        let of = |k: &str| p.iter().find(|p| p["kind"] == k).unwrap();
+        let (line, turned) = (of("linear"), of("circular"));
+        assert_eq!((line["count_expression"].as_str(), line["second_count_expression"].as_str()), (Some(name), Some(format!("max({name} - 3, 1)").as_str())), "{line}");
+        assert_eq!(turned["count_expression"].as_str(), Some(format!("{name} + 1").as_str()), "{turned}");
+        let rows = n.saturating_sub(3).max(1);
+        assert_eq!((line["count"].as_u64(), line["second_count"].as_u64(), turned["count"].as_u64()), (Some(n as u64), Some(rows as u64), Some(n as u64 + 1)), "{p:?}");
+        let centres: Vec<Value> = entities(ctx, sk.as_str().unwrap(), "circle").into_iter().map(|c| c["center"].clone()).collect();
+        assert_eq!(centres.len(), n * rows + n + 1, "{centres:?}");
+        for i in 0..n {
+            for j in 0..rows {
+                assert!(centres.iter().any(|c| near(c, 10.0 * i as f64, 20.0 * j as f64)), "{i}, {j} of {n}: {centres:?}");
+            }
+        }
+        for k in 0..=n {
+            let (s, c) = (std::f64::consts::TAU * k as f64 / (n + 1) as f64).sin_cos();
+            assert!(centres.iter().any(|q| near(q, -50.0 * s, 150.0 + 50.0 * c)), "{k} round of {n}: {centres:?}");
+        }
+        assert_eq!(call(ctx, "query_parts", json!({}))["parts"].as_array().unwrap().len(), n * rows + n + 1);
+    };
+    check(&mut ctx, "#n", 4);
+    for n in [6, 2, 5, 4] {
+        call(&mut ctx, "variable_set", json!({ "variable": "n", "value": n.to_string() }));
+        check(&mut ctx, "#n", n);
+    }
+    // Written into the sketch by its next edit, and still following; renamed with its variable.
+    call(&mut ctx, "variable_set", json!({ "variable": "n", "value": "5" }));
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[-90, -90], [-80, -90]] }));
+    check(&mut ctx, "#n", 5);
+    call(&mut ctx, "variable_set", json!({ "variable": "n", "new_name": "rows" }));
+    call(&mut ctx, "variable_set", json!({ "variable": "rows", "value": "3" }));
+    check(&mut ctx, "#rows", 3);
+    // A plain number ends it, as a number and as a text.
+    let id = lp["pattern"].clone();
+    for (count, n) in [(json!("1+1"), 2), (json!(3), 3), (json!("4"), 4)] {
+        call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": id, "count": count }));
+        let g = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+        let p = g["patterns"].as_array().unwrap().iter().find(|p| p["kind"] == "linear").unwrap().clone();
+        assert_eq!((p["count"].as_u64(), p["count_expression"].as_str()), (Some(n), (n == 2).then_some("1+1")), "{p}");
+    }
+}
+
+/// What no count comes of is refused by name (live's label stays open, marked invalid: `2.5`, `0`, `-1`, an unknown
+/// variable, letters, a length, more than 100), and the pattern stays.
+#[test]
+fn sketch_pattern_counts_refuse_what_is_no_count() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "pattern-count-bad.noshape", "plane:top");
+    let c = call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[10, 0], [12, 0]] }));
+    let c = id_of(created(&c, "circle")[0]);
+    let lp = call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "entities": [c], "count": 3, "distance": "10 mm" }));
+    let cp = call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "entities": [c], "count": 3, "center": [0, 60] }));
+    for bad in [json!(2.5), json!("0"), json!(-1), json!("#nope"), json!("abc"), json!("1 in"), json!("200")] {
+        for name in ["count", "second_count"] {
+            let e = try_call(&mut ctx, "sketch_linear_pattern", json!({ "sketch": sk, "pattern": lp["pattern"], name: bad })).unwrap_err();
+            assert_eq!(e.param.as_deref(), Some(name), "{bad}: {e:?}");
+        }
+        let e = try_call(&mut ctx, "sketch_circular_pattern", json!({ "sketch": sk, "pattern": cp["pattern"], "count": bad })).unwrap_err();
+        assert_eq!(e.param.as_deref(), Some("count"), "{bad}: {e:?}");
+    }
+    assert_eq!(entities(&mut ctx, &sk, "circle").len(), 5);
+}
+
 /// Live sk39-polygon-count-label-6: an Inscribed polygon is a circular pattern of its first side in the model; its
 /// count retyped (its "44x" label) makes it closed again with that many sides, its vertices on one circle.
 #[test]

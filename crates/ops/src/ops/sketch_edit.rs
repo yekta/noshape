@@ -844,15 +844,23 @@ pub(super) fn patterns_json(data: &noshape_model::sketch_feature::SketchData, sk
     json!(data
         .patterns
         .iter()
-        .map(|p| json!({
-            "id": p.id,
-            "kind": if p.polygon { "polygon" } else if p.circular { "circular" } else { "linear" },
-            "seeds": p.seeds.iter().map(|e| entity_id(sketch, EntityId(*e))).collect::<Vec<_>>(),
-            "count": p.count,
-            "distance": p.distance * k,
-            "angle_deg": p.angle.to_degrees(),
-            "center": [p.center[0] * k, p.center[1] * k],
-            "second_count": p.second_count,
-        }))
+        .map(|p| {
+            let mut v = json!({
+                "id": p.id,
+                "kind": if p.polygon { "polygon" } else if p.circular { "circular" } else { "linear" },
+                "seeds": p.seeds.iter().map(|e| entity_id(sketch, EntityId(*e))).collect::<Vec<_>>(),
+                "count": p.count,
+                "distance": p.distance * k,
+                "angle_deg": p.angle.to_degrees(),
+                "center": [p.center[0] * k, p.center[1] * k],
+                "second_count": p.second_count,
+            });
+            for (name, text) in [("count_expression", &p.texts.count), ("second_count_expression", &p.texts.second_count)] {
+                if let Some(t) = text {
+                    v[name] = json!(t.text);
+                }
+            }
+            v
+        })
         .collect::<Vec<_>>())
 }

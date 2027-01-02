@@ -384,9 +384,7 @@ pub(super) fn target(od: &mut OpenDoc, tab: TabId, a: &Args) -> Result<SketchTar
     // their variables give them (user strong-hook: #height 80 -> 85 mm), its curves where the regeneration solved them.
     let labels = LabelPlaces::of(&data);
     let units = od.doc().settings.units;
-    if data.patterns.iter().any(|p| !p.texts.is_empty()) {
-        data.follow_count_texts(&units, &variables_with(od, tab, &regen.context.variables)?);
-    }
+    follow_counts(od, tab, &mut data, &regen.context.variables)?;
     if let Some(s) = regen.context.sketch(id) {
         data.sketch.adopt_values(&s.sketch);
         data.sketch.adopt_geometry(&s.sketch);
@@ -607,7 +605,9 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
     };
     let features: Vec<(FeatureId, String)> = ps.features.iter().map(|f| (f.id, f.name.clone())).collect();
     let r = od.regenerate(tab, None)?;
-    // As the app shows it: its Uses where the model has them now, its dimensions as their variables give them.
+    // As the app shows it: its Uses where the model has them now, its dimensions and its patterns' counts as their
+    // variables give them.
+    follow_counts(od, tab, &mut data, &r.context.variables)?;
     if let Some(s) = r.context.sketch(id) {
         carrying_labels(&mut data, |d| d.sketch.adopt_solved(&s.sketch));
     }
@@ -1248,6 +1248,15 @@ pub(super) fn value_text(v: &Value) -> Result<String, OpError> {
 pub(super) fn variables_at(od: &mut OpenDoc, tab: TabId) -> Result<std::collections::BTreeMap<String, noshape_units::Quantity>, OpError> {
     let own = od.regenerate(tab, None)?.context.variables.clone();
     variables_with(od, tab, &own)
+}
+
+/// A sketch's patterns as their typed counts come out now.
+fn follow_counts(od: &mut OpenDoc, tab: TabId, data: &mut SketchData, own: &std::collections::BTreeMap<String, noshape_units::Quantity>) -> Result<(), OpError> {
+    if data.patterns.iter().any(|p| !p.texts.is_empty()) {
+        let units = od.doc().settings.units;
+        data.follow_count_texts(&units, &variables_with(od, tab, own)?);
+    }
+    Ok(())
 }
 
 /// As regeneration layers them: Variable Studio and configuration variables, then the Part Studio's `own`.

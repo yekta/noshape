@@ -565,3 +565,128 @@ impl SketchData {
         self.dimension_exprs.values_mut().chain(texts.flatten())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const STEP: DVec2 = DVec2::new(0.01, 0.0);
+    const ACROSS: DVec2 = DVec2::new(0.0, 0.02);
+
+    /// A circle patterned `nx` by `ny`.
+    fn patterned(nx: usize, ny: usize) -> SketchData {
+        let mut d = SketchData::default();
+        let c = d.sketch.add_circle(DVec2::ZERO, 0.002);
+        let centre = d.sketch.entity(c).unwrap().point_refs()[0];
+        let seeds = vec![c, centre];
+        let copies = d.make_linear_pattern(&seeds, (STEP, nx), (ACROSS, ny), 0.005).unwrap();
+        let ids = |g: &[EntityId]| g.iter().map(|e| e.0).collect::<Vec<_>>();
+        d.patterns.push(SketchPattern {
+            id: 1,
+            circular: false,
+            seeds: ids(&seeds),
+            instances: copies.iter().map(|g| ids(g)).collect(),
+            count: nx,
+            distance: STEP.length(),
+            angle: 0.0,
+            center: [0.0; 2],
+            second_count: ny,
+            second_distance: ACROSS.length(),
+            second_angle: PI * 0.5,
+            polygon: false,
+            texts: PatternTexts::default(),
+        });
+        d.sketch.solve();
+        d
+    }
+
+    /// The circles by where they stand, in steps of the pattern.
+    fn circles(d: &SketchData) -> BTreeMap<(i64, i64), EntityId> {
+        d.sketch.entities().filter_map(|e| match d.sketch.curve(e.id) {
+            Some(Curve2::Circle { center, .. }) => Some((((center.x / STEP.x).round() as i64, (center.y / ACROSS.y).round() as i64), e.id)),
+            _ => None,
+        }).collect()
+    }
+
+    fn grid(nx: i64, ny: i64) -> Vec<(i64, i64)> {
+        (0..nx).flat_map(|i| (0..ny).map(move |j| (i, j))).collect()
+    }
+
+    #[test]
+    fn copies_that_stay_keep_their_ids_as_the_counts_change() {
+        let mut d = patterned(3, 2);
+        let was = circles(&d);
+        assert_eq!(was.keys().copied().collect::<Vec<_>>(), grid(3, 2));
+        let free = d.sketch.solve().dof;
+        for (nx, ny) in [(5, 2), (5, 4), (2, 4), (4, 1), (1, 3), (3, 2)] {
+            let before = circles(&d);
+            assert!(d.set_pattern_counts(1, nx, ny, 0.005), "{nx} x {ny}");
+            let report = d.sketch.solve();
+            assert_eq!((report.status, report.dof), (noshape_sketch::SolveStatus::Solved, free), "{nx} x {ny}: no copy is loose");
+            let now = circles(&d);
+            assert_eq!(now.keys().copied().collect::<Vec<_>>(), grid(nx as i64, ny as i64), "{nx} x {ny}");
+            assert!(now.iter().all(|(at, id)| before.get(at).is_none_or(|b| b == id)), "{nx} x {ny}: {before:?} {now:?}");
+            assert_eq!(d.patterns[0].instances.len(), nx * ny - 1);
+        }
+        assert!(!d.set_pattern_counts(1, 3, 2, 0.005), "the same counts change nothing");
+        assert!(!d.set_pattern_counts(1, 0, 2, 0.005) && !d.set_pattern_counts(1, 101, 2, 0.005), "no such count");
+    }
+
+    /// The copies follow the first one: its spacing changed, copies made later stand as far apart.
+    #[test]
+    fn copies_made_later_stand_by_the_spacing_as_it_is() {
+        let mut d = patterned(2, 1);
+        let c = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Length { .. })).unwrap().id;
+        d.sketch.set_dimension_value(c, 0.03).unwrap();
+        d.dimension_exprs.insert(c.0, ExprValue::new("#gap"));
+        d.sketch.solve();
+        assert!(d.set_pattern_counts(1, 4, 1, 0.005));
+        d.sketch.solve();
+        assert_eq!(circles(&d).keys().copied().collect::<Vec<_>>(), [(0, 0), (3, 0), (6, 0), (9, 0)]);
+        // With one instance left there is no dimension: the text waits for the next copy.
+        assert!(d.set_pattern_counts(1, 1, 1, 0.005));
+        assert!(d.dimension_exprs.is_empty());
+        assert_eq!(d.patterns[0].texts.distance, Some(ExprValue::new("#gap")));
+        assert!(d.set_pattern_counts(1, 2, 1, 0.005));
+        d.sketch.solve();
+        assert_eq!(circles(&d).keys().copied().collect::<Vec<_>>(), [(0, 0), (3, 0)]);
+        assert_eq!(d.dimension_exprs.values().cloned().collect::<Vec<_>>(), [ExprValue::new("#gap")]);
+        assert!(d.patterns[0].texts.is_empty());
+    }
+
+    /// Patterns of both directions made by an older version hold each later row in one piece.
+    #[test]
+    fn an_older_versions_rows_come_apart_into_their_cells() {
+        let mut d = patterned(3, 3);
+        let was = circles(&d);
+        let p = &mut d.patterns[0];
+        let rows: Vec<Vec<u32>> = p.instances[2..].chunks(3).map(|row| row.concat()).collect();
+        p.instances.truncate(2);
+        p.instances.extend(rows);
+        assert!(d.set_pattern_counts(1, 2, 3, 0.005));
+        d.sketch.solve();
+        let now = circles(&d);
+        assert_eq!(now.keys().copied().collect::<Vec<_>>(), grid(2, 3));
+        assert!(now.iter().all(|(at, id)| was[at] == *id));
+    }
+
+    #[test]
+    fn typed_counts_are_followed_when_they_give_a_count() {
+        let mut d = patterned(3, 1);
+        assert_eq!((count_text(" 4 "), count_text("#n")), (None, Some(ExprValue::new("#n"))));
+        d.patterns[0].texts.count = count_text("#n");
+        let units = UnitPrefs::default();
+        let scope = |v: f64| BTreeMap::from([("n".to_string(), noshape_units::Quantity::new(v, Dim::UNITLESS))]);
+        for bad in [0.0, 2.5, 200.0] {
+            assert!(!d.follow_count_texts(&units, &scope(bad)), "{bad}");
+            assert!(d.counts_to_follow(|_| Some(bad)).1, "{bad} gives no count");
+        }
+        assert!(!d.follow_count_texts(&units, &scope(3.0)), "as made");
+        assert!(d.follow_count_texts(&units, &scope(5.0)));
+        assert_eq!(circles(&d).len(), 5);
+        assert_eq!(d.expressions().map(|e| e.text.as_str()).collect::<Vec<_>>(), ["#n"]);
+        let back: SketchData = serde_json::from_str(&serde_json::to_string(&d).unwrap()).unwrap();
+        assert_eq!(back.patterns, d.patterns);
+        assert!(!serde_json::to_string(&patterned(3, 1)).unwrap().contains("texts\":{"), "nothing stored where nothing was typed");
+    }
+}
