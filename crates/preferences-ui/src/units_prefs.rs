@@ -180,8 +180,8 @@ impl Render for UnitsPrefsView {
                     .joined()
                     .items_end()
                     .mb(noshape_ui::room(12.))
-                    .child(v_flex().w(px(UNIT_W)).child(label(shown_label(&name))).child(div().mt(noshape_ui::room(5.)).child(unit)))
-                    .child(v_flex().ml(noshape_ui::room(22.)).w(px(DEC_W)).child(label(crate::i18n::tr("Display decimals"))).child(div().mt(noshape_ui::room(5.)).child(dec)))
+                    .child(v_flex().form_row().w(px(UNIT_W)).child(label(shown_label(&name))).child(div().mt(noshape_ui::room(5.)).child(unit)))
+                    .child(v_flex().form_row().ml(noshape_ui::room(22.)).w(px(DEC_W)).child(label(crate::i18n::tr("Display decimals"))).child(div().mt(noshape_ui::room(5.)).child(dec)))
                     .child(div().ml(noshape_ui::room(12.)).when(!noshape_ui::floating(), |d| d.mb(noshape_ui::room(7.)).size(noshape_ui::length::glyph_xl())).child(crate::ui::help_link("Default units", div()).child(crate::assets::icon("help-gray", 20., cx))))
                     .into_any_element(),
             );

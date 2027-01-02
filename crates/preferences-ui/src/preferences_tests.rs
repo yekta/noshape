@@ -48,6 +48,34 @@ fn ruler() -> Ruler {
     Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills())
 }
 
+/// A click on the name over a list of units, or of their decimals, opens the list.
+#[gpui::test]
+fn the_names_of_the_unit_lists_open_them(cx: &mut TestAppContext) {
+    if !run_in_every_look(module_path!(), "the_names_of_the_unit_lists_open_them", crate::theme::set_dark) {
+        return;
+    }
+    let window = open(Page::Preferences, cx);
+    let text = |cx: &mut TestAppContext, name: &str| {
+        let painted = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        let found = painted.iter().find_map(|i| match i {
+            PaintedItem::Text { text, bounds, .. } if *text == name => Some(bounds.center()),
+            _ => None,
+        });
+        found.unwrap_or_else(|| panic!("no {name}"))
+    };
+    for name in ["Linear acceleration default unit", "Display decimals"] {
+        assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "no list is open before {name}");
+        let at = text(cx, name);
+        VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, window);
+        assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "{name} at {at:?} opens its list");
+        VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+        // A click within 300 ms of a list's end is the one that closed it (units_prefs.rs `closed_at`).
+        std::thread::sleep(std::time::Duration::from_millis(310));
+    }
+}
+
 /// Every item of Preferences has one of the five sizes, at rest and under the pointer.
 #[gpui::test]
 fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
