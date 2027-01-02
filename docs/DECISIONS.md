@@ -1107,6 +1107,11 @@ which 0.4.128 found stays a HOLD.
 Corrected 16:30: one of the 45 dimensions made there at that size reads 0 after Update (75.47 before), unmarked. It doesn't
 hold 0.4.129: a changed size only, 0.4.128 itself shows 0 when a dimension's edge is gone, and nobody takes 0 for a size. It
 is in the Known problems, and psui's dimension fix (DRW-DIMENSION-ON-A-SHAFTS-SIDES-STAYS-OLD) must mark it as lost.
+Six edges of the same rounds keep their names there but run the other way (bool 01-02, on 741cc565bf; B-splines, ids 33b417431f1a,
+bcb4ec66b666, 89d6e5d510ec, aefcf25b8097, b41db8fe2e28, ac738d97af86). Of six real fastened mates on them five end up turned
+or moved, with Ok; 26 of 26 dimensions of that test stay. Two of eight mates on edges that kept name and direction are lost
+with their error. Same cause, same changed size only, so it doesn't hold 0.4.129 (lead). A turned edge in a document as saved
+stays a HOLD. Core's saved direction (CONNECTOR-DIRECTION) must cover such edges too: its test takes this document.
 
 ## AN-UPDATE-KEEPS-WHAT-HANGS-ON-A-BODY (lead, 2027-01-02)
 For every saved document, against the last release, before a change to modelling, the sketch solver, names or the Boolean
