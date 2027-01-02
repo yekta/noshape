@@ -37,6 +37,8 @@ const LABEL_RIGHT: f32 = 250.;
 const ROW_LEFT: f32 = 152.;
 const BOX: f32 = 50.;
 const ROW: f32 = 35.;
+/// Half the room between All around and the flag beside it in the new look.
+const HALF_TO_FLAG: f32 = 5.5;
 /// Between the switches at the left and what stands beside them, and between the fields of a row.
 fn field_gap() -> f32 {
     if noshape_ui::floating() { noshape_ui::t().space.sm } else { 2. }
@@ -431,21 +433,31 @@ impl DrawingEditor {
         let st = if s.stagger { if s.stagger_right { 6. } else { -6. } } else { 0. };
         let glyph_at = |icon: Option<String>, x: f32| div().absolute().left(px(x - 24.)).top(noshape_ui::spaced(18.)).children(icon.map(|i| crate::ui::glyph(&i, 48., ink)));
         // Beside the flags there is no room for a switch and its name: it stands under Symmetric, on Reference's line.
-        let all_around = |d: Div| if noshape_ui::floating() { d.left(px(row_left())).top(noshape_ui::spaced(66.) + under_arrow()) } else { d.left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)) };
+        let reference_switch = as_wide("weld-ref").label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx));
+        let all_around = check("weld-all", "All around", s.all_around, true, |s| s.all_around = !s.all_around, cx);
+        let below = noshape_ui::spaced(66.) + under_arrow();
+        let switches = if noshape_ui::floating() {
+            // On one line, which reaches halfway to the flag.
+            let line = h_flex().joined().absolute().left(noshape_ui::spaced(6.)).top(below).pr(px(HALF_TO_FLAG));
+            vec![line.child(first(div().joined(), 6., 0.).child(reference_switch)).child(among_fields(div().joined()).child(all_around))]
+        } else {
+            let reference = div().absolute().left(noshape_ui::spaced(11.)).top(below).child(reference_switch);
+            vec![reference, div().absolute().left(noshape_ui::spaced(451.)).top(noshape_ui::spaced(34.)).child(all_around)]
+        };
+        let to_flag = px(if noshape_ui::floating() { HALF_TO_FLAG } else { 0. });
         let middle = div()
             .relative()
             .w(px(WIDTH))
             .h(noshape_ui::spaced(66.) + under_arrow() + if noshape_ui::floating() { noshape_ui::switch_row_height() } else { noshape_ui::text_line(18.) })
             .child(noshape_ui::tab_leaves(div()).absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(px(0.)).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.) + under_arrow()).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.) + under_arrow())))
-            .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.) + under_arrow()).when(noshape_ui::floating(), |d| first(d, 6., 0.)).child(as_wide("weld-ref").label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
+            .children(switches)
             .child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))
             .when(iso && !s.symmetric, |m| m.child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(if s.flip_id_line { 38. } else { 46. })).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).border_t_1().border_dashed().border_color(ink)))
             .child(div().debug_selector(|| "weld-arrow".into()).absolute().left(noshape_ui::spaced(405.)).top(noshape_ui::spaced(42.)).child(crate::ui::glyph("weld-arrow", 40., ink)))
             .child(glyph_at(joint_icon(up_joint, false), 270. + st))
             .child(glyph_at(joint_icon(down_joint, true), 270. - st))
             .child(div().absolute().left(noshape_ui::spaced(453.)).top(noshape_ui::spaced(9.)).child(flag("weld-flag-up", WeldFlag::Up, cx)))
-            .child(div().absolute().map(all_around).map(among_fields).child(check("weld-all", "All around", s.all_around, true, |s| s.all_around = !s.all_around, cx)))
-            .child(div().absolute().left(noshape_ui::spaced(453.)).top(noshape_ui::spaced(60.)).child(flag("weld-flag-down", WeldFlag::Down, cx)));
+            .child(div().joined().absolute().left(noshape_ui::spaced(453.) - to_flag).pl(to_flag).top(noshape_ui::spaced(60.)).child(flag("weld-flag-down", WeldFlag::Down, cx)));
         let upper = side_rows(true);
         let lower = side_rows(false);
         let flip_ok = !s.symmetric;

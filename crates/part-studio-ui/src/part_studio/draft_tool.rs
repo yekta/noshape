@@ -262,6 +262,7 @@ impl PartStudioView {
                 .map(|d| if noshape_ui::floating() { noshape_ui::pane_form(d).px(px(0.)).pb(px(0.)) } else { d })
                 .child(
                     h_flex()
+                        .joined()
                         .gap(noshape_ui::room(3.5))
                         .child(field(0, "Mold split direction", direction, cx))
                         .child(

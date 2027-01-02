@@ -1588,10 +1588,10 @@ impl PartStudioView {
             // Live: "Scale" 23 px high (5 px padded), the 195 × 18 slider 7 px under it with the help ? at its right.
             let help = crate::ui::help_mark("Surface analysis", noshape_ui::role::icon_help_soft());
             body = if floating {
-                body.child(h_flex().gap(noshape_ui::name_gap()).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(noshape_ui::role::text_secondary()).child(div().ml(noshape_ui::text_inset()).child("Scale")).child(div().flex_1().child(Slider::new(&t.slider))).child(help))
+                body.child(h_flex().joined().gap(noshape_ui::name_gap()).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(noshape_ui::role::text_secondary()).child(div().ml(noshape_ui::text_inset()).child("Scale")).child(div().joined().flex_1().child(Slider::new(&t.slider))).child(help))
             } else {
                 body.child(div().mt(noshape_ui::spaced(1.)).h(noshape_ui::text_line(23.)).pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Scale"))
-                    .child(h_flex().mt(noshape_ui::spaced(7.)).h(noshape_ui::text_line(18.)).pl(noshape_ui::spaced(2.)).child(div().w(noshape_ui::text_width(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help))
+                    .child(h_flex().joined().mt(noshape_ui::spaced(7.)).h(noshape_ui::text_line(18.)).pl(noshape_ui::spaced(2.)).child(div().joined().w(noshape_ui::text_width(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help))
             };
         } else if !matches!(kind, ToolKind::Connection | ToolKind::Flatten | ToolKind::Interference) && !kind.is_view_mode() {
             // Live (18): Curve/surface analysis calls its slider "Comb size".

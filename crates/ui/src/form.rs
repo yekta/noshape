@@ -855,14 +855,19 @@ fn value_ink<E: Styled>(mut field: E) -> E {
     if own.is_none_or(|own| own == paint(t.text.secondary) || own == paint(t.text.label)) { field.text_color(paint(t.text.primary)) } else { field }
 }
 
-/// One of a number field's two arrows, side by side at its right end. What they stand in is as high as the field, whose
-/// text keeps [`field_arrows_room`] free.
-pub fn field_arrow(cell: Stateful<Div>, up: bool, arrow: impl IntoElement) -> Stateful<Div> {
+/// One of a number field's two [`field_arrows`].
+pub fn field_arrow(cell: Stateful<Div>, arrow: impl IntoElement) -> Stateful<Div> {
     let t = t();
-    let (side, between) = (t.size.xs.height, t.space.xxs);
-    let from_end = if up { t.space.xs + side + between } else { t.space.xs };
-    let cell = cell.absolute().right(px(from_end)).top(px((t.size.control - side) / 2.)).size(px(side)).rounded(px(t.radius.small));
+    let cell = cell.flex_none().size(px(t.size.xs.height)).rounded(px(t.radius.small));
     crate::answering(cell.flex().items_center().justify_center().cursor_pointer().child(arrow), false)
+}
+
+/// A number field's two arrows, up and down, side by side at its right end. What they stand in is as high as the field,
+/// whose text keeps [`field_arrows_room`] free.
+pub fn field_arrows(arrows: [Stateful<Div>; 2]) -> Div {
+    let t = t();
+    let top = (t.size.control - t.size.xs.height) / 2.;
+    div().absolute().right(px(t.space.xs)).top(px(top)).flex().joined().gap(px(t.space.xxs)).children(arrows)
 }
 
 /// The room of a number field's two [`field_arrow`]s.
@@ -1384,6 +1389,9 @@ pub enum Picking {
 /// The group of a [`picks_box`] and the name over it: one click target, so the box lights up for both.
 pub const PICKS: &str = "picks-field";
 
+/// The group of a slider: its knob's rim lights up wherever on the slider the pointer is.
+pub const SLIDER: &str = "slider";
+
 /// The box of a selection field in a theme whose names stand above, the picks in it as chips.
 pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyElement>) -> Stateful<Div> {
     let t = t();
@@ -1763,12 +1771,19 @@ pub fn slider(at: f32, width: f32, still: bool) -> [Div; 3] {
         .bg(paint(if still { look.knob_off } else { look.knob }))
         .border(px(t().size.border))
         .border_color(paint(if still { look.track_off } else { look.rim }))
-        .shadow(layers(if still { &look.knob_shadow_off } else { &look.knob_shadow }));
+        .shadow(layers(if still { &look.knob_shadow_off } else { &look.knob_shadow }))
+        .when(floating() && !still, lit_rim);
     [
         track().w(px(width)).bg(paint(if still { look.track_off } else { look.track })),
         track().w(px(at * width)).bg(paint(if still { look.track_off } else { look.track_on })),
         knob,
     ]
+}
+
+/// The rim of a slider's knob under the pointer.
+fn lit_rim(knob: Div) -> Div {
+    let lit = paint(t().form.foot.track_on);
+    knob.group_hover(SLIDER, move |d| d.border_color(lit))
 }
 
 /// The line of a screen's own slider, filled up to `at` (0 to 1); its middle is `middle` below the slider's top.
@@ -1799,6 +1814,7 @@ pub fn page_knob(knob: Div, middle: f32) -> Div {
         .border(px(t().size.border))
         .border_color(paint(look.rim))
         .shadow(layers(&look.knob_shadow))
+        .map(lit_rim)
 }
 
 /// The track a [`page_knob`] moves on: as wide as the texts around it, the knob never past them at either end.

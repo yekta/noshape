@@ -214,6 +214,7 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
     let look = &noshape_ui::t().slide;
     div()
         .id(SharedString::from(format!("{key}-{name}")))
+        .group(noshape_ui::SLIDER)
         .relative()
         .h(px(look.tall))
         .ml(noshape_ui::spaced(11.))

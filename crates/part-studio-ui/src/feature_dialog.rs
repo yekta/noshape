@@ -1553,10 +1553,14 @@ impl FeatureDialog {
     fn reorder_button(&self, path: &str, cx: &mut Context<Self>) -> AnyElement {
         let on = self.reordering.contains(path);
         let p = path.to_string();
-        let button = div()
+        div()
             .id(SharedString::from(format!("reorder-{path}")))
+            .absolute()
+            .top_0()
+            .right(noshape_ui::spaced(2.))
             .h(noshape_ui::item_height(24.))
             .w(noshape_ui::text_width(if on { 29. } else { 20. }))
+            .map(|d| noshape_ui::beside_name(d, if on { 24. } else { 20. }))
             .flex()
             .items_center()
             .justify_center()
@@ -1574,9 +1578,8 @@ impl FeatureDialog {
                     this.reordering.insert(p.clone());
                 }
                 cx.notify();
-            }));
-        // Over the list, beside its title: the space under it is the title's.
-        noshape_ui::beside_name(div().row_break().absolute().top_0().right(noshape_ui::spaced(2.)), if on { 24. } else { 20. }).child(button).into_any_element()
+            }))
+            .into_any_element()
     }
 
     /// A row's ≡ grip in reorder mode (live: 20 x 20, `ns-resize`, in place
@@ -6027,6 +6030,7 @@ impl FeatureDialog {
         };
         div()
             .id("dlg-preview")
+            .group(noshape_ui::SLIDER)
             .map(|d| {
                 #[cfg(test)]
                 let d = d.debug_selector(|| "dlg-preview".into());

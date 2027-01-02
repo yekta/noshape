@@ -905,7 +905,8 @@ impl RenderOnce for Input {
                                     window.prevent_default();
                                     cx.stop_propagation();
                                 }).on_click(clear)),
-                                None => this.child(div().flex().debug_selector(|| "input-clear".into()).child(clear_button(cx).tooltip("Clear search").on_click(clear))),
+                                // The room between the text and the cross is the cross's.
+                                None => this.child(div().flex().joined().ml(-gap_x).pl(gap_x).debug_selector(|| "input-clear".into()).child(clear_button(cx).tooltip("Clear search").on_click(clear))),
                             }
                         })
                         .children(suffix),

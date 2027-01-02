@@ -1332,6 +1332,10 @@ impl Ruler {
             if first.id.as_ref().is_some_and(|id| id.to_string().starts_with("fold-icon-")) {
                 continue;
             }
+            // Under the button beside a list's name lies the list, which takes the press.
+            if down && first.id.as_ref().is_some_and(|id| id.to_string().starts_with("reorder-")) {
+                continue;
+            }
             // A scrollbar stands apart from what it scrolls.
             if [&first, &second].iter().any(|item| item.id.as_ref().is_some_and(|id| matches!(id.to_string().as_str(), "scroll-up" | "scroll-down"))) {
                 continue;
@@ -1356,7 +1360,7 @@ impl Ruler {
             }
             let said = |item: &gpui::PressedItem| {
                 let id = item.id.as_ref().map(|id| id.to_string()).unwrap_or_default();
-                let made = item.made.map(|at| format!("{}:{}", at.file(), at.line())).unwrap_or_default();
+                let made = item.made.map_or_else(|| format!("{:?}", item.drawn), |at| format!("{}:{}", at.file(), at.line()));
                 format!("{id} ({made})")
             };
             let across = if down { "" } else { " across" };

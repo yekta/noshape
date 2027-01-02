@@ -14,9 +14,9 @@ impl Render for Page {
         let tabs = TABS.into_iter().enumerate().map(|(i, name)| page_tab(div().id(name), i == 1).child(div().debug_selector(move || name.into()).child(name)));
         let arrows = [true, false].map(|up| {
             let name = if up { "up" } else { "down" };
-            field_arrow(div().id(name).debug_selector(move || name.into()), up, div())
+            field_arrow(div().id(name).debug_selector(move || name.into()), div())
         });
-        let field = div().debug_selector(|| "field".into()).relative().w(px(120.)).h(px(t().size.control)).pr(field_arrows_room()).children(arrows).child(div().debug_selector(|| "typed".into()).size_full());
+        let field = div().debug_selector(|| "field".into()).relative().w(px(120.)).h(px(t().size.control)).pr(field_arrows_room()).child(field_arrows(arrows)).child(div().debug_selector(|| "typed".into()).size_full());
         div().size_full().p(px(20.)).child(div().flex().h(px(40.)).gap(px(t().space.lg)).children(tabs)).child(field)
     }
 }

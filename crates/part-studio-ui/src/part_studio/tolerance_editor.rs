@@ -413,7 +413,7 @@ impl PartStudioView {
                 cx.notify();
             }))
         });
-        let head = h_flex().w_full().gap(noshape_ui::between(4.)).child(fold).children(pencil).child(noshape_ui::take_out(x_cell(format!("dtol-remove-{id}"), noshape_ui::sm(24.)), px(0.)).tooltip(crate::ui::tooltip("Remove tolerance type")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        let head = h_flex().joined().w_full().gap(noshape_ui::between(4.)).child(fold).children(pencil).child(noshape_ui::take_out(x_cell(format!("dtol-remove-{id}"), noshape_ui::sm(24.)), px(0.)).tooltip(crate::ui::tooltip("Remove tolerance type")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             if let Some(e) = &mut this.ui.insp.editor {
                 e.rows.retain(|r| r.id != id);
             }
@@ -452,7 +452,7 @@ impl PartStudioView {
                 .tooltip(crate::ui::tooltip(if on { "Change to asymmetrical" } else { "Change to symmetrical" }))
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.toggle_symmetrical(id, i, window, cx)))
         };
-        let line = || h_flex().w_full().gap(noshape_ui::between(8.));
+        let line = || h_flex().joined().w_full().gap(noshape_ui::between(8.));
         let spare = || div().size(noshape_ui::sm(24.)).flex_none();
         let table_head = |last: bool| {
             let name = |t: &'static str| cell(div()).child(div().ml(noshape_ui::text_inset()).child(t));

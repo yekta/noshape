@@ -831,7 +831,7 @@ impl DrawingEditor {
                     let glyph = crate::os_ui::glyph(select_caret(up), 8., noshape_ui::role::drawing_list_caret());
                     let cell = div().id(SharedString::from(id));
                     if noshape_ui::floating() {
-                        noshape_ui::field_arrow(cell, up, glyph)
+                        noshape_ui::field_arrow(cell, glyph)
                     } else {
                         cell.absolute().right_0().map(|d| if up { d.top_0() } else { d.top(half) }).h(half).w(noshape_ui::length::slot_sm()).cursor_pointer().child(div().absolute().right(noshape_ui::spaced(6.)).top(if up { half - noshape_ui::spaced(7.) } else { noshape_ui::spaced(-1.5) }).child(glyph))
                     }
@@ -852,8 +852,10 @@ impl DrawingEditor {
                     })
                     .when(noshape_ui::floating(), |d| d.pr(noshape_ui::field_arrows_room()))
                     .child(input)
-                    .child(arrow(format!("dp-wt-up-{i}"), true))
-                    .child(arrow(format!("dp-wt-dn-{i}"), false));
+                    .map(|d| {
+                        let arrows = [arrow(format!("dp-wt-up-{i}"), true), arrow(format!("dp-wt-dn-{i}"), false)];
+                        if noshape_ui::floating() { d.child(noshape_ui::field_arrows(arrows)) } else { d.children(arrows) }
+                    });
                 h_flex().joined().gap(noshape_ui::between(6.)).map(lined).child(boxed).children(unit).into_any_element()
             }
             FieldKind::Text if noshape_ui::floating() => lined(h_flex()).child(fills(div(), 160.).child(input)).into_any_element(),
@@ -2043,17 +2045,18 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .h(noshape_ui::lg(41.))
+                    .joined()
                     .pb(noshape_ui::spaced(4.))
                     .pl(noshape_ui::panel_side(9.))
                     .pr(noshape_ui::panel_side(9.))
                     .when(noshape_ui::floating(), |d| d.gap(noshape_ui::between(8.)))
-                    .child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(crate::drawing_chrome::DrCheckbox::new("dp-lock").native().label("Lock drawing properties").checked(locked).disabled(template.is_none()).on_click(cx.listener(|this, v: &bool, _, cx| {
+                    .child(div().joined().flex_1().text_size(noshape_ui::text_step(12.)).child(crate::drawing_chrome::DrCheckbox::new("dp-lock").native().label("Lock drawing properties").checked(locked).disabled(template.is_none()).on_click(cx.listener(|this, v: &bool, _, cx| {
                         let v = *v;
                         this.set_drawing_prop(&move |p| p.locked = v, cx)
                     }))))
                     // In the new look under the middle of the template's button above.
                     .child(match noshape_ui::floating() {
-                        true => div().debug_selector(|| "dp-help".into()).size(px(noshape_ui::t().size.control)).flex().items_center().justify_center(),
+                        true => div().joined().debug_selector(|| "dp-help".into()).size(px(noshape_ui::t().size.control)).flex().items_center().justify_center(),
                         false => div().size(noshape_ui::length::glyph_md()).mt(noshape_ui::spaced(4.)),
                     }.child(crate::ui::help_link("Drawing properties", div()).child(crate::assets::icon("help-filled", 14., cx)))),
             )

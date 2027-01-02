@@ -253,7 +253,7 @@ impl PartStudioView {
                 this.open_default_tolerances_picker(window, cx);
             }
         }));
-        h_flex().gap(noshape_ui::between(10.)).child(isolate).child(field)
+        h_flex().joined().gap(noshape_ui::between(10.)).child(isolate).child(field)
     }
 
     /// Live 599: opening the picker already applies ISO 2768-c; with a Variable Studio applied it opens on that one's tab.
@@ -457,7 +457,7 @@ impl PartStudioView {
                 v.types.clear();
                 cx.notify();
             }));
-        h_flex().ml(noshape_ui::spaced(16.)).gap(noshape_ui::between(8.)).child(default_tol).child(types).child(derived).child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
+        h_flex().joined().ml(noshape_ui::spaced(16.)).gap(noshape_ui::between(8.)).child(default_tol).child(types).child(derived).child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
     }
 
     /// "▾ Default tolerances" (live 599): each group's title and sizes

@@ -206,6 +206,7 @@ impl GraphicsPrefsDialog {
         };
         div()
             .id(SharedString::from(format!("gp-slider-{}", n.key)))
+            .group(noshape_ui::SLIDER)
             .relative()
             .h(noshape_ui::length::glyph_md())
             .mx(noshape_ui::spaced(8.))

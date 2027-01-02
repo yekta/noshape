@@ -1465,6 +1465,7 @@ pub fn finder_key(name: impl Into<SharedString>) -> Div {
 /// The foot of the tool search: the keys that open it, then its setting, `highlight`, and its help together at the end.
 pub fn finder_help(highlight: Stateful<Div>) -> Div {
     h_flex()
+        .joined()
         .h(noshape_ui::md(34.))
         .px(noshape_ui::spaced(5.))
         .gap(noshape_ui::between(2.))

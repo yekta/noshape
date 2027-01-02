@@ -2383,7 +2383,7 @@ impl PartStudioView {
                             cx.notify();
                         })), cx)))
                         // Nothing measured: Mass's Override is greyed like the others (live part-studio/2382).
-                        .child(noshape_ui::measure_switch(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name_beside(div()).pl(noshape_ui::measure_text_side(5.)).child("Mass")), match &m.override_part {
+                        .child(noshape_ui::measure_switch(h_flex().joined().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name_beside(div()).pl(noshape_ui::measure_text_side(5.)).child("Mass")), match &m.override_part {
                             // Ticking keeps the shown mass and doesn't focus the box.
                             Some((body, on, kg)) if m.mass_override_enabled() => {
                                 let (body, on, kg) = (body.clone(), *on, *kg);

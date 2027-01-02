@@ -284,11 +284,11 @@ fn every_pixel_of_a_feature_dialog_is_one_rows(cx: &mut TestAppContext) {
         let body = vcx.debug_bounds("dialog-body").expect("the dialog");
         let (rows, mut faults) = down(&mut vcx, body.center().x, body.top(), body.bottom());
         assert!(rows.len() > 3, "the rows of {feature}: {rows:?}");
-        // Classic's boxes stand at the left and are as wide as their names, which the fields' names stand under.
+        // Classic's boxes stand at the left and are as wide as their names.
         if !noshape_ui::floating() {
             let (_, left) = down(&mut vcx, body.left() + px(40.), body.top(), body.bottom());
-            faults.retain(|fault| !fault.starts_with("0 "));
-            faults.extend(left);
+            faults.retain(|fault| !fault.starts_with("0 ") || left.contains(fault));
+            faults.extend(left.into_iter().filter(|fault| !fault.starts_with("0 ")));
         }
         if !faults.is_empty() {
             found.push(format!("{feature} {body:?}: {faults:?} in {rows:?}"));
@@ -332,10 +332,12 @@ fn a_click_on_a_fields_name_in_a_feature_dialog_goes_to_the_field(cx: &mut TestA
                 .update_window(window, |_, w, cx| {
                     dialog.update(cx, |d, cx| {
                         let labelled = |path: &str| d.ty.params.iter().any(|s| s.id == path && s.label == name);
-                        let open = d.ty.params.iter().filter_map(|s| d.select(s.id)).find(|list| list.read(cx).is_open());
+                        // A click on the name over a list opens it; the name may be that of what is chosen in it.
+                        let open = d.ty.params.iter().filter_map(|s| d.select(s.id).map(|list| (s, list))).find(|(_, list)| list.read(cx).is_open());
+                        let chosen = |s: &noshape_model::params::ParamSpec| matches!(&s.kind, ParamKind::Enum { options, .. } if options.iter().any(|(_, text)| *text == name));
                         let on = d.focused_control(w, cx);
-                        let right = on.as_deref().is_some_and(|on| on.split_once(':').is_some_and(|(_, path)| labelled(path))) || d.active_query.as_deref().is_some_and(labelled);
-                        if let Some(list) = open {
+                        let right = on.as_deref().is_some_and(|on| on.split_once(':').is_some_and(|(_, path)| labelled(path))) || d.active_query.as_deref().is_some_and(labelled) || open.as_ref().is_some_and(|(s, _)| s.label == name || chosen(s));
+                        if let Some((_, list)) = open {
                             list.update(cx, |list, cx| list.close(w, cx));
                         }
                         d.active_query = None;

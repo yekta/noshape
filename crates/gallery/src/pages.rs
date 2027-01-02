@@ -250,7 +250,7 @@ fn dialogs() -> Vec<Div> {
     let number = div()
         .relative()
         .child(typed("1.5 mm").pr(field_arrows_room()))
-        .children([true, false].map(|up| field_arrow(div().id(named(if up { "up" } else { "down" })), up, caret(up))));
+        .child(field_arrows([true, false].map(|up| field_arrow(div().id(named(if up { "up" } else { "down" })), caret(up)))));
     let header = |name: &'static str, blocked: bool| {
         let nothing = || div().into_any_element();
         form_header()
@@ -280,7 +280,7 @@ fn details() -> Vec<Div> {
     let marked = |on: bool, name: &'static str| page_check(div().id(named(name)).h_flex()).child(page_radio(on, div)).child(name);
     let radios = flow().child(marked(true, "Follow the system")).child(marked(false, "Light")).child(marked(false, "Dark"));
     let switch = flow().child(page_switch(div(), true)).child(page_switch(div(), false));
-    let sliders = flow().children([(0., false), (0.6, false), (1., false), (0.6, true)].map(|(at, still)| div().relative().mx(px(t().space.sm)).w(px(110.)).h(px(slider_height())).children(slider(at, 110., still))));
+    let sliders = flow().children([(0., false), (0.6, false), (1., false), (0.6, true)].map(|(at, still)| div().group(SLIDER).relative().mx(px(t().space.sm)).w(px(110.)).h(px(slider_height())).children(slider(at, 110., still))));
     let words = flow().child(page_badge(div()).child("In progress")).child(div().h_flex().gap(px(t().space.xs)).child("Parts").child(count(4)));
     let keys = flow().children(["shift-e", "ctrl-m", "f"].map(shortcut)).child(page_key(div().flex().items_center().justify_center(), true, false).child("S")).child(page_key(div().flex().items_center().justify_center(), false, true).child("W"));
     let colours = flow().children([0xd9534f, 0xf0ad4e, 0x5cb85c, 0x4a90d9, 0xffffff, 0x222222].map(|hex| page_swatch(div().size(px(t().size.xs.height)), hex)));

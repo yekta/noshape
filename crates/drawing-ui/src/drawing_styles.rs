@@ -62,7 +62,7 @@ impl DrawingEditor {
         let stepper = |id: (&'static str, usize), glyph: &'static str, d: f64, cx: &mut Context<Self>| {
             let cell = div().id(id);
             if noshape_ui::floating() {
-                noshape_ui::field_arrow(cell, d > 0., crate::os_ui::glyph(crate::drawing_drawprops::select_caret(d > 0.), 8., noshape_ui::role::drawing_list_caret()))
+                noshape_ui::field_arrow(cell, crate::os_ui::glyph(crate::drawing_drawprops::select_caret(d > 0.), 8., noshape_ui::role::drawing_list_caret()))
             } else {
                 cell.h(noshape_ui::text_line(11.)).w(noshape_ui::text_width(14.)).flex().items_center().justify_center().cursor_pointer().text_size(noshape_ui::picture_text(8.)).text_color(ink).child(glyph)
             }
@@ -83,7 +83,7 @@ impl DrawingEditor {
             .children(input.map(|g| crate::ui_script::mark(div(), move || format!("field:{}", ["Text gap", "Geometry gap", "Extension past line"][k.min(2)])).flex_1().child(Input::new(&g).appearance(false).small())));
         if floating {
             // The arrows stand over the field's right end, which nothing is typed in.
-            return div().relative().child(field.pr(noshape_ui::field_arrows_room())).children(arrows).into_any_element();
+            return div().relative().child(field.pr(noshape_ui::field_arrows_room())).child(noshape_ui::field_arrows(arrows)).into_any_element();
         }
         field
             .child(v_flex().children(arrows))
